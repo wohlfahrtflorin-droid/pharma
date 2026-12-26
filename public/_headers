@@ -18,3 +18,8 @@
 
 /app.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/downloads/*.apkg
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="Pharma_5Semester_MLU_Halle.apkg"
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

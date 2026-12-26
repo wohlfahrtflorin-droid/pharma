@@ -171,11 +171,23 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-weight: 500;
+  text-decoration: none;
   transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
   white-space: nowrap;
+}
+
+.btn-anki {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+.btn-anki:hover {
+  background: var(--primary);
+  color: #ffffff;
 }
 
 .btn:hover:not(:disabled) { background: var(--surface-alt); }

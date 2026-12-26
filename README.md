@@ -20,6 +20,9 @@ Interaktive Lern- und Kreuzplattform für Pharmakologie (5. Semester, 708 Altfra
 # Optional: JSON-Daten neu aus der ursprünglichen HTML-Datei extrahieren
 node scripts/extract-data.mjs
 
+# Optional: Anki-Deck (.apkg) aus public/data/questions.json neu bauen
+node scripts/build-anki.mjs
+
 # Lokal testen (z. B. mit npx serve oder npx wrangler dev)
 npx wrangler dev
 ```

@@ -1,0 +1,840 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import zlib from 'node:zlib';
+
+const ROOT = process.cwd();
+const QUESTIONS_PATH = path.join(ROOT, 'public', 'data', 'questions.json');
+const OUT_DIR = path.join(ROOT, 'public', 'downloads');
+const OUT_APKG = path.join(OUT_DIR, 'pharma_5semester_anki.apkg');
+const TMP_DB = path.join(OUT_DIR, '.tmp_collection.anki2');
+
+const PARENT_DECK_NAME = 'Pharma 5. Semester (MLU Halle)';
+const MODEL_ID = 1766790100001;
+const PARENT_DECK_ID = 1766790200000;
+const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function slugTag(str) {
+  return String(str || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ä/gi, 'ae')
+    .replace(/ö/gi, 'oe')
+    .replace(/ü/gi, 'ue')
+    .replace(/ß/g, 'ss')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .replace(/_+/g, '_');
+}
+
+function ankiChecksum(plainText) {
+  const hash = crypto.createHash('sha1').update(plainText, 'utf8').digest('hex');
+  return parseInt(hash.slice(0, 8), 16);
+}
+
+function makeGuid(seedStr) {
+  return crypto
+    .createHash('sha256')
+    .update(seedStr, 'utf8')
+    .digest('base64url')
+    .slice(0, 10);
+}
+
+function formatQuestionHtml(q) {
+  let html = `<div class="q-stem">${escapeHtml(q.text).replace(/\n/g, '<br>')}</div>`;
+
+  if (Array.isArray(q.statements) && q.statements.length > 0) {
+    const items = q.statements
+      .map((s, i) => `<li><span class="stmt-idx">${i + 1})</span> ${escapeHtml(s)}</li>`)
+      .join('');
+    html += `<ol class="q-statements">${items}</ol>`;
+  }
+
+  if (q.table && Array.isArray(q.table.headers) && Array.isArray(q.table.rows)) {
+    const ths = q.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('');
+    const trs = q.table.rows
+      .map((row) => `<tr>${row.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`)
+      .join('');
+    html += `<div class="q-table-wrap"><table class="q-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+  }
+
+  return html;
+}
+
+// Minimal, spec-compliant ZIP writer (CRC32 + DEFLATE) using Node built-in zlib
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function createZipBuffer(entries) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const { name, data } of entries) {
+    const nameBuf = Buffer.from(name, 'utf8');
+    const rawBuf = Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8');
+    const compBuf = zlib.deflateRawSync(rawBuf, { level: 9 });
+    const crc = crc32(rawBuf);
+
+    // Local file header (30 bytes)
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0);
+    lh.writeUInt16LE(20, 4); // version needed
+    lh.writeUInt16LE(0, 6); // flags
+    lh.writeUInt16LE(8, 8); // compression method: deflate
+    lh.writeUInt16LE(0, 10); // mod time
+    lh.writeUInt16LE(0x5521, 12); // mod date
+    lh.writeUInt32LE(crc, 14);
+    lh.writeUInt32LE(compBuf.length, 18);
+    lh.writeUInt32LE(rawBuf.length, 22);
+    lh.writeUInt16LE(nameBuf.length, 26);
+    lh.writeUInt16LE(0, 28);
+
+    localParts.push(lh, nameBuf, compBuf);
+
+    // Central directory file header (46 bytes)
+    const ch = Buffer.alloc(46);
+    ch.writeUInt32LE(0x02014b50, 0);
+    ch.writeUInt16LE(20, 4); // version made by
+    ch.writeUInt16LE(20, 6); // version needed
+    ch.writeUInt16LE(0, 8); // flags
+    ch.writeUInt16LE(8, 10); // deflate
+    ch.writeUInt16LE(0, 12);
+    ch.writeUInt16LE(0x5521, 14);
+    ch.writeUInt32LE(crc, 16);
+    ch.writeUInt32LE(compBuf.length, 20);
+    ch.writeUInt32LE(rawBuf.length, 24);
+    ch.writeUInt16LE(nameBuf.length, 28);
+    ch.writeUInt16LE(0, 30);
+    ch.writeUInt16LE(0, 32);
+    ch.writeUInt16LE(0, 34);
+    ch.writeUInt16LE(0, 36);
+    ch.writeUInt32LE(0, 38);
+    ch.writeUInt32LE(offset, 42);
+
+    centralParts.push(ch, nameBuf);
+    offset += lh.length + nameBuf.length + compBuf.length;
+  }
+
+  const centralBuf = Buffer.concat(centralParts);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(0, 4);
+  eocd.writeUInt16LE(0, 6);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(centralBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  eocd.writeUInt16LE(0, 20);
+
+  return Buffer.concat([...localParts, centralBuf, eocd]);
+}
+
+// Card CSS & Templates (works on Anki Desktop, AnkiDroid & AnkiMobile, Light & Dark mode)
+const CARD_CSS = `
+.card {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #162032;
+  background-color: #f4f6fa;
+  text-align: left;
+  margin: 0;
+  padding: 12px;
+}
+.nightMode .card, .night_mode .card, .card.nightMode, .card.night_mode {
+  color: #e8eef7;
+  background-color: #0e1522;
+}
+.ph-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #dce3ee;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+.nightMode .ph-wrap, .night_mode .ph-wrap {
+  background: #162032;
+  border-color: #293854;
+}
+.ph-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.nightMode .ph-meta, .night_mode .ph-meta { border-bottom-color: #293854; }
+.ph-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #eef2f8;
+  color: #4f5f78;
+}
+.nightMode .ph-badge, .night_mode .ph-badge { background: #22304a; color: #9db0cc; }
+.ph-badge-primary { background: #e6effd; color: #1d5bb8; }
+.nightMode .ph-badge-primary, .night_mode .ph-badge-primary { background: #1c3157; color: #7cb0ff; }
+.ph-badge-warn { background: #fff7e0; color: #b54708; border: 1px solid #f5cc7a; }
+.nightMode .ph-badge-warn, .night_mode .ph-badge-warn { background: #34260c; color: #fbbf24; border-color: #7a5813; }
+.q-stem {
+  font-size: 17px;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+.q-statements {
+  list-style: none;
+  padding: 10px 12px;
+  margin: 0 0 14px 0;
+  background: #f1f5fb;
+  border: 1px solid #dce3ee;
+  border-radius: 8px;
+}
+.nightMode .q-statements, .night_mode .q-statements { background: #1d2a40; border-color: #2c3d5c; }
+.q-statements li { margin: 5px 0; font-size: 15px; }
+.stmt-idx { font-weight: 700; color: #1d5bb8; margin-right: 4px; }
+.nightMode .stmt-idx, .night_mode .stmt-idx { color: #6ca6ff; }
+.q-table-wrap { overflow-x: auto; margin-bottom: 14px; }
+.q-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.q-table th, .q-table td { padding: 6px 10px; border: 1px solid #dce3ee; text-align: left; }
+.q-table th { background: #f1f5fb; font-weight: 700; }
+.nightMode .q-table th, .night_mode .q-table th { background: #1d2a40; }
+.nightMode .q-table th, .nightMode .q-table td, .night_mode .q-table th, .night_mode .q-table td { border-color: #2c3d5c; }
+.ph-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ph-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #dce3ee;
+  background: #ffffff;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.nightMode .ph-opt, .night_mode .ph-opt { background: #1a263b; border-color: #2c3d5c; }
+.ph-opt:hover { border-color: #1d5bb8; background: #eef4fe; }
+.nightMode .ph-opt:hover, .night_mode .ph-opt:hover { border-color: #5294ff; background: #203252; }
+.ph-opt.correct { border-color: #157a4c !important; background: #e7f7ef !important; }
+.nightMode .ph-opt.correct, .night_mode .ph-opt.correct { border-color: #34d399 !important; background: #103226 !important; }
+.ph-opt.wrong { border-color: #b42318 !important; background: #fef0ef !important; }
+.nightMode .ph-opt.wrong, .night_mode .ph-opt.wrong { border-color: #f87171 !important; background: #3b1a1d !important; }
+.ph-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #eef2f8;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.nightMode .ph-letter, .night_mode .ph-letter { background: #253654; }
+.ph-opt.correct .ph-letter { background: #157a4c; color: #fff; }
+.ph-opt.wrong .ph-letter { background: #b42318; color: #fff; }
+.ph-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+}
+.ph-exp {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid #8ad6b1;
+  border-left: 4px solid #157a4c;
+  background: #e7f7ef;
+}
+.nightMode .ph-exp, .night_mode .ph-exp {
+  background: #102e23;
+  border-color: #1e6b4f;
+  border-left-color: #34d399;
+}
+.ph-exp.is-wrong {
+  border-color: #f3a6a0;
+  border-left-color: #b42318;
+  background: #fef0ef;
+}
+.nightMode .ph-exp.is-wrong, .night_mode .ph-exp.is-wrong {
+  background: #36191b;
+  border-color: #7f2e33;
+  border-left-color: #f87171;
+}
+.ph-exp-title { font-weight: 700; margin-bottom: 5px; font-size: 15px; }
+.ph-exp-body { font-size: 14.5px; }
+.ph-uncertain {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #fff7e0;
+  border: 1px solid #f5cc7a;
+  color: #b54708;
+  font-size: 13px;
+  font-weight: 500;
+}
+.nightMode .ph-uncertain, .night_mode .ph-uncertain {
+  background: #34260c;
+  border-color: #7a5813;
+  color: #fbbf24;
+}
+.ph-drugs {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(100,116,139,0.25);
+  font-size: 12.5px;
+  color: #4f5f78;
+}
+.nightMode .ph-drugs, .night_mode .ph-drugs { color: #9db0cc; }
+`;
+
+const FRONT_TEMPLATE = `
+<div class="ph-wrap" id="phCard" data-id="{{OrigID}}" data-correct="{{KorrektIndex}}">
+  <div class="ph-meta">
+    <span class="ph-badge ph-badge-primary">{{Dellas}}</span>
+    <span class="ph-badge">{{Unterthema}}</span>
+    <span class="ph-badge">Orig. {{OrigID}}</span>
+    {{#UnsicherHinweis}}<span class="ph-badge ph-badge-warn">* Lösung unsicher</span>{{/UnsicherHinweis}}
+  </div>
+
+  <div class="ph-question">{{Frage}}</div>
+
+  <div class="ph-opts" id="phOpts">
+    <button type="button" class="ph-opt" data-orig="0"><span class="ph-letter">A</span><span class="ph-txt">{{OptA}}</span></button>
+    <button type="button" class="ph-opt" data-orig="1"><span class="ph-letter">B</span><span class="ph-txt">{{OptB}}</span></button>
+    <button type="button" class="ph-opt" data-orig="2"><span class="ph-letter">C</span><span class="ph-txt">{{OptC}}</span></button>
+    <button type="button" class="ph-opt" data-orig="3"><span class="ph-letter">D</span><span class="ph-txt">{{OptD}}</span></button>
+    <button type="button" class="ph-opt" data-orig="4"><span class="ph-letter">E</span><span class="ph-txt">{{OptE}}</span></button>
+  </div>
+
+  <div class="ph-hint" id="phHint">Option antippen zum Kreuzen (Reihenfolge wird gemischt) · danach Antwort zeigen</div>
+</div>
+
+<script>
+(function() {
+  var card = document.getElementById('phCard');
+  var list = document.getElementById('phOpts');
+  if (!card || !list) return;
+  var correct = parseInt(card.getAttribute('data-correct'), 10);
+  var qid = card.getAttribute('data-id') || 'q';
+  var btns = Array.prototype.slice.call(list.querySelectorAll('.ph-opt'));
+  var letters = ['A', 'B', 'C', 'D', 'E'];
+
+  // Shuffle options A-E on every review so you learn the content, not the slot
+  for (var i = btns.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = btns[i]; btns[i] = btns[j]; btns[j] = tmp;
+  }
+  var order = [];
+  btns.forEach(function(b, idx) {
+    order.push(parseInt(b.getAttribute('data-orig'), 10));
+    b.querySelector('.ph-letter').textContent = letters[idx];
+    list.appendChild(b);
+  });
+
+  try {
+    sessionStorage.setItem('ph_order_' + qid, JSON.stringify(order));
+    sessionStorage.removeItem('ph_pick_' + qid);
+  } catch (e) {}
+
+  var locked = false;
+  btns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      if (locked) return;
+      locked = true;
+      var orig = parseInt(b.getAttribute('data-orig'), 10);
+      try { sessionStorage.setItem('ph_pick_' + qid, String(orig)); } catch (e) {}
+      btns.forEach(function(other) {
+        var o = parseInt(other.getAttribute('data-orig'), 10);
+        if (o === correct) other.classList.add('correct');
+        else if (o === orig && orig !== correct) other.classList.add('wrong');
+      });
+      var hint = document.getElementById('phHint');
+      if (hint) {
+        hint.textContent = orig === correct
+          ? '✓ Richtig! Jetzt „Antwort zeigen“ für die Erklärung.'
+          : '✗ Falsch – richtige Antwort ist grün markiert. Jetzt „Antwort zeigen“.';
+      }
+    });
+  });
+})();
+</script>
+`;
+
+const BACK_TEMPLATE = `
+<div class="ph-wrap" id="phCardBack" data-id="{{OrigID}}" data-correct="{{KorrektIndex}}">
+  <div class="ph-meta">
+    <span class="ph-badge ph-badge-primary">{{Dellas}}</span>
+    <span class="ph-badge">{{Unterthema}}</span>
+    <span class="ph-badge">Orig. {{OrigID}}</span>
+    {{#UnsicherHinweis}}<span class="ph-badge ph-badge-warn">* Lösung unsicher</span>{{/UnsicherHinweis}}
+  </div>
+
+  <div class="ph-question">{{Frage}}</div>
+
+  <div class="ph-opts" id="phOptsBack">
+    <div class="ph-opt" data-orig="0"><span class="ph-letter">A</span><span class="ph-txt">{{OptA}}</span></div>
+    <div class="ph-opt" data-orig="1"><span class="ph-letter">B</span><span class="ph-txt">{{OptB}}</span></div>
+    <div class="ph-opt" data-orig="2"><span class="ph-letter">C</span><span class="ph-txt">{{OptC}}</span></div>
+    <div class="ph-opt" data-orig="3"><span class="ph-letter">D</span><span class="ph-txt">{{OptD}}</span></div>
+    <div class="ph-opt" data-orig="4"><span class="ph-letter">E</span><span class="ph-txt">{{OptE}}</span></div>
+  </div>
+
+  <div class="ph-exp" id="phExpBox">
+    <div class="ph-exp-title" id="phExpTitle">✓ Richtige Antwort: {{LoesungText}}</div>
+    <div class="ph-exp-body">{{Erklaerung}}</div>
+    {{#UnsicherHinweis}}<div class="ph-uncertain">⚠️ {{UnsicherHinweis}}</div>{{/UnsicherHinweis}}
+    {{#Wirkstoffe}}<div class="ph-drugs"><strong>Wirkstoffe:</strong> {{Wirkstoffe}}</div>{{/Wirkstoffe}}
+  </div>
+</div>
+
+<script>
+(function() {
+  var card = document.getElementById('phCardBack');
+  var list = document.getElementById('phOptsBack');
+  if (!card || !list) return;
+  var correct = parseInt(card.getAttribute('data-correct'), 10);
+  var qid = card.getAttribute('data-id') || 'q';
+  var letters = ['A', 'B', 'C', 'D', 'E'];
+
+  var byOrig = {};
+  Array.prototype.slice.call(list.querySelectorAll('.ph-opt')).forEach(function(el) {
+    byOrig[parseInt(el.getAttribute('data-orig'), 10)] = el;
+  });
+
+  var order = [0, 1, 2, 3, 4];
+  var pick = null;
+  try {
+    var savedOrder = sessionStorage.getItem('ph_order_' + qid);
+    if (savedOrder) order = JSON.parse(savedOrder);
+    var savedPick = sessionStorage.getItem('ph_pick_' + qid);
+    if (savedPick !== null) pick = parseInt(savedPick, 10);
+  } catch (e) {}
+
+  var correctLetter = letters[correct] || '';
+  order.forEach(function(origIdx, displayIdx) {
+    var el = byOrig[origIdx];
+    if (!el) return;
+    el.querySelector('.ph-letter').textContent = letters[displayIdx];
+    if (origIdx === correct) {
+      el.classList.add('correct');
+      correctLetter = letters[displayIdx];
+    } else if (pick !== null && origIdx === pick) {
+      el.classList.add('wrong');
+    }
+    list.appendChild(el);
+  });
+
+  var expBox = document.getElementById('phExpBox');
+  var expTitle = document.getElementById('phExpTitle');
+  if (expBox && expTitle && pick !== null) {
+    if (pick === correct) {
+      expTitle.textContent = '✓ Richtig! (' + correctLetter + ')';
+    } else {
+      expBox.classList.add('is-wrong');
+      expTitle.textContent = '✗ Falsch – richtig ist ' + correctLetter;
+    }
+  }
+})();
+</script>
+`;
+
+function buildApkg() {
+  const allQuestions = JSON.parse(fs.readFileSync(QUESTIONS_PATH, 'utf8'));
+  // Exclude the 11 exact duplicates so every card in Anki is unique (697 cards)
+  const questions = allQuestions.filter((q) => q.duplicateOf == null);
+
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  if (fs.existsSync(TMP_DB)) fs.unlinkSync(TMP_DB);
+
+  const db = new DatabaseSync(TMP_DB);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const nowMs = Date.now();
+
+  // Exact Anki schema11 tables
+  db.exec(`
+    CREATE TABLE col (
+      id integer primary key,
+      crt integer not null,
+      mod integer not null,
+      scm integer not null,
+      ver integer not null,
+      dty integer not null,
+      usn integer not null,
+      ls integer not null,
+      conf text not null,
+      models text not null,
+      decks text not null,
+      dconf text not null,
+      tags text not null
+    );
+    CREATE TABLE notes (
+      id integer primary key,
+      guid text not null,
+      mid integer not null,
+      mod integer not null,
+      usn integer not null,
+      tags text not null,
+      flds text not null,
+      sfld integer not null,
+      csum integer not null,
+      flags integer not null,
+      data text not null
+    );
+    CREATE TABLE cards (
+      id integer primary key,
+      nid integer not null,
+      did integer not null,
+      ord integer not null,
+      mod integer not null,
+      usn integer not null,
+      type integer not null,
+      queue integer not null,
+      due integer not null,
+      ivl integer not null,
+      factor integer not null,
+      reps integer not null,
+      lapses integer not null,
+      left integer not null,
+      odue integer not null,
+      odid integer not null,
+      flags integer not null,
+      data text not null
+    );
+    CREATE TABLE revlog (
+      id integer primary key,
+      cid integer not null,
+      usn integer not null,
+      ease integer not null,
+      ivl integer not null,
+      lastIvl integer not null,
+      factor integer not null,
+      time integer not null,
+      type integer not null
+    );
+    CREATE TABLE graves (
+      usn integer not null,
+      oid integer not null,
+      type integer not null
+    );
+    CREATE INDEX ix_notes_usn ON notes (usn);
+    CREATE INDEX ix_cards_usn ON cards (usn);
+    CREATE INDEX ix_revlog_usn ON revlog (usn);
+    CREATE INDEX ix_cards_nid ON cards (nid);
+    CREATE INDEX ix_cards_sched ON cards (did, queue, due);
+    CREATE INDEX ix_revlog_cid ON revlog (cid);
+    CREATE INDEX ix_notes_csum ON notes (csum);
+  `);
+
+  // Build deck hierarchy: Parent + 8 Dellas chapter subdecks
+  const chapters = [...new Set(questions.map((q) => q.chapter))].sort((a, b) =>
+    a.localeCompare(b, 'de')
+  );
+
+  const makeDeck = (id, name, desc = '') => ({
+    id,
+    mod: nowSec,
+    name,
+    usn: -1,
+    lrnToday: [0, 0],
+    revToday: [0, 0],
+    newToday: [0, 0],
+    timeToday: [0, 0],
+    collapsed: false,
+    browserCollapsed: false,
+    desc,
+    dyn: 0,
+    conf: 1,
+    extendNew: 0,
+    extendRev: 0,
+  });
+
+  const decks = {
+    '1': makeDeck(1, 'Default'),
+    [String(PARENT_DECK_ID)]: makeDeck(
+      PARENT_DECK_ID,
+      PARENT_DECK_NAME,
+      '697 bereinigte Pharmakologie-Altfragen (5. Semester MLU Halle / Dellas, ohne 11 exakte Dubletten) – erstellt für pharma.gartensklave.de.'
+    ),
+  };
+
+  const chapterDeckId = new Map();
+  chapters.forEach((ch, idx) => {
+    const did = PARENT_DECK_ID + idx + 1;
+    chapterDeckId.set(ch, did);
+    decks[String(did)] = makeDeck(did, `${PARENT_DECK_NAME}::${ch}`);
+  });
+
+  const fieldNames = [
+    'OrigID',
+    'Kapitel',
+    'Unterthema',
+    'Dellas',
+    'Frage',
+    'OptA',
+    'OptB',
+    'OptC',
+    'OptD',
+    'OptE',
+    'KorrektIndex',
+    'LoesungBuchstabe',
+    'LoesungText',
+    'Erklaerung',
+    'UnsicherHinweis',
+    'Wirkstoffe',
+  ];
+
+  const models = {
+    [String(MODEL_ID)]: {
+      id: MODEL_ID,
+      name: 'Pharma Kreuztrainer (5. Sem)',
+      type: 0,
+      mod: nowSec,
+      usn: -1,
+      sortf: 0,
+      did: PARENT_DECK_ID,
+      tmpls: [
+        {
+          name: 'Kreuzfrage',
+          ord: 0,
+          qfmt: FRONT_TEMPLATE.trim(),
+          afmt: BACK_TEMPLATE.trim(),
+          bqfmt: '',
+          bafmt: '',
+          did: null,
+          bfont: '',
+          bsize: 0,
+        },
+      ],
+      flds: fieldNames.map((name, ord) => ({
+        name,
+        ord,
+        sticky: false,
+        rtl: false,
+        font: 'Arial',
+        size: 18,
+        media: [],
+      })),
+      css: CARD_CSS.trim(),
+      latexPre:
+        '\\documentclass[12pt]{article}\n\\special{papersize=3in,5in}\n\\usepackage[utf8]{inputenc}\n\\usepackage{amssymb,amsmath}\n\\pagestyle{empty}\n\\setlength{\\parindent}{0in}\n\\begin{document}\n',
+      latexPost: '\\end{document}',
+      latexsvg: false,
+      req: [[0, 'all', [4]]],
+    },
+  };
+
+  const conf = {
+    nextPos: 1,
+    estTimes: true,
+    activeDecks: [PARENT_DECK_ID],
+    sortType: 'noteFld',
+    timeLim: 0,
+    sortBackwards: false,
+    addToCur: true,
+    curDeck: PARENT_DECK_ID,
+    newBury: true,
+    newSpread: 0,
+    dueCounts: true,
+    curModel: String(MODEL_ID),
+    collapseTime: 1200,
+  };
+
+  const dconf = {
+    '1': {
+      id: 1,
+      mod: nowSec,
+      name: 'Default',
+      usn: 0,
+      maxTaken: 60,
+      autoplay: true,
+      timer: 0,
+      replayq: true,
+      new: {
+        bury: true,
+        delays: [1, 10],
+        initialFactor: 2500,
+        ints: [1, 4, 7],
+        order: 1,
+        perDay: 30,
+      },
+      rev: {
+        bury: true,
+        ease4: 1.3,
+        fuzz: 0.05,
+        ivlFct: 1,
+        maxIvl: 36500,
+        minSpace: 1,
+        perDay: 200,
+      },
+      lapse: {
+        delays: [10],
+        leechAction: 0,
+        leechFails: 8,
+        minInt: 1,
+        mult: 0,
+      },
+    },
+  };
+
+  const insertCol = db.prepare(
+    'INSERT INTO col (id, crt, mod, scm, ver, dty, usn, ls, conf, models, decks, dconf, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  );
+  insertCol.run(
+    1,
+    nowSec,
+    nowMs,
+    nowMs,
+    11,
+    0,
+    0,
+    0,
+    JSON.stringify(conf),
+    JSON.stringify(models),
+    JSON.stringify(decks),
+    JSON.stringify(dconf),
+    '{}'
+  );
+
+  const insertNote = db.prepare(
+    'INSERT INTO notes (id, guid, mid, mod, usn, tags, flds, sfld, csum, flags, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  );
+  const insertCard = db.prepare(
+    'INSERT INTO cards (id, nid, did, ord, mod, usn, type, queue, due, ivl, factor, reps, lapses, left, odue, odid, flags, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  );
+
+  db.exec('BEGIN');
+  questions.forEach((q, idx) => {
+    const nid = 1766791000000 + q.id;
+    const cid = 1766792000000 + q.id;
+    const did = chapterDeckId.get(q.chapter) || PARENT_DECK_ID;
+    const guid = makeGuid(`pharma_5sem_mlu_${q.id}`);
+
+    const origIdStr = `#${q.id}`;
+    const opts = q.options || [];
+    const correctText = opts[q.correct] || '';
+    const uncertainNote = q.uncertain
+      ? q.uncertainNote || 'Lösung laut Altklausur-Katalog unsicher / Frage unklar – bitte im Dellas gegenprüfen.'
+      : '';
+
+    const fields = [
+      origIdStr,
+      escapeHtml(q.chapter),
+      escapeHtml(q.subtopic),
+      escapeHtml(q.dellas || q.chapter),
+      formatQuestionHtml(q),
+      escapeHtml(opts[0] || ''),
+      escapeHtml(opts[1] || ''),
+      escapeHtml(opts[2] || ''),
+      escapeHtml(opts[3] || ''),
+      escapeHtml(opts[4] || ''),
+      String(q.correct),
+      q.solutionLetter || LETTERS[q.correct] || '',
+      escapeHtml(correctText),
+      escapeHtml(q.explanation || '').replace(/\n/g, '<br>'),
+      escapeHtml(uncertainNote),
+      escapeHtml((q.drugs || []).join(', ')),
+    ];
+
+    const tagSet = new Set(['pharma_5sem', slugTag(q.dellas || q.chapter), slugTag(q.subtopic)]);
+    if (q.uncertain) tagSet.add('loesung_unsicher');
+    if (Array.isArray(q.statements)) tagSet.add('k_typ');
+    for (const d of (q.drugs || []).slice(0, 6)) {
+      tagSet.add(`wirkstoff::${slugTag(d)}`);
+    }
+    const tagsStr = ` ${[...tagSet].filter(Boolean).join(' ')} `;
+
+    insertNote.run(
+      nid,
+      guid,
+      MODEL_ID,
+      nowSec,
+      -1,
+      tagsStr,
+      fields.join('\x1f'),
+      origIdStr,
+      ankiChecksum(origIdStr),
+      0,
+      ''
+    );
+
+    insertCard.run(
+      cid,
+      nid,
+      did,
+      0,
+      nowSec,
+      -1,
+      0, // type: new
+      0, // queue: new
+      idx + 1, // due order
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      '{}'
+    );
+  });
+  db.exec('COMMIT');
+  db.close();
+
+  const dbBuf = fs.readFileSync(TMP_DB);
+  const zipBuf = createZipBuffer([
+    { name: 'collection.anki2', data: dbBuf },
+    { name: 'media', data: Buffer.from('{}', 'utf8') },
+  ]);
+
+  fs.writeFileSync(OUT_APKG, zipBuf);
+  fs.unlinkSync(TMP_DB);
+
+  console.log(`Anki deck generated: ${OUT_APKG}`);
+  console.log(`  Cards:    ${questions.length} (excluded ${allQuestions.length - questions.length} exact duplicates)`);
+  console.log(`  Subdecks: ${chapters.length}`);
+  console.log(`  Size:     ${(zipBuf.length / 1024).toFixed(1)} KB`);
+}
+
+buildApkg();
