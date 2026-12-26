@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pharma Kreuztrainer – 5. Semester (MLU Halle / Dellas)</title>
+  <meta name="description" content="Interaktiver Pharmakologie-Kreuztrainer für das 5. Semester (MLU Halle / Dellas) mit 708 Altfragen, Erklärungen, Klausursimulation, Kapitel-Statistik und Wirkstoff-Index.">
+  <meta name="theme-color" content="#1d5bb8">
+  <meta property="og:title" content="Pharma Kreuztrainer – 5. Semester (MLU Halle)">
+  <meta property="og:description" content="708 Pharma-Altfragen nach Dellas-Kapiteln kreuzen – inkl. Lernmodus, Klausursimulation, Schwachstellen-Analyse und Offline-Modus.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" class="brand-icon" width="28" height="28">
+      <div class="brand-text">
+        <span class="brand-title">Pharma Kreuztrainer</span>
+        <span class="brand-sub">5. Semester · MLU Halle / Dellas</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Hauptnavigation">
+      <button class="tab-btn active" data-view="quiz" id="tabQuiz">Kreuzen</button>
+      <button class="tab-btn" data-view="stats" id="tabStats">Statistik</button>
+      <button class="tab-btn" data-view="exam" id="tabExam">Klausur</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel">
+        Filter <span class="badge-dot" id="filterDot" hidden></span>
+      </button>
+      <button class="btn btn-sm" id="btnOpenGrid" title="Fragenübersicht öffnen (Taste G)">Übersicht</button>
+      <button class="btn btn-sm" id="btnSettings" title="Einstellungen & Backup">⚙️</button>
+      <button class="btn btn-sm" id="btnTheme" title="Farbschema umschalten">🌙</button>
+    </div>
+  </div>
+</header>
+
+<!-- Global loading state -->
+<div class="loading-banner" id="loadingBanner">
+  <div class="spinner" aria-hidden="true"></div>
+  <span>Lade 708 Pharma-Fragen…</span>
+</div>
+
+<!-- VIEW 1: KREUZEN -->
+<div class="view-shell" id="viewQuiz" hidden>
+  <div class="layout">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebarPanel" aria-label="Filter und Fortschritt">
+      <div class="sidebar-mobile-header mobile-only">
+        <strong>Filter &amp; Fortschritt</strong>
+        <button class="btn btn-sm" id="btnCloseFilters">Fertig</button>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="section-title">Fortschritt</h2>
+          <span class="muted-sm" id="progPct">0%</span>
+        </div>
+        <div class="prog-caption" id="progText">0 / 708 beantwortet</div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar">
+          <div class="progress-fill" id="progFill"></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val ok" id="statCorrect">0</div>
+            <div class="stat-lbl">Richtig</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val err" id="statWrong">0</div>
+            <div class="stat-lbl">Falsch</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statAcc">–</div>
+            <div class="stat-lbl">Quote</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="section-title">Filter &amp; Kapitel</h2>
+          <button class="link-btn" id="btnClearFilters" hidden>Zurücksetzen</button>
+        </div>
+        <div class="filter-group">
+          <label class="field-label" for="filterChapter">Dellas-Kapitel</label>
+          <select id="filterChapter">
+            <option value="ALL">Alle 5.-Semester-Themen</option>
+          </select>
+
+          <label class="field-label" for="filterSubtopic">Unterthema</label>
+          <select id="filterSubtopic">
+            <option value="ALL">Alle Unterthemen</option>
+          </select>
+
+          <label class="field-label" for="filterStatus">Status</label>
+          <select id="filterStatus">
+            <option value="ALL">Alle Fragen</option>
+            <option value="UNANSWERED">Nur offene Fragen</option>
+            <option value="WRONG">Nur falsch beantwortete</option>
+            <option value="CORRECT">Nur richtig beantwortete</option>
+            <option value="WEAK">Schwachstellen (Falsch &amp; Markiert)</option>
+            <option value="MARKED">Nur markierte (★)</option>
+            <option value="UNCERTAIN">Nur unsichere (*)</option>
+          </select>
+
+          <label class="field-label" for="filterSearch">Suche</label>
+          <div class="search-wrap">
+            <input type="search" id="filterSearch" placeholder="Wirkstoff, Text, Orig.-Nr.…">
+          </div>
+
+          <div class="quick-toggles">
+            <label class="check-row">
+              <input type="checkbox" id="chkHideDuplicates">
+              <span>Exakte Dubletten ausblenden (<span id="dupCount">11</span>)</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="chkShuffleOptions">
+              <span>Antworten A–E mischen</span>
+            </label>
+          </div>
+
+          <div class="sidebar-action-row">
+            <button class="btn btn-sm" id="btnMode" title="Sofort-Auswertung umschalten">Lernmodus</button>
+            <button class="btn btn-sm" id="btnShuffle" title="Reihenfolge der gefilterten Fragen mischen">🔀 Mischen</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card drug-drawer">
+        <div class="card-head">
+          <h2 class="section-title">Wirkstoff-Sammler</h2>
+          <span class="badge" id="drugCount">0</span>
+        </div>
+        <div class="drug-scope-row">
+          <button class="chip-toggle active" id="btnDrugsSeen">Gesehen</button>
+          <button class="chip-toggle" id="btnDrugsAll">Alle (<span id="drugCatalogTotal">0</span>)</button>
+        </div>
+        <input type="search" id="drugFilterInput" class="mini-search" placeholder="Wirkstoff filtern…">
+        <div class="drug-pills" id="drugPills" aria-label="Erkannte Wirkstoffe"></div>
+        <div class="drug-actions">
+          <button class="btn btn-sm" id="btnExportDrugs" style="flex:1;justify-content:center;">TXT Export</button>
+          <button class="btn btn-sm" id="btnClearDrugs">Leeren</button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main-area">
+      <!-- Active exam banner -->
+      <div class="exam-banner card" id="examBanner" hidden>
+        <div class="exam-banner-info">
+          <span class="badge badge-primary">Klausursimulation</span>
+          <span id="examProgressText">0 / 30 beantwortet</span>
+          <span class="exam-timer" id="examTimer">⏱ 00:00</span>
+        </div>
+        <div class="exam-banner-actions">
+          <button class="btn btn-sm btn-primary" id="btnFinishExam">Klausur auswerten</button>
+          <button class="btn btn-sm" id="btnExitExam">Beenden</button>
+        </div>
+      </div>
+
+      <!-- Active exam result summary -->
+      <section class="card exam-result" id="examResultCard" hidden></section>
+
+      <!-- Active filter chips -->
+      <div class="active-chips" id="activeChips" hidden></div>
+
+      <!-- Question Card -->
+      <article class="card question-card" id="quizCard">
+        <div class="question-meta">
+          <div class="badges">
+            <span class="badge badge-strong" id="qCounter">Frage 1 / 708</span>
+            <span class="badge" id="qOrigId">Orig. #–</span>
+            <span class="badge badge-dellas" id="qDellas">Dellas</span>
+            <span class="badge" id="qSubtopic">Unterthema</span>
+            <span class="badge badge-warn" id="qUncertain" hidden>* Lösung unsicher</span>
+            <span class="badge badge-muted" id="qDuplicate" hidden>Dublette</span>
+          </div>
+          <div class="meta-actions">
+            <button class="btn btn-sm" id="btnClearAnswer" title="Eigene Antwort für diese Frage löschen" hidden>↺ Neu</button>
+            <button class="btn btn-sm" id="btnMark" title="Frage markieren (Taste M)">☆ Markieren</button>
+          </div>
+        </div>
+
+        <div class="question-text" id="qText"></div>
+
+        <!-- K-Type statements (1..4) with clickable triage -->
+        <div class="statements-box" id="statementsBox" hidden>
+          <div class="statements-head">
+            <span>Aussagen (klicken zum Abhaken ✓ / Ausschließen ✗):</span>
+          </div>
+          <ol class="statements-list" id="statementsList"></ol>
+        </div>
+
+        <!-- Inline Data Table (e.g. AUC table) -->
+        <div class="table-wrap" id="tableWrap" hidden></div>
+
+        <!-- Options A-E -->
+        <div class="options-list" id="optList" role="radiogroup" aria-label="Antwortmöglichkeiten"></div>
+
+        <!-- Explanation -->
+        <div class="explanation" id="expBox" aria-live="polite">
+          <div class="exp-title" id="expTitle"></div>
+          <div class="exp-body" id="expBody"></div>
+          <div class="exp-uncertain" id="expUncertain" hidden></div>
+          <div class="exp-drugs" id="expDrugs" hidden></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-bar">
+          <button class="btn" id="btnPrev">← Zurück</button>
+          <div class="jump-group">
+            <input type="number" id="jumpInput" min="1" placeholder="Nr." aria-label="Zur Fragennummer springen">
+            <button class="btn btn-sm" id="btnJump">Gehe zu</button>
+          </div>
+          <button class="btn btn-primary" id="btnNext">Weiter →</button>
+        </div>
+
+        <div class="shortcuts">
+          Tastenkürzel: <kbd>A</kbd>–<kbd>E</kbd> / <kbd>1</kbd>–<kbd>5</kbd> antworten · <kbd>←</kbd>/<kbd>→</kbd> oder <kbd>Leertaste</kbd> navigieren · <kbd>M</kbd> markieren · <kbd>G</kbd> Übersicht · Rechtsklick streicht durch
+        </div>
+      </article>
+
+      <div class="card empty-state" id="emptyState" hidden>
+        <h3>Keine Fragen für diesen Filter gefunden.</h3>
+        <p>Passe Suche, Wirkstoff- oder Kapitel-Filter an.</p>
+        <button class="btn btn-primary" id="btnEmptyReset" style="margin-top:0.85rem;">Alle Filter zurücksetzen</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- VIEW 2: STATISTIK -->
+<div class="view-shell" id="viewStats" hidden>
+  <div class="container-narrow">
+    <div class="view-header">
+      <div>
+        <h1>Lernstatistik &amp; Kapitel-Übersicht</h1>
+        <p class="muted">Dein Fortschritt nach Dellas-Kapiteln. Klicke auf ein Kapitel oder auf „Fehler kreuzen“, um direkt zu trainieren.</p>
+      </div>
+      <div class="view-header-actions">
+        <button class="btn btn-primary" id="btnTrainWeak">Schwachstellen trainieren</button>
+        <button class="btn" id="btnTrainWrong">Nur Fehler kreuzen</button>
+      </div>
+    </div>
+
+    <div class="kpi-row" id="statsKpiRow"></div>
+
+    <section class="card" style="margin-top:1rem;">
+      <div class="card-head">
+        <h2 class="section-title">Fortschritt nach Dellas-Kapitel</h2>
+      </div>
+      <div class="chapter-list" id="chapterStatsList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- VIEW 3: KLAUSURSIMULATION -->
+<div class="view-shell" id="viewExam" hidden>
+  <div class="container-narrow">
+    <div class="view-header">
+      <div>
+        <h1>Klausursimulation</h1>
+        <p class="muted">Stelle dir eine realistische Probeklausur ohne Sofort-Feedback zusammen. Bestehensgrenze: 60 %.</p>
+      </div>
+    </div>
+
+    <section class="card exam-setup-card">
+      <div class="exam-grid">
+        <div class="exam-field">
+          <label class="field-label" for="examCount">Anzahl der Fragen</label>
+          <select id="examCount">
+            <option value="20">20 Fragen (Kurztest)</option>
+            <option value="30" selected>30 Fragen (Standardklausur)</option>
+            <option value="50">50 Fragen (Große Klausur)</option>
+            <option value="100">100 Fragen (Marathon)</option>
+            <option value="ALL">Alle passenden Fragen</option>
+          </select>
+        </div>
+
+        <div class="exam-field">
+          <label class="field-label" for="examSource">Fragenauswahl</label>
+          <select id="examSource">
+            <option value="ALL">Alle Fragen</option>
+            <option value="UNANSWERED">Bevorzugt offene Fragen</option>
+            <option value="WRONG">Nur bisher falsch beantwortete</option>
+            <option value="MARKED">Nur markierte Fragen</option>
+          </select>
+        </div>
+
+        <div class="exam-field">
+          <label class="field-label" for="examTimeLimit">Zeitlimit</label>
+          <select id="examTimeLimit">
+            <option value="0">Ohne Zeitlimit (Stoppuhr läuft mit)</option>
+            <option value="90" selected>IMPP-Tempo (1,5 Min. pro Frage)</option>
+            <option value="60">Sportlich (1,0 Min. pro Frage)</option>
+          </select>
+        </div>
+
+        <div class="exam-field">
+          <label class="field-label">Optionen</label>
+          <label class="check-row">
+            <input type="checkbox" id="examHideDups" checked>
+            <span>Exakte Dubletten ausblenden</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="examShuffleOpts" checked>
+            <span>Antwortoptionen A–E mischen</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="examSyncProgress" checked>
+            <span>Ergebnisse in Lernfortschritt übernehmen</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="exam-chapters-block">
+        <div class="card-head">
+          <label class="field-label" style="margin:0;">Kapitel auswählen</label>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="link-btn" type="button" id="btnExamAllCh">Alle</button>
+            <button class="link-btn" type="button" id="btnExamNoneCh">Keine</button>
+          </div>
+        </div>
+        <div class="exam-chapter-checks" id="examChapterChecks"></div>
+      </div>
+
+      <div class="exam-start-bar">
+        <span class="muted" id="examPoolInfo">Verfügbare Fragen: –</span>
+        <button class="btn btn-primary btn-lg" id="btnStartExam">Klausur starten →</button>
+      </div>
+    </section>
+
+    <section class="card" id="examHistoryCard" style="margin-top:1rem;" hidden>
+      <div class="card-head">
+        <h2 class="section-title">Bisherige Probeklausuren</h2>
+        <button class="link-btn" id="btnClearExamHistory">Verlauf löschen</button>
+      </div>
+      <div class="history-list" id="examHistoryList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- MODAL: FRAGENÜBERSICHT (GRID) -->
+<dialog class="modal" id="gridModal" aria-labelledby="gridModalTitle">
+  <div class="modal-head">
+    <div>
+      <h2 id="gridModalTitle">Fragenübersicht</h2>
+      <p class="muted-sm" id="gridModalSub">Klicke auf eine Nummer zum direkten Springen.</p>
+    </div>
+    <button class="btn btn-sm" id="btnCloseGrid">✕</button>
+  </div>
+  <div class="grid-legend">
+    <span><i class="dot dot-open"></i> Offen</span>
+    <span><i class="dot dot-ok"></i> Richtig</span>
+    <span><i class="dot dot-err"></i> Falsch</span>
+    <span><i class="dot dot-mark"></i> Markiert</span>
+    <span><i class="dot dot-unc"></i> Unsicher (*)</span>
+  </div>
+  <div class="q-grid" id="questionGrid"></div>
+</dialog>
+
+<!-- MODAL: EINSTELLUNGEN & BACKUP -->
+<dialog class="modal modal-sm" id="settingsModal" aria-labelledby="settingsModalTitle">
+  <div class="modal-head">
+    <h2 id="settingsModalTitle">Einstellungen &amp; Fortschritt</h2>
+    <button class="btn btn-sm" id="btnCloseSettings">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="settings-section">
+      <div class="section-title">Komfort</div>
+      <label class="check-row">
+        <input type="checkbox" id="setAutoNext">
+        <span>Bei richtiger Antwort nach 1,2 s automatisch weiter</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="setShowDrugTags" checked>
+        <span>Wirkstoff-Chips unter jeder Erklärung anzeigen</span>
+      </label>
+    </div>
+
+    <div class="settings-section">
+      <div class="section-title">Fortschritt sichern / übertragen</div>
+      <p class="muted-sm">Exportiere deinen Lernstand als JSON-Datei (z. B. zum Wechsel zwischen Laptop und Handy).</p>
+      <div class="btn-row">
+        <button class="btn" id="btnExportState">⬇ Backup exportieren</button>
+        <label class="btn" for="importStateFile" style="cursor:pointer;">⬆ Backup importieren</label>
+        <input type="file" id="importStateFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+
+    <div class="settings-section danger-zone">
+      <div class="section-title">Zurücksetzen</div>
+      <p class="muted-sm">Löscht gespeicherte Antworten, Markierungen und Durchstreichungen in diesem Browser.</p>
+      <button class="btn btn-danger" id="btnReset">Alle Fortschritte zurücksetzen</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
