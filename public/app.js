@@ -17,6 +17,7 @@ let state = {
   shuffleOptions: false,
   autoNext: false,
   showDrugTags: true,
+  drugSort: 'freq_desc',
   examHistory: [],      // [{ date, total, correct, pct, passed, elapsedSec }]
 };
 
@@ -52,7 +53,6 @@ let activeView = 'quiz';
 let filtered = [];
 let currentIdx = 0;
 let activeDrugFilter = null;
-let drugScope = 'seen'; // 'seen' | 'all'
 let optionSeed = Math.floor(Math.random() * 100000);
 let autoNextTimer = null;
 
@@ -111,13 +111,9 @@ const els = {
   btnShuffle: $('btnShuffle'),
 
   drugCount: $('drugCount'),
-  drugCatalogTotal: $('drugCatalogTotal'),
-  btnDrugsSeen: $('btnDrugsSeen'),
-  btnDrugsAll: $('btnDrugsAll'),
   drugFilterInput: $('drugFilterInput'),
+  drugSort: $('drugSort'),
   drugPills: $('drugPills'),
-  btnExportDrugs: $('btnExportDrugs'),
-  btnClearDrugs: $('btnClearDrugs'),
 
   examBanner: $('examBanner'),
   examProgressText: $('examProgressText'),
@@ -315,7 +311,6 @@ function initFilters() {
     els.examChapterChecks.appendChild(label);
   }
 
-  els.drugCatalogTotal.textContent = String(CATALOG_DRUGS.length);
   updateSubtopicOptions();
 }
 
@@ -477,33 +472,17 @@ function applyFilters(preserveCurrentId = null) {
   }
 
   renderActiveChips();
+  renderDrugs();
   renderQuestion();
 }
 
-// Drug Collector
-function collectDrugsFromQuestion(q) {
-  if (!q.drugs || q.drugs.length === 0) return;
-  let added = false;
-  for (const d of q.drugs) {
-    if (!state.drugs.includes(d)) {
-      state.drugs.push(d);
-      added = true;
-    }
-  }
-  if (added) {
-    state.drugs.sort((a, b) => a.localeCompare(b, 'de'));
-    saveState();
-    renderDrugs();
-  }
-}
-
+// Drug Filter
 function toggleDrugFilter(drugName) {
   if (examSession) {
     showToast('Wirkstoff-Filter im Klausurmodus deaktiviert.');
     return;
   }
   activeDrugFilter = activeDrugFilter === drugName ? null : drugName;
-  renderDrugs();
   applyFilters();
   if (activeDrugFilter) {
     showToast(`Filter aktiv: ${drugName} (${filtered.length} Fragen)`);
@@ -512,37 +491,72 @@ function toggleDrugFilter(drugName) {
 }
 
 function renderDrugs() {
+  const ch = els.chapter.value;
+  const sub = els.subtopic.value;
   const filterText = els.drugFilterInput.value.trim().toLowerCase();
-  const items =
-    drugScope === 'seen'
-      ? state.drugs.map((name) => ({ name, count: null }))
-      : CATALOG_DRUGS;
+  const sortMode = els.drugSort.value || state.drugSort || 'freq_desc';
 
-  const visible = filterText
-    ? items.filter((d) => d.name.toLowerCase().includes(filterText))
-    : items;
+  // Count drug frequencies within the current chapter/subtopic scope
+  const counts = new Map();
+  for (const q of ALL_QUESTIONS) {
+    if (state.hideDuplicates && q.duplicateOf != null) continue;
+    if (ch !== 'ALL' && q.chapter !== ch) continue;
+    if (sub !== 'ALL' && q.subtopic !== sub) continue;
+    const ans = state.answers[q.id];
+    const isWrong = ans !== undefined && ans !== q.correct;
+    for (const d of q.drugs || []) {
+      let entry = counts.get(d);
+      if (!entry) {
+        entry = { name: d, count: 0, wrong: 0 };
+        counts.set(d, entry);
+      }
+      entry.count++;
+      if (isWrong) entry.wrong++;
+    }
+  }
 
-  els.drugCount.textContent = String(state.drugs.length);
+  let items = [...counts.values()];
+  if (filterText) {
+    items = items.filter((d) => d.name.toLowerCase().includes(filterText));
+  }
+
+  items.sort((a, b) => {
+    if (sortMode === 'freq_desc') {
+      return b.count - a.count || a.name.localeCompare(b.name, 'de');
+    }
+    if (sortMode === 'freq_asc') {
+      return a.count - b.count || a.name.localeCompare(b.name, 'de');
+    }
+    if (sortMode === 'alpha_desc') {
+      return b.name.localeCompare(a.name, 'de');
+    }
+    if (sortMode === 'wrong_desc') {
+      return b.wrong - a.wrong || b.count - a.count || a.name.localeCompare(b.name, 'de');
+    }
+    return a.name.localeCompare(b.name, 'de');
+  });
+
+  els.drugCount.textContent = String(items.length);
   els.drugPills.innerHTML = '';
 
-  if (visible.length === 0) {
+  if (items.length === 0) {
     const empty = document.createElement('span');
     empty.className = 'muted-sm';
-    empty.textContent =
-      drugScope === 'seen'
-        ? 'Noch keine Wirkstoffe gesammelt – klicke durch Fragen oder wechsle auf „Alle“.'
-        : 'Kein Wirkstoff gefunden.';
+    empty.textContent = 'Kein Wirkstoff gefunden.';
     els.drugPills.appendChild(empty);
     return;
   }
 
   const frag = document.createDocumentFragment();
-  for (const item of visible) {
+  for (const item of items) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'pill' + (activeDrugFilter === item.name ? ' active' : '');
-    btn.textContent = item.count != null ? `${item.name} (${item.count})` : item.name;
-    btn.title = `Fragen mit ${item.name} filtern`;
+    btn.textContent =
+      sortMode === 'wrong_desc' && item.wrong > 0
+        ? `${item.name} (${item.wrong}✗ / ${item.count})`
+        : `${item.name} (${item.count})`;
+    btn.title = `${item.name}: ${item.count} Fragen${item.wrong ? `, davon ${item.wrong} falsch` : ''}`;
     btn.addEventListener('click', () => toggleDrugFilter(item.name));
     frag.appendChild(btn);
   }
@@ -594,7 +608,6 @@ function renderQuestion() {
   els.emptyState.hidden = true;
 
   const q = list[currentIdx];
-  collectDrugsFromQuestion(q);
 
   els.qCounter.textContent = `Frage ${currentIdx + 1} / ${list.length}`;
   els.qOrigId.textContent = `Orig. #${q.id}`;
@@ -818,6 +831,7 @@ function selectOption(q, origIdx) {
 
   state.answers[q.id] = origIdx;
   saveState();
+  if (state.drugSort === 'wrong_desc') renderDrugs();
   renderQuestion();
 
   if (state.autoNext && state.mode === 'learn' && origIdx === q.correct) {
@@ -1331,6 +1345,7 @@ function syncControlsFromState() {
   els.chkShuffleOptions.checked = !!state.shuffleOptions;
   els.setAutoNext.checked = !!state.autoNext;
   els.setShowDrugTags.checked = state.showDrugTags !== false;
+  els.drugSort.value = state.drugSort || 'freq_desc';
 }
 
 // Wire events
@@ -1407,41 +1422,12 @@ function bindEvents() {
     showToast('Reihenfolge gemischt.');
   });
 
-  // Drugs
-  els.btnDrugsSeen.addEventListener('click', () => {
-    drugScope = 'seen';
-    els.btnDrugsSeen.classList.add('active');
-    els.btnDrugsAll.classList.remove('active');
-    renderDrugs();
-  });
-  els.btnDrugsAll.addEventListener('click', () => {
-    drugScope = 'all';
-    els.btnDrugsAll.classList.add('active');
-    els.btnDrugsSeen.classList.remove('active');
-    renderDrugs();
-  });
+  // Drug filter
   els.drugFilterInput.addEventListener('input', renderDrugs);
-
-  els.btnExportDrugs.addEventListener('click', () => {
-    const list = drugScope === 'seen' ? state.drugs : CATALOG_DRUGS.map((d) => d.name);
-    if (!list.length) {
-      showToast('Keine Wirkstoffe zum Exportieren.');
-      return;
-    }
-    const blob = new Blob([list.join('\n')], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'wirkstoffe_pharma_5sem.txt';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-
-  els.btnClearDrugs.addEventListener('click', () => {
-    state.drugs = [];
+  els.drugSort.addEventListener('change', () => {
+    state.drugSort = els.drugSort.value;
     saveState();
     renderDrugs();
-    showToast('Gesammelte Wirkstoffe geleert.');
   });
 
   // Question actions

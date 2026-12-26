@@ -136,19 +136,20 @@
 
       <section class="card drug-drawer">
         <div class="card-head">
-          <h2 class="section-title">Wirkstoff-Sammler</h2>
+          <h2 class="section-title">Wirkstoff-Filter</h2>
           <span class="badge" id="drugCount">0</span>
         </div>
-        <div class="drug-scope-row">
-          <button class="chip-toggle active" id="btnDrugsSeen">Gesehen</button>
-          <button class="chip-toggle" id="btnDrugsAll">Alle (<span id="drugCatalogTotal">0</span>)</button>
+        <div class="drug-controls">
+          <input type="search" id="drugFilterInput" class="mini-search" placeholder="Wirkstoff suchen…">
+          <select id="drugSort" class="mini-select" aria-label="Wirkstoffe sortieren">
+            <option value="freq_desc">Meiste Fragen</option>
+            <option value="alpha_asc">A → Z</option>
+            <option value="alpha_desc">Z → A</option>
+            <option value="freq_asc">Wenigste Fragen</option>
+            <option value="wrong_desc">Meiste Fehler</option>
+          </select>
         </div>
-        <input type="search" id="drugFilterInput" class="mini-search" placeholder="Wirkstoff filtern…">
-        <div class="drug-pills" id="drugPills" aria-label="Erkannte Wirkstoffe"></div>
-        <div class="drug-actions">
-          <button class="btn btn-sm" id="btnExportDrugs" style="flex:1;justify-content:center;">TXT Export</button>
-          <button class="btn btn-sm" id="btnClearDrugs">Leeren</button>
-        </div>
+        <div class="drug-pills" id="drugPills" aria-label="Wirkstoffe zum Filtern"></div>
       </section>
     </aside>
 

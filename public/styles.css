@@ -430,42 +430,30 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   justify-content: center;
 }
 
-/* Drug Drawer */
-.drug-scope-row {
+/* Drug Filter */
+.drug-controls {
   display: flex;
-  gap: 0.35rem;
-  margin-bottom: 0.45rem;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
 }
 
-.chip-toggle {
-  flex: 1;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text-muted);
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 0.28rem 0.5rem;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.chip-toggle.active {
-  background: var(--primary-light);
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.mini-search {
+.mini-search,
+.mini-select {
+  width: 100%;
   font-size: 0.8rem;
-  padding: 0.35rem 0.55rem;
-  margin-bottom: 0.45rem;
+  padding: 0.36rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .drug-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.32rem;
-  max-height: 195px;
+  max-height: 220px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -490,12 +478,6 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .pill.active {
   background: var(--primary);
   color: #fff;
-}
-
-.drug-actions {
-  display: flex;
-  gap: 0.4rem;
-  margin-top: 0.65rem;
 }
 
 /* Main Area */
