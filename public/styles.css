@@ -479,6 +479,98 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   padding: 0 1.15rem 1.1rem;
 }
 
+/* Multi-select Checkbox Dropdowns */
+.multi-select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.multi-select[open] {
+  border-color: var(--primary);
+}
+
+.ms-trigger {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.86rem;
+  border-radius: var(--radius-sm);
+}
+
+.ms-trigger::-webkit-details-marker { display: none; }
+.ms-trigger::marker { display: none; content: ''; }
+
+.ms-trigger:hover {
+  background: var(--surface-alt);
+}
+
+.ms-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.ms-label.has-selection {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.ms-caret {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  transition: transform 0.16s ease;
+  flex-shrink: 0;
+}
+
+.multi-select[open] > .ms-trigger .ms-caret {
+  transform: rotate(180deg);
+}
+
+.ms-panel {
+  border-top: 1px solid var(--border);
+  padding: 0.45rem 0.55rem 0.5rem;
+  background: var(--surface-alt);
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.ms-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ms-list .check-row {
+  padding: 0.16rem 0.2rem;
+  border-radius: 5px;
+  font-size: 0.81rem;
+  line-height: 1.3;
+}
+
+.ms-list .check-row:hover {
+  background: var(--surface);
+}
+
 /* Drug Filter */
 .drug-controls {
   display: flex;

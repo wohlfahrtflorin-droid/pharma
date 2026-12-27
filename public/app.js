@@ -1,5 +1,13 @@
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+const STATUS_OPTIONS = [
+  { value: 'UNANSWERED', label: 'Offene Fragen' },
+  { value: 'WRONG', label: 'Falsch beantwortet' },
+  { value: 'CORRECT', label: 'Richtig beantwortet' },
+  { value: 'MARKED', label: 'Markiert (★)' },
+  { value: 'UNCERTAIN', label: 'Unsichere (*)' },
+];
+const STATUS_LABEL_MAP = new Map(STATUS_OPTIONS.map((o) => [o.value, o.label]));
 
 let ALL_QUESTIONS = [];
 let CATALOG_DRUGS = [];
@@ -55,6 +63,9 @@ let activeView = 'stats';
 let filtered = [];
 let currentIdx = 0;
 let activeDrugFilter = null;
+let selectedChapters = new Set();
+let selectedSubtopics = new Set();
+let selectedStatuses = new Set();
 let optionSeed = Math.floor(Math.random() * 100000);
 let autoNextTimer = null;
 
@@ -103,9 +114,18 @@ const els = {
 
   secFilters: $('secFilters'),
   secDrugs: $('secDrugs'),
-  chapter: $('filterChapter'),
-  subtopic: $('filterSubtopic'),
-  status: $('filterStatus'),
+  msChapter: $('msChapter'),
+  msChapterLabel: $('msChapterLabel'),
+  msChapterClear: $('msChapterClear'),
+  msChapterList: $('msChapterList'),
+  msSubtopic: $('msSubtopic'),
+  msSubtopicLabel: $('msSubtopicLabel'),
+  msSubtopicClear: $('msSubtopicClear'),
+  msSubtopicList: $('msSubtopicList'),
+  msStatus: $('msStatus'),
+  msStatusLabel: $('msStatusLabel'),
+  msStatusClear: $('msStatusClear'),
+  msStatusList: $('msStatusList'),
   search: $('filterSearch'),
   chkShuffleOptions: $('chkShuffleOptions'),
   btnClearFilters: $('btnClearFilters'),
@@ -278,7 +298,69 @@ function switchView(view) {
   if (view === 'quiz') renderQuestion();
 }
 
-// Filters init & apply
+// Filters init & multi-select helpers
+function renderCheckboxList(container, items, selectedSet, onToggle) {
+  container.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (const item of items) {
+    const label = document.createElement('label');
+    label.className = 'check-row';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = item.value;
+    cb.checked = selectedSet.has(item.value);
+    cb.addEventListener('change', () => {
+      if (cb.checked) selectedSet.add(item.value);
+      else selectedSet.delete(item.value);
+      onToggle();
+    });
+    const span = document.createElement('span');
+    span.textContent = item.count != null ? `${item.label} (${item.count})` : item.label;
+    label.append(cb, span);
+    frag.appendChild(label);
+  }
+  container.appendChild(frag);
+}
+
+function updateMultiSelectLabels() {
+  // Chapters
+  if (selectedChapters.size === 0) {
+    els.msChapterLabel.textContent = `Alle 5.-Semester-Themen (${ALL_QUESTIONS.length})`;
+    els.msChapterLabel.classList.remove('has-selection');
+  } else if (selectedChapters.size === 1) {
+    els.msChapterLabel.textContent = [...selectedChapters][0];
+    els.msChapterLabel.classList.add('has-selection');
+  } else {
+    els.msChapterLabel.textContent = `${selectedChapters.size} Kapitel ausgewählt`;
+    els.msChapterLabel.classList.add('has-selection');
+  }
+
+  // Subtopics
+  if (selectedSubtopics.size === 0) {
+    els.msSubtopicLabel.textContent = 'Alle Unterthemen';
+    els.msSubtopicLabel.classList.remove('has-selection');
+  } else if (selectedSubtopics.size === 1) {
+    els.msSubtopicLabel.textContent = [...selectedSubtopics][0];
+    els.msSubtopicLabel.classList.add('has-selection');
+  } else {
+    els.msSubtopicLabel.textContent = `${selectedSubtopics.size} Unterthemen ausgewählt`;
+    els.msSubtopicLabel.classList.add('has-selection');
+  }
+
+  // Status
+  if (selectedStatuses.size === 0) {
+    els.msStatusLabel.textContent = 'Alle Fragen';
+    els.msStatusLabel.classList.remove('has-selection');
+  } else if (selectedStatuses.size === 1) {
+    const val = [...selectedStatuses][0];
+    els.msStatusLabel.textContent = STATUS_LABEL_MAP.get(val) || val;
+    els.msStatusLabel.classList.add('has-selection');
+  } else {
+    els.msStatusLabel.textContent = `${selectedStatuses.size} Status ausgewählt`;
+    els.msStatusLabel.classList.add('has-selection');
+  }
+}
+
 function initFilters() {
   const chMap = new Map();
   for (const q of ALL_QUESTIONS) {
@@ -286,13 +368,8 @@ function initFilters() {
   }
 
   const sortedChapters = [...chMap.entries()].sort((a, b) => a[0].localeCompare(b[0], 'de'));
-  els.chapter.innerHTML = `<option value="ALL">Alle 5.-Semester-Themen (${ALL_QUESTIONS.length})</option>`;
-  for (const [ch, cnt] of sortedChapters) {
-    const opt = document.createElement('option');
-    opt.value = ch;
-    opt.textContent = `${ch} (${cnt})`;
-    els.chapter.appendChild(opt);
-  }
+  renderChapterOptions(sortedChapters);
+  renderStatusOptions();
 
   // Also populate Exam chapter checkboxes
   els.examChapterChecks.innerHTML = '';
@@ -311,31 +388,59 @@ function initFilters() {
   }
 
   updateSubtopicOptions();
+  updateMultiSelectLabels();
+}
+
+function renderChapterOptions(sortedChaptersArg = null) {
+  let sortedChapters = sortedChaptersArg;
+  if (!sortedChapters) {
+    const chMap = new Map();
+    for (const q of ALL_QUESTIONS) {
+      chMap.set(q.chapter, (chMap.get(q.chapter) || 0) + 1);
+    }
+    sortedChapters = [...chMap.entries()].sort((a, b) => a[0].localeCompare(b[0], 'de'));
+  }
+  const items = sortedChapters.map(([ch, cnt]) => ({ value: ch, label: ch, count: cnt }));
+  renderCheckboxList(els.msChapterList, items, selectedChapters, () => {
+    updateSubtopicOptions();
+    updateMultiSelectLabels();
+    applyFilters();
+  });
+}
+
+function renderStatusOptions() {
+  renderCheckboxList(els.msStatusList, STATUS_OPTIONS, selectedStatuses, () => {
+    updateMultiSelectLabels();
+    applyFilters();
+  });
 }
 
 function updateSubtopicOptions() {
-  const ch = els.chapter.value;
-  els.subtopic.innerHTML = '<option value="ALL">Alle Unterthemen</option>';
   const subMap = new Map();
   for (const q of ALL_QUESTIONS) {
-    if (ch !== 'ALL' && q.chapter !== ch) continue;
+    if (selectedChapters.size > 0 && !selectedChapters.has(q.chapter)) continue;
     subMap.set(q.subtopic, (subMap.get(q.subtopic) || 0) + 1);
   }
-  [...subMap.entries()]
+  // Drop selected subtopics that are no longer in the chosen chapters
+  for (const s of [...selectedSubtopics]) {
+    if (!subMap.has(s)) selectedSubtopics.delete(s);
+  }
+  const items = [...subMap.entries()]
     .sort((a, b) => a[0].localeCompare(b[0], 'de'))
-    .forEach(([sub, cnt]) => {
-      const opt = document.createElement('option');
-      opt.value = sub;
-      opt.textContent = `${sub} (${cnt})`;
-      els.subtopic.appendChild(opt);
-    });
+    .map(([sub, cnt]) => ({ value: sub, label: sub, count: cnt }));
+
+  renderCheckboxList(els.msSubtopicList, items, selectedSubtopics, () => {
+    updateMultiSelectLabels();
+    applyFilters();
+  });
+  updateMultiSelectLabels();
 }
 
 function hasActiveFilters() {
   return (
-    els.chapter.value !== 'ALL' ||
-    els.subtopic.value !== 'ALL' ||
-    els.status.value !== 'ALL' ||
+    selectedChapters.size > 0 ||
+    selectedSubtopics.size > 0 ||
+    selectedStatuses.size > 0 ||
     els.search.value.trim() !== '' ||
     activeDrugFilter !== null
   );
@@ -347,31 +452,34 @@ function renderActiveChips() {
     return;
   }
   const chips = [];
-  if (els.chapter.value !== 'ALL') {
+  for (const ch of [...selectedChapters].sort((a, b) => a.localeCompare(b, 'de'))) {
     chips.push({
-      label: `Kapitel: ${els.chapter.value}`,
+      label: `Kapitel: ${ch}`,
       clear: () => {
-        els.chapter.value = 'ALL';
+        selectedChapters.delete(ch);
+        renderChapterOptions();
         updateSubtopicOptions();
         applyFilters();
       },
     });
   }
-  if (els.subtopic.value !== 'ALL') {
+  for (const sub of [...selectedSubtopics].sort((a, b) => a.localeCompare(b, 'de'))) {
     chips.push({
-      label: `Unterthema: ${els.subtopic.value}`,
+      label: `Unterthema: ${sub}`,
       clear: () => {
-        els.subtopic.value = 'ALL';
+        selectedSubtopics.delete(sub);
+        updateSubtopicOptions();
         applyFilters();
       },
     });
   }
-  if (els.status.value !== 'ALL') {
-    const label = els.status.options[els.status.selectedIndex]?.textContent || els.status.value;
+  for (const st of selectedStatuses) {
     chips.push({
-      label: `Status: ${label}`,
+      label: `Status: ${STATUS_LABEL_MAP.get(st) || st}`,
       clear: () => {
-        els.status.value = 'ALL';
+        selectedStatuses.delete(st);
+        renderStatusOptions();
+        updateMultiSelectLabels();
         applyFilters();
       },
     });
@@ -418,32 +526,38 @@ function renderActiveChips() {
 }
 
 function clearAllFilters() {
-  els.chapter.value = 'ALL';
-  updateSubtopicOptions();
-  els.subtopic.value = 'ALL';
-  els.status.value = 'ALL';
+  selectedChapters.clear();
+  selectedSubtopics.clear();
+  selectedStatuses.clear();
   els.search.value = '';
   activeDrugFilter = null;
-  renderDrugs();
+  renderChapterOptions();
+  updateSubtopicOptions();
+  renderStatusOptions();
+  updateMultiSelectLabels();
   applyFilters();
 }
 
+function matchesSelectedStatuses(q) {
+  if (selectedStatuses.size === 0) return true;
+  const ans = state.answers[q.id];
+  for (const st of selectedStatuses) {
+    if (st === 'UNANSWERED' && ans === undefined) return true;
+    if (st === 'WRONG' && ans !== undefined && ans !== q.correct) return true;
+    if (st === 'CORRECT' && ans === q.correct) return true;
+    if (st === 'MARKED' && state.marked[q.id]) return true;
+    if (st === 'UNCERTAIN' && q.uncertain) return true;
+  }
+  return false;
+}
+
 function applyFilters(preserveCurrentId = null) {
-  const ch = els.chapter.value;
-  const sub = els.subtopic.value;
-  const st = els.status.value;
   const qStr = els.search.value.trim().toLowerCase();
 
   filtered = ALL_QUESTIONS.filter((q) => {
-    if (ch !== 'ALL' && q.chapter !== ch) return false;
-    if (sub !== 'ALL' && q.subtopic !== sub) return false;
-    const ans = state.answers[q.id];
-    if (st === 'UNANSWERED' && ans !== undefined) return false;
-    if (st === 'WRONG' && (ans === undefined || ans === q.correct)) return false;
-    if (st === 'CORRECT' && ans !== q.correct) return false;
-    if (st === 'MARKED' && !state.marked[q.id]) return false;
-    if (st === 'WEAK' && !((ans !== undefined && ans !== q.correct) || state.marked[q.id])) return false;
-    if (st === 'UNCERTAIN' && !q.uncertain) return false;
+    if (selectedChapters.size > 0 && !selectedChapters.has(q.chapter)) return false;
+    if (selectedSubtopics.size > 0 && !selectedSubtopics.has(q.subtopic)) return false;
+    if (!matchesSelectedStatuses(q)) return false;
     if (activeDrugFilter && !(q.drugs || []).includes(activeDrugFilter)) return false;
     if (qStr) {
       const hay = [
@@ -489,16 +603,14 @@ function toggleDrugFilter(drugName) {
 }
 
 function renderDrugs() {
-  const ch = els.chapter.value;
-  const sub = els.subtopic.value;
   const filterText = els.drugFilterInput.value.trim().toLowerCase();
   const sortMode = els.drugSort.value || state.drugSort || 'freq_desc';
 
   // Count drug frequencies within the current chapter/subtopic scope
   const counts = new Map();
   for (const q of ALL_QUESTIONS) {
-    if (ch !== 'ALL' && q.chapter !== ch) continue;
-    if (sub !== 'ALL' && q.subtopic !== sub) continue;
+    if (selectedChapters.size > 0 && !selectedChapters.has(q.chapter)) continue;
+    if (selectedSubtopics.size > 0 && !selectedSubtopics.has(q.subtopic)) continue;
     const ans = state.answers[q.id];
     const isWrong = ans !== undefined && ans !== q.correct;
     for (const d of q.drugs || []) {
@@ -605,9 +717,9 @@ function renderQuestion() {
   const q = list[currentIdx];
   if (!examSession && q && activeView === 'quiz') {
     state.lastSession = {
-      chapter: els.chapter.value,
-      subtopic: els.subtopic.value,
-      status: els.status.value,
+      chapters: [...selectedChapters],
+      subtopics: [...selectedSubtopics],
+      statuses: [...selectedStatuses],
       questionId: q.id,
     };
     saveState();
@@ -1236,10 +1348,21 @@ function resumeLastSession() {
   const last = state.lastSession;
   activeDrugFilter = null;
   els.search.value = '';
-  els.chapter.value = (last && last.chapter) || 'ALL';
+  selectedChapters.clear();
+  selectedSubtopics.clear();
+  selectedStatuses.clear();
+
+  if (last) {
+    if (Array.isArray(last.chapters)) last.chapters.forEach((c) => selectedChapters.add(c));
+    else if (last.chapter && last.chapter !== 'ALL') selectedChapters.add(last.chapter);
+    if (Array.isArray(last.subtopics)) last.subtopics.forEach((s) => selectedSubtopics.add(s));
+    else if (last.subtopic && last.subtopic !== 'ALL') selectedSubtopics.add(last.subtopic);
+  }
+
+  renderChapterOptions();
   updateSubtopicOptions();
-  els.subtopic.value = (last && last.subtopic) || 'ALL';
-  els.status.value = 'ALL';
+  renderStatusOptions();
+  updateMultiSelectLabels();
   applyFilters();
 
   // Prefer the next unanswered question from where the user left off (or the first unanswered overall)
@@ -1266,11 +1389,22 @@ function jumpToFilter(chapterVal, statusVal) {
   if (examSession) exitExam();
   activeDrugFilter = null;
   els.search.value = '';
-  els.chapter.value = chapterVal;
+  selectedChapters.clear();
+  selectedSubtopics.clear();
+  selectedStatuses.clear();
+
+  if (chapterVal && chapterVal !== 'ALL') selectedChapters.add(chapterVal);
+  if (statusVal === 'WEAK') {
+    selectedStatuses.add('WRONG');
+    selectedStatuses.add('MARKED');
+  } else if (statusVal && statusVal !== 'ALL') {
+    selectedStatuses.add(statusVal);
+  }
+
+  renderChapterOptions();
   updateSubtopicOptions();
-  els.subtopic.value = 'ALL';
-  els.status.value = statusVal;
-  renderDrugs();
+  renderStatusOptions();
+  updateMultiSelectLabels();
   applyFilters();
   switchView('quiz');
 }
@@ -1405,13 +1539,41 @@ function bindEvents() {
     if (e.target === els.settingsModal) els.settingsModal.close();
   });
 
-  // Filters
-  els.chapter.addEventListener('change', () => {
+  // Multi-select filter controls
+  els.msChapterClear.addEventListener('click', () => {
+    selectedChapters.clear();
+    renderChapterOptions();
     updateSubtopicOptions();
     applyFilters();
   });
-  els.subtopic.addEventListener('change', () => applyFilters());
-  els.status.addEventListener('change', () => applyFilters());
+  els.msSubtopicClear.addEventListener('click', () => {
+    selectedSubtopics.clear();
+    updateSubtopicOptions();
+    applyFilters();
+  });
+  els.msStatusClear.addEventListener('click', () => {
+    selectedStatuses.clear();
+    renderStatusOptions();
+    updateMultiSelectLabels();
+    applyFilters();
+  });
+
+  // Only keep one multi-select dropdown open at a time, and close on outside click
+  const multiSelects = [els.msChapter, els.msSubtopic, els.msStatus];
+  multiSelects.forEach((ms) => {
+    ms.addEventListener('toggle', () => {
+      if (ms.open) {
+        multiSelects.forEach((other) => {
+          if (other !== ms) other.open = false;
+        });
+      }
+    });
+  });
+  document.addEventListener('click', (e) => {
+    multiSelects.forEach((ms) => {
+      if (ms.open && !ms.contains(e.target)) ms.open = false;
+    });
+  });
 
   let searchDebounce = null;
   els.search.addEventListener('input', () => {
@@ -1634,8 +1796,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=7'),
-      fetch('/data/drugs.json?v=7'),
+      fetch('/data/questions.json?v=9'),
+      fetch('/data/drugs.json?v=9'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

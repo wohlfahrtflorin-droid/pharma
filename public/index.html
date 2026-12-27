@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=7">
+  <link rel="stylesheet" href="/styles.css?v=9">
 </head>
 <body>
 
@@ -93,26 +93,50 @@
         </summary>
         <div class="collapsible-body">
           <div class="filter-group">
-            <label class="field-label" for="filterChapter">Dellas-Kapitel</label>
-            <select id="filterChapter">
-              <option value="ALL">Alle 5.-Semester-Themen</option>
-            </select>
+            <label class="field-label">Dellas-Kapitel</label>
+            <details class="multi-select" id="msChapter">
+              <summary class="ms-trigger">
+                <span class="ms-label" id="msChapterLabel">Alle 5.-Semester-Themen</span>
+                <span class="ms-caret" aria-hidden="true">▾</span>
+              </summary>
+              <div class="ms-panel">
+                <div class="ms-toolbar">
+                  <span class="muted-sm">Mehrfachauswahl</span>
+                  <button type="button" class="link-btn" id="msChapterClear">Alle anzeigen</button>
+                </div>
+                <div class="ms-list" id="msChapterList"></div>
+              </div>
+            </details>
 
-            <label class="field-label" for="filterSubtopic">Unterthema</label>
-            <select id="filterSubtopic">
-              <option value="ALL">Alle Unterthemen</option>
-            </select>
+            <label class="field-label">Unterthema</label>
+            <details class="multi-select" id="msSubtopic">
+              <summary class="ms-trigger">
+                <span class="ms-label" id="msSubtopicLabel">Alle Unterthemen</span>
+                <span class="ms-caret" aria-hidden="true">▾</span>
+              </summary>
+              <div class="ms-panel">
+                <div class="ms-toolbar">
+                  <span class="muted-sm">Mehrfachauswahl</span>
+                  <button type="button" class="link-btn" id="msSubtopicClear">Alle anzeigen</button>
+                </div>
+                <div class="ms-list" id="msSubtopicList"></div>
+              </div>
+            </details>
 
-            <label class="field-label" for="filterStatus">Status</label>
-            <select id="filterStatus">
-              <option value="ALL">Alle Fragen</option>
-              <option value="UNANSWERED">Nur offene Fragen</option>
-              <option value="WRONG">Nur falsch beantwortete</option>
-              <option value="CORRECT">Nur richtig beantwortete</option>
-              <option value="WEAK">Schwachstellen (Falsch &amp; Markiert)</option>
-              <option value="MARKED">Nur markierte (★)</option>
-              <option value="UNCERTAIN">Nur unsichere (*)</option>
-            </select>
+            <label class="field-label">Status</label>
+            <details class="multi-select" id="msStatus">
+              <summary class="ms-trigger">
+                <span class="ms-label" id="msStatusLabel">Alle Fragen</span>
+                <span class="ms-caret" aria-hidden="true">▾</span>
+              </summary>
+              <div class="ms-panel">
+                <div class="ms-toolbar">
+                  <span class="muted-sm">Mehrfachauswahl</span>
+                  <button type="button" class="link-btn" id="msStatusClear">Alle anzeigen</button>
+                </div>
+                <div class="ms-list" id="msStatusList"></div>
+              </div>
+            </details>
 
             <label class="field-label" for="filterSearch">Suche</label>
             <div class="search-wrap">
@@ -417,6 +441,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=7"></script>
+<script type="module" src="/app.js?v=9"></script>
 </body>
 </html>
