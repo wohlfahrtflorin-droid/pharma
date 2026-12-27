@@ -19,6 +19,70 @@ if (!dMatch) {
 }
 const rawDrugs = JSON.parse(dMatch[1]);
 
+// Map Themenheft chapters/subtopics to exact Dellas 5th-semester chapters (00_-_Info_Pharma_Kapitel_Dellas.pdf)
+function mapToDellasChapter(q) {
+  const ch = q.chapter;
+  const sub = q.subtopic;
+
+  if (ch.startsWith('01 ')) {
+    return { chapter: 'Kap. 01 – Grundlagen der Pharmakologie', dellas: 'Dellas Kap. 1', order: 1 };
+  }
+  if (ch.startsWith('02 ')) {
+    return { chapter: 'Kap. 02 – Vegetatives Nervensystem', dellas: 'Dellas Kap. 2', order: 2 };
+  }
+  if (ch.startsWith('03 ')) {
+    if (sub === 'Antiarrhythmika') {
+      return { chapter: 'Kap. 05 – Antiarrhythmika', dellas: 'Dellas Kap. 5', order: 5 };
+    }
+    return {
+      chapter: 'Kap. 03–04 – Herz-Kreislauf (RAAS & Gefäßwirksame)',
+      dellas: 'Dellas Kap. 3–4',
+      order: 3,
+    };
+  }
+  if (ch.startsWith('05 ')) {
+    return { chapter: 'Kap. 06 – Arzneimittel im Gerinnungssystem', dellas: 'Dellas Kap. 6', order: 6 };
+  }
+  if (ch.startsWith('04 ')) {
+    return { chapter: 'Kap. 07 – Diuretika & Elektrolyte', dellas: 'Dellas Kap. 7', order: 7 };
+  }
+  if (ch.startsWith('06 ')) {
+    if (sub === 'Glucocorticoide') {
+      return { chapter: 'Kap. 09.2 – Glukokortikoide', dellas: 'Dellas Kap. 9.2', order: 9.2 };
+    }
+    if (sub === 'Diabetes mellitus') {
+      return { chapter: 'Kap. 11 – Pankreashormone & orale Antidiabetika', dellas: 'Dellas Kap. 11', order: 11 };
+    }
+    if (sub === 'Schilddrüse') {
+      return { chapter: 'Kap. 12.2 – Schilddrüse', dellas: 'Dellas Kap. 12.2', order: 12.2 };
+    }
+  }
+  if (ch.startsWith('08 ')) {
+    return { chapter: 'Kap. 14 – Lungenerkrankungen (Asthma & COPD)', dellas: 'Dellas Kap. 14', order: 14 };
+  }
+  if (ch.startsWith('12 ')) {
+    return { chapter: 'Kap. 23 – Antimikrobielle Substanzen', dellas: 'Dellas Kap. 23', order: 23 };
+  }
+
+  throw new Error(`Unmapped chapter/subtopic for Q#${q.id}: ${ch} / ${sub}`);
+}
+
+const SUBTOPIC_ORDER = {
+  'Kap. 01 – Grundlagen der Pharmakologie': [
+    'Pharmakodynamik & Rezeptoren',
+    'Pharmakokinetik, Berechnungen & Interaktionen',
+  ],
+  'Kap. 03–04 – Herz-Kreislauf (RAAS & Gefäßwirksame)': [
+    'Hypertonie & RAAS',
+    'KHK, Angina pectoris & Nitrate',
+    'Herzinsuffizienz & Herzglykoside',
+  ],
+  'Kap. 23 – Antimikrobielle Substanzen': [
+    'Antibiotika & Tuberkulostatika',
+    'Virustatika, Antimykotika & Antiparasitäre',
+  ],
+};
+
 // Unicode-safe boundary matcher (JS \b fails around German umlauts like ä, ö, ü, ß)
 const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const drugMatchers = rawDrugs.map((name) => ({
@@ -26,16 +90,14 @@ const drugMatchers = rawDrugs.map((name) => ({
   re: new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'iu'),
 }));
 
-// Track exact duplicates (normalized question text + normalized options)
 const seenCanonical = new Map();
-
 let uncertainFixed = 0;
 let kTypeParsed = 0;
 let tablesParsed = 0;
 let exactDuplicates = 0;
 const drugFrequency = new Map();
 
-const cleanedQuestions = [];
+const cleanedWithOrder = [];
 for (const q of rawQuestions) {
   let text = String(q.text || '').trim();
   const options = (q.options || []).map((o) => String(o).trim());
@@ -101,7 +163,10 @@ for (const q of rawQuestions) {
   }
   seenCanonical.set(canonicalKey, q.id);
 
-  // 5. Extract mentioned drugs (Unicode-safe)
+  // 5. Map to Dellas chapter structure
+  const mapped = mapToDellasChapter(q);
+
+  // 6. Extract mentioned drugs (Unicode-safe)
   const haystack = [text, ...(statements || []), ...options, explanation].join(' ');
   const drugs = [];
   for (const dm of drugMatchers) {
@@ -113,9 +178,9 @@ for (const q of rawQuestions) {
 
   const out = {
     id: q.id,
-    chapter: q.chapter,
+    chapter: mapped.chapter,
     subtopic: q.subtopic,
-    dellas: q.dellas || q.chapter,
+    dellas: mapped.dellas,
     text,
     options,
     correct: q.correct,
@@ -127,30 +192,38 @@ for (const q of rawQuestions) {
   if (uncertainNote) out.uncertainNote = uncertainNote;
   if (statements) out.statements = statements;
   if (table) out.table = table;
-  cleanedQuestions.push(out);
+
+  const subList = SUBTOPIC_ORDER[mapped.chapter] || [];
+  const subRank = subList.includes(q.subtopic) ? subList.indexOf(q.subtopic) : 99;
+  cleanedWithOrder.push({ out, chOrder: mapped.order, subRank, origIdx: cleanedWithOrder.length });
 }
 
-// Build sorted catalog of drugs actually appearing in questions (with counts)
+// Sort into exact Dellas book chapter & subtopic order
+cleanedWithOrder.sort(
+  (a, b) => a.chOrder - b.chOrder || a.subRank - b.subRank || a.origIdx - b.origIdx
+);
+const cleanedQuestions = cleanedWithOrder.map((x) => x.out);
+
 const catalogDrugs = [...drugFrequency.entries()]
   .sort((a, b) => a[0].localeCompare(b[0], 'de'))
   .map(([name, count]) => ({ name, count }));
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
-fs.writeFileSync(
-  path.join(OUT_DIR, 'questions.json'),
-  JSON.stringify(cleanedQuestions),
-  'utf8'
-);
-fs.writeFileSync(
-  path.join(OUT_DIR, 'drugs.json'),
-  JSON.stringify(catalogDrugs),
-  'utf8'
-);
+fs.writeFileSync(path.join(OUT_DIR, 'questions.json'), JSON.stringify(cleanedQuestions), 'utf8');
+fs.writeFileSync(path.join(OUT_DIR, 'drugs.json'), JSON.stringify(catalogDrugs), 'utf8');
 
-console.log('Extraction complete:');
-console.log(`  Total questions:  ${cleanedQuestions.length}`);
+const chSummary = new Map();
+for (const q of cleanedQuestions) {
+  chSummary.set(q.chapter, (chSummary.get(q.chapter) || 0) + 1);
+}
+
+console.log('Extraction complete (Dellas chapter structure):');
+console.log(`  Total questions:  ${cleanedQuestions.length} (dropped ${exactDuplicates} exact duplicates)`);
 console.log(`  Uncertain fixed:  ${uncertainFixed}`);
 console.log(`  K-type parsed:    ${kTypeParsed}`);
 console.log(`  Tables parsed:    ${tablesParsed}`);
-console.log(`  Exact duplicates: ${exactDuplicates}`);
-console.log(`  Catalog drugs:    ${catalogDrugs.length} (from ${rawDrugs.length} known)`);
+console.log(`  Catalog drugs:    ${catalogDrugs.length}`);
+console.log('  Chapters:');
+for (const [ch, cnt] of chSummary) {
+  console.log(`    ${String(cnt).padStart(3)} | ${ch}`);
+}

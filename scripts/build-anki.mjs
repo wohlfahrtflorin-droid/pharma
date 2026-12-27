@@ -566,9 +566,9 @@ function buildApkg() {
     CREATE INDEX ix_notes_csum ON notes (csum);
   `);
 
-  // Build deck hierarchy: Parent + 8 Dellas chapter subdecks
+  // Build deck hierarchy: Parent + 11 Dellas chapter subdecks (exact Dellas order)
   const chapters = [...new Set(questions.map((q) => q.chapter))].sort((a, b) =>
-    a.localeCompare(b, 'de')
+    a.localeCompare(b, 'de', { numeric: true })
   );
 
   const makeDeck = (id, name, desc = '') => ({
@@ -594,7 +594,7 @@ function buildApkg() {
     [String(PARENT_DECK_ID)]: makeDeck(
       PARENT_DECK_ID,
       PARENT_DECK_NAME,
-      '697 bereinigte Pharmakologie-Altfragen (5. Semester MLU Halle / Dellas, ohne 11 exakte Dubletten) – erstellt für pharma.gartensklave.de.'
+      '697 bereinigte Pharmakologie-Altfragen nach Dellas-Kapiteln (5. Semester MLU Halle) – erstellt für pharma.gartensklave.de.'
     ),
   };
 

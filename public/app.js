@@ -367,7 +367,9 @@ function initFilters() {
     chMap.set(q.chapter, (chMap.get(q.chapter) || 0) + 1);
   }
 
-  const sortedChapters = [...chMap.entries()].sort((a, b) => a[0].localeCompare(b[0], 'de'));
+  const sortedChapters = [...chMap.entries()].sort((a, b) =>
+    a[0].localeCompare(b[0], 'de', { numeric: true })
+  );
   renderChapterOptions(sortedChapters);
   renderStatusOptions();
 
@@ -398,7 +400,9 @@ function renderChapterOptions(sortedChaptersArg = null) {
     for (const q of ALL_QUESTIONS) {
       chMap.set(q.chapter, (chMap.get(q.chapter) || 0) + 1);
     }
-    sortedChapters = [...chMap.entries()].sort((a, b) => a[0].localeCompare(b[0], 'de'));
+    sortedChapters = [...chMap.entries()].sort((a, b) =>
+      a[0].localeCompare(b[0], 'de', { numeric: true })
+    );
   }
   const items = sortedChapters.map(([ch, cnt]) => ({ value: ch, label: ch, count: cnt }));
   renderCheckboxList(els.msChapterList, items, selectedChapters, () => {
@@ -452,7 +456,7 @@ function renderActiveChips() {
     return;
   }
   const chips = [];
-  for (const ch of [...selectedChapters].sort((a, b) => a.localeCompare(b, 'de'))) {
+  for (const ch of [...selectedChapters].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))) {
     chips.push({
       label: `Kapitel: ${ch}`,
       clear: () => {
@@ -1173,12 +1177,12 @@ function renderExamResultCard({ total, correct, wrong, pct, passed, byChapter })
   const chWrap = document.createElement('div');
   chWrap.className = 'badges';
   [...byChapter.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0], 'de'))
+    .sort((a, b) => a[0].localeCompare(b[0], 'de', { numeric: true }))
     .forEach(([ch, stat]) => {
       const p = Math.round((stat.ok / stat.total) * 100);
       const b = document.createElement('span');
       b.className = 'badge';
-      b.textContent = `${ch.replace(/^\d+\s+/, '')}: ${stat.ok}/${stat.total} (${p}%)`;
+      b.textContent = `${ch}: ${stat.ok}/${stat.total} (${p}%)`;
       chWrap.appendChild(b);
     });
   els.examResultCard.appendChild(chWrap);
@@ -1285,7 +1289,7 @@ function renderStatsView() {
 
   els.chapterStatsList.innerHTML = '';
   [...chStats.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0], 'de'))
+    .sort((a, b) => a[0].localeCompare(b[0], 'de', { numeric: true }))
     .forEach(([ch, s]) => {
       const row = document.createElement('div');
       row.className = 'chapter-row';
@@ -1353,10 +1357,18 @@ function resumeLastSession() {
   selectedStatuses.clear();
 
   if (last) {
-    if (Array.isArray(last.chapters)) last.chapters.forEach((c) => selectedChapters.add(c));
-    else if (last.chapter && last.chapter !== 'ALL') selectedChapters.add(last.chapter);
-    if (Array.isArray(last.subtopics)) last.subtopics.forEach((s) => selectedSubtopics.add(s));
-    else if (last.subtopic && last.subtopic !== 'ALL') selectedSubtopics.add(last.subtopic);
+    const validChapters = new Set(ALL_QUESTIONS.map((q) => q.chapter));
+    const validSubtopics = new Set(ALL_QUESTIONS.map((q) => q.subtopic));
+    if (Array.isArray(last.chapters)) {
+      last.chapters.forEach((c) => { if (validChapters.has(c)) selectedChapters.add(c); });
+    } else if (last.chapter && validChapters.has(last.chapter)) {
+      selectedChapters.add(last.chapter);
+    }
+    if (Array.isArray(last.subtopics)) {
+      last.subtopics.forEach((s) => { if (validSubtopics.has(s)) selectedSubtopics.add(s); });
+    } else if (last.subtopic && validSubtopics.has(last.subtopic)) {
+      selectedSubtopics.add(last.subtopic);
+    }
   }
 
   renderChapterOptions();
@@ -1796,8 +1808,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=9'),
-      fetch('/data/drugs.json?v=9'),
+      fetch('/data/questions.json?v=10'),
+      fetch('/data/drugs.json?v=10'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
