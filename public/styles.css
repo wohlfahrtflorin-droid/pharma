@@ -983,6 +983,108 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   color: var(--text-muted);
 }
 
+/* Inline SVG Diagrams & Formula Cards (Light & Dark Mode) */
+.formula-hint {
+  margin-bottom: 0.95rem;
+}
+
+.exp-diagrams {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.diag-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.diag-head {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-alt);
+  cursor: pointer;
+  user-select: none;
+}
+
+.diag-head::-webkit-details-marker { display: none; }
+.diag-head::marker { display: none; content: ''; }
+
+.diag-head::after {
+  content: '▾';
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  transition: transform 0.16s ease;
+  transform: rotate(-90deg);
+}
+
+.diag-card[open] > .diag-head::after {
+  transform: rotate(0deg);
+}
+
+.diag-body {
+  padding: 0.8rem 0.95rem 0.9rem;
+}
+
+.diag-caption {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.55rem;
+  line-height: 1.5;
+}
+
+.ph-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: inherit;
+}
+
+.svg-axis { stroke: var(--text-muted); stroke-width: 1.6; fill: none; }
+.svg-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
+.svg-grid-strong { stroke: var(--border); stroke-width: 1.3; stroke-dasharray: 5 3; }
+.svg-drop-muted { stroke: var(--text-muted); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.7; }
+.svg-drop-primary { stroke: var(--primary); stroke-width: 1.3; stroke-dasharray: 3 3; }
+.svg-arrow-muted { stroke: var(--text-muted); stroke-width: 1.5; }
+.svg-fill-muted { fill: var(--text-muted); }
+.svg-fill-text { fill: var(--text); }
+.svg-curve-primary { fill: none; stroke: var(--primary); stroke-width: 2.8; stroke-linecap: round; }
+.svg-curve-success { fill: none; stroke: var(--success); stroke-width: 2.6; stroke-linecap: round; }
+.svg-curve-warn { fill: none; stroke: var(--warning); stroke-width: 2.6; stroke-linecap: round; }
+.svg-curve-danger { fill: none; stroke: var(--danger); stroke-width: 2.4; stroke-linecap: round; }
+.svg-dashed { stroke-dasharray: 7 4; }
+.svg-dashed-thin { stroke-dasharray: 5 4; stroke-width: 1.6; }
+.svg-area-primary { fill: var(--primary); opacity: 0.12; }
+.svg-area-success { fill: var(--success); opacity: 0.18; }
+.svg-dot-primary { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
+.svg-dot-success { fill: var(--success); stroke: var(--surface); stroke-width: 1.5; }
+.svg-dot-warn { fill: var(--warning); stroke: var(--surface); stroke-width: 1.5; }
+.svg-dot-danger { fill: var(--danger); stroke: var(--surface); stroke-width: 1.5; }
+.svg-box { fill: var(--surface-alt); stroke: var(--border); stroke-width: 1.2; }
+.svg-box-primary { fill: var(--primary-light); stroke: var(--primary); stroke-width: 1.3; }
+.svg-box-success { fill: var(--success-bg); stroke: var(--success); stroke-width: 1.2; }
+.svg-box-warn { fill: var(--warning-bg); stroke: var(--warning); stroke-width: 1.2; }
+.svg-box-danger { fill: var(--danger-bg); stroke: var(--danger); stroke-width: 1.2; }
+.svg-lbl { fill: var(--text); font-size: 11.5px; }
+.svg-lbl-bold { fill: var(--text); font-size: 12px; font-weight: 700; }
+.svg-lbl-primary { fill: var(--primary); font-size: 11.5px; font-weight: 700; }
+.svg-lbl-success { fill: var(--success); font-size: 11.5px; font-weight: 700; }
+.svg-lbl-warn { fill: var(--warning); font-size: 11.5px; font-weight: 700; }
+.svg-lbl-danger { fill: var(--danger); font-size: 11.5px; font-weight: 700; }
+.svg-mini { fill: var(--text-muted); font-size: 10.5px; }
+.svg-axis-title { fill: var(--text-muted); font-size: 11.5px; font-weight: 600; }
+.svg-formula { fill: var(--text); font-size: 14px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
 /* Navigation */
 .nav-bar {
   display: flex;

@@ -1,3 +1,5 @@
+import { getDiagram } from '/diagrams.js?v=11';
+
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const STATUS_OPTIONS = [
@@ -24,6 +26,7 @@ let state = {
   shuffleOptions: false,
   autoNext: false,
   showDrugTags: true,
+  showDiagrams: true,
   drugSort: 'freq_desc',
   filtersOpen: true,
   drugsOpen: false,
@@ -159,12 +162,15 @@ const els = {
   statementsBox: $('statementsBox'),
   statementsList: $('statementsList'),
   tableWrap: $('tableWrap'),
+  formulaHintBox: $('formulaHintBox'),
+  formulaHintBody: $('formulaHintBody'),
   optList: $('optList'),
   expBox: $('expBox'),
   expTitle: $('expTitle'),
   expBody: $('expBody'),
   expUncertain: $('expUncertain'),
   expDrugs: $('expDrugs'),
+  expDiagrams: $('expDiagrams'),
   btnPrev: $('btnPrev'),
   btnNext: $('btnNext'),
   jumpInput: $('jumpInput'),
@@ -202,6 +208,7 @@ const els = {
   btnCloseSettings: $('btnCloseSettings'),
   setAutoNext: $('setAutoNext'),
   setShowDrugTags: $('setShowDrugTags'),
+  setShowDiagrams: $('setShowDiagrams'),
   btnExportState: $('btnExportState'),
   importStateFile: $('importStateFile'),
   btnReset: $('btnReset'),
@@ -822,6 +829,28 @@ function renderQuestion() {
     ? examSession.finished
     : userAns !== undefined && state.mode === 'learn';
 
+  // Optional formula hint before answering on calculation questions (not in exam mode)
+  const qDiagrams = Array.isArray(q.diagrams) ? q.diagrams : [];
+  const showFormulaHint =
+    state.showDiagrams !== false &&
+    !examSession &&
+    !showEval &&
+    qDiagrams.includes('pk-formeln');
+
+  if (showFormulaHint) {
+    const fDiag = getDiagram('pk-formeln');
+    if (fDiag) {
+      els.formulaHintBox.hidden = false;
+      els.formulaHintBox.open = false;
+      els.formulaHintBody.innerHTML = `${fDiag.svg}<div class="diag-caption">${fDiag.caption}</div>`;
+    } else {
+      els.formulaHintBox.hidden = true;
+    }
+  } else {
+    els.formulaHintBox.hidden = true;
+    els.formulaHintBox.open = false;
+  }
+
   const struckSet = new Set(getStruckFor(q.id));
   const order = getOptionOrder(q);
 
@@ -924,8 +953,42 @@ function renderQuestion() {
     } else {
       els.expDrugs.hidden = true;
     }
+
+    // Contextual SVG diagrams & formula cards below explanation
+    if (state.showDiagrams !== false && qDiagrams.length > 0) {
+      els.expDiagrams.hidden = false;
+      els.expDiagrams.innerHTML = '';
+      for (const did of qDiagrams) {
+        const d = getDiagram(did);
+        if (!d) continue;
+        const card = document.createElement('details');
+        card.className = 'diag-card';
+        if (d.defaultOpen) card.open = true;
+
+        const sum = document.createElement('summary');
+        sum.className = 'diag-head';
+        sum.textContent = `📊 ${d.title}`;
+
+        const body = document.createElement('div');
+        body.className = 'diag-body';
+        body.innerHTML = d.svg;
+
+        const cap = document.createElement('div');
+        cap.className = 'diag-caption';
+        cap.textContent = d.caption;
+        body.appendChild(cap);
+
+        card.append(sum, body);
+        els.expDiagrams.appendChild(card);
+      }
+    } else {
+      els.expDiagrams.hidden = true;
+      els.expDiagrams.innerHTML = '';
+    }
   } else {
     els.expBox.className = 'explanation';
+    els.expDiagrams.hidden = true;
+    els.expDiagrams.innerHTML = '';
   }
 
   els.btnPrev.disabled = currentIdx === 0;
@@ -1518,6 +1581,7 @@ function syncControlsFromState() {
   els.chkShuffleOptions.checked = !!state.shuffleOptions;
   els.setAutoNext.checked = !!state.autoNext;
   els.setShowDrugTags.checked = state.showDrugTags !== false;
+  els.setShowDiagrams.checked = state.showDiagrams !== false;
   els.drugSort.value = state.drugSort || 'freq_desc';
   if (els.secFilters) els.secFilters.open = state.filtersOpen !== false;
   if (els.secDrugs) els.secDrugs.open = Boolean(state.drugsOpen);
@@ -1733,6 +1797,11 @@ function bindEvents() {
     saveState();
     renderQuestion();
   });
+  els.setShowDiagrams.addEventListener('change', () => {
+    state.showDiagrams = els.setShowDiagrams.checked;
+    saveState();
+    renderQuestion();
+  });
   els.btnExportState.addEventListener('click', exportStateBackup);
   els.importStateFile.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
@@ -1808,8 +1877,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=10'),
-      fetch('/data/drugs.json?v=10'),
+      fetch('/data/questions.json?v=11'),
+      fetch('/data/drugs.json?v=11'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

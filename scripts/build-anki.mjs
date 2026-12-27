@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import zlib from 'node:zlib';
+import { DIAGRAMS } from '../public/diagrams.js';
 
 const ROOT = process.cwd();
 const QUESTIONS_PATH = path.join(ROOT, 'public', 'data', 'questions.json');
@@ -326,6 +327,78 @@ const CARD_CSS = `
   color: #4f5f78;
 }
 .nightMode .ph-drugs, .night_mode .ph-drugs { color: #9db0cc; }
+
+/* Inline SVG Diagrams (Light & Anki Dark Mode) */
+.ph-wrap {
+  --text: #162032;
+  --text-muted: #58667e;
+  --border: #dce3ee;
+  --surface: #ffffff;
+  --surface-alt: #f0f4fa;
+  --primary: #1d5bb8;
+  --primary-light: #e7f0fd;
+  --success: #157a4c;
+  --success-bg: #e7f7ef;
+  --danger: #b42318;
+  --danger-bg: #fef0ef;
+  --warning: #b54708;
+  --warning-bg: #fff8e6;
+}
+.nightMode .ph-wrap, .night_mode .ph-wrap {
+  --text: #e8eef7;
+  --text-muted: #93a4bd;
+  --border: #2c3d5c;
+  --surface: #162032;
+  --surface-alt: #1d2a40;
+  --primary: #5ea0ff;
+  --primary-light: #1a2e52;
+  --success: #34d399;
+  --success-bg: #103226;
+  --danger: #f87171;
+  --danger-bg: #3b1a1d;
+  --warning: #fbbf24;
+  --warning-bg: #34260c;
+}
+.ph-diagrams { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ph-diag-card { border: 1px solid var(--border); border-radius: 9px; background: var(--surface); overflow: hidden; }
+.ph-diag-card summary { padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; background: var(--surface-alt); color: var(--text); }
+.ph-diag-body { padding: 10px 12px; }
+.ph-diag-cap { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+.ph-svg { width: 100%; height: auto; display: block; font-family: inherit; }
+.svg-axis { stroke: var(--text-muted); stroke-width: 1.6; fill: none; }
+.svg-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
+.svg-grid-strong { stroke: var(--border); stroke-width: 1.3; stroke-dasharray: 5 3; }
+.svg-drop-muted { stroke: var(--text-muted); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.7; }
+.svg-drop-primary { stroke: var(--primary); stroke-width: 1.3; stroke-dasharray: 3 3; }
+.svg-arrow-muted { stroke: var(--text-muted); stroke-width: 1.5; }
+.svg-fill-muted { fill: var(--text-muted); }
+.svg-fill-text { fill: var(--text); }
+.svg-curve-primary { fill: none; stroke: var(--primary); stroke-width: 2.8; stroke-linecap: round; }
+.svg-curve-success { fill: none; stroke: var(--success); stroke-width: 2.6; stroke-linecap: round; }
+.svg-curve-warn { fill: none; stroke: var(--warning); stroke-width: 2.6; stroke-linecap: round; }
+.svg-curve-danger { fill: none; stroke: var(--danger); stroke-width: 2.4; stroke-linecap: round; }
+.svg-dashed { stroke-dasharray: 7 4; }
+.svg-dashed-thin { stroke-dasharray: 5 4; stroke-width: 1.6; }
+.svg-area-primary { fill: var(--primary); opacity: 0.12; }
+.svg-area-success { fill: var(--success); opacity: 0.18; }
+.svg-dot-primary { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
+.svg-dot-success { fill: var(--success); stroke: var(--surface); stroke-width: 1.5; }
+.svg-dot-warn { fill: var(--warning); stroke: var(--surface); stroke-width: 1.5; }
+.svg-dot-danger { fill: var(--danger); stroke: var(--surface); stroke-width: 1.5; }
+.svg-box { fill: var(--surface-alt); stroke: var(--border); stroke-width: 1.2; }
+.svg-box-primary { fill: var(--primary-light); stroke: var(--primary); stroke-width: 1.3; }
+.svg-box-success { fill: var(--success-bg); stroke: var(--success); stroke-width: 1.2; }
+.svg-box-warn { fill: var(--warning-bg); stroke: var(--warning); stroke-width: 1.2; }
+.svg-box-danger { fill: var(--danger-bg); stroke: var(--danger); stroke-width: 1.2; }
+.svg-lbl { fill: var(--text); font-size: 11.5px; }
+.svg-lbl-bold { fill: var(--text); font-size: 12px; font-weight: 700; }
+.svg-lbl-primary { fill: var(--primary); font-size: 11.5px; font-weight: 700; }
+.svg-lbl-success { fill: var(--success); font-size: 11.5px; font-weight: 700; }
+.svg-lbl-warn { fill: var(--warning); font-size: 11.5px; font-weight: 700; }
+.svg-lbl-danger { fill: var(--danger); font-size: 11.5px; font-weight: 700; }
+.svg-mini { fill: var(--text-muted); font-size: 10.5px; }
+.svg-axis-title { fill: var(--text-muted); font-size: 11.5px; font-weight: 600; }
+.svg-formula { fill: var(--text); font-size: 14px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 `;
 
 const FRONT_TEMPLATE = `
@@ -426,6 +499,7 @@ const BACK_TEMPLATE = `
     {{#UnsicherHinweis}}<div class="ph-uncertain">⚠️ {{UnsicherHinweis}}</div>{{/UnsicherHinweis}}
     {{#Wirkstoffe}}<div class="ph-drugs"><strong>Wirkstoffe:</strong> {{Wirkstoffe}}</div>{{/Wirkstoffe}}
   </div>
+  {{#Diagramm}}<div class="ph-diagrams">{{Diagramm}}</div>{{/Diagramm}}
 </div>
 
 <script>
@@ -622,6 +696,7 @@ function buildApkg() {
     'Erklaerung',
     'UnsicherHinweis',
     'Wirkstoffe',
+    'Diagramm',
   ];
 
   const models = {
@@ -757,6 +832,16 @@ function buildApkg() {
       ? q.uncertainNote || 'Lösung laut Altklausur-Katalog unsicher / Frage unklar – bitte im Dellas gegenprüfen.'
       : '';
 
+    const diagramHtml = (q.diagrams || [])
+      .map((did) => {
+        const d = DIAGRAMS[did];
+        if (!d) return '';
+        const openAttr = d.defaultOpen ? ' open' : '';
+        return `<details class="ph-diag-card"${openAttr}><summary>📊 ${escapeHtml(d.title)}</summary><div class="ph-diag-body">${d.svg.trim()}<div class="ph-diag-cap">${escapeHtml(d.caption)}</div></div></details>`;
+      })
+      .filter(Boolean)
+      .join('');
+
     const fields = [
       origIdStr,
       escapeHtml(q.chapter),
@@ -774,6 +859,7 @@ function buildApkg() {
       escapeHtml(q.explanation || '').replace(/\n/g, '<br>'),
       escapeHtml(uncertainNote),
       escapeHtml((q.drugs || []).join(', ')),
+      diagramHtml,
     ];
 
     const tagSet = new Set(['pharma_5sem', slugTag(q.dellas || q.chapter), slugTag(q.subtopic)]);

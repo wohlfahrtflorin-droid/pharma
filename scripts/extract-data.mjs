@@ -83,6 +83,62 @@ const SUBTOPIC_ORDER = {
   ],
 };
 
+const PK_CALC_IDS = new Set([
+  3, 4, 5, 26, 31, 33, 252, 258, 331, 361, 362, 363, 364, 371, 435,
+  505, 565, 566, 588, 600, 771, 772, 773, 884, 885, 942, 955, 990,
+]);
+
+function getDiagramsForQuestion(q, mapped, haystack) {
+  const ds = [];
+  const add = (id) => { if (!ds.includes(id)) ds.push(id); };
+
+  if (mapped.chapter.startsWith('Kap. 01')) {
+    if (
+      [476, 580, 601, 810, 943, 944].includes(q.id) ||
+      /\b(ec50|efficacy|effizienz|potenz|partiell\w*\s+agonist|kompetitiv\w*\s+antagonist|dosis-wirkungs)/i.test(haystack)
+    ) {
+      add('dosis-wirkung');
+    }
+    if (
+      [3, 5, 26, 565, 588, 600, 772, 884, 942].includes(q.id) ||
+      /\b(steady[- ]?state|gleichgewichtskonzentration|gleichgewichtsplasmakonzentration|dauerinfusion)\b/i.test(haystack)
+    ) {
+      add('steady-state');
+    }
+    if (
+      [31, 252, 362, 371, 566, 773, 885, 997].includes(q.id) ||
+      /\b(kinetik\s+(nullter|0\.|erster|1\.)\s+ordnung|halbwerts?zeit)\b/i.test(haystack)
+    ) {
+      add('kinetik-ordnung');
+    }
+    if (
+      [4, 505, 599, 941].includes(q.id) ||
+      /\b(bioverfügbarkeit|auc|cmax|tmax)\b/i.test(haystack)
+    ) {
+      add('auc-bioverfuegbarkeit');
+    }
+    if (PK_CALC_IDS.has(q.id)) {
+      add('pk-formeln');
+    }
+  } else if (mapped.chapter.startsWith('Kap. 03–04')) {
+    if (
+      /\b(raas|renin|angiotensin|ace-?hemmer|sartan|bradykinin|aldosteron|captopril|enalapril|ramipril|lisinopril|fosinopril|losartan|valsartan|candesartan|aliskiren|spironolacton|eplerenon)\b/i.test(haystack)
+    ) {
+      add('raas-schema');
+    }
+  } else if (mapped.chapter.startsWith('Kap. 06')) {
+    if (
+      /\b(heparin|enoxaparin|dalteparin|nadroparin|tinzaparin|certoparin|fondaparinux|danaparoid|rivaroxaban|apixaban|edoxaban|dabigatran|hirudin|lepirudin|bivalirudin|argatroban|phenprocoumon|warfarin|protamin|alteplase|reteplase|tenecteplase|streptokinase|urokinase|tranexamsäure|thrombin|faktor\s*xa|antithrombin|aptt|inr|quick|fibrinoly)/i.test(haystack)
+    ) {
+      add('gerinnung-schema');
+    }
+  } else if (mapped.chapter.startsWith('Kap. 07')) {
+    add('nephron-diuretika');
+  }
+
+  return ds;
+}
+
 // Unicode-safe boundary matcher (JS \b fails around German umlauts like ä, ö, ü, ß)
 const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const drugMatchers = rawDrugs.map((name) => ({
@@ -176,6 +232,9 @@ for (const q of rawQuestions) {
     }
   }
 
+  // 7. Attach relevant didactic SVG diagrams
+  const diagrams = getDiagramsForQuestion(q, mapped, haystack);
+
   const out = {
     id: q.id,
     chapter: mapped.chapter,
@@ -192,6 +251,7 @@ for (const q of rawQuestions) {
   if (uncertainNote) out.uncertainNote = uncertainNote;
   if (statements) out.statements = statements;
   if (table) out.table = table;
+  if (diagrams.length > 0) out.diagrams = diagrams;
 
   const subList = SUBTOPIC_ORDER[mapped.chapter] || [];
   const subRank = subList.includes(q.subtopic) ? subList.indexOf(q.subtopic) : 99;

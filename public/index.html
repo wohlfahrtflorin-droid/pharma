@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=10">
+  <link rel="stylesheet" href="/styles.css?v=11">
 </head>
 <body>
 
@@ -232,6 +232,12 @@
         <!-- Inline Data Table (e.g. AUC table) -->
         <div class="table-wrap" id="tableWrap" hidden></div>
 
+        <!-- Optional Formula Hint before answering (calculation questions only, hidden in exam) -->
+        <details class="diag-card formula-hint" id="formulaHintBox" hidden>
+          <summary class="diag-head">📐 Formelkarte Pharmakokinetik einblenden (Rechenhilfe)</summary>
+          <div class="diag-body" id="formulaHintBody"></div>
+        </details>
+
         <!-- Options A-E -->
         <div class="options-list" id="optList" role="radiogroup" aria-label="Antwortmöglichkeiten"></div>
 
@@ -242,6 +248,9 @@
           <div class="exp-uncertain" id="expUncertain" hidden></div>
           <div class="exp-drugs" id="expDrugs" hidden></div>
         </div>
+
+        <!-- Contextual SVG Diagrams & Schemas (shown after answering) -->
+        <div class="exp-diagrams" id="expDiagrams" hidden></div>
 
         <!-- Navigation -->
         <div class="nav-bar">
@@ -411,6 +420,10 @@
         <input type="checkbox" id="setShowDrugTags" checked>
         <span>Wirkstoff-Chips unter jeder Erklärung anzeigen</span>
       </label>
+      <label class="check-row">
+        <input type="checkbox" id="setShowDiagrams" checked>
+        <span>Diagramme &amp; Formelkarten anzeigen</span>
+      </label>
     </div>
 
     <div class="settings-section">
@@ -441,6 +454,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=10"></script>
+<script type="module" src="/app.js?v=11"></script>
 </body>
 </html>
