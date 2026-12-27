@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Pharma Kreuztrainer – 5. Semester (MLU Halle / Dellas)</title>
-  <meta name="description" content="Interaktiver Pharmakologie-Kreuztrainer für das 5. Semester (MLU Halle / Dellas) mit 708 Altfragen, Erklärungen, Klausursimulation, Kapitel-Statistik und Wirkstoff-Index.">
+  <meta name="description" content="Interaktiver Pharmakologie-Kreuztrainer für das 5. Semester (MLU Halle / Dellas) mit 697 Altfragen, Erklärungen, Klausursimulation, Kapitel-Statistik und Wirkstoff-Filter.">
   <meta name="theme-color" content="#1d5bb8">
   <meta property="og:title" content="Pharma Kreuztrainer – 5. Semester (MLU Halle)">
-  <meta property="og:description" content="708 Pharma-Altfragen nach Dellas-Kapiteln kreuzen – inkl. Lernmodus, Klausursimulation, Schwachstellen-Analyse und Offline-Modus.">
+  <meta property="og:description" content="697 Pharma-Altfragen nach Dellas-Kapiteln kreuzen – inkl. Lernmodus, Klausursimulation, Schwachstellen-Analyse und Offline-Modus.">
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -46,7 +46,7 @@
 <!-- Global loading state -->
 <div class="loading-banner" id="loadingBanner">
   <div class="spinner" aria-hidden="true"></div>
-  <span>Lade 708 Pharma-Fragen…</span>
+  <span>Lade 697 Pharma-Fragen…</span>
 </div>
 
 <!-- VIEW 1: KREUZEN -->
@@ -64,7 +64,7 @@
           <h2 class="section-title">Fortschritt</h2>
           <span class="muted-sm" id="progPct">0%</span>
         </div>
-        <div class="prog-caption" id="progText">0 / 708 beantwortet</div>
+        <div class="prog-caption" id="progText">0 / 697 beantwortet</div>
         <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar">
           <div class="progress-fill" id="progFill"></div>
         </div>
@@ -117,10 +117,6 @@
           </div>
 
           <div class="quick-toggles">
-            <label class="check-row">
-              <input type="checkbox" id="chkHideDuplicates">
-              <span>Exakte Dubletten ausblenden (<span id="dupCount">11</span>)</span>
-            </label>
             <label class="check-row">
               <input type="checkbox" id="chkShuffleOptions">
               <span>Antworten A–E mischen</span>
@@ -177,12 +173,11 @@
       <article class="card question-card" id="quizCard">
         <div class="question-meta">
           <div class="badges">
-            <span class="badge badge-strong" id="qCounter">Frage 1 / 708</span>
+            <span class="badge badge-strong" id="qCounter">Frage 1 / 697</span>
             <span class="badge" id="qOrigId">Orig. #–</span>
             <span class="badge badge-dellas" id="qDellas">Dellas</span>
             <span class="badge" id="qSubtopic">Unterthema</span>
             <span class="badge badge-warn" id="qUncertain" hidden>* Lösung unsicher</span>
-            <span class="badge badge-muted" id="qDuplicate" hidden>Dublette</span>
           </div>
           <div class="meta-actions">
             <button class="btn btn-sm" id="btnClearAnswer" title="Eigene Antwort für diese Frage löschen" hidden>↺ Neu</button>
@@ -308,10 +303,6 @@
         <div class="exam-field">
           <label class="field-label">Optionen</label>
           <label class="check-row">
-            <input type="checkbox" id="examHideDups" checked>
-            <span>Exakte Dubletten ausblenden</span>
-          </label>
-          <label class="check-row">
             <input type="checkbox" id="examShuffleOpts" checked>
             <span>Antwortoptionen A–E mischen</span>
           </label>
@@ -389,7 +380,7 @@
 
     <div class="settings-section">
       <div class="section-title">Anki-Deck (Spaced Repetition)</div>
-      <p class="muted-sm">697 eindeutige Fragen (ohne 11 exakte Dubletten) in 8 Dellas-Unterdecks mit anklickbaren, gemischten A–E-Optionen &amp; Erklärungen für Anki Desktop, AnkiDroid und AnkiMobile.</p>
+      <p class="muted-sm">697 bereinigte Fragen in 8 Dellas-Unterdecks mit anklickbaren, gemischten A–E-Optionen &amp; Erklärungen für Anki Desktop, AnkiDroid und AnkiMobile.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg">⬇ Anki-Deck herunterladen (.apkg)</a>
       </div>

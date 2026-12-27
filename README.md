@@ -1,13 +1,13 @@
 # Pharma Kreuztrainer – 5. Semester (MLU Halle / Dellas)
 
-Interaktive Lern- und Kreuzplattform für Pharmakologie (5. Semester, 708 Altfragen nach Dellas-Kapiteln), optimiert für Cloudflare Workers Static Assets unter `https://pharma.gartensklave.de`.
+Interaktive Lern- und Kreuzplattform für Pharmakologie (5. Semester, 697 Altfragen nach Dellas-Kapiteln), optimiert für Cloudflare Workers Static Assets unter `https://pharma.gartensklave.de`.
 
 ## Features
 
-- **708 Altfragen** aus dem 5. Semester, bereinigt und strukturiert in `public/data/questions.json`
+- **697 Altfragen** aus dem 5. Semester (bereinigt, ohne Dubletten) in `public/data/questions.json`
 - **35 unsichere Fragen** korrekt markiert (`* Lösung unsicher`) und im Filter auswählbar
 - **K-Typ-Aussagen (1–4)** als anklickbare Prüfliste (`✓` / `✗`) und **Datentabellen** (z. B. AUC-Bioverfügbarkeit) sauber formatiert
-- **Exakte Dubletten (11)** optional ausblendbar & **Antwortoptionen A–E** optional mischbar
+- **Antwortoptionen A–E** optional mischbar & **Anki-Deck (`.apkg`)** direkt herunterladbar
 - **Klausursimulation** mit konfigurierbarer Fragenzahl, Kapitelauswahl, IMPP-Timer (1,5 Min./Frage), 60-%-Bestehensgrenze und Verlauf
 - **Kapitel-Statistik** nach Dellas-Themen inkl. 1-Klick-Schwachstellen- und Fehler-Training
 - **Fragenübersicht (Grid)** mit Farbstatus und Direktsprung (`G`)

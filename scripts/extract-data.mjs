@@ -35,7 +35,8 @@ let tablesParsed = 0;
 let exactDuplicates = 0;
 const drugFrequency = new Map();
 
-const cleanedQuestions = rawQuestions.map((q) => {
+const cleanedQuestions = [];
+for (const q of rawQuestions) {
   let text = String(q.text || '').trim();
   const options = (q.options || []).map((o) => String(o).trim());
   let explanation = String(q.explanation || '').trim();
@@ -88,19 +89,17 @@ const cleanedQuestions = rawQuestions.map((q) => {
     }
   }
 
-  // 4. Identify exact duplicates (same text + same options ignoring trailing period/spacing)
+  // 4. Drop exact duplicates (same text + same options ignoring trailing period/spacing)
   const normText = text.toLowerCase().replace(/\s+/g, ' ').trim();
   const normOpts = options
     .map((o) => o.toLowerCase().replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim())
     .join('||');
   const canonicalKey = `${normText}|||${normOpts}`;
-  let duplicateOf = null;
   if (seenCanonical.has(canonicalKey)) {
-    duplicateOf = seenCanonical.get(canonicalKey);
     exactDuplicates++;
-  } else {
-    seenCanonical.set(canonicalKey, q.id);
+    continue;
   }
+  seenCanonical.set(canonicalKey, q.id);
 
   // 5. Extract mentioned drugs (Unicode-safe)
   const haystack = [text, ...(statements || []), ...options, explanation].join(' ');
@@ -128,9 +127,8 @@ const cleanedQuestions = rawQuestions.map((q) => {
   if (uncertainNote) out.uncertainNote = uncertainNote;
   if (statements) out.statements = statements;
   if (table) out.table = table;
-  if (duplicateOf !== null) out.duplicateOf = duplicateOf;
-  return out;
-});
+  cleanedQuestions.push(out);
+}
 
 // Build sorted catalog of drugs actually appearing in questions (with counts)
 const catalogDrugs = [...drugFrequency.entries()]

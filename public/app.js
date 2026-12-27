@@ -13,7 +13,6 @@ let state = {
   drugs: [],            // unique sorted list of seen drugs
   mode: 'learn',        // 'learn' | 'exam'
   theme: 'light',
-  hideDuplicates: false,
   shuffleOptions: false,
   autoNext: false,
   showDrugTags: true,
@@ -103,9 +102,7 @@ const els = {
   subtopic: $('filterSubtopic'),
   status: $('filterStatus'),
   search: $('filterSearch'),
-  chkHideDuplicates: $('chkHideDuplicates'),
   chkShuffleOptions: $('chkShuffleOptions'),
-  dupCount: $('dupCount'),
   btnClearFilters: $('btnClearFilters'),
   btnMode: $('btnMode'),
   btnShuffle: $('btnShuffle'),
@@ -131,7 +128,6 @@ const els = {
   qDellas: $('qDellas'),
   qSubtopic: $('qSubtopic'),
   qUncertain: $('qUncertain'),
-  qDuplicate: $('qDuplicate'),
   btnClearAnswer: $('btnClearAnswer'),
   btnMark: $('btnMark'),
   qText: $('qText'),
@@ -159,7 +155,6 @@ const els = {
   examCount: $('examCount'),
   examSource: $('examSource'),
   examTimeLimit: $('examTimeLimit'),
-  examHideDups: $('examHideDups'),
   examShuffleOpts: $('examShuffleOpts'),
   examSyncProgress: $('examSyncProgress'),
   examChapterChecks: $('examChapterChecks'),
@@ -279,12 +274,9 @@ function switchView(view) {
 // Filters init & apply
 function initFilters() {
   const chMap = new Map();
-  let dupTotal = 0;
   for (const q of ALL_QUESTIONS) {
     chMap.set(q.chapter, (chMap.get(q.chapter) || 0) + 1);
-    if (q.duplicateOf != null) dupTotal++;
   }
-  els.dupCount.textContent = String(dupTotal);
 
   const sortedChapters = [...chMap.entries()].sort((a, b) => a[0].localeCompare(b[0], 'de'));
   els.chapter.innerHTML = `<option value="ALL">Alle 5.-Semester-Themen (${ALL_QUESTIONS.length})</option>`;
@@ -436,7 +428,6 @@ function applyFilters(preserveCurrentId = null) {
   const qStr = els.search.value.trim().toLowerCase();
 
   filtered = ALL_QUESTIONS.filter((q) => {
-    if (state.hideDuplicates && q.duplicateOf != null) return false;
     if (ch !== 'ALL' && q.chapter !== ch) return false;
     if (sub !== 'ALL' && q.subtopic !== sub) return false;
     const ans = state.answers[q.id];
@@ -499,7 +490,6 @@ function renderDrugs() {
   // Count drug frequencies within the current chapter/subtopic scope
   const counts = new Map();
   for (const q of ALL_QUESTIONS) {
-    if (state.hideDuplicates && q.duplicateOf != null) continue;
     if (ch !== 'ALL' && q.chapter !== ch) continue;
     if (sub !== 'ALL' && q.subtopic !== sub) continue;
     const ans = state.answers[q.id];
@@ -565,9 +555,7 @@ function renderDrugs() {
 
 // Progress stats
 function updateStats() {
-  const pool = state.hideDuplicates
-    ? ALL_QUESTIONS.filter((q) => q.duplicateOf == null)
-    : ALL_QUESTIONS;
+  const pool = ALL_QUESTIONS;
   const total = pool.length;
   let answered = 0;
   let correct = 0;
@@ -614,12 +602,6 @@ function renderQuestion() {
   els.qDellas.textContent = q.dellas || q.chapter;
   els.qSubtopic.textContent = q.subtopic;
   els.qUncertain.hidden = !q.uncertain;
-  if (q.duplicateOf != null) {
-    els.qDuplicate.hidden = false;
-    els.qDuplicate.textContent = `Dublette zu #${q.duplicateOf}`;
-  } else {
-    els.qDuplicate.hidden = true;
-  }
 
   els.qText.textContent = q.text;
 
@@ -862,11 +844,9 @@ function getExamEligibleQuestions() {
     [...els.examChapterChecks.querySelectorAll('input:checked')].map((cb) => cb.value)
   );
   const src = els.examSource.value;
-  const hideDups = els.examHideDups.checked;
 
   return ALL_QUESTIONS.filter((q) => {
     if (!checkedChapters.has(q.chapter)) return false;
-    if (hideDups && q.duplicateOf != null) return false;
     const ans = state.answers[q.id];
     if (src === 'UNANSWERED' && ans !== undefined) return false;
     if (src === 'WRONG' && (ans === undefined || ans === q.correct)) return false;
@@ -1117,9 +1097,7 @@ function renderExamHistory() {
 
 // Statistics View
 function renderStatsView() {
-  const pool = state.hideDuplicates
-    ? ALL_QUESTIONS.filter((q) => q.duplicateOf == null)
-    : ALL_QUESTIONS;
+  const pool = ALL_QUESTIONS;
 
   let answered = 0;
   let correct = 0;
@@ -1341,7 +1319,6 @@ function importStateBackup(file) {
 function syncControlsFromState() {
   els.btnMode.textContent = state.mode === 'learn' ? 'Lernmodus' : 'Prüfungsmodus';
   els.btnMode.classList.toggle('btn-active', state.mode === 'exam');
-  els.chkHideDuplicates.checked = !!state.hideDuplicates;
   els.chkShuffleOptions.checked = !!state.shuffleOptions;
   els.setAutoNext.checked = !!state.autoNext;
   els.setShowDrugTags.checked = state.showDrugTags !== false;
@@ -1388,12 +1365,6 @@ function bindEvents() {
   els.search.addEventListener('input', () => {
     clearTimeout(searchDebounce);
     searchDebounce = setTimeout(() => applyFilters(), 140);
-  });
-
-  els.chkHideDuplicates.addEventListener('change', () => {
-    state.hideDuplicates = els.chkHideDuplicates.checked;
-    saveState();
-    applyFilters();
   });
 
   els.chkShuffleOptions.addEventListener('change', () => {
@@ -1490,7 +1461,6 @@ function bindEvents() {
   // Exam setup & controls
   els.examCount.addEventListener('change', updateExamPoolInfo);
   els.examSource.addEventListener('change', updateExamPoolInfo);
-  els.examHideDups.addEventListener('change', updateExamPoolInfo);
   els.btnExamAllCh.addEventListener('click', () => {
     els.examChapterChecks.querySelectorAll('input').forEach((cb) => (cb.checked = true));
     updateExamPoolInfo();
