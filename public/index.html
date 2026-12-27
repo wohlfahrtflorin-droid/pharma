@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=5">
+  <link rel="stylesheet" href="/styles.css?v=6">
 </head>
 <body>
 
@@ -26,8 +26,8 @@
     </div>
 
     <nav class="nav-tabs" aria-label="Hauptnavigation">
-      <button class="tab-btn active" data-view="quiz" id="tabQuiz">Kreuzen</button>
-      <button class="tab-btn" data-view="stats" id="tabStats">Statistik</button>
+      <button class="tab-btn active" data-view="stats" id="tabStats">Statistik</button>
+      <button class="tab-btn" data-view="quiz" id="tabQuiz">Kreuzen</button>
       <button class="tab-btn" data-view="exam" id="tabExam">Klausur</button>
     </nav>
 
@@ -252,7 +252,8 @@
         <p class="muted">Dein Fortschritt nach Dellas-Kapiteln. Klicke auf ein Kapitel oder auf „Fehler kreuzen“, um direkt zu trainieren.</p>
       </div>
       <div class="view-header-actions">
-        <button class="btn btn-primary" id="btnTrainWeak">Schwachstellen trainieren</button>
+        <button class="btn btn-primary" id="btnContinue">Fortsetzen</button>
+        <button class="btn" id="btnTrainWeak">Schwachstellen trainieren</button>
         <button class="btn" id="btnTrainWrong">Nur Fehler kreuzen</button>
       </div>
     </div>
@@ -416,6 +417,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=5"></script>
+<script type="module" src="/app.js?v=6"></script>
 </body>
 </html>

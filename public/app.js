@@ -19,6 +19,7 @@ let state = {
   drugSort: 'freq_desc',
   filtersOpen: true,
   drugsOpen: false,
+  lastSession: null,    // { chapter, subtopic, status, questionId }
   examHistory: [],      // [{ date, total, correct, pct, passed, elapsedSec }]
 };
 
@@ -50,7 +51,7 @@ function saveState() {
 }
 
 // App runtime state
-let activeView = 'quiz';
+let activeView = 'stats';
 let filtered = [];
 let currentIdx = 0;
 let activeDrugFilter = null;
@@ -152,6 +153,7 @@ const els = {
   // Stats view
   statsKpiRow: $('statsKpiRow'),
   chapterStatsList: $('chapterStatsList'),
+  btnContinue: $('btnContinue'),
   btnTrainWeak: $('btnTrainWeak'),
   btnTrainWrong: $('btnTrainWrong'),
 
@@ -266,6 +268,7 @@ function switchView(view) {
   els.tabQuiz.classList.toggle('active', view === 'quiz');
   els.tabStats.classList.toggle('active', view === 'stats');
   els.tabExam.classList.toggle('active', view === 'exam');
+  els.btnMobileFilters.hidden = view !== 'quiz';
 
   if (view === 'stats') renderStatsView();
   if (view === 'exam') {
@@ -600,6 +603,15 @@ function renderQuestion() {
   els.emptyState.hidden = true;
 
   const q = list[currentIdx];
+  if (!examSession && q) {
+    state.lastSession = {
+      chapter: els.chapter.value,
+      subtopic: els.subtopic.value,
+      status: els.status.value,
+      questionId: q.id,
+    };
+    saveState();
+  }
 
   els.qCounter.textContent = `Frage ${currentIdx + 1} / ${list.length}`;
   els.qOrigId.textContent = `Orig. #${q.id}`;
@@ -1216,6 +1228,37 @@ function renderStatsView() {
     });
 }
 
+function resumeLastSession() {
+  if (examSession) {
+    switchView('quiz');
+    return;
+  }
+  const last = state.lastSession;
+  const lastQ = last && QUESTION_BY_ID.get(last.questionId);
+  if (last && lastQ && Object.keys(state.answers).length > 0) {
+    activeDrugFilter = null;
+    els.search.value = '';
+    els.chapter.value = last.chapter || 'ALL';
+    updateSubtopicOptions();
+    els.subtopic.value = last.subtopic || 'ALL';
+    els.status.value = last.status || 'ALL';
+    applyFilters(last.questionId);
+    switchView('quiz');
+    return;
+  }
+  // Fresh start: open all questions in chapter order at first unanswered question
+  activeDrugFilter = null;
+  els.search.value = '';
+  els.chapter.value = 'ALL';
+  updateSubtopicOptions();
+  els.subtopic.value = 'ALL';
+  els.status.value = 'ALL';
+  applyFilters();
+  const firstOpenIdx = filtered.findIndex((q) => state.answers[q.id] === undefined);
+  currentIdx = firstOpenIdx >= 0 ? firstOpenIdx : 0;
+  switchView('quiz');
+}
+
 function jumpToFilter(chapterVal, statusVal) {
   if (examSession) exitExam();
   activeDrugFilter = null;
@@ -1478,6 +1521,7 @@ function bindEvents() {
   });
 
   // Stats quick actions
+  els.btnContinue.addEventListener('click', resumeLastSession);
   els.btnTrainWeak.addEventListener('click', () => jumpToFilter('ALL', 'WEAK'));
   els.btnTrainWrong.addEventListener('click', () => jumpToFilter('ALL', 'WRONG'));
 
@@ -1524,8 +1568,10 @@ function bindEvents() {
     state.marked = {};
     state.struck = {};
     state.stmtMarks = {};
+    state.lastSession = null;
     saveState();
     els.settingsModal.close();
+    if (activeView === 'stats') renderStatsView();
     renderQuestion();
     showToast('Fortschritt zurückgesetzt.');
   });
@@ -1585,8 +1631,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=5'),
-      fetch('/data/drugs.json?v=5'),
+      fetch('/data/questions.json?v=6'),
+      fetch('/data/drugs.json?v=6'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
@@ -1598,7 +1644,7 @@ async function init() {
     applyFilters();
 
     els.loadingBanner.hidden = true;
-    els.viewQuiz.hidden = false;
+    switchView('stats');
   } catch (err) {
     console.error('Init error:', err);
     els.loadingBanner.innerHTML = `<div style="text-align:center"><p style="color:var(--danger);margin-bottom:0.6rem;">Fehler beim Laden der Plattform: ${err?.message || err}</p><button class="btn btn-primary btn-sm" onclick="location.reload()">Neu laden</button></div>`;
