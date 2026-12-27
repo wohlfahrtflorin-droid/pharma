@@ -603,7 +603,7 @@ function renderQuestion() {
   els.emptyState.hidden = true;
 
   const q = list[currentIdx];
-  if (!examSession && q) {
+  if (!examSession && q && activeView === 'quiz') {
     state.lastSession = {
       chapter: els.chapter.value,
       subtopic: els.subtopic.value,
@@ -1234,28 +1234,31 @@ function resumeLastSession() {
     return;
   }
   const last = state.lastSession;
-  const lastQ = last && QUESTION_BY_ID.get(last.questionId);
-  if (last && lastQ && Object.keys(state.answers).length > 0) {
-    activeDrugFilter = null;
-    els.search.value = '';
-    els.chapter.value = last.chapter || 'ALL';
-    updateSubtopicOptions();
-    els.subtopic.value = last.subtopic || 'ALL';
-    els.status.value = last.status || 'ALL';
-    applyFilters(last.questionId);
-    switchView('quiz');
-    return;
-  }
-  // Fresh start: open all questions in chapter order at first unanswered question
   activeDrugFilter = null;
   els.search.value = '';
-  els.chapter.value = 'ALL';
+  els.chapter.value = (last && last.chapter) || 'ALL';
   updateSubtopicOptions();
-  els.subtopic.value = 'ALL';
+  els.subtopic.value = (last && last.subtopic) || 'ALL';
   els.status.value = 'ALL';
   applyFilters();
-  const firstOpenIdx = filtered.findIndex((q) => state.answers[q.id] === undefined);
-  currentIdx = firstOpenIdx >= 0 ? firstOpenIdx : 0;
+
+  // Prefer the next unanswered question from where the user left off (or the first unanswered overall)
+  let targetIdx = -1;
+  if (last && last.questionId != null) {
+    const lastIdx = filtered.findIndex((q) => q.id === last.questionId);
+    if (lastIdx >= 0) {
+      for (let i = lastIdx; i < filtered.length; i++) {
+        if (state.answers[filtered[i].id] === undefined) {
+          targetIdx = i;
+          break;
+        }
+      }
+    }
+  }
+  if (targetIdx < 0) {
+    targetIdx = filtered.findIndex((q) => state.answers[q.id] === undefined);
+  }
+  currentIdx = targetIdx >= 0 ? targetIdx : 0;
   switchView('quiz');
 }
 
@@ -1631,8 +1634,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=6'),
-      fetch('/data/drugs.json?v=6'),
+      fetch('/data/questions.json?v=7'),
+      fetch('/data/drugs.json?v=7'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
