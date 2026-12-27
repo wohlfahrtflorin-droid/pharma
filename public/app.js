@@ -1,7 +1,75 @@
-import { getDiagram } from '/diagrams.js?v=11';
+import { getDiagram } from '/diagrams.js?v=12';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+const EXAM_SCOPES = [
+  {
+    id: 'allg',
+    label: 'Allg. Pharma (5. Sem.)',
+    pill: 'Allg. Pharma (5. Sem.)',
+    group: 'core',
+    desc: 'Klausur nach dem 5. Semester · Dellas Kap. 1–7, 9.2, 11, 12.2, 14, 23',
+  },
+  {
+    id: 'modul_herz',
+    label: 'Modul Herz',
+    pill: 'Herz',
+    group: 'module',
+    desc: 'Modulklausur Herz · Dellas Kap. 26–30 (Herz-Kreislauf, Antiarrhythmika, Gerinnung)',
+  },
+  {
+    id: 'modul_lunge',
+    label: 'Modul Lunge',
+    pill: 'Lunge',
+    group: 'module',
+    desc: 'Modulklausur Lunge · Dellas Kap. 33 (Asthma & COPD)',
+  },
+  {
+    id: 'modul_niere',
+    label: 'Modul Niere',
+    pill: 'Niere',
+    group: 'module',
+    desc: 'Modulklausur Niere · Dellas Kap. 35, 37 (Diuretika, Diabetes & Schilddrüse)',
+  },
+  {
+    id: 'modul_gastro',
+    label: 'Modul Gastro',
+    pill: 'Gastro',
+    group: 'module',
+    desc: 'Modulklausur Gastro · Dellas Kap. 13, 15, 34 (Lipidsenker & Magen-Darm-Trakt)',
+  },
+  {
+    id: 'modul_msk',
+    label: 'Modul MSK',
+    pill: 'MSK',
+    group: 'module',
+    desc: 'Modulklausur MSK · Dellas Kap. 6, 12, 16, 17, 29, 36, 38 (Gerinnung, Schilddrüse, Knochen, Schmerz, Anästhesie, Lipide & Gicht)',
+  },
+  {
+    id: 'modul_system',
+    label: 'Modul System',
+    pill: 'System',
+    group: 'module',
+    desc: 'Modulklausur System · Dellas Kap. 9, 16, 23, 24, 25, 39, 40 (Glukokortikoide, Schmerz, Antiinfektiva, Onko, Immun/Rheuma)',
+  },
+  {
+    id: 'zns_tox',
+    label: 'ZNS, Psyche & Tox (später)',
+    pill: 'ZNS & Tox',
+    group: 'extra',
+    desc: 'Spätere Semester / Klinische Pharma · Dellas Kap. 18–22, 46 & Kl. Pharmakologie',
+  },
+  {
+    id: 'all',
+    label: 'Alle Fragen (Gesamtkatalog)',
+    pill: 'Alle',
+    group: 'extra',
+    desc: 'Kompletter Halle-Fragenkatalog inkl. 5. Semester, aller 6 Module & ZNS/Tox',
+  },
+];
+const EXAM_SCOPE_MAP = new Map(EXAM_SCOPES.map((s) => [s.id, s]));
+
 const STATUS_OPTIONS = [
   { value: 'UNANSWERED', label: 'Offene Fragen' },
   { value: 'WRONG', label: 'Falsch beantwortet' },
@@ -30,8 +98,10 @@ let state = {
   drugSort: 'freq_desc',
   filtersOpen: true,
   drugsOpen: false,
-  lastSession: null,    // { chapter, subtopic, status, questionId }
-  examHistory: [],      // [{ date, total, correct, pct, passed, elapsedSec }]
+  examScope: 'allg',    // 'allg' | 'modul_herz' | ... | 'zns_tox' | 'all'
+  lastSession: null,    // legacy fallback
+  lastSessionByScope: {}, // { [scopeId]: { chapters, subtopics, statuses, questionId } }
+  examHistory: [],      // [{ date, total, correct, pct, passed, elapsedSec, scopeLabel }]
 };
 
 function loadState() {
@@ -48,6 +118,11 @@ function loadState() {
         stmtMarks: parsed.stmtMarks || {},
         drugs: Array.isArray(parsed.drugs) ? parsed.drugs : [],
         examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+        lastSessionByScope:
+          parsed.lastSessionByScope && typeof parsed.lastSessionByScope === 'object'
+            ? parsed.lastSessionByScope
+            : {},
+        examScope: EXAM_SCOPE_MAP.has(parsed.examScope) ? parsed.examScope : 'allg',
       };
     } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       state.theme = 'dark';
@@ -91,6 +166,7 @@ let examSession = null;
 // DOM refs
 const $ = (id) => document.getElementById(id);
 const els = {
+  brandSub: $('brandSub'),
   loadingBanner: $('loadingBanner'),
   viewQuiz: $('viewQuiz'),
   viewStats: $('viewStats'),
@@ -107,6 +183,7 @@ const els = {
   btnSettings: $('btnSettings'),
   btnTheme: $('btnTheme'),
 
+  progScopeTitle: $('progScopeTitle'),
   progText: $('progText'),
   progPct: $('progPct'),
   progFill: $('progFill'),
@@ -117,6 +194,7 @@ const els = {
 
   secFilters: $('secFilters'),
   secDrugs: $('secDrugs'),
+  sidebarExamScope: $('sidebarExamScope'),
   msChapter: $('msChapter'),
   msChapterLabel: $('msChapterLabel'),
   msChapterClear: $('msChapterClear'),
@@ -177,6 +255,8 @@ const els = {
   btnJump: $('btnJump'),
 
   // Stats view
+  statsScopeSubtitle: $('statsScopeSubtitle'),
+  statsScopeBar: $('statsScopeBar'),
   statsKpiRow: $('statsKpiRow'),
   chapterStatsList: $('chapterStatsList'),
   btnContinue: $('btnContinue'),
@@ -184,6 +264,8 @@ const els = {
   btnTrainWrong: $('btnTrainWrong'),
 
   // Exam setup view
+  examScopeSelect: $('examScopeSelect'),
+  examScopeHint: $('examScopeHint'),
   examCount: $('examCount'),
   examSource: $('examSource'),
   examTimeLimit: $('examTimeLimit'),
@@ -253,6 +335,137 @@ function getOptionOrder(q) {
   if (!shouldShuffle) return base;
   const seed = (examSession ? examSession.seed : optionSeed) + q.id * 2654435761;
   return seededShuffle(base, seed);
+}
+
+function getScopeMeta(scopeId = state.examScope) {
+  return EXAM_SCOPE_MAP.get(scopeId) || EXAM_SCOPES[0];
+}
+
+function getQuestionsForScope(scopeId = state.examScope) {
+  if (scopeId === 'all') return ALL_QUESTIONS;
+  return ALL_QUESTIONS.filter((q) => Array.isArray(q.exams) && q.exams.includes(scopeId));
+}
+
+function getScopedQuestions() {
+  return getQuestionsForScope(state.examScope);
+}
+
+function populateScopeSelects() {
+  const selects = [els.sidebarExamScope, els.examScopeSelect].filter(Boolean);
+  for (const sel of selects) {
+    sel.innerHTML = '';
+    const groups = [
+      { label: '5. Semester (Hauptklausur)', key: 'core' },
+      { label: 'Modulklausuren (Spezielle Pharma)', key: 'module' },
+      { label: 'Weitere / Spätere Semester', key: 'extra' },
+    ];
+    for (const g of groups) {
+      const og = document.createElement('optgroup');
+      og.label = g.label;
+      for (const sc of EXAM_SCOPES.filter((s) => s.group === g.key)) {
+        const opt = document.createElement('option');
+        opt.value = sc.id;
+        const cnt = getQuestionsForScope(sc.id).length;
+        opt.textContent = `${sc.label} (${cnt})`;
+        og.appendChild(opt);
+      }
+      sel.appendChild(og);
+    }
+    sel.value = state.examScope;
+  }
+}
+
+function renderStatsScopeBar() {
+  if (!els.statsScopeBar) return;
+  els.statsScopeBar.innerHTML = '';
+
+  const addGroup = (groupKey, prefixLabel) => {
+    if (prefixLabel) {
+      const lbl = document.createElement('span');
+      lbl.className = 'scope-group-label';
+      lbl.textContent = prefixLabel;
+      els.statsScopeBar.appendChild(lbl);
+    }
+    for (const sc of EXAM_SCOPES.filter((s) => s.group === groupKey)) {
+      const cnt = getQuestionsForScope(sc.id).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.role = 'tab';
+      btn.setAttribute('aria-selected', String(state.examScope === sc.id));
+      btn.className =
+        'scope-pill' +
+        (state.examScope === sc.id ? ' active' : '') +
+        (sc.group === 'extra' ? ' scope-muted' : '');
+      btn.title = sc.desc;
+      btn.innerHTML = `<span>${sc.pill}</span><span class="scope-cnt">${cnt}</span>`;
+      btn.addEventListener('click', () => setExamScope(sc.id));
+      els.statsScopeBar.appendChild(btn);
+    }
+  };
+
+  addGroup('core', '');
+  const d1 = document.createElement('span');
+  d1.className = 'scope-divider';
+  els.statsScopeBar.appendChild(d1);
+  addGroup('module', 'Module:');
+  const d2 = document.createElement('span');
+  d2.className = 'scope-divider';
+  els.statsScopeBar.appendChild(d2);
+  addGroup('extra', '');
+}
+
+function updateScopeLabels() {
+  const meta = getScopeMeta();
+  const cnt = getScopedQuestions().length;
+  if (els.brandSub) els.brandSub.textContent = `${meta.label} · MLU Halle`;
+  if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${meta.pill}`;
+  if (els.statsScopeSubtitle) {
+    els.statsScopeSubtitle.textContent = `${meta.desc} (${cnt} Fragen). Klicke auf ein Kapitel oder auf „Fortsetzen“, um direkt zu trainieren.`;
+  }
+  if (els.examScopeHint) {
+    els.examScopeHint.textContent = meta.desc;
+  }
+  if (els.sidebarExamScope) els.sidebarExamScope.value = state.examScope;
+  if (els.examScopeSelect) els.examScopeSelect.value = state.examScope;
+}
+
+function setExamScope(newScope, silent = false) {
+  if (!EXAM_SCOPE_MAP.has(newScope)) return;
+  if (examSession && !examSession.finished) {
+    if (!confirm('Laufende Klausur beenden und Prüfungsbereich wechseln?')) {
+      updateScopeLabels();
+      return;
+    }
+    stopExamTimer();
+    examSession = null;
+    els.examResultCard.hidden = true;
+  } else if (examSession) {
+    examSession = null;
+    els.examResultCard.hidden = true;
+  }
+
+  state.examScope = newScope;
+  saveState();
+
+  selectedChapters.clear();
+  selectedSubtopics.clear();
+  selectedStatuses.clear();
+  activeDrugFilter = null;
+  els.search.value = '';
+
+  updateScopeLabels();
+  renderStatsScopeBar();
+  initFilters();
+  renderDrugs();
+  applyFilters();
+  if (activeView === 'stats') renderStatsView();
+  if (activeView === 'exam') updateExamPoolInfo();
+
+  if (!silent) {
+    const meta = getScopeMeta();
+    const cnt = getScopedQuestions().length;
+    showToast(`Prüfungsbereich: ${meta.label} (${cnt} Fragen)`);
+  }
 }
 
 function getActiveList() {
@@ -330,9 +543,11 @@ function renderCheckboxList(container, items, selectedSet, onToggle) {
 }
 
 function updateMultiSelectLabels() {
+  const scoped = getScopedQuestions();
+  const meta = getScopeMeta();
   // Chapters
   if (selectedChapters.size === 0) {
-    els.msChapterLabel.textContent = `Alle 5.-Semester-Themen (${ALL_QUESTIONS.length})`;
+    els.msChapterLabel.textContent = `Alle Kapitel in ${meta.pill} (${scoped.length})`;
     els.msChapterLabel.classList.remove('has-selection');
   } else if (selectedChapters.size === 1) {
     els.msChapterLabel.textContent = [...selectedChapters][0];
@@ -369,8 +584,9 @@ function updateMultiSelectLabels() {
 }
 
 function initFilters() {
+  const scoped = getScopedQuestions();
   const chMap = new Map();
-  for (const q of ALL_QUESTIONS) {
+  for (const q of scoped) {
     chMap.set(q.chapter, (chMap.get(q.chapter) || 0) + 1);
   }
 
@@ -404,7 +620,7 @@ function renderChapterOptions(sortedChaptersArg = null) {
   let sortedChapters = sortedChaptersArg;
   if (!sortedChapters) {
     const chMap = new Map();
-    for (const q of ALL_QUESTIONS) {
+    for (const q of getScopedQuestions()) {
       chMap.set(q.chapter, (chMap.get(q.chapter) || 0) + 1);
     }
     sortedChapters = [...chMap.entries()].sort((a, b) =>
@@ -428,7 +644,7 @@ function renderStatusOptions() {
 
 function updateSubtopicOptions() {
   const subMap = new Map();
-  for (const q of ALL_QUESTIONS) {
+  for (const q of getScopedQuestions()) {
     if (selectedChapters.size > 0 && !selectedChapters.has(q.chapter)) continue;
     subMap.set(q.subtopic, (subMap.get(q.subtopic) || 0) + 1);
   }
@@ -565,7 +781,7 @@ function matchesSelectedStatuses(q) {
 function applyFilters(preserveCurrentId = null) {
   const qStr = els.search.value.trim().toLowerCase();
 
-  filtered = ALL_QUESTIONS.filter((q) => {
+  filtered = getScopedQuestions().filter((q) => {
     if (selectedChapters.size > 0 && !selectedChapters.has(q.chapter)) return false;
     if (selectedSubtopics.size > 0 && !selectedSubtopics.has(q.subtopic)) return false;
     if (!matchesSelectedStatuses(q)) return false;
@@ -617,9 +833,9 @@ function renderDrugs() {
   const filterText = els.drugFilterInput.value.trim().toLowerCase();
   const sortMode = els.drugSort.value || state.drugSort || 'freq_desc';
 
-  // Count drug frequencies within the current chapter/subtopic scope
+  // Count drug frequencies within the current exam scope & chapter/subtopic filter
   const counts = new Map();
-  for (const q of ALL_QUESTIONS) {
+  for (const q of getScopedQuestions()) {
     if (selectedChapters.size > 0 && !selectedChapters.has(q.chapter)) continue;
     if (selectedSubtopics.size > 0 && !selectedSubtopics.has(q.subtopic)) continue;
     const ans = state.answers[q.id];
@@ -685,7 +901,7 @@ function renderDrugs() {
 
 // Progress stats
 function updateStats() {
-  const pool = ALL_QUESTIONS;
+  const pool = getScopedQuestions();
   const total = pool.length;
   let answered = 0;
   let correct = 0;
@@ -727,12 +943,14 @@ function renderQuestion() {
 
   const q = list[currentIdx];
   if (!examSession && q && activeView === 'quiz') {
-    state.lastSession = {
+    const sessionSnap = {
       chapters: [...selectedChapters],
       subtopics: [...selectedSubtopics],
       statuses: [...selectedStatuses],
       questionId: q.id,
     };
+    state.lastSession = sessionSnap;
+    state.lastSessionByScope[state.examScope] = sessionSnap;
     saveState();
   }
 
@@ -1040,7 +1258,7 @@ function getExamEligibleQuestions() {
   );
   const src = els.examSource.value;
 
-  return ALL_QUESTIONS.filter((q) => {
+  return getScopedQuestions().filter((q) => {
     if (!checkedChapters.has(q.chapter)) return false;
     const ans = state.answers[q.id];
     if (src === 'UNANSWERED' && ans !== undefined) return false;
@@ -1172,6 +1390,7 @@ function finishExam(autoTimeout = false) {
 
   state.examHistory.unshift({
     date: new Date().toISOString(),
+    scopeLabel: getScopeMeta().label,
     total,
     correct,
     pct,
@@ -1281,7 +1500,8 @@ function renderExamHistory() {
       minute: '2-digit',
     });
     const left = document.createElement('div');
-    left.innerHTML = `<strong>${h.passed ? '✓ Bestanden' : '✗ Nicht bestanden'}</strong> · ${h.correct}/${h.total} (${h.pct}%)`;
+    const scopeTag = h.scopeLabel ? ` · ${h.scopeLabel}` : '';
+    left.innerHTML = `<strong>${h.passed ? '✓ Bestanden' : '✗ Nicht bestanden'}</strong> · ${h.correct}/${h.total} (${h.pct}%)${scopeTag}`;
     const right = document.createElement('span');
     right.className = 'muted-sm';
     right.textContent = `${dt} · ⏱ ${formatTime(h.elapsedSec)}`;
@@ -1292,7 +1512,9 @@ function renderExamHistory() {
 
 // Statistics View
 function renderStatsView() {
-  const pool = ALL_QUESTIONS;
+  updateScopeLabels();
+  renderStatsScopeBar();
+  const pool = getScopedQuestions();
 
   let answered = 0;
   let correct = 0;
@@ -1412,7 +1634,10 @@ function resumeLastSession() {
     switchView('quiz');
     return;
   }
-  const last = state.lastSession;
+  const scoped = getScopedQuestions();
+  const last =
+    (state.lastSessionByScope && state.lastSessionByScope[state.examScope]) ||
+    (state.examScope === 'allg' ? state.lastSession : null);
   activeDrugFilter = null;
   els.search.value = '';
   selectedChapters.clear();
@@ -1420,8 +1645,8 @@ function resumeLastSession() {
   selectedStatuses.clear();
 
   if (last) {
-    const validChapters = new Set(ALL_QUESTIONS.map((q) => q.chapter));
-    const validSubtopics = new Set(ALL_QUESTIONS.map((q) => q.subtopic));
+    const validChapters = new Set(scoped.map((q) => q.chapter));
+    const validSubtopics = new Set(scoped.map((q) => q.subtopic));
     if (Array.isArray(last.chapters)) {
       last.chapters.forEach((c) => { if (validChapters.has(c)) selectedChapters.add(c); });
     } else if (last.chapter && validChapters.has(last.chapter)) {
@@ -1564,8 +1789,12 @@ function importStateBackup(file) {
       saveState();
       syncControlsFromState();
       applyTheme();
+      updateScopeLabels();
+      renderStatsScopeBar();
+      initFilters();
       renderDrugs();
       applyFilters();
+      if (activeView === 'stats') renderStatsView();
       els.settingsModal.close();
       showToast(`Backup importiert (${Object.keys(state.answers).length} Antworten).`);
     } catch (err) {
@@ -1614,6 +1843,10 @@ function bindEvents() {
   els.settingsModal.addEventListener('click', (e) => {
     if (e.target === els.settingsModal) els.settingsModal.close();
   });
+
+  // Exam scope switchers (synced across Sidebar, Statistik & Klausur)
+  els.sidebarExamScope.addEventListener('change', () => setExamScope(els.sidebarExamScope.value));
+  els.examScopeSelect.addEventListener('change', () => setExamScope(els.examScopeSelect.value));
 
   // Multi-select filter controls
   els.msChapterClear.addEventListener('click', () => {
@@ -1815,6 +2048,7 @@ function bindEvents() {
     state.struck = {};
     state.stmtMarks = {};
     state.lastSession = null;
+    state.lastSessionByScope = {};
     saveState();
     els.settingsModal.close();
     if (activeView === 'stats') renderStatsView();
@@ -1877,14 +2111,17 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=11'),
-      fetch('/data/drugs.json?v=11'),
+      fetch('/data/questions.json?v=12'),
+      fetch('/data/drugs.json?v=12'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
     CATALOG_DRUGS = await dRes.json();
     QUESTION_BY_ID = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
 
+    populateScopeSelects();
+    updateScopeLabels();
+    renderStatsScopeBar();
     initFilters();
     renderDrugs();
     applyFilters();

@@ -8,12 +8,6 @@ import { DIAGRAMS } from '../public/diagrams.js';
 const ROOT = process.cwd();
 const QUESTIONS_PATH = path.join(ROOT, 'public', 'data', 'questions.json');
 const OUT_DIR = path.join(ROOT, 'public', 'downloads');
-const OUT_APKG = path.join(OUT_DIR, 'pharma_5semester_anki.apkg');
-const TMP_DB = path.join(OUT_DIR, '.tmp_collection.anki2');
-
-const PARENT_DECK_NAME = 'Pharma 5. Semester (MLU Halle)';
-const MODEL_ID = 1766790100001;
-const PARENT_DECK_ID = 1766790200000;
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 function escapeHtml(str) {
@@ -553,15 +547,16 @@ const BACK_TEMPLATE = `
 </script>
 `;
 
-function buildApkg() {
+function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeckId, guidPrefix, desc, filterFn }) {
   const allQuestions = JSON.parse(fs.readFileSync(QUESTIONS_PATH, 'utf8'));
-  // Exclude the 11 exact duplicates so every card in Anki is unique (697 cards)
-  const questions = allQuestions.filter((q) => q.duplicateOf == null);
+  const questions = allQuestions.filter((q) => q.duplicateOf == null && filterFn(q));
+  const outApkg = path.join(OUT_DIR, outFilename);
+  const tmpDb = path.join(OUT_DIR, `.tmp_${outFilename}.anki2`);
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  if (fs.existsSync(TMP_DB)) fs.unlinkSync(TMP_DB);
+  if (fs.existsSync(tmpDb)) fs.unlinkSync(tmpDb);
 
-  const db = new DatabaseSync(TMP_DB);
+  const db = new DatabaseSync(tmpDb);
   const nowSec = Math.floor(Date.now() / 1000);
   const nowMs = Date.now();
 
@@ -665,18 +660,14 @@ function buildApkg() {
 
   const decks = {
     '1': makeDeck(1, 'Default'),
-    [String(PARENT_DECK_ID)]: makeDeck(
-      PARENT_DECK_ID,
-      PARENT_DECK_NAME,
-      '697 bereinigte Pharmakologie-Altfragen nach Dellas-Kapiteln (5. Semester MLU Halle) – erstellt für pharma.gartensklave.de.'
-    ),
+    [String(parentDeckId)]: makeDeck(parentDeckId, parentDeckName, desc),
   };
 
   const chapterDeckId = new Map();
   chapters.forEach((ch, idx) => {
-    const did = PARENT_DECK_ID + idx + 1;
+    const did = parentDeckId + idx + 1;
     chapterDeckId.set(ch, did);
-    decks[String(did)] = makeDeck(did, `${PARENT_DECK_NAME}::${ch}`);
+    decks[String(did)] = makeDeck(did, `${parentDeckName}::${ch}`);
   });
 
   const fieldNames = [
@@ -700,14 +691,14 @@ function buildApkg() {
   ];
 
   const models = {
-    [String(MODEL_ID)]: {
-      id: MODEL_ID,
-      name: 'Pharma Kreuztrainer (5. Sem)',
+    [String(modelId)]: {
+      id: modelId,
+      name: modelName,
       type: 0,
       mod: nowSec,
       usn: -1,
       sortf: 0,
-      did: PARENT_DECK_ID,
+      did: parentDeckId,
       tmpls: [
         {
           name: 'Kreuzfrage',
@@ -742,16 +733,16 @@ function buildApkg() {
   const conf = {
     nextPos: 1,
     estTimes: true,
-    activeDecks: [PARENT_DECK_ID],
+    activeDecks: [parentDeckId],
     sortType: 'noteFld',
     timeLim: 0,
     sortBackwards: false,
     addToCur: true,
-    curDeck: PARENT_DECK_ID,
+    curDeck: parentDeckId,
     newBury: true,
     newSpread: 0,
     dueCounts: true,
-    curModel: String(MODEL_ID),
+    curModel: String(modelId),
     collapseTime: 1200,
   };
 
@@ -820,10 +811,10 @@ function buildApkg() {
 
   db.exec('BEGIN');
   questions.forEach((q, idx) => {
-    const nid = 1766791000000 + q.id;
-    const cid = 1766792000000 + q.id;
-    const did = chapterDeckId.get(q.chapter) || PARENT_DECK_ID;
-    const guid = makeGuid(`pharma_5sem_mlu_${q.id}`);
+    const nid = parentDeckId * 10 + q.id;
+    const cid = parentDeckId * 10 + 100000 + q.id;
+    const did = chapterDeckId.get(q.chapter) || parentDeckId;
+    const guid = makeGuid(`${guidPrefix}_${q.id}`);
 
     const origIdStr = `#${q.id}`;
     const opts = q.options || [];
@@ -862,7 +853,10 @@ function buildApkg() {
       diagramHtml,
     ];
 
-    const tagSet = new Set(['pharma_5sem', slugTag(q.dellas || q.chapter), slugTag(q.subtopic)]);
+    const tagSet = new Set([slugTag(q.dellas || q.chapter), slugTag(q.subtopic)]);
+    for (const ex of q.exams || []) {
+      tagSet.add(`pruefung::${slugTag(ex)}`);
+    }
     if (q.uncertain) tagSet.add('loesung_unsicher');
     if (Array.isArray(q.statements)) tagSet.add('k_typ');
     for (const d of (q.drugs || []).slice(0, 6)) {
@@ -873,7 +867,7 @@ function buildApkg() {
     insertNote.run(
       nid,
       guid,
-      MODEL_ID,
+      modelId,
       nowSec,
       -1,
       tagsStr,
@@ -908,19 +902,39 @@ function buildApkg() {
   db.exec('COMMIT');
   db.close();
 
-  const dbBuf = fs.readFileSync(TMP_DB);
+  const dbBuf = fs.readFileSync(tmpDb);
   const zipBuf = createZipBuffer([
     { name: 'collection.anki2', data: dbBuf },
     { name: 'media', data: Buffer.from('{}', 'utf8') },
   ]);
 
-  fs.writeFileSync(OUT_APKG, zipBuf);
-  fs.unlinkSync(TMP_DB);
+  fs.writeFileSync(outApkg, zipBuf);
+  fs.unlinkSync(tmpDb);
 
-  console.log(`Anki deck generated: ${OUT_APKG}`);
-  console.log(`  Cards:    ${questions.length} (excluded ${allQuestions.length - questions.length} exact duplicates)`);
+  console.log(`Anki deck generated: ${outApkg}`);
+  console.log(`  Cards:    ${questions.length}`);
   console.log(`  Subdecks: ${chapters.length}`);
   console.log(`  Size:     ${(zipBuf.length / 1024).toFixed(1)} KB`);
 }
 
-buildApkg();
+buildApkg({
+  outFilename: 'pharma_5semester_anki.apkg',
+  parentDeckName: 'Pharma 5. Semester (MLU Halle)',
+  modelId: 1766790100001,
+  modelName: 'Pharma Kreuztrainer (5. Sem)',
+  parentDeckId: 1766790200000,
+  guidPrefix: 'pharma_5sem_mlu',
+  desc: '697 bereinigte Pharmakologie-Altfragen nach Dellas-Kapiteln (5. Semester MLU Halle) – erstellt für pharma.gartensklave.de.',
+  filterFn: (q) => Array.isArray(q.exams) && q.exams.includes('allg'),
+});
+
+buildApkg({
+  outFilename: 'pharma_gesamt_anki.apkg',
+  parentDeckName: 'Pharma Gesamtkatalog (MLU Halle)',
+  modelId: 1766790100002,
+  modelName: 'Pharma Kreuztrainer (Gesamt)',
+  parentDeckId: 1766790300000,
+  guidPrefix: 'pharma_gesamt_mlu',
+  desc: '1.040 bereinigte Pharmakologie-Altfragen nach Dellas-Kapiteln (Allg. Pharma 5. Sem. + alle 6 Modulklausuren + ZNS/Tox) mit pruefung::*-Tags – erstellt für pharma.gartensklave.de.',
+  filterFn: () => true,
+});
