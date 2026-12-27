@@ -1555,15 +1555,15 @@ function bindEvents() {
 
 // Bootstrap
 async function init() {
-  loadState();
-  applyTheme();
-  syncControlsFromState();
-  bindEvents();
-
   try {
+    loadState();
+    applyTheme();
+    syncControlsFromState();
+    bindEvents();
+
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json'),
-      fetch('/data/drugs.json'),
+      fetch('/data/questions.json?v=4'),
+      fetch('/data/drugs.json?v=4'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
@@ -1577,7 +1577,8 @@ async function init() {
     els.loadingBanner.hidden = true;
     els.viewQuiz.hidden = false;
   } catch (err) {
-    els.loadingBanner.innerHTML = `<span style="color:var(--danger)">Fehler beim Laden der Plattform: ${err.message}</span>`;
+    console.error('Init error:', err);
+    els.loadingBanner.innerHTML = `<div style="text-align:center"><p style="color:var(--danger);margin-bottom:0.6rem;">Fehler beim Laden der Plattform: ${err?.message || err}</p><button class="btn btn-primary btn-sm" onclick="location.reload()">Neu laden</button></div>`;
   }
 
   // Register offline Service Worker

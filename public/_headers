@@ -10,16 +10,16 @@
 /sw.js
   Cache-Control: public, max-age=0, must-revalidate
 
-/data/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-
 /styles.css
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /app.js
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
+
+/data/*
+  Cache-Control: public, max-age=300, must-revalidate
 
 /downloads/*.apkg
   Content-Type: application/octet-stream
   Content-Disposition: attachment; filename="Pharma_5Semester_MLU_Halle.apkg"
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=300, must-revalidate

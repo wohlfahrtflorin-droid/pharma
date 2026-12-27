@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pharma-kreuztrainer-v2';
+const CACHE_NAME = 'pharma-kreuztrainer-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css',
-  '/app.js',
+  '/styles.css?v=4',
+  '/app.js?v=4',
   '/favicon.svg',
   '/manifest.webmanifest',
   '/data/questions.json',
@@ -30,10 +30,11 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/downloads/')) return;
 
-  // Network-first so fresh deployments arrive immediately, with instant offline fallback
+  // Network-first with revalidation so HTML and JS never go out of sync
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.ok) {
           const clone = response.clone();
