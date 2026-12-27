@@ -17,6 +17,8 @@ let state = {
   autoNext: false,
   showDrugTags: true,
   drugSort: 'freq_desc',
+  filtersOpen: true,
+  drugsOpen: false,
   examHistory: [],      // [{ date, total, correct, pct, passed, elapsedSec }]
 };
 
@@ -98,6 +100,8 @@ const els = {
   statWrong: $('statWrong'),
   statAcc: $('statAcc'),
 
+  secFilters: $('secFilters'),
+  secDrugs: $('secDrugs'),
   chapter: $('filterChapter'),
   subtopic: $('filterSubtopic'),
   status: $('filterStatus'),
@@ -1323,6 +1327,8 @@ function syncControlsFromState() {
   els.setAutoNext.checked = !!state.autoNext;
   els.setShowDrugTags.checked = state.showDrugTags !== false;
   els.drugSort.value = state.drugSort || 'freq_desc';
+  if (els.secFilters) els.secFilters.open = state.filtersOpen !== false;
+  if (els.secDrugs) els.secDrugs.open = Boolean(state.drugsOpen);
 }
 
 // Wire events
@@ -1374,8 +1380,25 @@ function bindEvents() {
     renderQuestion();
   });
 
-  els.btnClearFilters.addEventListener('click', clearAllFilters);
+  els.btnClearFilters.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    clearAllFilters();
+  });
   els.btnEmptyReset.addEventListener('click', clearAllFilters);
+
+  if (els.secFilters) {
+    els.secFilters.addEventListener('toggle', () => {
+      state.filtersOpen = els.secFilters.open;
+      saveState();
+    });
+  }
+  if (els.secDrugs) {
+    els.secDrugs.addEventListener('toggle', () => {
+      state.drugsOpen = els.secDrugs.open;
+      saveState();
+    });
+  }
 
   els.btnMode.addEventListener('click', () => {
     state.mode = state.mode === 'learn' ? 'exam' : 'learn';
@@ -1562,8 +1585,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=4'),
-      fetch('/data/drugs.json?v=4'),
+      fetch('/data/questions.json?v=5'),
+      fetch('/data/drugs.json?v=5'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

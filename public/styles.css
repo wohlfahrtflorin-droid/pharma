@@ -430,6 +430,55 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   justify-content: center;
 }
 
+/* Collapsible Sidebar Cards */
+.collapsible-card {
+  padding: 0;
+}
+
+.collapsible-head {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.95rem 1.15rem;
+  cursor: pointer;
+  user-select: none;
+  border-radius: var(--radius);
+  transition: background 0.14s ease;
+}
+
+.collapsible-head::-webkit-details-marker { display: none; }
+.collapsible-head::marker { display: none; content: ''; }
+
+.collapsible-head:hover {
+  background: var(--surface-alt);
+}
+
+.collapsible-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  transition: transform 0.18s ease;
+  transform: rotate(-90deg);
+}
+
+.collapsible-card[open] > .collapsible-head .chevron {
+  transform: rotate(0deg);
+}
+
+.collapsible-body {
+  padding: 0 1.15rem 1.1rem;
+}
+
 /* Drug Filter */
 .drug-controls {
   display: flex;

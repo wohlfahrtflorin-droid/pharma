@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=4">
+  <link rel="stylesheet" href="/styles.css?v=5">
 </head>
 <body>
 
@@ -84,69 +84,79 @@
         </div>
       </section>
 
-      <section class="card">
-        <div class="card-head">
-          <h2 class="section-title">Filter &amp; Kapitel</h2>
-          <button class="link-btn" id="btnClearFilters" hidden>Zurücksetzen</button>
-        </div>
-        <div class="filter-group">
-          <label class="field-label" for="filterChapter">Dellas-Kapitel</label>
-          <select id="filterChapter">
-            <option value="ALL">Alle 5.-Semester-Themen</option>
-          </select>
+      <details class="card collapsible-card" id="secFilters" open>
+        <summary class="collapsible-head">
+          <span class="section-title">Filter &amp; Kapitel</span>
+          <span class="collapsible-right">
+            <button class="link-btn" type="button" id="btnClearFilters" hidden>Zurücksetzen</button>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="filter-group">
+            <label class="field-label" for="filterChapter">Dellas-Kapitel</label>
+            <select id="filterChapter">
+              <option value="ALL">Alle 5.-Semester-Themen</option>
+            </select>
 
-          <label class="field-label" for="filterSubtopic">Unterthema</label>
-          <select id="filterSubtopic">
-            <option value="ALL">Alle Unterthemen</option>
-          </select>
+            <label class="field-label" for="filterSubtopic">Unterthema</label>
+            <select id="filterSubtopic">
+              <option value="ALL">Alle Unterthemen</option>
+            </select>
 
-          <label class="field-label" for="filterStatus">Status</label>
-          <select id="filterStatus">
-            <option value="ALL">Alle Fragen</option>
-            <option value="UNANSWERED">Nur offene Fragen</option>
-            <option value="WRONG">Nur falsch beantwortete</option>
-            <option value="CORRECT">Nur richtig beantwortete</option>
-            <option value="WEAK">Schwachstellen (Falsch &amp; Markiert)</option>
-            <option value="MARKED">Nur markierte (★)</option>
-            <option value="UNCERTAIN">Nur unsichere (*)</option>
-          </select>
+            <label class="field-label" for="filterStatus">Status</label>
+            <select id="filterStatus">
+              <option value="ALL">Alle Fragen</option>
+              <option value="UNANSWERED">Nur offene Fragen</option>
+              <option value="WRONG">Nur falsch beantwortete</option>
+              <option value="CORRECT">Nur richtig beantwortete</option>
+              <option value="WEAK">Schwachstellen (Falsch &amp; Markiert)</option>
+              <option value="MARKED">Nur markierte (★)</option>
+              <option value="UNCERTAIN">Nur unsichere (*)</option>
+            </select>
 
-          <label class="field-label" for="filterSearch">Suche</label>
-          <div class="search-wrap">
-            <input type="search" id="filterSearch" placeholder="Wirkstoff, Text, Orig.-Nr.…">
+            <label class="field-label" for="filterSearch">Suche</label>
+            <div class="search-wrap">
+              <input type="search" id="filterSearch" placeholder="Wirkstoff, Text, Orig.-Nr.…">
+            </div>
+
+            <div class="quick-toggles">
+              <label class="check-row">
+                <input type="checkbox" id="chkShuffleOptions">
+                <span>Antworten A–E mischen</span>
+              </label>
+            </div>
+
+            <div class="sidebar-action-row">
+              <button class="btn btn-sm" id="btnMode" title="Sofort-Auswertung umschalten">Lernmodus</button>
+              <button class="btn btn-sm" id="btnShuffle" title="Reihenfolge der gefilterten Fragen mischen">🔀 Mischen</button>
+            </div>
           </div>
+        </div>
+      </details>
 
-          <div class="quick-toggles">
-            <label class="check-row">
-              <input type="checkbox" id="chkShuffleOptions">
-              <span>Antworten A–E mischen</span>
-            </label>
+      <details class="card collapsible-card drug-drawer" id="secDrugs">
+        <summary class="collapsible-head">
+          <span class="section-title">Wirkstoff-Filter</span>
+          <span class="collapsible-right">
+            <span class="badge" id="drugCount">0</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="drug-controls">
+            <input type="search" id="drugFilterInput" class="mini-search" placeholder="Wirkstoff suchen…">
+            <select id="drugSort" class="mini-select" aria-label="Wirkstoffe sortieren">
+              <option value="freq_desc">Meiste Fragen</option>
+              <option value="alpha_asc">A → Z</option>
+              <option value="alpha_desc">Z → A</option>
+              <option value="freq_asc">Wenigste Fragen</option>
+              <option value="wrong_desc">Meiste Fehler</option>
+            </select>
           </div>
-
-          <div class="sidebar-action-row">
-            <button class="btn btn-sm" id="btnMode" title="Sofort-Auswertung umschalten">Lernmodus</button>
-            <button class="btn btn-sm" id="btnShuffle" title="Reihenfolge der gefilterten Fragen mischen">🔀 Mischen</button>
-          </div>
+          <div class="drug-pills" id="drugPills" aria-label="Wirkstoffe zum Filtern"></div>
         </div>
-      </section>
-
-      <section class="card drug-drawer">
-        <div class="card-head">
-          <h2 class="section-title">Wirkstoff-Filter</h2>
-          <span class="badge" id="drugCount">0</span>
-        </div>
-        <div class="drug-controls">
-          <input type="search" id="drugFilterInput" class="mini-search" placeholder="Wirkstoff suchen…">
-          <select id="drugSort" class="mini-select" aria-label="Wirkstoffe sortieren">
-            <option value="freq_desc">Meiste Fragen</option>
-            <option value="alpha_asc">A → Z</option>
-            <option value="alpha_desc">Z → A</option>
-            <option value="freq_asc">Wenigste Fragen</option>
-            <option value="wrong_desc">Meiste Fehler</option>
-          </select>
-        </div>
-        <div class="drug-pills" id="drugPills" aria-label="Wirkstoffe zum Filtern"></div>
-      </section>
+      </details>
     </aside>
 
     <main class="main-area">
@@ -406,6 +416,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=4"></script>
+<script type="module" src="/app.js?v=5"></script>
 </body>
 </html>
