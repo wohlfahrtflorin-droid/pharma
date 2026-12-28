@@ -224,10 +224,15 @@ const CARD_CSS = `
 .q-table th { background: #f1f5fb; font-weight: 700; }
 .nightMode .q-table th, .night_mode .q-table th { background: #1d2a40; }
 .nightMode .q-table th, .nightMode .q-table td, .night_mode .q-table th, .night_mode .q-table td { border-color: #2c3d5c; }
+.ph-question {
+  margin: 0;
+}
 .ph-opts {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin: 0;
+  padding: 0;
 }
 button.ph-opt, .ph-opt {
   display: flex;
@@ -235,7 +240,9 @@ button.ph-opt, .ph-opt {
   gap: 12px;
   width: 100%;
   text-align: left;
-  padding: 11px 14px;
+  margin: 0 !important;
+  padding: 10px 14px;
+  min-height: 0;
   border-radius: 9px;
   border: 1.5px solid #dce3ee;
   background: #ffffff;
@@ -245,6 +252,7 @@ button.ph-opt, .ph-opt {
   font-weight: 400;
   line-height: 1.5;
   cursor: pointer;
+  user-select: none;
   box-sizing: border-box;
 }
 .ph-txt {
@@ -333,6 +341,54 @@ button.ph-opt.wrong, .ph-opt.wrong { border-color: #b42318 !important; backgroun
   color: #4f5f78;
 }
 .nightMode .ph-drugs, .night_mode .ph-drugs { color: #9db0cc; }
+.ph-auto-bar {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+}
+.ph-next-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin: 0 !important;
+  padding: 11px 16px;
+  border-radius: 9px;
+  border: 1.5px solid #157a4c;
+  background: #157a4c;
+  color: #ffffff;
+  font-family: inherit !important;
+  font-size: 15.5px !important;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+}
+.ph-next-btn:hover { filter: brightness(1.06); }
+.ph-next-btn.is-again {
+  border-color: #b42318;
+  background: #b42318;
+  color: #ffffff;
+}
+.nightMode .ph-next-btn, .night_mode .ph-next-btn {
+  border-color: #10b981;
+  background: #059669;
+  color: #ffffff;
+}
+.nightMode .ph-next-btn.is-again, .night_mode .ph-next-btn.is-again {
+  border-color: #ef4444;
+  background: #dc2626;
+  color: #ffffff;
+}
+.ph-next-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  opacity: 0.9;
+}
 
 /* Inline SVG Diagrams (Light & Anki Dark Mode) */
 .ph-wrap {
@@ -468,11 +524,11 @@ const FRONT_TEMPLATE = `
   <div class="ph-question">{{Frage}}</div>
 
   <div class="ph-opts" id="phOpts">
-    <button type="button" class="ph-opt" data-orig="0"><span class="ph-letter">A</span><span class="ph-txt">{{OptA}}</span></button>
-    <button type="button" class="ph-opt" data-orig="1"><span class="ph-letter">B</span><span class="ph-txt">{{OptB}}</span></button>
-    <button type="button" class="ph-opt" data-orig="2"><span class="ph-letter">C</span><span class="ph-txt">{{OptC}}</span></button>
-    <button type="button" class="ph-opt" data-orig="3"><span class="ph-letter">D</span><span class="ph-txt">{{OptD}}</span></button>
-    <button type="button" class="ph-opt" data-orig="4"><span class="ph-letter">E</span><span class="ph-txt">{{OptE}}</span></button>
+    <div class="ph-opt" role="button" tabindex="0" data-orig="0"><span class="ph-letter">A</span><span class="ph-txt">{{OptA}}</span></div>
+    <div class="ph-opt" role="button" tabindex="0" data-orig="1"><span class="ph-letter">B</span><span class="ph-txt">{{OptB}}</span></div>
+    <div class="ph-opt" role="button" tabindex="0" data-orig="2"><span class="ph-letter">C</span><span class="ph-txt">{{OptC}}</span></div>
+    <div class="ph-opt" role="button" tabindex="0" data-orig="3"><span class="ph-letter">D</span><span class="ph-txt">{{OptD}}</span></div>
+    <div class="ph-opt" role="button" tabindex="0" data-orig="4"><span class="ph-letter">E</span><span class="ph-txt">{{OptE}}</span></div>
   </div>
 
   <div class="ph-hint" id="phHint">Option antippen zum Kreuzen &amp; direkt Antwort anzeigen (Reihenfolge wird gemischt)</div>
@@ -480,6 +536,11 @@ const FRONT_TEMPLATE = `
 
 <script>
 (function() {
+  if (window._phBackKeyHandler) {
+    document.removeEventListener('keydown', window._phBackKeyHandler, true);
+    window._phBackKeyHandler = null;
+  }
+
   var card = document.getElementById('phCard');
   var list = document.getElementById('phOpts');
   if (!card || !list) return;
@@ -506,30 +567,38 @@ const FRONT_TEMPLATE = `
   } catch (e) {}
 
   var locked = false;
+  function pickOption(b) {
+    if (locked) return;
+    locked = true;
+    var orig = parseInt(b.getAttribute('data-orig'), 10);
+    try { sessionStorage.setItem('ph_pick_' + qid, String(orig)); } catch (e) {}
+    btns.forEach(function(other) {
+      var o = parseInt(other.getAttribute('data-orig'), 10);
+      if (o === correct) other.classList.add('correct');
+      else if (o === orig && orig !== correct) other.classList.add('wrong');
+    });
+    var hint = document.getElementById('phHint');
+    if (hint) {
+      hint.textContent = orig === correct
+        ? '✓ Richtig!'
+        : '✗ Falsch – richtige Antwort ist grün markiert.';
+    }
+    // Flip immediately to Back ("Antwort anzeigen") on Anki Desktop, AnkiDroid & AnkiMobile
+    if (typeof pycmd === 'function') {
+      pycmd('ans');
+    } else if (typeof showAnswer === 'function') {
+      showAnswer();
+    } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ans) {
+      window.webkit.messageHandlers.ans.postMessage('');
+    }
+  }
+
   btns.forEach(function(b) {
-    b.addEventListener('click', function() {
-      if (locked) return;
-      locked = true;
-      var orig = parseInt(b.getAttribute('data-orig'), 10);
-      try { sessionStorage.setItem('ph_pick_' + qid, String(orig)); } catch (e) {}
-      btns.forEach(function(other) {
-        var o = parseInt(other.getAttribute('data-orig'), 10);
-        if (o === correct) other.classList.add('correct');
-        else if (o === orig && orig !== correct) other.classList.add('wrong');
-      });
-      var hint = document.getElementById('phHint');
-      if (hint) {
-        hint.textContent = orig === correct
-          ? '✓ Richtig!'
-          : '✗ Falsch – richtige Antwort ist grün markiert.';
-      }
-      // Flip immediately to Back ("Antwort anzeigen") on Anki Desktop, AnkiDroid & AnkiMobile
-      if (typeof pycmd === 'function') {
-        pycmd('ans');
-      } else if (typeof showAnswer === 'function') {
-        showAnswer();
-      } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ans) {
-        window.webkit.messageHandlers.ans.postMessage('');
+    b.addEventListener('click', function() { pickOption(b); });
+    b.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        pickOption(b);
       }
     });
   });
@@ -563,10 +632,19 @@ const BACK_TEMPLATE = `
     {{#Wirkstoffe}}<div class="ph-drugs"><strong>Wirkstoffe:</strong> {{Wirkstoffe}}</div>{{/Wirkstoffe}}
   </div>
   {{#Diagramm}}<div class="ph-diagrams">{{Diagramm}}</div>{{/Diagramm}}
+
+  <div class="ph-auto-bar" id="phAutoBar" style="display:none;">
+    <div class="ph-next-btn" role="button" tabindex="0" id="phAutoNext"></div>
+  </div>
 </div>
 
 <script>
 (function() {
+  if (window._phBackKeyHandler) {
+    document.removeEventListener('keydown', window._phBackKeyHandler, true);
+    window._phBackKeyHandler = null;
+  }
+
   var card = document.getElementById('phCardBack');
   var list = document.getElementById('phOptsBack');
   if (!card || !list) return;
@@ -611,6 +689,61 @@ const BACK_TEMPLATE = `
       expBox.classList.add('is-wrong');
       expTitle.textContent = '✗ Falsch – richtig ist ' + correctLetter;
     }
+  }
+
+  // Automatic binary rating on Back: right -> "Gut" (ease3), wrong -> "Nochmal" (ease1)
+  if (pick !== null) {
+    var isCorrect = pick === correct;
+    var autoEase = isCorrect ? 3 : 1;
+    var rated = false;
+
+    function triggerAutoRate() {
+      if (rated) return;
+      rated = true;
+      if (window._phBackKeyHandler) {
+        document.removeEventListener('keydown', window._phBackKeyHandler, true);
+        window._phBackKeyHandler = null;
+      }
+      if (typeof pycmd === 'function') {
+        pycmd('ease' + autoEase);
+      } else if (autoEase === 1 && typeof buttonAnswerEase1 === 'function') {
+        buttonAnswerEase1();
+      } else if (autoEase === 3 && typeof buttonAnswerEase3 === 'function') {
+        buttonAnswerEase3();
+      } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers['ease' + autoEase]) {
+        window.webkit.messageHandlers['ease' + autoEase].postMessage('');
+      }
+    }
+
+    var autoBar = document.getElementById('phAutoBar');
+    var nextBtn = document.getElementById('phAutoNext');
+    if (autoBar && nextBtn) {
+      autoBar.style.display = 'flex';
+      nextBtn.className = 'ph-next-btn ' + (isCorrect ? 'is-good' : 'is-again');
+      nextBtn.innerHTML = isCorrect
+        ? '<span>✓ Weiter → Gut</span><span class="ph-next-sub">(Klick / Leertaste)</span>'
+        : '<span>✗ Weiter → Nochmal</span><span class="ph-next-sub">(Klick / Leertaste)</span>';
+      nextBtn.addEventListener('click', triggerAutoRate);
+      nextBtn.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          triggerAutoRate();
+        }
+      });
+    }
+
+    window._phBackKeyHandler = function(e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerAutoRate();
+      }
+    };
+    document.addEventListener('keydown', window._phBackKeyHandler, true);
   }
 })();
 </script>
