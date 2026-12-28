@@ -13,6 +13,8 @@
   --success-bg: #e7f7ef;
   --success-border: #8ad6b1;
   --danger: #b42318;
+  --danger-solid: #b42318;
+  --danger-solid-hover: #912018;
   --danger-bg: #fef0ef;
   --danger-border: #f3a6a0;
   --warning: #b54708;
@@ -47,6 +49,8 @@
   --success-bg: #0e2c22;
   --success-border: #1e6b4f;
   --danger: #f87171;
+  --danger-solid: #dc2626;
+  --danger-solid-hover: #b91c1c;
   --danger-bg: #35181a;
   --danger-border: #7f2e33;
   --warning: #fbbf24;
@@ -243,14 +247,14 @@ sub { bottom: -0.22em; }
 }
 
 .btn-danger {
-  background: var(--danger-bg);
-  border-color: var(--danger-border);
-  color: var(--danger);
+  background: var(--danger-solid);
+  border-color: var(--danger-solid);
+  color: #ffffff;
 }
 .btn-danger:hover:not(:disabled) {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
+  background: var(--danger-solid-hover);
+  border-color: var(--danger-solid-hover);
+  color: #ffffff;
 }
 
 .btn-danger-outline {

@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=76">
+  <link rel="stylesheet" href="/styles.css?v=77">
 </head>
 <body>
 
@@ -236,7 +236,7 @@
         </div>
         <div class="exam-banner-actions">
           <button class="btn btn-sm btn-primary" id="btnFinishExam">Auswerten</button>
-          <button class="btn btn-sm" id="btnExitExam">Beenden</button>
+          <button class="btn btn-sm btn-danger-outline" id="btnExitExam">Beenden</button>
         </div>
       </div>
 
@@ -280,7 +280,7 @@
             <span class="badge badge-warn" id="qUncertain" hidden>* Lösung unsicher</span>
           </div>
           <div class="meta-actions">
-            <button class="btn btn-sm" id="btnClearHighlights" title="Alle gelben Textmarkierungen dieser Frage entfernen" hidden>🖍️ Löschen</button>
+            <button class="btn btn-sm btn-danger-outline" id="btnClearHighlights" title="Alle gelben Textmarkierungen dieser Frage entfernen" hidden>🖍️ Löschen</button>
             <button class="btn btn-sm" id="btnClearAnswer" title="Antwort, Markierungen, Durchstreichungen &amp; Notizen dieser Frage zurücksetzen" hidden>↺ Neu</button>
             <button class="btn btn-sm" id="btnMark" title="Frage markieren (Taste M)">☆ Markieren</button>
           </div>
@@ -324,7 +324,7 @@
                 <button type="button" class="calc-sym-btn" data-insert="t½" title="Halbwertszeit einfügen">t½</button>
                 <button type="button" class="calc-sym-btn" data-insert="ln(2) ≈ 0,693" title="ln(2) einfügen">ln(2)</button>
               </div>
-              <button type="button" class="btn btn-sm" id="btnClearCalcNotes" title="Rechennotizen für diese Frage leeren">Leeren</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" id="btnClearCalcNotes" title="Rechennotizen für diese Frage leeren">Leeren</button>
             </div>
             <textarea
               id="calcNotesInput"
@@ -511,7 +511,7 @@
           </div>
 
           <div class="plan-settings-footer">
-            <button type="button" class="link-btn" id="btnResetSrs">Lernplan zurücksetzen</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btnResetSrs">Lernplan zurücksetzen</button>
           </div>
         </div>
       </details>
@@ -532,7 +532,7 @@
           <button type="button" class="btn btn-sm" data-sfilter="active">Laufend</button>
           <button type="button" class="btn btn-sm" data-sfilter="done">Fertig</button>
         </div>
-        <button type="button" class="link-btn" id="btnClearSessions" hidden>Verlauf leeren</button>
+        <button type="button" class="btn btn-sm btn-danger-outline" id="btnClearSessions" hidden>Verlauf leeren</button>
       </div>
 
       <div class="chapter-list" id="sessionList"></div>
@@ -758,6 +758,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=76"></script>
+<script type="module" src="/app.js?v=77"></script>
 </body>
 </html>

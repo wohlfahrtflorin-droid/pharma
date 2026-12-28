@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=76';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=77';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2603,6 +2603,7 @@ function renderSessionBanner() {
     els.btnSessionRetryWrong.hidden = true;
   }
   els.btnSessionExit.textContent = st.isDone ? 'Zurück' : 'Pausieren';
+  els.btnSessionExit.className = st.isDone ? 'btn btn-sm' : 'btn btn-sm btn-danger-outline';
 }
 
 function renderSessionsList() {
@@ -2784,7 +2785,7 @@ function renderSessionsList() {
 
       const btnStop = document.createElement('button');
       btnStop.type = 'button';
-      btnStop.className = 'btn btn-sm';
+      btnStop.className = 'btn btn-sm btn-danger-outline';
       btnStop.textContent = 'Beenden';
       btnStop.addEventListener('click', () => {
         exitExam({ goToLearn: false });
@@ -2832,7 +2833,7 @@ function renderSessionsList() {
 
       const btnDel = document.createElement('button');
       btnDel.type = 'button';
-      btnDel.className = 'btn btn-sm';
+      btnDel.className = 'btn btn-sm btn-danger-outline';
       btnDel.title = 'Eintrag entfernen';
       btnDel.textContent = 'Löschen';
       btnDel.addEventListener('click', () => {
@@ -2919,7 +2920,7 @@ function renderSessionsList() {
 
       const btnDel = document.createElement('button');
       btnDel.type = 'button';
-      btnDel.className = 'btn btn-sm';
+      btnDel.className = 'btn btn-sm btn-danger-outline';
       btnDel.title = 'Löschen';
       btnDel.textContent = '🗑';
       btnDel.addEventListener('click', () => deleteSession(sess.id));
@@ -5595,7 +5596,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=76');
+    const mod = await import('/anki-export.js?v=77');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7131,8 +7132,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=76'),
-      fetch('/data/drugs.json?v=76'),
+      fetch('/data/questions.json?v=77'),
+      fetch('/data/drugs.json?v=77'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
