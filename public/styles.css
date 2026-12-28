@@ -68,13 +68,13 @@ body {
   flex-direction: column;
 }
 
-button, select, input {
+button, select, input, textarea {
   font-family: inherit;
   font-size: 0.9rem;
   color: inherit;
 }
 
-button:focus-visible, select:focus-visible, input:focus-visible {
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
@@ -484,13 +484,28 @@ sub { bottom: -0.22em; }
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  opacity: 0.34;
+  opacity: 0.48;
   flex-shrink: 0;
-  transition: opacity 0.14s ease, color 0.14s ease;
+  padding: 0.25rem 0.28rem;
+  margin: -0.25rem 0 -0.25rem -0.32rem;
+  border-radius: 5px;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
 
 .collapsible-head:hover .drag-grip {
-  opacity: 0.78;
+  opacity: 0.85;
+}
+
+.drag-grip:hover {
+  opacity: 1;
+  color: var(--primary);
+  background: var(--surface-hover);
+}
+
+.drag-grip:active {
+  cursor: grabbing;
 }
 
 .collapsible-card.is-dragging {
@@ -1203,6 +1218,108 @@ body.sidebar-reordering * {
 /* Inline SVG Diagrams & Formula Cards (Light & Dark Mode) */
 .formula-hint {
   margin-bottom: 0.95rem;
+}
+
+.formula-hint:has(+ .calc-notes:not([hidden])) {
+  margin-bottom: 0.6rem;
+}
+
+.calc-notes {
+  margin-bottom: 0.95rem;
+}
+
+.calc-notes-title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.calc-notes-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-light);
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  line-height: 1.35;
+}
+
+.calc-notes-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.calc-notes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.calc-notes-symbols {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.calc-sym-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.2rem 0.52rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  cursor: pointer;
+  line-height: 1.35;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.calc-sym-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--primary);
+}
+
+.calc-notes-input {
+  width: 100%;
+  min-height: 110px;
+  max-height: 420px;
+  resize: vertical;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.calc-notes-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.calc-notes-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.calc-notes-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .exp-diagrams {

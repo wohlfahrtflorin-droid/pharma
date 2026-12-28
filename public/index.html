@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=17">
+  <link rel="stylesheet" href="/styles.css?v=18">
 </head>
 <body>
 
@@ -35,7 +35,7 @@
       <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel">
         Filter <span class="badge-dot" id="filterDot" hidden></span>
       </button>
-      <a class="btn btn-sm btn-anki" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg" title="697 bereinigte Fragen als interaktives Anki-Deck (.apkg) herunterladen">⬇ Anki</a>
+      <a class="btn btn-sm btn-anki" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg" title="556 bereinigte Fragen (Allg. Pharma 5. Sem.) als interaktives Anki-Deck (.apkg) herunterladen">⬇ Anki</a>
       <button class="btn btn-sm" id="btnSettings" title="Einstellungen & Backup">⚙️</button>
       <button class="btn btn-sm" id="btnTheme" title="Farbschema umschalten">🌙</button>
     </div>
@@ -63,7 +63,7 @@
           <h2 class="section-title" id="progScopeTitle">Fortschritt</h2>
           <span class="muted-sm" id="progPct">0%</span>
         </div>
-        <div class="prog-caption" id="progText">0 / 697 beantwortet</div>
+        <div class="prog-caption" id="progText">0 / 556 beantwortet</div>
         <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar">
           <div class="progress-fill" id="progFill"></div>
         </div>
@@ -85,7 +85,7 @@
 
       <div class="sidebar-sortable" id="sidebarSortable">
       <details class="card collapsible-card" id="secFilters" open>
-        <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Doppelklick zum Verschieben">
+        <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Ziehen oder Doppelklick zum Verschieben">
           <span class="collapsible-title-wrap">
             <span class="drag-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/><circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/><circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg></span>
             <span class="section-title">Filter &amp; Kapitel</span>
@@ -178,7 +178,7 @@
       </details>
 
       <details class="card collapsible-card drug-drawer" id="secDrugs">
-        <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Doppelklick zum Verschieben">
+        <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Ziehen oder Doppelklick zum Verschieben">
           <span class="collapsible-title-wrap">
             <span class="drag-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/><circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/><circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg></span>
             <span class="section-title">Wirkstoff-Filter</span>
@@ -204,7 +204,7 @@
       </details>
 
       <details class="card collapsible-card" id="secHeatmap">
-        <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Doppelklick zum Verschieben">
+        <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Ziehen oder Doppelklick zum Verschieben">
           <span class="collapsible-title-wrap">
             <span class="drag-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/><circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/><circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg></span>
             <span class="section-title">Übersicht (Heatmap)</span>
@@ -251,7 +251,7 @@
       <article class="card question-card" id="quizCard">
         <div class="question-meta">
           <div class="badges">
-            <span class="badge badge-strong" id="qCounter">Frage 1 / 697</span>
+            <span class="badge badge-strong" id="qCounter">Frage 1 / 556</span>
             <span class="badge" id="qOrigId">Orig. #–</span>
             <span class="badge badge-dellas" id="qDellas">Dellas</span>
             <span class="badge" id="qSubtopic">Unterthema</span>
@@ -281,6 +281,41 @@
         <details class="diag-card formula-hint" id="formulaHintBox" hidden>
           <summary class="diag-head">📐 Formelkarte Pharmakokinetik einblenden (Rechenhilfe)</summary>
           <div class="diag-body" id="formulaHintBody"></div>
+        </details>
+
+        <!-- Collapsible Scratchpad / Calculation Notes (calculation questions only) -->
+        <details class="diag-card calc-notes" id="calcNotesBox" hidden>
+          <summary class="diag-head">
+            <span class="calc-notes-title">
+              <span>📝 Rechennotizen / Schmierzettel</span>
+              <span class="calc-notes-badge" id="calcNotesBadge" hidden>Notiz vorhanden</span>
+            </span>
+          </summary>
+          <div class="diag-body calc-notes-body">
+            <div class="calc-notes-toolbar">
+              <div class="calc-notes-symbols" id="calcNotesSymbols" aria-label="Schnelleingabe Rechenzeichen">
+                <button type="button" class="calc-sym-btn" data-insert=" · " title="Malzeichen einfügen">·</button>
+                <button type="button" class="calc-sym-btn" data-insert=" / " title="Geteiltzeichen einfügen">/</button>
+                <button type="button" class="calc-sym-btn" data-insert=" = " title="Gleichheitszeichen einfügen">=</button>
+                <button type="button" class="calc-sym-btn" data-insert=" ≈ " title="Ungefähr-gleich-Zeichen einfügen">≈</button>
+                <button type="button" class="calc-sym-btn" data-insert=" → " title="Pfeil einfügen">→</button>
+                <button type="button" class="calc-sym-btn" data-insert="t½" title="Halbwertszeit einfügen">t½</button>
+                <button type="button" class="calc-sym-btn" data-insert="ln(2) ≈ 0,693" title="ln(2) einfügen">ln(2)</button>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnClearCalcNotes" title="Rechennotizen für diese Frage leeren">Leeren</button>
+            </div>
+            <textarea
+              id="calcNotesInput"
+              class="calc-notes-input"
+              rows="5"
+              spellcheck="false"
+              placeholder="Zwischenschritte, Einheiten und Nebenrechnungen notieren (z. B. D = CSS · CL · τ / F)…"
+              aria-label="Rechennotizen für diese Frage"
+            ></textarea>
+            <div class="calc-notes-footer">
+              <span class="muted-sm" id="calcNotesHint">Wird automatisch für diese Frage gespeichert.</span>
+            </div>
+          </div>
         </details>
 
         <!-- Options A-E -->
@@ -512,7 +547,7 @@
       <div class="section-title">Anki-Decks (Spaced Repetition)</div>
       <p class="muted-sm">Bereinigte Fragen nach Dellas-Kapiteln mit anklickbaren, gemischten A–E-Optionen, Diagrammen &amp; Erklärungen für Anki Desktop, AnkiDroid und AnkiMobile.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg">⬇ Allg. Pharma 5. Sem. (697)</a>
+        <a class="btn btn-primary" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg">⬇ Allg. Pharma 5. Sem. (556)</a>
         <a class="btn" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_Gesamt_Module_MLU_Halle.apkg">⬇ Gesamtkatalog inkl. Module (1.040)</a>
       </div>
     </div>
@@ -529,7 +564,7 @@
 
     <div class="settings-section danger-zone">
       <div class="section-title">Zurücksetzen</div>
-      <p class="muted-sm">Löscht gespeicherte Antworten, Markierungen und Durchstreichungen in diesem Browser.</p>
+      <p class="muted-sm">Löscht gespeicherte Antworten, Markierungen, Durchstreichungen und Rechennotizen in diesem Browser.</p>
       <button class="btn btn-danger" id="btnReset">Alle Fortschritte zurücksetzen</button>
     </div>
   </div>
@@ -537,6 +572,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=17"></script>
+<script type="module" src="/app.js?v=18"></script>
 </body>
 </html>

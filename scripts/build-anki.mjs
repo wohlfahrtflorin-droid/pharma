@@ -939,7 +939,7 @@ buildApkg({
   modelName: 'Pharma Kreuztrainer (5. Sem)',
   parentDeckId: 1766790200000,
   guidPrefix: 'pharma_5sem_mlu',
-  desc: '697 bereinigte Pharmakologie-Altfragen nach Dellas-Kapiteln (5. Semester MLU Halle) – erstellt für pharma.gartensklave.de.',
+  desc: '556 bereinigte Pharmakologie-Altfragen (Teil I Allgemeine Pharma: Dellas Kap. 1–7, 9.2, 11, 12.2, 14, 23; 5. Semester MLU Halle) – erstellt für pharma.gartensklave.de.',
   filterFn: (q) => Array.isArray(q.exams) && q.exams.includes('allg'),
 });
 

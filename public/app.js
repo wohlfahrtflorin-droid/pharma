@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=17';
+import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=18';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -16,56 +16,56 @@ const EXAM_SCOPES = [
     label: 'Allg. Pharma (5. Sem.)',
     pill: 'Allg. Pharma (5. Sem.)',
     group: 'core',
-    desc: 'Klausur nach dem 5. Semester · Dellas Kap. 1–7, 9.2, 11, 12.2, 14, 23',
+    desc: 'Klausur nach dem 5. Semester · Dellas Kap. 1–7, 9.2, 11, 12.2, 14, 23 (Teil I Allgemeine Pharma)',
   },
   {
     id: 'modul_herz',
     label: 'Modul Herz',
     pill: 'Herz',
     group: 'module',
-    desc: 'Modulklausur Herz · Dellas Kap. 26–30 (Herz-Kreislauf, Antiarrhythmika, Gerinnung)',
+    desc: 'Modulklausur Herz · Dellas Kap. 26–30 (Hypertonie, Herzinsuffizienz, KHK, Antithrombotika, Arrhythmien)',
   },
   {
     id: 'modul_lunge',
     label: 'Modul Lunge',
     pill: 'Lunge',
     group: 'module',
-    desc: 'Modulklausur Lunge · Dellas Kap. 33 (Asthma & COPD)',
+    desc: 'Modulklausur Lunge · Dellas Kap. 33 (Therapie von Atemwegserkrankungen)',
   },
   {
     id: 'modul_niere',
     label: 'Modul Niere',
     pill: 'Niere',
     group: 'module',
-    desc: 'Modulklausur Niere · Dellas Kap. 35, 37 (Diuretika, Diabetes & Schilddrüse)',
+    desc: 'Modulklausur Niere · Dellas Kap. 35, 37 (Schilddrüsen- & Diabetes-Therapie)',
   },
   {
     id: 'modul_gastro',
     label: 'Modul Gastro',
     pill: 'Gastro',
     group: 'module',
-    desc: 'Modulklausur Gastro · Dellas Kap. 13, 15, 34 (Lipidsenker & Magen-Darm-Trakt)',
+    desc: 'Modulklausur Gastro · Dellas Kap. 13, 15, 34 (Lipide/Gicht, Magen-Darm & Emesis)',
   },
   {
     id: 'modul_msk',
     label: 'Modul MSK',
     pill: 'MSK',
     group: 'module',
-    desc: 'Modulklausur MSK · Dellas Kap. 6, 12, 16, 17, 29, 36, 38 (Gerinnung, Schilddrüse, Knochen, Schmerz, Anästhesie, Lipide & Gicht)',
+    desc: 'Modulklausur MSK · Dellas Kap. 6, 12, 16, 17, 29, 36, 38 (Gerinnung, Schilddrüse, Schmerz, Anästhesie, Lipide & Gicht)',
   },
   {
     id: 'modul_system',
     label: 'Modul System',
     pill: 'System',
     group: 'module',
-    desc: 'Modulklausur System · Dellas Kap. 9, 16, 23, 24, 25, 39, 40 (Glukokortikoide, Schmerz, Antiinfektiva, Onko, Immun/Rheuma)',
+    desc: 'Modulklausur System · Dellas Kap. 9, 16, 23, 24, 25, 39, 40 (Steroidhormone, Schmerz, Antiinfektiva, Onko, Immun/Rheuma)',
   },
   {
     id: 'zns_tox',
-    label: 'ZNS, Psyche & Tox (später)',
-    pill: 'ZNS & Tox',
+    label: 'ZNS, Psyche & Weitere (später)',
+    pill: 'ZNS & Weitere',
     group: 'extra',
-    desc: 'Spätere Semester / Klinische Pharma · Dellas Kap. 18–22, 46 & Kl. Pharmakologie',
+    desc: 'Übrige Kapitel · Dellas Kap. 8, 10, 18–22, 31–32, 41–46 (ZNS, Psyche, Gewebshormone, Anämien & Vergiftungen)',
   },
 ];
 const EXAM_SCOPE_MAP = new Map(EXAM_SCOPES.map((s) => [s.id, s]));
@@ -88,6 +88,7 @@ let state = {
   marked: {},           // id -> true
   struck: {},           // id -> [originalIdx...]
   stmtMarks: {},        // id -> { stmtIdx: 1 (true) | 2 (false) }
+  calcNotes: {},        // id -> string (scratchpad notes for calculation questions)
   drugs: [],            // unique sorted list of seen drugs
   mode: 'learn',        // 'learn' | 'exam'
   theme: 'light',
@@ -139,6 +140,7 @@ function loadState() {
         marked: parsed.marked || {},
         struck: parsed.struck || {},
         stmtMarks: parsed.stmtMarks || {},
+        calcNotes: parsed.calcNotes && typeof parsed.calcNotes === 'object' ? parsed.calcNotes : {},
         drugs: Array.isArray(parsed.drugs) ? parsed.drugs : [],
         examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
         lastSessionByScope:
@@ -170,6 +172,8 @@ let selectedSubtopics = new Set();
 let selectedStatuses = new Set();
 let optionSeed = Math.floor(Math.random() * 100000);
 let autoNextTimer = null;
+let lastFormulaHintKey = null;
+let lastCalcNotesKey = null;
 
 // Dedicated Exam Session state
 let examSession = null;
@@ -274,6 +278,12 @@ const els = {
   tableWrap: $('tableWrap'),
   formulaHintBox: $('formulaHintBox'),
   formulaHintBody: $('formulaHintBody'),
+  calcNotesBox: $('calcNotesBox'),
+  calcNotesBadge: $('calcNotesBadge'),
+  calcNotesSymbols: $('calcNotesSymbols'),
+  btnClearCalcNotes: $('btnClearCalcNotes'),
+  calcNotesInput: $('calcNotesInput'),
+  calcNotesHint: $('calcNotesHint'),
   optList: $('optList'),
   expBox: $('expBox'),
   expTitle: $('expTitle'),
@@ -555,6 +565,26 @@ function getAnswerFor(qid) {
 
 function getStruckFor(qid) {
   return examSession ? (examSession.struck[qid] || []) : (state.struck[qid] || []);
+}
+
+function getCalcNoteFor(qid) {
+  if (examSession) return (examSession.calcNotes && examSession.calcNotes[qid]) || '';
+  return (state.calcNotes && state.calcNotes[qid]) || '';
+}
+
+function setCalcNoteFor(qid, text) {
+  const container = examSession
+    ? (examSession.calcNotes || (examSession.calcNotes = {}))
+    : (state.calcNotes || (state.calcNotes = {}));
+  if (text) container[qid] = text;
+  else delete container[qid];
+  if (!examSession) saveState();
+}
+
+function updateCalcNotesMeta(text) {
+  const hasContent = text.trim().length > 0;
+  els.calcNotesBadge.hidden = !hasContent;
+  els.btnClearCalcNotes.disabled = text.length === 0;
 }
 
 // Theme
@@ -1123,24 +1153,52 @@ function renderQuestion() {
 
   // Optional formula hint before answering on calculation questions (not in exam mode)
   const qDiagrams = Array.isArray(q.diagrams) ? q.diagrams : [];
+  const isCalcQuestion = qDiagrams.includes('pk-formeln');
+  const questionContextKey = `${examSession ? 'exam:' + examSession.seed : 'learn'}:${q.id}`;
   const showFormulaHint =
     state.showDiagrams !== false &&
     !examSession &&
     !showEval &&
-    qDiagrams.includes('pk-formeln');
+    isCalcQuestion;
 
   if (showFormulaHint) {
     const fDiag = getDiagram('pk-formeln');
     if (fDiag) {
       els.formulaHintBox.hidden = false;
-      els.formulaHintBox.open = false;
-      els.formulaHintBody.innerHTML = `${fDiag.svg}<div class="diag-caption">${formatPharmaHtml(fDiag.caption)}</div>`;
+      if (lastFormulaHintKey !== questionContextKey) {
+        els.formulaHintBox.open = false;
+        els.formulaHintBody.innerHTML = `${fDiag.svg}<div class="diag-caption">${formatPharmaHtml(fDiag.caption)}</div>`;
+        lastFormulaHintKey = questionContextKey;
+      }
     } else {
       els.formulaHintBox.hidden = true;
+      lastFormulaHintKey = null;
     }
   } else {
     els.formulaHintBox.hidden = true;
     els.formulaHintBox.open = false;
+    lastFormulaHintKey = null;
+  }
+
+  // Collapsible scratchpad / calculation notes on calculation questions
+  if (isCalcQuestion) {
+    els.calcNotesBox.hidden = false;
+    const noteText = getCalcNoteFor(q.id);
+    if (lastCalcNotesKey !== questionContextKey) {
+      els.calcNotesBox.open = false;
+      els.calcNotesInput.value = noteText;
+      lastCalcNotesKey = questionContextKey;
+    } else if (els.calcNotesInput.value !== noteText) {
+      els.calcNotesInput.value = noteText;
+    }
+    updateCalcNotesMeta(noteText);
+    els.calcNotesHint.textContent = examSession
+      ? 'Nur für diese Klausur-Simulation (Schmierzettel).'
+      : 'Wird automatisch für diese Frage gespeichert.';
+  } else {
+    els.calcNotesBox.hidden = true;
+    els.calcNotesBox.open = false;
+    lastCalcNotesKey = null;
   }
 
   const struckSet = new Set(getStruckFor(q.id));
@@ -1368,6 +1426,7 @@ function startExam() {
     questions: chosen,
     answers: {},
     struck: {},
+    calcNotes: {},
     finished: false,
     reviewOnlyWrong: false,
     shuffleOptions: els.examShuffleOpts.checked,
@@ -1920,6 +1979,7 @@ function importStateBackup(file) {
         marked: incoming.marked || {},
         struck: incoming.struck || {},
         stmtMarks: incoming.stmtMarks || {},
+        calcNotes: incoming.calcNotes && typeof incoming.calcNotes === 'object' ? incoming.calcNotes : {},
         drugs: Array.isArray(incoming.drugs) ? incoming.drugs : state.drugs,
         examHistory: Array.isArray(incoming.examHistory) ? incoming.examHistory : state.examHistory,
         examScopes: normalizeExamScopes(incoming),
@@ -1977,10 +2037,13 @@ function initSidebarReorder() {
   const DOUBLE_PRESS_DIST = 32;
 
   let lastPress = null;
+  let pendingDrag = null;
   let drag = null;
   let suppressNextClick = false;
   let suppressTimer = null;
   let autoScrollRaf = null;
+
+  const getTargetEl = (target) => (target instanceof Element ? target : target?.parentElement || null);
 
   const armClickSuppression = (ms) => {
     suppressNextClick = true;
@@ -1991,8 +2054,9 @@ function initSidebarReorder() {
   };
 
   const isInteractiveTarget = (target, card) => {
-    if (!target || target === card) return false;
-    const hit = target.closest(
+    const el = getTargetEl(target);
+    if (!el || el === card) return false;
+    const hit = el.closest(
       'button, input, select, textarea, a, label, .multi-select, .hm-cell, .pill, .heatmap-grid, .drug-pills'
     );
     return Boolean(hit && card.contains(hit));
@@ -2107,6 +2171,7 @@ function initSidebarReorder() {
     window.removeEventListener('pointercancel', onCancel);
     window.removeEventListener('keydown', onKeyDown, true);
     window.removeEventListener('contextmenu', onContextMenu, true);
+    window.removeEventListener('selectstart', onSelectStart, true);
     window.removeEventListener('blur', onBlur);
 
     document.body.classList.remove('sidebar-reordering');
@@ -2151,6 +2216,10 @@ function initSidebarReorder() {
 
   const onPointerMove = (e) => {
     if (!drag) return;
+    if (drag.phase === 'hold' && e.pointerType === 'mouse' && e.buttons === 0) {
+      finishGrab(true, 100);
+      return;
+    }
     if (e.cancelable) e.preventDefault();
     applyDragVisual(e.clientY);
   };
@@ -2159,7 +2228,7 @@ function initSidebarReorder() {
     if (!drag || drag.phase !== 'hold') return;
     const heldMs = performance.now() - drag.grabTime;
     if (drag.hasDragged || heldMs > 260) {
-      finishGrab(true, 100);
+      finishGrab(true, 150);
     } else {
       // Quick double-click release: keep tile lifted so the user can move and click to place
       drag.phase = 'sticky';
@@ -2180,8 +2249,17 @@ function initSidebarReorder() {
     finishGrab(true, 320);
   };
 
-  const onCancel = () => finishGrab(false, 120);
+  const onCancel = (e) => {
+    if (e && e.pointerType === 'mouse' && drag?.hasDragged) {
+      finishGrab(true, 120);
+    } else {
+      finishGrab(false, 120);
+    }
+  };
   const onBlur = () => finishGrab(Boolean(drag?.hasDragged), 120);
+  const onSelectStart = (e) => {
+    if (drag || pendingDrag) e.preventDefault();
+  };
   const onContextMenu = (e) => {
     if (!drag) return;
     e.preventDefault();
@@ -2200,7 +2278,40 @@ function initSidebarReorder() {
     }
   };
 
-  const startGrab = (card, e, initialWasOpen, onSummary, prevScrollTop) => {
+  const clearPendingDrag = () => {
+    if (!pendingDrag) return;
+    pendingDrag = null;
+    window.removeEventListener('pointermove', onPendingMove);
+    window.removeEventListener('pointerup', clearPendingDrag, true);
+    window.removeEventListener('pointercancel', clearPendingDrag, true);
+    window.removeEventListener('selectstart', onSelectStart, true);
+  };
+
+  const onPendingMove = (e) => {
+    if (!pendingDrag || drag) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      clearPendingDrag();
+      return;
+    }
+    const dist = Math.hypot(e.clientX - pendingDrag.startX, e.clientY - pendingDrag.startY);
+    if (dist < pendingDrag.threshold) return;
+    const p = pendingDrag;
+    clearPendingDrag();
+    lastPress = null;
+    if (e.cancelable) e.preventDefault();
+    startGrab(p.card, e, p.wasOpen, false, p.scrollTop, {
+      startY: p.startY,
+      hasDragged: true,
+    });
+    applyDragVisual(e.clientY);
+  };
+
+  const startGrab = (card, e, initialWasOpen, onSummary, prevScrollTop, opts = {}) => {
+    clearPendingDrag();
+    try {
+      window.getSelection?.()?.removeAllRanges?.();
+    } catch (_) {}
+
     if (onSummary && card.open !== initialWasOpen) {
       card.open = initialWasOpen;
       if (els.sidebarPanel && typeof prevScrollTop === 'number') {
@@ -2234,10 +2345,10 @@ function initSidebarReorder() {
       card,
       placeholder,
       initialOrder,
-      startY: e.clientY,
+      startY: typeof opts.startY === 'number' ? opts.startY : e.clientY,
       lastY: e.clientY,
       grabTime: performance.now(),
-      hasDragged: false,
+      hasDragged: Boolean(opts.hasDragged),
       phase: 'hold',
       scrollSpeed: 0,
     };
@@ -2249,10 +2360,22 @@ function initSidebarReorder() {
     window.addEventListener('pointercancel', onCancel);
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('contextmenu', onContextMenu, true);
+    window.addEventListener('selectstart', onSelectStart, true);
     window.addEventListener('blur', onBlur);
   };
 
   const pointerTarget = els.sidebarPanel || container;
+
+  // Prevent Firefox native selection / drag initiation on grip or double-click
+  pointerTarget.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    const el = getTargetEl(e.target);
+    if (!el) return;
+    if (drag || el.closest('.drag-grip') || (e.detail >= 2 && el.closest('.collapsible-head'))) {
+      e.preventDefault();
+    }
+  });
+
   pointerTarget.addEventListener('pointerdown', (e) => {
     if (drag) return;
     if (e.button !== 0) return;
@@ -2275,15 +2398,18 @@ function initSidebarReorder() {
       return;
     }
 
-    const card = e.target.closest('.collapsible-card');
+    const el = getTargetEl(e.target);
+    const card = el?.closest('.collapsible-card');
     if (!card || card.parentElement !== container) return;
-    if (isInteractiveTarget(e.target, card)) {
+    if (isInteractiveTarget(el, card)) {
       lastPress = null;
       return;
     }
 
-    const onSummary = Boolean(e.target.closest('.collapsible-head'));
+    const onSummary = Boolean(el.closest('.collapsible-head'));
+    const onGrip = Boolean(el.closest('.drag-grip'));
 
+    // Double-click grab anywhere on the tile header / non-interactive surface
     if (
       lastPress &&
       lastPress.card === card &&
@@ -2299,6 +2425,7 @@ function initSidebarReorder() {
       return;
     }
 
+    const scrollTop = els.sidebarPanel ? els.sidebarPanel.scrollTop : 0;
     lastPress = {
       time: now,
       x: e.clientX,
@@ -2306,12 +2433,34 @@ function initSidebarReorder() {
       card,
       wasOpen: card.open,
       onSummary,
-      scrollTop: els.sidebarPanel ? els.sidebarPanel.scrollTop : 0,
+      scrollTop,
     };
+
+    // Direct press-and-drag on the 6-dot grip (mouse & touch) or anywhere on the header (mouse/pen)
+    if (onGrip || (onSummary && e.pointerType !== 'touch')) {
+      if (onGrip) e.preventDefault();
+      clearPendingDrag();
+      pendingDrag = {
+        card,
+        startX: e.clientX,
+        startY: e.clientY,
+        onGrip,
+        wasOpen: card.open,
+        scrollTop,
+        threshold: onGrip ? 4 : 7,
+      };
+      window.addEventListener('pointermove', onPendingMove, { passive: false });
+      window.addEventListener('pointerup', clearPendingDrag, true);
+      window.addEventListener('pointercancel', clearPendingDrag, true);
+      window.addEventListener('selectstart', onSelectStart, true);
+    }
   });
 
   container.addEventListener('dragstart', (e) => {
-    if (drag) e.preventDefault();
+    const el = getTargetEl(e.target);
+    if (drag || pendingDrag || el?.closest('.collapsible-head')) {
+      e.preventDefault();
+    }
   });
 
   // Prevent accidental click toggle right after double-click grab / drop
@@ -2529,6 +2678,47 @@ function bindEvents() {
     renderQuestion();
   });
 
+  // Calculation scratchpad notes
+  els.calcNotesInput.addEventListener('input', () => {
+    const q = getActiveList()[currentIdx];
+    if (!q) return;
+    const val = els.calcNotesInput.value;
+    setCalcNoteFor(q.id, val);
+    updateCalcNotesMeta(val);
+  });
+
+  els.calcNotesInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      els.calcNotesInput.blur();
+    }
+  });
+
+  els.calcNotesSymbols.addEventListener('click', (e) => {
+    const btn = e.target.closest('.calc-sym-btn');
+    if (!btn) return;
+    const insert = btn.dataset.insert || '';
+    const q = getActiveList()[currentIdx];
+    if (!q || !insert) return;
+    const input = els.calcNotesInput;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    input.value = input.value.slice(0, start) + insert + input.value.slice(end);
+    const caret = start + insert.length;
+    input.focus();
+    input.setSelectionRange(caret, caret);
+    setCalcNoteFor(q.id, input.value);
+    updateCalcNotesMeta(input.value);
+  });
+
+  els.btnClearCalcNotes.addEventListener('click', () => {
+    const q = getActiveList()[currentIdx];
+    if (!q) return;
+    els.calcNotesInput.value = '';
+    setCalcNoteFor(q.id, '');
+    updateCalcNotesMeta('');
+    els.calcNotesInput.focus();
+  });
+
   els.btnPrev.addEventListener('click', () => {
     if (currentIdx > 0) {
       currentIdx--;
@@ -2607,11 +2797,12 @@ function bindEvents() {
     e.target.value = '';
   });
   els.btnReset.addEventListener('click', () => {
-    if (!confirm('Wirklich alle gespeicherten Antworten, Markierungen und Durchstreichungen löschen?')) return;
+    if (!confirm('Wirklich alle gespeicherten Antworten, Markierungen, Durchstreichungen und Rechennotizen löschen?')) return;
     state.answers = {};
     state.marked = {};
     state.struck = {};
     state.stmtMarks = {};
+    state.calcNotes = {};
     state.lastSession = null;
     state.lastSessionByScope = {};
     saveState();
@@ -2676,8 +2867,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=17'),
-      fetch('/data/drugs.json?v=17'),
+      fetch('/data/questions.json?v=18'),
+      fetch('/data/drugs.json?v=18'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
