@@ -80,7 +80,7 @@ const EXTRA_DRUGS = [
   // Toxikologie & Antidote
   'Acetylcystein', 'N-Acetylcystein', 'Fomepizol', 'Ethanol', 'Atropin', 'Obidoxim', 'Pralidoxim', 'Physostigmin',
   'Deferoxamin', 'Dimercaprol', 'DMPS', 'DMSA', 'Penicillamin', 'EDTA', 'Methylenblau', '4-DMAP', 'Hydroxocobalamin',
-  'Natriumthiosulfat', 'Aktivkohle', 'Prussian Blue', 'Berliner Blau', 'Glukagon', 'Lipidemulsion',
+  'Natriumthiosulfat', 'Aktivkohle', 'Prussian Blue', 'Berliner Blau', 'Glucagon', 'Lipidemulsion',
 ];
 
 const rawDrugs = [...new Set([...baseDrugs, ...EXTRA_DRUGS])];
@@ -97,11 +97,11 @@ const DELLAS_CHAPTERS = {
   '07':   { chapter: 'Kap. 07 – Diuretika', dellas: 'Dellas Kap. 7', order: 7, defaultSubtopic: 'Diuretika' },
   '08':   { chapter: 'Kap. 08 – Hypothalamische & hypophysäre Hormone', dellas: 'Dellas Kap. 8', order: 8, defaultSubtopic: 'Hypothalamus & Hypophyse' },
   '09.1': { chapter: 'Kap. 09.1 – Sexualhormone (Steroidhormone)', dellas: 'Dellas Kap. 9', order: 9.1, defaultSubtopic: 'Sexualhormone & Hormontherapie' },
-  '09.2': { chapter: 'Kap. 09.2 – Glukokortikoide', dellas: 'Dellas Kap. 9.2', order: 9.2, defaultSubtopic: 'Glukokortikoide' },
+  '09.2': { chapter: 'Kap. 09.2 – Glucocorticoide', dellas: 'Dellas Kap. 9.2', order: 9.2, defaultSubtopic: 'Glucocorticoide' },
   '10':   { chapter: 'Kap. 10 – Gewebshormone (Histamin & Serotonin)', dellas: 'Dellas Kap. 10', order: 10, defaultSubtopic: 'Gewebshormone, Histamin & Anaphylaxie' },
   '11':   { chapter: 'Kap. 11 – Pankreashormone & orale Antidiabetika', dellas: 'Dellas Kap. 11', order: 11, defaultSubtopic: 'Insulin & Antidiabetika' },
   '12.2': { chapter: 'Kap. 12.2 – Schilddrüsenpharmaka', dellas: 'Dellas Kap. 12.2', order: 12.2, defaultSubtopic: 'Schilddrüse' },
-  '12.3': { chapter: 'Kap. 12.3 – Kalzium- & Knochenstoffwechsel', dellas: 'Dellas Kap. 12', order: 12.3, defaultSubtopic: 'Kalzium & Knochen' },
+  '12.3': { chapter: 'Kap. 12.3 – Calcium- & Knochenstoffwechsel', dellas: 'Dellas Kap. 12', order: 12.3, defaultSubtopic: 'Calcium & Knochen' },
   '13':   { chapter: 'Kap. 13 – Lipid- & Harnsäuresenker', dellas: 'Dellas Kap. 13', order: 13, defaultSubtopic: 'Lipidsenker' },
   '14':   { chapter: 'Kap. 14 – Pharmaka bei Lungenerkrankungen', dellas: 'Dellas Kap. 14', order: 14, defaultSubtopic: 'Atemwegspharmaka' },
   '15':   { chapter: 'Kap. 15 – Magen- & Darmfunktion', dellas: 'Dellas Kap. 15', order: 15, defaultSubtopic: 'Magen-Darm-Trakt' },
@@ -398,11 +398,11 @@ const UNCERTAIN_NOTES = {
   13: 'Druckfehler in Altfrage: Penicillin-Anaphylaxie ist eine Typ-I-Allergie (IgE); abgedruckt ist fälschlich „Typ2“.',
   101: 'Verdrehter Fragetext: Gemeint ist der Wirkmechanismus (Hemmung der DNA-Gyrase); Resistenz entsteht durch Gyrase-Mutation.',
   204: 'Keine Option erfüllt alle Kriterien (Original: Fenoldopam): Clonidin wirkt über GPCR, ist aber nicht kurzwirksam; Nitroprussid wirkt nicht über GPCR.',
-  364: 'Rechenfehler in Altfrage: 1000 mg/Tag ÷ 1,5 mg/l ≈ 27,8 l/h (bei F ≈ 55 % noch weniger); 29,8 l/h liegt nur am nächsten.',
+  364: 'Rechenfehler in Altfrage: 1000 mg/Tag ÷ 1,5 mg/L ≈ 27,8 L/h (bei F ≈ 55 % noch weniger); 29,8 L/h liegt nur am nächsten.',
   390: 'Übersetzungsfehler in Altfrage: Acetazolamid macht eine hyperchlorämische, hypokaliämische Azidose – im Text steht fälschlich „hyperkalämisch“.',
   527: 'Druckfehler in Lösung C: Triptane sind selektive 5-HT1B/1D-Agonisten, keine „Antagonisten“.',
   651: 'Keine Option korrekt: Famciclovir/Penciclovir wird durch die virale Thymidinkinase aktiviert und hemmt die DNA-Polymerase (nicht die Thymidinkinase).',
-  773: 'Kommafehler in Altfrage: Mit CL = 1386 l/h ergibt sich t1/2 = 0,08 h; gemeint war CL = 138,6 l/h (→ 0,81 h).',
+  773: 'Kommafehler in Altfrage: Mit CL = 1386 L/h ergibt sich t1/2 = 0,08 h; gemeint war CL = 138,6 L/h (→ 0,81 h).',
   913: 'Falsches Medikament in Lösung D: Standard bei Kryptokokken-Meningitis ist Amphotericin B + Flucytosin, nicht Ketoconazol (kaum ZNS-gängig).',
   921: 'Frage versehentlich verneint („trifft nicht zu“): A, B, C und E sind alle falsch; nur D (Cisplatin → stark emetogen) trifft zu.',
   973: 'Widerspruch in Altfrage: Gefragt ist bei β-Lactam-Allergie, aber alle 5 Optionen sind β-Lactame (Ceftriaxon hat nur das geringste Kreuzallergierisiko).',
@@ -460,16 +460,91 @@ const drugFrequency = new Map();
 const allRaw = [...raw5SemQuestions, ...extraQuestions];
 const cleanedWithOrder = [];
 
-const normalizeUnits = (str) =>
-  typeof str === 'string' ? str.replace(/(?<![A-Za-zÄÖÜäöüß])ml(?![A-Za-zÄÖÜäöüß])/g, 'mL') : str;
+function normalizePharmaText(str) {
+  if (typeof str !== 'string') return str;
+  let s = str;
+
+  // 1. Typo & symbol fixes in exam questions
+  s = s.replace(/\bCYP34A\b/g, 'CYP3A4');
+  s = s.replace(/\bCYP2D19\b/g, 'CYP2C19');
+  s = s.replace(/\bCYPC9\b/g, 'CYP2C9');
+  s = s.replace(/\bHbA\s*1\s*[cC]\b/g, 'HbA1c');
+  s = s.replace(/\bBeta(\d)\b/g, 'β$1');
+  s = s.replace(/\bAlpha(\d)\b/g, 'α$1');
+  s = s.replace(/\bPKS(?=-?Wert|\b)/g, 'pKa');
+  s = s.replace(/\bpKa-\s+Wert\b/g, 'pKa-Wert');
+  s = s.replace(/\b5`-AMP\b/g, '5′-AMP');
+  s = s.replace(/\bL-Dopa\b/g, 'L-DOPA');
+  s = s.replace(/\bEF≤\s*/g, 'EF ≤ ');
+  s = s.replace(/\bBisoprolol:(\d)/g, 'Bisoprolol: $1');
+  s = s.replace(/\bsei:(\d)/g, 'sei: $1');
+
+  // 2. Scientific notation & multiplication sign (before range hyphens!)
+  s = s.replace(/(\d+[,.]?\d*)\s*x\s*(10)-(\d+)/g, '$1 × $2^-$3');
+  s = s.replace(/(\d)\s+x\s+(\d)/g, '$1 × $2');
+
+  // 3. IUPAC molarity (M, mM, µM, nM -> mol/L, mmol/L, µmol/L, nmol/L)
+  s = s.replace(/(\d+[,.]?\d*|10\^-\d+|10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*nM\b/g, '$1 nmol/L');
+  s = s.replace(/(\d+[,.]?\d*|10\^-\d+|10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*[µμ]M\b/g, '$1 µmol/L');
+  s = s.replace(/(\d+[,.]?\d*|10\^-\d+|10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*mM\b/g, '$1 mmol/L');
+  s = s.replace(/(\d+[,.]?\d*|10\^-\d+|10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*M\b/g, '$1 mol/L');
+
+  // 4. SI volume units (ml, dl, µl, l -> mL, dL, µL, L)
+  s = s.replace(/(?<![A-Za-zÄÖÜäöüß])ml(?![A-Za-zÄÖÜäöüß])/g, 'mL');
+  s = s.replace(/(?<![A-Za-zÄÖÜäöüß])dl(?![A-Za-zÄÖÜäöüß])/g, 'dL');
+  s = s.replace(/(?<![A-Za-zÄÖÜäöüß])[µμ]l(?![A-Za-zÄÖÜäöüß])/g, 'µL');
+  s = s.replace(/(\d)\s*l(?=(?:\/|\s|$|[,.;:)\]]))(?![A-Za-zÄÖÜäöüß])/g, '$1 L');
+  s = s.replace(/(?<=\/)l(?![A-Za-zÄÖÜäöüß])/g, 'L');
+  s = s.replace(/(?<![A-Za-zÄÖÜäöüß])l(?=\/(?:h|min|kg|Tag|d|Stunde|Minute)\b)/g, 'L');
+  s = s.replace(/(?<![A-Za-zÄÖÜäöüß])l(?=·)/g, 'L');
+
+  // 5. SI compound units, mmHg, IE, spacing before units & %
+  s = s.replace(/\bmm\s*[Hh][Gg]\b/g, 'mmHg');
+  s = s.replace(/(\d)(mg|µg|ng|pg|kg|mL|dL|µL|mmol|µmol|nmol|mol|mmHg|mU|IE)\b/g, '$1 $2');
+  s = s.replace(/\b(mL|mg|µg|L)\/Minute\b/g, '$1/min');
+  s = s.replace(/\b(mL|mg|µg|L)\/Stunde\b/g, '$1/h');
+  s = s.replace(/\bLiter\/(?:Stunde|h)\b/g, 'L/h');
+  s = s.replace(/\b(mg|µg|g)\s*(?:\/Liter|pro\s+Liter)\b/g, '$1/L');
+  s = s.replace(/\bIU(?=\/|\s|$|[.,;:)])/g, 'IE');
+  s = s.replace(/(\d)%/g, '$1 %');
+
+  // 6. En-dash (–) for numeric ranges
+  s = s.replace(/(?<![A-Za-zÄÖÜäöüß0-9,\^−-])(\d+[,.]?\d*)\s*-\s*(\d+[,.]?\d*)(?![A-Za-zÄÖÜäöüß0-9,-])/g, '$1–$2');
+
+  // 7. IUPAC element names & pharmaceutical spelling
+  s = s.replace(/\b131Jod\b/g, '¹³¹I');
+  s = s.replace(/\bTrijodthyronin\b/g, 'Triiodthyronin');
+  s = s.replace(/\bKaliumjodid\b/g, 'Kaliumiodid');
+  s = s.replace(/\bKalium-Jodidhaltige\b/g, 'Kaliumiodid-haltige');
+  s = s.replace(/\bNatrium-Jodid-/g, 'Natrium-Iodid-');
+  s = s.replace(/\bRadiojod\b/g, 'Radioiod');
+  s = s.replace(/\bJod(id|isotop|aufnahme)\b/g, 'Iod$1');
+  s = s.replace(/\bjod(haltig\w*|frei\w*)\b/g, 'iod$1');
+  s = s.replace(/\bJod\b/g, 'Iod');
+
+  s = s.replace(/\bKalzium\b/g, 'Calcium');
+  s = s.replace(/\bBicarbonat(verlust|sekretion|infusion)?\b/g, 'Hydrogencarbonat$1');
+
+  s = s.replace(/Glukokortikoid/g, 'Glucocorticoid');
+  s = s.replace(/glukokortikoid/g, 'glucocorticoid');
+  s = s.replace(/Glukocortikoid/g, 'Glucocorticoid');
+  s = s.replace(/Glukokorikoid/g, 'Glucocorticoid');
+  s = s.replace(/Glukocorticosteroid/g, 'Glucocorticosteroid');
+  s = s.replace(/Glukose/g, 'Glucose');
+  s = s.replace(/glukose/g, 'glucose');
+  s = s.replace(/Glukosidase/g, 'Glucosidase');
+  s = s.replace(/\bGlukagon\b/g, 'Glucagon');
+
+  return s;
+}
 
 for (const q of allRaw) {
-  let text = normalizeUnits(String(q.text || '').trim());
+  let text = normalizePharmaText(String(q.text || '').trim());
   if (q.id === 204) {
     text = text.replace('Ein 5-jähriger Mann', 'Ein 50-jähriger Mann');
   }
-  const options = (q.options || []).map((o) => normalizeUnits(String(o).trim()));
-  let explanation = normalizeUnits(String(q.explanation || '').trim());
+  const options = (q.options || []).map((o) => normalizePharmaText(String(o).trim()));
+  let explanation = normalizePharmaText(String(q.explanation || '').trim());
   let uncertain = Boolean(q.uncertain);
   let uncertainNote = null;
 
@@ -515,7 +590,7 @@ for (const q of allRaw) {
     if (idx > 0) {
       text = text.slice(0, idx).trim();
       table = {
-        headers: ['Substanz', 'AUC (oral) [mg·h/l]', 'AUC (i.v.) [mg·h/l]'],
+        headers: ['Substanz', 'AUC (oral) [mg·h/L]', 'AUC (i.v.) [mg·h/L]'],
         rows: [
           ['Substanz P', '50', '600'],
           ['Substanz Q', '200', '2000'],
@@ -576,7 +651,7 @@ for (const q of allRaw) {
     explanation,
     drugs,
   };
-  if (uncertainNote) out.uncertainNote = normalizeUnits(uncertainNote);
+  if (uncertainNote) out.uncertainNote = normalizePharmaText(uncertainNote);
   if (statements) out.statements = statements;
   if (table) out.table = table;
   if (diagrams.length > 0) out.diagrams = diagrams;
