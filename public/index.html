@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=51">
+  <link rel="stylesheet" href="/styles.css?v=52">
 </head>
 <body>
 
@@ -27,6 +27,7 @@
 
     <nav class="nav-tabs" aria-label="Hauptnavigation">
       <button class="tab-btn" data-view="stats" id="tabStats">Statistik</button>
+      <button class="tab-btn" data-view="plan" id="tabPlan">Lernplan <span class="tab-due-pill" id="tabPlanDue" hidden>0</span></button>
       <button class="tab-btn" data-view="quiz" id="tabQuiz">Kreuzen</button>
       <button class="tab-btn" data-view="exam" id="tabExam">Klausur</button>
     </nav>
@@ -247,6 +248,18 @@
       <!-- Active exam result summary -->
       <section class="card exam-result" id="examResultCard" hidden></section>
 
+      <!-- Active Anki / SRS learning plan banner -->
+      <div class="srs-banner card" id="srsBanner" hidden>
+        <div class="session-banner-info">
+          <span class="badge badge-primary" id="srsBannerBadge">🧠 Anki-Lernplan</span>
+          <strong class="session-banner-title" id="srsBannerTitle">Tagesziel</strong>
+          <span class="session-banner-stats" id="srsBannerStats">Noch 0 offen</span>
+        </div>
+        <div class="session-banner-actions">
+          <button type="button" class="btn btn-sm" id="btnSrsExit">Lernplan-Übersicht</button>
+        </div>
+      </div>
+
       <!-- Active study session banner -->
       <div class="session-banner card" id="sessionBanner" hidden>
         <div class="session-banner-info">
@@ -347,6 +360,32 @@
           <div class="exp-drugs" id="expDrugs" hidden></div>
         </div>
 
+        <!-- Anki / FSRS Spaced Repetition Rating Bar (shown after answering in Lernplan mode) -->
+        <div class="srs-rating-bar" id="srsRatingBar" hidden>
+          <div class="srs-rating-head">
+            <span>Wie sicher wusstest du die Antwort? <span class="muted-sm">(Anki-Algorithmus · Tasten <kbd>1</kbd>–<kbd>4</kbd> oder <kbd>Enter</kbd>)</span></span>
+            <span class="srs-card-meta muted-sm" id="srsCardMeta"></span>
+          </div>
+          <div class="srs-rating-grid" id="srsRatingGrid">
+            <button type="button" class="srs-rate-btn rate-again" data-rating="1">
+              <span class="srs-rate-label"><kbd>1</kbd> Nochmal</span>
+              <span class="srs-rate-int" id="srsInt1">10 Min</span>
+            </button>
+            <button type="button" class="srs-rate-btn rate-hard" data-rating="2">
+              <span class="srs-rate-label"><kbd>2</kbd> Schwer</span>
+              <span class="srs-rate-int" id="srsInt2">1 Tag</span>
+            </button>
+            <button type="button" class="srs-rate-btn rate-good" data-rating="3">
+              <span class="srs-rate-label"><kbd>3</kbd> Gut</span>
+              <span class="srs-rate-int" id="srsInt3">3 Tage</span>
+            </button>
+            <button type="button" class="srs-rate-btn rate-easy" data-rating="4">
+              <span class="srs-rate-label"><kbd>4</kbd> Leicht</span>
+              <span class="srs-rate-int" id="srsInt4">6 Tage</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Contextual SVG Diagrams & Schemas (shown after answering) -->
         <div class="exp-diagrams" id="expDiagrams" hidden></div>
 
@@ -429,6 +468,135 @@
         <h2 class="section-title">Fortschritt nach Dellas-Kapitel</h2>
       </div>
       <div class="chapter-list" id="chapterStatsList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- VIEW 4: LERNPLAN (ANKI / FSRS) -->
+<div class="view-shell" id="viewPlan" hidden>
+  <div class="container-narrow">
+    <div class="view-header">
+      <div>
+        <h1>Anki-Lernplan &amp; Klausur-Countdown</h1>
+        <p class="muted" id="planScopeSubtitle">Spaced Repetition (FSRS-Algorithmus) abgestimmt auf deinen Klausurtermin und deine Wunschnote.</p>
+      </div>
+    </div>
+
+    <div class="scope-select-bar card">
+      <div class="scope-select-control">
+        <span class="field-label" style="margin:0;">Prüfung / Modul</span>
+        <details class="multi-select multi-select-popover" id="msExamPlan">
+          <summary class="ms-trigger">
+            <span class="ms-label" id="msExamPlanLabel">Allg. Pharma (5. Sem.)</span>
+            <span class="ms-caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="ms-panel">
+            <div class="ms-toolbar">
+              <button type="button" class="link-btn" id="msExamPlan5Sem">Nur 5. Sem.</button>
+              <button type="button" class="link-btn" id="msExamPlanAll">Alle anzeigen</button>
+            </div>
+            <div class="ms-list ms-list-tall" id="msExamPlanList"></div>
+          </div>
+        </details>
+      </div>
+      <div class="scope-select-hint muted-sm" id="planScopeHint"></div>
+    </div>
+
+    <!-- Setup: Klausurtermin & Wunschnote -->
+    <section class="card plan-config-card" style="margin-top:1rem;">
+      <div class="plan-config-grid">
+        <div class="plan-field">
+          <label class="field-label" for="planExamDate">Klausurtermin</label>
+          <div class="plan-date-row">
+            <input type="date" id="planExamDate" class="plan-date-input">
+            <span class="badge badge-primary" id="planCountdownBadge">–</span>
+          </div>
+          <span class="muted-sm" id="planExamMeta">Zwischenklausur Pharmakologie · 17:00–18:00 Uhr (HS-UKK 01–04)</span>
+        </div>
+
+        <div class="plan-field">
+          <label class="field-label" for="planNewLimit">Neue Fragen / Tag</label>
+          <select id="planNewLimit" class="plan-select">
+            <option value="auto" selected>Automatisch bis Klausurtermin (Empfohlen)</option>
+            <option value="15">Max. 15 neue / Tag</option>
+            <option value="25">Max. 25 neue / Tag</option>
+            <option value="40">Max. 40 neue / Tag</option>
+            <option value="60">Max. 60 neue / Tag</option>
+            <option value="100">Max. 100 neue / Tag</option>
+          </select>
+          <span class="muted-sm" id="planPacingHint">Berechnet automatisch inkl. 2 Tagen Puffer vor der Klausur.</span>
+        </div>
+      </div>
+
+      <div class="plan-grade-block">
+        <span class="field-label">Wunschnote (steuert Ziel-Retention &amp; Wiederholungsabstände)</span>
+        <div class="grade-grid" id="planGradeGrid" role="radiogroup" aria-label="Wunschnote auswählen">
+          <button type="button" class="grade-card" data-grade="1">
+            <span class="grade-num">Note 1</span>
+            <span class="grade-desc">Sehr gut · ≥ 90 %</span>
+            <span class="grade-ret">93 % Retention · engste Intervalle</span>
+          </button>
+          <button type="button" class="grade-card active" data-grade="2">
+            <span class="grade-num">Note 2</span>
+            <span class="grade-desc">Gut · ≥ 80 %</span>
+            <span class="grade-ret">88 % Retention · ausgewogen</span>
+          </button>
+          <button type="button" class="grade-card" data-grade="3">
+            <span class="grade-num">Note 3</span>
+            <span class="grade-desc">Befriedigend · ≥ 70 %</span>
+            <span class="grade-ret">82 % Retention · kompakter</span>
+          </button>
+          <button type="button" class="grade-card" data-grade="4">
+            <span class="grade-num">Note 4</span>
+            <span class="grade-desc">Bestanden · ≥ 60 %</span>
+            <span class="grade-ret">75 % Retention · Minimalpensum</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Today's Study Queue & Exam Forecast -->
+    <section class="card plan-today-card" style="margin-top:1rem;">
+      <div class="plan-today-top">
+        <div>
+          <h2 class="section-title" id="planTodayTitle">Dein Tagespensum heute</h2>
+          <p class="muted-sm" id="planTodaySub">–</p>
+        </div>
+        <div class="plan-readiness" id="planReadinessBox">
+          <span class="plan-readiness-lbl">Klausur-Prognose</span>
+          <strong class="plan-readiness-val" id="planReadinessVal">–</strong>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap" style="margin:0.85rem 0 0.45rem;">
+        <div class="progress-bar-fill" id="planTodayFill" style="width:0%"></div>
+      </div>
+      <div class="plan-today-meta">
+        <span id="planTodayProgressTxt">Heute 0 / 0 geschafft</span>
+        <span id="planTodayBreakdown">0 fällig · 0 neu</span>
+      </div>
+
+      <div class="plan-actions">
+        <button type="button" class="btn btn-primary" id="btnSrsStartAll">🧠 Heute lernen</button>
+        <button type="button" class="btn" id="btnSrsStartDue">Nur Fällige (0)</button>
+        <button type="button" class="btn" id="btnSrsStartNew">Nur Neue (0)</button>
+        <button type="button" class="btn" id="btnSrsExtra">+10 Extra-Fragen</button>
+      </div>
+    </section>
+
+    <!-- Card Breakdown KPIs -->
+    <div class="kpi-row" id="planKpiRow" style="margin-top:1rem;"></div>
+
+    <!-- 7-Day Review Forecast -->
+    <section class="card" style="margin-top:1rem;">
+      <div class="card-head">
+        <h2 class="section-title">Vorschau: Fällige Wiederholungen (7 Tage)</h2>
+        <button type="button" class="link-btn" id="btnResetSrs" title="Nur den Anki-Lernplan zurücksetzen (Fortschritt & Sitzungen bleiben erhalten)">Lernplan zurücksetzen</button>
+      </div>
+      <div class="forecast-chart" id="planForecastChart" aria-label="7-Tage-Vorschau der fälligen Wiederholungen"></div>
+      <p class="muted-sm" style="margin-top:0.65rem;" id="planAlgoInfo">
+        FSRS-Spaced-Repetition: Intervalle passen sich automatisch deiner Wunschnote an und werden vor dem Klausurtermin gestaucht, damit unsichere Fragen rechtzeitig wiederholt werden.
+      </p>
     </section>
   </div>
 </div>
@@ -583,6 +751,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=51"></script>
+<script type="module" src="/app.js?v=52"></script>
 </body>
 </html>
