@@ -253,6 +253,17 @@ sub { bottom: -0.22em; }
   color: #fff;
 }
 
+.btn-danger-outline {
+  background: var(--surface);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .btn-sm { padding: 0.34rem 0.65rem; font-size: 0.82rem; }
 .btn-lg { padding: 0.65rem 1.25rem; font-size: 0.96rem; font-weight: 600; }
 
