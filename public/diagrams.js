@@ -471,16 +471,16 @@ function formatSciSupSub(s, isAbbrToken = false) {
   s = s.replace(/([x×]\s*)10-(\d+)(\s*(?:M|mol|mmol|µmol|nmol)\b)/g, '$110<sup>−$2</sup>$3');
   s = s.replace(/\b10-(\d+)(\s*(?:M|mol)\b)/g, '10<sup>−$1</sup>$2');
 
-  // 2. Pharmacokinetic & pharmacodynamic variables
-  s = s.replace(/\b([tT])\s*1\/2\b/g, '$1<sub>1/2</sub>');
-  s = s.replace(/\bt½\b/g, 't<sub>1/2</sub>');
+  // 2. Pharmacokinetic & pharmacodynamic variables (DIN 1338 / LaTeX italic symbols, upright subscripts)
+  s = s.replace(/\b([tT])\s*1\/2\b/g, '<span class="math-inline"><i class="pk-var">$1</i><sub>1/2</sub></span>');
+  s = s.replace(/\bt½\b/g, '<span class="math-inline"><i class="pk-var">t</i><sub>1/2</sub></span>');
   s = s.replace(/\b(EC|IC|ED|LD|TD)50\b/g, '$1<sub>50</sub>');
-  s = s.replace(/\b(E|B|C|t)max\b/g, '$1<sub>max</sub>');
-  s = s.replace(/\bCmin\b/g, 'C<sub>min</sub>');
-  s = s.replace(/\bCss\b/g, 'C<sub>ss</sub>');
-  s = s.replace(/\bVd\b/g, 'V<sub>d</sub>');
-  s = s.replace(/\bC0\b/g, 'C<sub>0</sub>');
-  s = s.replace(/\bpK([as])\b/g, 'p<i class="chem-it">K</i><sub>$1</sub>');
+  s = s.replace(/\b(E|B|C|t)max\b/g, '<span class="math-inline"><i class="pk-var">$1</i><sub>max</sub></span>');
+  s = s.replace(/\bCmin\b/g, '<span class="math-inline"><i class="pk-var">C</i><sub>min</sub></span>');
+  s = s.replace(/\bCss\b/g, '<span class="math-inline"><i class="pk-var">C</i><sub>ss</sub></span>');
+  s = s.replace(/\bVd\b/g, '<span class="math-inline"><i class="pk-var">V</i><sub>d</sub></span>');
+  s = s.replace(/\bC0\b/g, '<span class="math-inline"><i class="pk-var">C</i><sub>0</sub></span>');
+  s = s.replace(/\bpK([as])\b/g, '<span class="math-inline">p<i class="pk-var">K</i><sub>$1</sub></span>');
   s = s.replace(/\bHbA1c\b/g, 'HbA<sub>1c</sub>');
   s = s.replace(/\bAUCoral\b/g, 'AUC<sub>oral</sub>');
   s = s.replace(/\bAUCi\.v\./g, 'AUC<sub>i.v.</sub>');
@@ -601,6 +601,7 @@ const abbrHtml = (innerHtml, full) => {
 // SVG helpers for baseline-safe subscripts, superscripts & hoverable abbreviations/drugs
 const sSub = (t) => `<tspan class="svg-sub" dy="3">${t}</tspan><tspan dy="-3">&#8203;</tspan>`;
 const sSup = (t) => `<tspan class="svg-sup" dy="-4">${t}</tspan><tspan dy="4">&#8203;</tspan>`;
+const sVar = (t) => `<tspan class="svg-var">${t}</tspan>`;
 const sAbbr = (inner, full) => `<tspan class="ph-abbr" data-full="${escapeHtml(full)}">${inner}</tspan>`;
 const sDrug = (name) => {
   const info = getDrugInfo(name);
@@ -609,12 +610,39 @@ const sDrug = (name) => {
     : escapeHtml(name);
 };
 
+// LaTeX / DIN 1338 math typography helpers (italic variables, upright units/numbers/subscripts)
+const mv = (sym) => `<i class="pk-var">${sym}</i>`;
 const frac = (num, den) =>
   `<span class="pk-frac"><span class="pk-num">${num}</span><span class="pk-den">${den}</span></span>`;
 const ufrac = (num, den) =>
   `<span class="pk-frac pk-unit-frac"><span class="pk-num">${num}</span><span class="pk-den">${den}</span></span>`;
 const qty = (val, num, den) =>
   `<span class="pk-qty">${val}${ufrac(num, den)}</span>`;
+
+const V = {
+  DL: abbrHtml(`${mv('D')}<sub>L</sub>`, 'Loading Dose (Initialdosis / Aufsättigungsdosis)'),
+  DE: abbrHtml(`${mv('D')}<sub>E</sub>`, 'Erhaltungsdosis'),
+  Cziel: abbrHtml(`${mv('C')}<sub>ziel</sub>`, 'Angestrebte Zielkonzentration im Plasma'),
+  Vd: abbrHtml(`${mv('V')}<sub>d</sub>`, 'Verteilungsvolumen (scheinbares Verteilungsvolumen)'),
+  CL: abbrHtml('CL', 'Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)'),
+  Css: abbrHtml(`${mv('C')}<sub>ss</sub>`, 'Steady-State-Konzentration (Fließgleichgewicht im Plasma)'),
+  tau: abbrHtml(mv('τ'), 'Dosierungsintervall (Zeitabstand zwischen zwei Gaben)'),
+  F: abbrHtml(mv('F'), 'Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)'),
+  t12: abbrHtml(`${mv('t')}<sub>1/2</sub>`, 'Eliminationshalbwertszeit'),
+  HWZ: abbrHtml('HWZ', 'Halbwertszeit (Eliminationshalbwertszeit)'),
+  AUCoral: abbrHtml('AUC<sub>oral</sub>', 'Area under the Curve nach oraler Gabe'),
+  AUCiv: abbrHtml('AUC<sub>i.v.</sub>', 'Area under the Curve nach intravenöser Gabe'),
+  C0: abbrHtml(`${mv('C')}<sub>0</sub>`, 'Anfangskonzentration zum Zeitpunkt t = 0'),
+  KG: abbrHtml('KG', 'Körpergewicht'),
+  pKa: abbrHtml(`p${mv('K')}<sub>a</sub>`, 'Säureexponent (pKs-Wert)'),
+  pH: abbrHtml('pH', 'negativer dekadischer Logarithmus der H⁺-Konzentration'),
+};
+
+const Ct = `${mv('C')}(${mv('t')})`;
+const D0 = `${mv('D')}<sub>0</sub>`;
+const Dnorm = `${mv('D')}<sub>normal</sub>`;
+const Dneu = `${mv('D')}<sub>neu</sub>`;
+const halfN = `(½)<sup>${mv('n')}</sup>`;
 
 export const DIAGRAMS = {
   'dosis-wirkung': {
@@ -789,8 +817,8 @@ export const DIAGRAMS = {
   <!-- Rechen-Tipp box -->
   <rect x="330" y="142" width="256" height="58" rx="8" class="svg-box"/>
   <text x="342" y="162" class="svg-lbl-bold">Rechen-Tipp (Klausurklassiker):</text>
-  <text x="342" y="180" class="svg-mini">Spiegel nach 2 HWZ gemessen → C${sSub('ss')} = C / 0,75</text>
-  <text x="342" y="193" class="svg-mini">Abflutung rückwärts: nach n HWZ bleibt (½)${sSup('n')} übrig</text>
+  <text x="342" y="180" class="svg-mini">Spiegel nach 2 HWZ gemessen → <tspan class="svg-math">${sVar('C')}${sSub('ss')} = ${sVar('C')} / 0,75</tspan></text>
+  <text x="342" y="193" class="svg-mini">Abflutung rückwärts: nach <tspan class="svg-math">${sVar('n')}</tspan> HWZ bleibt <tspan class="svg-math">(½)${sSup(sVar('n'))}</tspan> übrig</text>
 </svg>`,
   },
 
@@ -831,7 +859,7 @@ export const DIAGRAMS = {
   <text x="128" y="223" text-anchor="middle" class="svg-mini">1 HWZ</text>
   <text x="202" y="223" text-anchor="middle" class="svg-mini">2 HWZ</text>
   <text x="276" y="223" text-anchor="middle" class="svg-mini">3 HWZ</text>
-  <text x="172" y="241" text-anchor="middle" class="svg-mini">t${sSub('1/2')} = 0,693 · V${sSub('d')} / CL</text>
+  <text x="172" y="241" text-anchor="middle" class="svg-mini svg-math">${sVar('t')}${sSub('1/2')} = 0,693 · ${sVar('V')}${sSub('d')} / CL</text>
 
   <!-- Panel 2: Zero-order kinetics -->
   <rect x="328" y="10" width="302" height="240" rx="10" class="svg-box"/>
@@ -840,7 +868,7 @@ export const DIAGRAMS = {
 
   <line x1="372" y1="62" x2="372" y2="208" class="svg-axis"/>
   <line x1="372" y1="208" x2="610" y2="208" class="svg-axis"/>
-  <text x="364" y="74" text-anchor="end" class="svg-mini">C${sSub('0')}</text>
+  <text x="364" y="74" text-anchor="end" class="svg-mini svg-math">${sVar('C')}${sSub('0')}</text>
   <text x="364" y="211" text-anchor="end" class="svg-mini">0</text>
 
   <!-- Linear decay -->
@@ -853,13 +881,13 @@ export const DIAGRAMS = {
   <line x1="444" y1="116" x2="516" y2="116" class="svg-drop-muted"/>
   <line x1="516" y1="116" x2="516" y2="162" class="svg-drop-muted"/>
   <text x="480" y="110" text-anchor="middle" class="svg-mini">+1 h</text>
-  <text x="545" y="142" text-anchor="middle" class="svg-lbl-warn">−k mg/L</text>
+  <text x="545" y="142" text-anchor="middle" class="svg-lbl-warn">−${sVar('k')} mg/L</text>
 
   <text x="372" y="223" text-anchor="middle" class="svg-mini">0 h</text>
   <text x="444" y="223" text-anchor="middle" class="svg-mini">1 h</text>
   <text x="516" y="223" text-anchor="middle" class="svg-mini">2 h</text>
   <text x="588" y="223" text-anchor="middle" class="svg-mini">Zeit</text>
-  <text x="490" y="241" text-anchor="middle" class="svg-mini">C(t) = C${sSub('0')} − k · t (keine konstante HWZ)</text>
+  <text x="490" y="241" text-anchor="middle" class="svg-mini"><tspan class="svg-math">${sVar('C')}(${sVar('t')}) = ${sVar('C')}${sSub('0')} − ${sVar('k')} · ${sVar('t')}</tspan> (keine konstante HWZ)</text>
 </svg>`,
   },
 
@@ -872,8 +900,8 @@ export const DIAGRAMS = {
 <svg viewBox="0 0 640 260" class="ph-svg" role="img" aria-label="AUC Bioverfügbarkeit i.v. gegen oral sowie Einfluss langsamerer Resorption auf Cmax und tmax">
   <!-- Panel 1: Bioavailability F = AUC oral / AUC iv -->
   <rect x="10" y="10" width="302" height="240" rx="10" class="svg-box"/>
-  <text x="161" y="32" text-anchor="middle" class="svg-lbl-bold">Bioverfügbarkeit F</text>
-  <text x="161" y="47" text-anchor="middle" class="svg-mini">F = AUC${sSub('oral')} / AUC${sSub('i.v.')}</text>
+  <text x="161" y="32" text-anchor="middle" class="svg-lbl-bold">Bioverfügbarkeit <tspan class="svg-math">${sVar('F')}</tspan></text>
+  <text x="161" y="47" text-anchor="middle" class="svg-mini svg-math">${sVar('F')} = AUC${sSub('oral')} / AUC${sSub('i.v.')}</text>
 
   <line x1="50" y1="62" x2="50" y2="206" class="svg-axis"/>
   <line x1="50" y1="206" x2="294" y2="206" class="svg-axis"/>
@@ -926,38 +954,38 @@ export const DIAGRAMS = {
 <div class="pk-grid" role="region" aria-label="Formelkarte Pharmakokinetik">
   <div class="pk-card">
     <div class="pk-title pk-primary">Initialdosis (Loading Dose)</div>
-    <div class="pk-eq">${abbrHtml('D<sub>L</sub>', 'Loading Dose (Initialdosis / Aufsättigungsdosis)')} = ${abbrHtml('C<sub>ziel</sub>', 'Angestrebte Zielkonzentration im Plasma')} · ${abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen (scheinbares Verteilungsvolumen)')}</div>
-    <div class="pk-note">bei oraler Gabe: ÷ ${abbrHtml('F', 'Bioverfügbarkeit (Fraktion der Dosis, die systemisch verfügbar ist)')}<br>${abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen')} ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
+    <div class="pk-eq">${V.DL} = ${V.Cziel} · ${V.Vd}</div>
+    <div class="pk-note">bei oraler Gabe: ÷ ${V.F}<br>${V.Vd} ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-primary">Erhaltungsdosis (Intervall ${abbrHtml('τ', 'Dosierungsintervall (Zeitabstand zwischen zwei Gaben)')})</div>
-    <div class="pk-eq">${abbrHtml('D<sub>E</sub>', 'Erhaltungsdosis')} = ${frac(`${abbrHtml('CL', 'Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)')} · ${abbrHtml('C<sub>ss</sub>', 'Steady-State-Konzentration (Fließgleichgewicht im Plasma)')} · ${abbrHtml('τ', 'Dosierungsintervall')}`, abbrHtml('F', 'Bioverfügbarkeit (0–1)'))}</div>
-    <div class="pk-note">bei ${abbrHtml('i.v.', 'intravenös (in die Vene)')}-Gabe: ${abbrHtml('F', 'Bioverfügbarkeit')} = 1<br>Infusionsrate = ${abbrHtml('CL', 'Clearance')} · ${abbrHtml('C<sub>ss</sub>', 'Steady-State-Konzentration')}</div>
+    <div class="pk-title pk-primary">Erhaltungsdosis (Intervall ${V.tau})</div>
+    <div class="pk-eq">${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}</div>
+    <div class="pk-note">bei ${abbrHtml('i.v.', 'intravenös (in die Vene)')}-Gabe: ${V.F} = 1<br>Infusionsrate = ${V.CL} · ${V.Css}</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-primary">Halbwertszeit (1. Ordnung)</div>
-    <div class="pk-eq">${abbrHtml('t<sub>1/2</sub>', 'Eliminationshalbwertszeit')} = ${frac(`0,693 · ${abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen')}`, abbrHtml('CL', 'Clearance'))}</div>
-    <div class="pk-note">Merke: ${abbrHtml('ln(2)', 'Natürlicher Logarithmus von 2 ≈ 0,693')} ≈ 0,693 ≈ 0,7<br>Nach n ${abbrHtml('HWZ', 'Halbwertszeit (Eliminationshalbwertszeit)')} noch (½)<sup>n</sup> im Plasma</div>
+    <div class="pk-eq">${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}</div>
+    <div class="pk-note">Merke: ${abbrHtml('ln(2)', 'Natürlicher Logarithmus von 2 ≈ 0,693')} ≈ 0,693 ≈ 0,7<br>Nach <span class="math-inline">${mv('n')}</span> ${V.HWZ} noch <span class="math-inline">${halfN}</span> im Plasma</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-success">Steady-State-Spiegel</div>
-    <div class="pk-eq">${abbrHtml('C<sub>ss</sub>', 'Steady-State-Konzentration (Fließgleichgewicht im Plasma)')} = ${frac('Infusionsrate', abbrHtml('CL', 'Clearance'))}</div>
-    <div class="pk-note">nach 1 / 2 / 3 ${abbrHtml('HWZ', 'Halbwertszeit')}: 50 / 75 / 87,5 %<br>nach 4–5 ${abbrHtml('HWZ', 'Halbwertszeit')} ≈ Steady State</div>
+    <div class="pk-eq">${V.Css} = ${frac('Infusionsrate', V.CL)}</div>
+    <div class="pk-note">nach 1 / 2 / 3 ${V.HWZ}: 50 / 75 / 87,5 %<br>nach 4–5 ${V.HWZ} ≈ Steady State</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-success">Bioverfügbarkeit ${abbrHtml('F', 'Bioverfügbarkeit (systemisch verfügbarer Dosisanteil)')}</div>
-    <div class="pk-eq">${abbrHtml('F', 'Bioverfügbarkeit')} = ${frac(abbrHtml('AUC<sub>oral</sub>', 'Area under the Curve nach oraler Gabe'), abbrHtml('AUC<sub>i.v.</sub>', 'Area under the Curve nach intravenöser Gabe'))}</div>
-    <div class="pk-note">gleiche Dosis vorausgesetzt<br>${abbrHtml('i.v.', 'intravenös')} statt ${abbrHtml('p.o.', 'per os (oral)')} (${abbrHtml('F', 'Bioverfügbarkeit')} = 50 %): Dosis × 0,5</div>
+    <div class="pk-title pk-success">Bioverfügbarkeit ${V.F}</div>
+    <div class="pk-eq">${V.F} = ${frac(V.AUCoral, V.AUCiv)}</div>
+    <div class="pk-note">gleiche Dosis vorausgesetzt<br>${abbrHtml('i.v.', 'intravenös')} statt ${abbrHtml('p.o.', 'per os (oral)')} (${V.F} = 50 %): Dosis × 0,5</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-warn">Niere &amp; Gewicht</div>
-    <div class="pk-eq">${abbrHtml('CL', 'Clearance')} ↓ 50 % → Dosis × 0,5</div>
-    <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: ${abbrHtml('CL', 'Clearance')} / ${abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen')} × (${abbrHtml('KG', 'Körpergewicht')} / 70 kg)</div>
+    <div class="pk-eq">${V.CL} ↓ 50 % → Dosis × 0,5</div>
+    <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: ${V.CL} / ${V.Vd} × (${V.KG} / 70 kg)</div>
   </div>
 </div>`,
   },
@@ -1158,25 +1186,6 @@ export function getDiagram(id) {
 
 // Structured step-by-step HTML formulas (Originalformel -> Eingesetzt -> Lösung)
 // for all pharmacokinetic & pharmacological calculation questions
-const V = {
-  DL: abbrHtml('D<sub>L</sub>', 'Loading Dose (Initialdosis / Aufsättigungsdosis)'),
-  DE: abbrHtml('D<sub>E</sub>', 'Erhaltungsdosis'),
-  Cziel: abbrHtml('C<sub>ziel</sub>', 'Angestrebte Zielkonzentration im Plasma'),
-  Vd: abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen (scheinbares Verteilungsvolumen)'),
-  CL: abbrHtml('CL', 'Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)'),
-  Css: abbrHtml('C<sub>ss</sub>', 'Steady-State-Konzentration (Fließgleichgewicht im Plasma)'),
-  tau: abbrHtml('τ', 'Dosierungsintervall (Zeitabstand zwischen zwei Gaben)'),
-  F: abbrHtml('F', 'Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)'),
-  t12: abbrHtml('t<sub>1/2</sub>', 'Eliminationshalbwertszeit'),
-  HWZ: abbrHtml('HWZ', 'Halbwertszeit (Eliminationshalbwertszeit)'),
-  AUCoral: abbrHtml('AUC<sub>oral</sub>', 'Area under the Curve nach oraler Gabe'),
-  AUCiv: abbrHtml('AUC<sub>i.v.</sub>', 'Area under the Curve nach intravenöser Gabe'),
-  C0: abbrHtml('C<sub>0</sub>', 'Anfangskonzentration zum Zeitpunkt t = 0'),
-  KG: abbrHtml('KG', 'Körpergewicht'),
-  pKa: abbrHtml('p<i class="chem-it">K</i><sub>a</sub>', 'Säureexponent (pKs-Wert)'),
-  pH: abbrHtml('pH', 'negativer dekadischer Logarithmus der H⁺-Konzentration'),
-};
-
 const Q600_FORMULA = {
   steps: [
     {
@@ -1194,13 +1203,13 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Anzahl der Halbwertszeiten (08:00 → 14:00 Uhr = 6 h)',
-        formula: `n = ${frac('t', V.t12)}`,
-        plugged: `n = ${frac('6 h', '3 h')}`,
-        result: `n = 2 ${V.HWZ} → 1 − (½)<sup>2</sup> = 75 % = 0,75`,
+        formula: `${mv('n')} = ${frac(mv('t'), V.t12)}`,
+        plugged: `${mv('n')} = ${frac('6 h', '3 h')}`,
+        result: `${mv('n')} = 2 ${V.HWZ} → 1 − (½)<sup>2</sup> = 75 % = 0,75`,
       },
       {
         title: '2. Steady-State-Konzentration',
-        formula: `${V.Css} = ${frac('C(t)', '1 − (½)<sup>n</sup>')}`,
+        formula: `${V.Css} = ${frac(Ct, `1 − ${halfN}`)}`,
         plugged: `${V.Css} = ${frac(qty('60', 'µg', 'mL'), '0,75')}`,
         result: `${V.Css} = ${qty('80', 'µg', 'mL')}`,
       },
@@ -1247,13 +1256,13 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Eliminationsrate (Kinetik 0. Ordnung)',
-        formula: `k = ${frac('ΔC', 'Δt')}`,
-        plugged: `k = ${frac(`${qty('8', 'mg', 'L')} − ${qty('7', 'mg', 'L')}`, '4 h − 3 h')}`,
-        result: `k = ${qty('1', 'mg', 'L·h')}`,
+        formula: `${mv('k')} = ${frac(`Δ${mv('C')}`, `Δ${mv('t')}`)}`,
+        plugged: `${mv('k')} = ${frac(`${qty('8', 'mg', 'L')} − ${qty('7', 'mg', 'L')}`, '4 h − 3 h')}`,
+        result: `${mv('k')} = ${qty('1', 'mg', 'L·h')}`,
       },
       {
         title: '2. Anfangskonzentration',
-        formula: `${V.C0} = C(t) + k · t`,
+        formula: `${V.C0} = ${Ct} + ${mv('k')} · ${mv('t')}`,
         plugged: `${V.C0} = ${qty('8', 'mg', 'L')} + ${qty('1', 'mg', 'L·h')} · 3 h`,
         result: `${V.C0} = ${qty('11', 'mg', 'L')}`,
       },
@@ -1265,9 +1274,9 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: 'Aufgenommene Dosis',
-        formula: `D ≈ ${frac(`C · ${V.Vd}`, V.F)}`,
-        plugged: `D ≈ ${frac(`${qty('80', 'mg', 'L')} · 35 L`, '1')}`,
-        result: 'D ≈ 2800 mg = 2,8 g',
+        formula: `${mv('D')} ≈ ${frac(`${mv('C')} · ${V.Vd}`, V.F)}`,
+        plugged: `${mv('D')} ≈ ${frac(`${qty('80', 'mg', 'L')} · 35 L`, '1')}`,
+        result: `${mv('D')} ≈ 2800 mg = 2,8 g`,
       },
     ],
     note: 'Bei praktisch vollständiger Bioverfügbarkeit (F ≈ 1); die Elimination über 2 h (bei t1/2 = 7,5 h) wird in dieser Aufgabe vernachlässigt.',
@@ -1295,15 +1304,15 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Anfangskonzentration nach 2 HWZ (t = 2 h, t1/2 = 1 h)',
-        formula: `${V.C0} = ${frac('C(t)', '(½)<sup>n</sup>')}`,
+        formula: `${V.C0} = ${frac(Ct, halfN)}`,
         plugged: `${V.C0} = ${frac(qty('0,75', 'mg', 'L'), '(½)<sup>2</sup>')} = ${frac(qty('0,75', 'mg', 'L'), '0,25')}`,
         result: `${V.C0} = ${qty('3,0', 'mg', 'L')}`,
       },
       {
         title: '2. Ursprünglich injizierte Dosis',
-        formula: `D<sub>0</sub> = ${V.C0} · ${V.Vd}`,
-        plugged: `D<sub>0</sub> = ${qty('3,0', 'mg', 'L')} · 130 L`,
-        result: 'D<sub>0</sub> = 390 mg',
+        formula: `${D0} = ${V.C0} · ${V.Vd}`,
+        plugged: `${D0} = ${qty('3,0', 'mg', 'L')} · 130 L`,
+        result: `${D0} = 390 mg`,
       },
     ],
   },
@@ -1312,9 +1321,9 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: 'Dosisanpassung (Clearance)',
-        formula: `D<sub>neu</sub> = D<sub>normal</sub> · ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)}`,
-        plugged: 'D<sub>neu</sub> = 100 mg · 0,5',
-        result: 'D<sub>neu</sub> = 50 mg',
+        formula: `${Dneu} = ${Dnorm} · ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)}`,
+        plugged: `${Dneu} = 100 mg · 0,5`,
+        result: `${Dneu} = 50 mg`,
       },
     ],
     note: 'Gentamicin wird fast rein renal eliminiert → Dosis proportional zur Kreatinin-Clearance reduzieren.',
@@ -1336,15 +1345,15 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Anfangskonzentration nach 2 HWZ (t = 6 h, t1/2 = 3 h)',
-        formula: `${V.C0} = ${frac('C(t)', '(½)<sup>n</sup>')}`,
+        formula: `${V.C0} = ${frac(Ct, halfN)}`,
         plugged: `${V.C0} = ${frac(qty('0,25', 'mg', 'L'), '(½)<sup>2</sup>')} = ${frac(qty('0,25', 'mg', 'L'), '0,25')}`,
         result: `${V.C0} = ${qty('1,0', 'mg', 'L')}`,
       },
       {
         title: '2. Injizierte Dosis',
-        formula: `D<sub>0</sub> = ${V.C0} · ${V.Vd}`,
-        plugged: `D<sub>0</sub> = ${qty('1,0', 'mg', 'L')} · 200 L`,
-        result: 'D<sub>0</sub> = 200 mg',
+        formula: `${D0} = ${V.C0} · ${V.Vd}`,
+        plugged: `${D0} = ${qty('1,0', 'mg', 'L')} · 200 L`,
+        result: `${D0} = 200 mg`,
       },
     ],
   },
@@ -1353,15 +1362,15 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Bisherige Einzeldosis (alle 8 h)',
-        formula: `D<sub>normal</sub> = ${frac('Dosis', 'kg')} · ${V.KG}`,
-        plugged: `D<sub>normal</sub> = ${qty('5', 'mg', 'kg')} · 72 kg`,
-        result: 'D<sub>normal</sub> = 360 mg',
+        formula: `${Dnorm} = ${frac('Dosis', 'kg')} · ${V.KG}`,
+        plugged: `${Dnorm} = ${qty('5', 'mg', 'kg')} · 72 kg`,
+        result: `${Dnorm} = 360 mg`,
       },
       {
         title: '2. Anpassung bei halbierter Clearance',
-        formula: `D<sub>neu</sub> = D<sub>normal</sub> · ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)}`,
-        plugged: 'D<sub>neu</sub> = 360 mg · 0,5',
-        result: 'D<sub>neu</sub> = 180 mg alle 8 h',
+        formula: `${Dneu} = ${Dnorm} · ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)}`,
+        plugged: `${Dneu} = 360 mg · 0,5`,
+        result: `${Dneu} = 180 mg alle 8 h`,
       },
     ],
   },
@@ -1370,14 +1379,15 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Anfangskonzentration C0 (2 mg = 2000 µg)',
-        formula: `${V.C0} = ${frac('D', V.Vd)}`,
+        formula: `${V.C0} = ${frac(mv('D'), V.Vd)}`,
         plugged: `${V.C0} = ${frac('2000 µg', '10 L')}`,
         result: `${V.C0} = ${qty('200', 'µg', 'L')}`,
       },
       {
         title: '2. Anzahl HWZ & Halbwertszeit',
-        formula: `${frac('C(t)', V.C0)} = (½)<sup>n</sup> &nbsp;→&nbsp; ${V.t12} = ${frac('t', 'n')}`,
-        plugged: `${frac(qty('50', 'µg', 'L'), qty('200', 'µg', 'L'))} = ¼ = (½)<sup>2</sup> (n = 2) &nbsp;→&nbsp; ${V.t12} = ${frac('6 h', '2')}`,
+        align: false,
+        formula: `${frac(Ct, V.C0)} = ${halfN} &nbsp;→&nbsp; ${V.t12} = ${frac(mv('t'), mv('n'))}`,
+        plugged: `${frac(qty('50', 'µg', 'L'), qty('200', 'µg', 'L'))} = ¼ = (½)<sup>2</sup> (${mv('n')} = 2) &nbsp;→&nbsp; ${V.t12} = ${frac('6 h', '2')}`,
         result: `${V.t12} = 3 h`,
       },
     ],
@@ -1387,7 +1397,7 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Verteilungsvolumen',
-        formula: `${V.Vd} = V<sub>d/kg</sub> · ${V.KG}`,
+        formula: `${V.Vd} = ${mv('V')}<sub>d/kg</sub> · ${V.KG}`,
         plugged: `${V.Vd} = ${qty('0,5', 'L', 'kg')} · 70 kg`,
         result: `${V.Vd} = 35 L`,
       },
@@ -1416,15 +1426,15 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Anzahl benötigter Halbwertszeiten',
-        formula: `${frac(V.C0, 'C<sub>Schwelle</sub>')} = 2<sup>n</sup>`,
+        formula: `${frac(V.C0, `${mv('C')}<sub>Schwelle</sub>`)} = 2<sup>${mv('n')}</sup>`,
         plugged: '8 = 2<sup>3</sup>',
-        result: `n = 3 ${V.HWZ}`,
+        result: `${mv('n')} = 3 ${V.HWZ}`,
       },
       {
         title: '2. Dauer bis unter die Toxizitätsschwelle',
-        formula: `t = n · ${V.t12}`,
-        plugged: 't = 3 · 56 h',
-        result: 't = 168 h = 7 Tage',
+        formula: `${mv('t')} = ${mv('n')} · ${V.t12}`,
+        plugged: `${mv('t')} = 3 · 56 h`,
+        result: `${mv('t')} = 168 h = 7 Tage`,
       },
     ],
   },
@@ -1468,13 +1478,13 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Anzahl der Halbwertszeiten (09:00 → 13:00 Uhr = 4 h)',
-        formula: `n = ${frac('t', V.t12)}`,
-        plugged: `n = ${frac('4 h', '2 h')}`,
-        result: `n = 2 ${V.HWZ} → 1 − (½)<sup>2</sup> = 75 % = 0,75`,
+        formula: `${mv('n')} = ${frac(mv('t'), V.t12)}`,
+        plugged: `${mv('n')} = ${frac('4 h', '2 h')}`,
+        result: `${mv('n')} = 2 ${V.HWZ} → 1 − (½)<sup>2</sup> = 75 % = 0,75`,
       },
       {
         title: '2. Steady-State-Konzentration',
-        formula: `${V.Css} = ${frac('C(t)', '1 − (½)<sup>n</sup>')}`,
+        formula: `${V.Css} = ${frac(Ct, `1 − ${halfN}`)}`,
         plugged: `${V.Css} = ${frac(qty('3', 'mg', 'L'), '0,75')}`,
         result: `${V.Css} = ${qty('4', 'mg', 'L')}`,
       },
@@ -1522,9 +1532,9 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: 'Konzentration (Prozentlösung)',
-        formula: `c = ${frac('Masse', 'Volumen')}`,
-        plugged: `c = ${frac('2 g', '100 mL')} = ${frac('2000 mg', '100 mL')}`,
-        result: `c = ${qty('20', 'mg', 'mL')} → 20 mg in 1 mL`,
+        formula: `${mv('c')} = ${frac('Masse', 'Volumen')}`,
+        plugged: `${mv('c')} = ${frac('2 g', '100 mL')} = ${frac('2000 mg', '100 mL')}`,
+        result: `${mv('c')} = ${qty('20', 'mg', 'mL')} → 20 mg in 1 mL`,
       },
     ],
     note: 'Merke für Prozentlösungen: x % entspricht immer x · 10 mg/mL (das Ampullenvolumen von 4 mL ändert die Konzentration pro mL nicht).',
@@ -1596,6 +1606,40 @@ export const SOLUTION_FORMULAS = {
   },
 };
 
+function splitEqAlign(html) {
+  let inTag = false;
+  let spanDepth = 0;
+  for (let i = 0; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === '<') {
+      inTag = true;
+      if (html.startsWith('<span', i) && (html[i + 5] === ' ' || html[i + 5] === '>')) {
+        spanDepth++;
+      } else if (html.startsWith('</span>', i) && spanDepth > 0) {
+        spanDepth--;
+      }
+      continue;
+    }
+    if (ch === '>') {
+      inTag = false;
+      continue;
+    }
+    if (inTag || spanDepth > 0) continue;
+    if (ch === '=' || ch === '≈') {
+      const beforeOk = i === 0 || html[i - 1] === ' ';
+      const afterOk = i + 1 < html.length && html[i + 1] === ' ';
+      if (beforeOk && afterOk) {
+        return {
+          lhs: html.slice(0, i).trim(),
+          op: ch,
+          rhs: html.slice(i + 1).trim(),
+        };
+      }
+    }
+  }
+  return null;
+}
+
 export function renderSolutionFormula(def) {
   const isSingle = def.steps.length === 1;
   const noteInsideCard = isSingle && def.note;
@@ -1603,7 +1647,14 @@ export function renderSolutionFormula(def) {
     .map((s) => {
       const titleHtml = s.title ? `<div class="pk-title pk-primary">${formatPharmaHtml(s.title)}</div>` : '';
       const cardNoteHtml = noteInsideCard ? `<div class="pk-note">${formatPharmaHtml(def.note)}</div>` : '';
-      return `<div class="pk-card sol-step">${titleHtml}<div class="sol-lines"><div class="pk-eq sol-eq">${s.formula}</div><div class="pk-eq sol-eq">${s.plugged}</div><div class="pk-eq sol-eq sol-eq-result">${s.result}</div></div>${cardNoteHtml}</div>`;
+      const f = s.align === false ? null : splitEqAlign(s.formula);
+      const p = s.align === false ? null : splitEqAlign(s.plugged);
+      const r = s.align === false ? null : splitEqAlign(s.result);
+      const linesHtml =
+        f && p && r
+          ? `<div class="sol-lines sol-align"><div class="pk-eq sol-eq sol-row"><span class="sol-lhs">${f.lhs}</span><span class="sol-op">${f.op}</span><span class="sol-rhs">${f.rhs}</span></div><div class="pk-eq sol-eq sol-row"><span class="sol-lhs">${p.lhs}</span><span class="sol-op">${p.op}</span><span class="sol-rhs">${p.rhs}</span></div><div class="sol-divider" aria-hidden="true"></div><div class="pk-eq sol-eq sol-row sol-eq-result"><span class="sol-lhs">${r.lhs}</span><span class="sol-op">${r.op}</span><span class="sol-rhs">${r.rhs}</span></div></div>`
+          : `<div class="sol-lines"><div class="pk-eq sol-eq">${s.formula}</div><div class="pk-eq sol-eq">${s.plugged}</div><div class="sol-divider" aria-hidden="true"></div><div class="pk-eq sol-eq sol-eq-result">${s.result}</div></div>`;
+      return `<div class="pk-card sol-step">${titleHtml}${linesHtml}${cardNoteHtml}</div>`;
     })
     .join('');
   const gridClass = isSingle ? 'sol-steps' : 'sol-steps sol-steps-multi';
