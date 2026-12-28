@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=52';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=53';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -102,7 +102,7 @@ const STATUS_OPTIONS = [
   { value: 'UNCERTAIN', label: 'Unsichere (*)' },
 ];
 const STATUS_LABEL_MAP = new Map(STATUS_OPTIONS.map((o) => [o.value, o.label]));
-const VALID_VIEWS = new Set(['quiz', 'stats', 'plan', 'exam']);
+const VALID_VIEWS = new Set(['quiz', 'stats', 'sessions', 'plan', 'exam']);
 
 let ALL_QUESTIONS = [];
 let CATALOG_DRUGS = [];
@@ -410,6 +410,7 @@ function getPreferredInitialView() {
 function highlightNavTab(view) {
   els.tabQuiz.classList.toggle('active', view === 'quiz');
   els.tabStats.classList.toggle('active', view === 'stats');
+  if (els.tabSessions) els.tabSessions.classList.toggle('active', view === 'sessions');
   if (els.tabPlan) els.tabPlan.classList.toggle('active', view === 'plan');
   els.tabExam.classList.toggle('active', view === 'exam');
 }
@@ -470,10 +471,12 @@ const els = {
   loadingBanner: $('loadingBanner'),
   viewQuiz: $('viewQuiz'),
   viewStats: $('viewStats'),
+  viewSessions: $('viewSessions'),
   viewPlan: $('viewPlan'),
   viewExam: $('viewExam'),
   tabQuiz: $('tabQuiz'),
   tabStats: $('tabStats'),
+  tabSessions: $('tabSessions'),
   tabPlan: $('tabPlan'),
   tabPlanDue: $('tabPlanDue'),
   tabExam: $('tabExam'),
@@ -1009,6 +1012,7 @@ function applyExamScopesChange(nextScopes, silent = false) {
   restoreQuizSession();
   updatePlanDueBadge();
   if (activeView === 'stats') renderStatsView();
+  if (activeView === 'sessions') renderSessionsList();
   if (activeView === 'plan') renderPlanView();
   if (activeView === 'exam') updateExamPoolInfo();
 
@@ -1992,7 +1996,7 @@ function openSession(sessionId) {
   switchView('quiz');
 }
 
-function exitActiveSession({ goToStats = false } = {}) {
+function exitActiveSession({ goToSessions = false } = {}) {
   const sess = getActiveSession();
   if (sess) {
     sess.currentIdx = currentIdx;
@@ -2002,9 +2006,9 @@ function exitActiveSession({ goToStats = false } = {}) {
   clearFreshRound();
   saveState();
   renderActiveChips();
-  if (goToStats) {
-    switchView('stats');
-    showToast('Sitzung pausiert – unter „Kreuz-Sitzungen“ jederzeit fortsetzbar.');
+  if (goToSessions) {
+    switchView('sessions');
+    showToast('Sitzung pausiert – im Tab „Sitzungen“ jederzeit fortsetzbar.');
   } else {
     applyFilters();
   }
@@ -2021,7 +2025,7 @@ function renameSession(sessionId) {
   sess.updatedAt = new Date().toISOString();
   saveState();
   renderSessionBanner();
-  if (activeView === 'stats') renderSessionsList();
+  if (activeView === 'sessions') renderSessionsList();
   showToast('Sitzung umbenannt.');
 }
 
@@ -2037,7 +2041,7 @@ function deleteSession(sessionId) {
   }
   state.sessionsMigrated = true;
   saveState();
-  if (activeView === 'stats') renderSessionsList();
+  if (activeView === 'sessions') renderSessionsList();
   else renderQuestion();
   showToast('Sitzung entfernt.');
 }
@@ -2184,7 +2188,7 @@ function renderSessionsList() {
     empty.className = 'session-empty';
     empty.textContent =
       enriched.length === 0
-        ? 'Noch keine Kreuz-Sitzungen gespeichert. Klicke unten bei einem Kapitel auf „Alle kreuzen“ / „Fehler“ oder filtere im Tab „Kreuzen“ und beantworte eine Frage, um automatisch eine Sitzung anzulegen.'
+        ? 'Noch keine Kreuz-Sitzungen gespeichert. Starte unter „Statistik“ ein Kapitel („Alle kreuzen“ / „Fehler“) oder filtere im Tab „Kreuzen“ und beantworte eine Frage, um automatisch eine Sitzung anzulegen.'
         : sessionListFilter === 'active'
           ? 'Keine laufenden Sitzungen vorhanden.'
           : 'Noch keine abgeschlossenen Sitzungen vorhanden.';
@@ -2776,6 +2780,7 @@ function switchView(view, { persist = true } = {}) {
   }
   els.viewQuiz.hidden = nextView !== 'quiz';
   els.viewStats.hidden = nextView !== 'stats';
+  if (els.viewSessions) els.viewSessions.hidden = nextView !== 'sessions';
   if (els.viewPlan) els.viewPlan.hidden = nextView !== 'plan';
   els.viewExam.hidden = nextView !== 'exam';
 
@@ -2783,6 +2788,7 @@ function switchView(view, { persist = true } = {}) {
   els.btnMobileFilters.hidden = nextView !== 'quiz';
 
   if (nextView === 'stats') renderStatsView();
+  if (nextView === 'sessions') renderSessionsList();
   if (nextView === 'plan') renderPlanView();
   if (nextView === 'exam') {
     updateExamPoolInfo();
@@ -4191,8 +4197,6 @@ function renderStatsView() {
     els.statsKpiRow.appendChild(card);
   }
 
-  renderSessionsList();
-
   els.chapterStatsList.innerHTML = '';
   [...chStats.entries()]
     .sort((a, b) => a[0].localeCompare(b[0], 'de', { numeric: true }))
@@ -5424,6 +5428,7 @@ function initSidebarReorder() {
 function bindEvents() {
   els.tabQuiz.addEventListener('click', () => switchView('quiz'));
   els.tabStats.addEventListener('click', () => switchView('stats'));
+  if (els.tabSessions) els.tabSessions.addEventListener('click', () => switchView('sessions'));
   if (els.tabPlan) els.tabPlan.addEventListener('click', () => switchView('plan'));
   els.tabExam.addEventListener('click', () => switchView('exam'));
 
@@ -5592,7 +5597,7 @@ function bindEvents() {
     });
   }
   if (els.btnSessionExit) {
-    els.btnSessionExit.addEventListener('click', () => exitActiveSession({ goToStats: true }));
+    els.btnSessionExit.addEventListener('click', () => exitActiveSession({ goToSessions: true }));
   }
   if (els.sessionFilterTabs) {
     els.sessionFilterTabs.addEventListener('click', (e) => {
@@ -5863,6 +5868,8 @@ function bindEvents() {
     saveState();
     els.settingsModal.close();
     if (activeView === 'stats') renderStatsView();
+    if (activeView === 'sessions') renderSessionsList();
+    if (activeView === 'plan') renderPlanView();
     renderQuestion();
     showToast('Fortschritt zurückgesetzt.');
   });
@@ -5978,8 +5985,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=52'),
-      fetch('/data/drugs.json?v=52'),
+      fetch('/data/questions.json?v=53'),
+      fetch('/data/drugs.json?v=53'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
