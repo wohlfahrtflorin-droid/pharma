@@ -2819,8 +2819,16 @@ svg .ph-abbr {
   font-variant-numeric: tabular-nums;
 }
 
-.plan-readiness-val.is-on-track { color: var(--success); }
-.plan-readiness-val.is-behind { color: var(--warning); }
+.plan-readiness-val.is-on-track,
+.plan-readiness-val-inline.is-on-track { color: var(--success); }
+.plan-readiness-val.is-behind,
+.plan-readiness-val-inline.is-behind { color: var(--warning); }
+
+.plan-readiness-val-inline {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
 
 .plan-today-meta {
   display: flex;

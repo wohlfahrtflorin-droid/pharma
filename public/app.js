@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=63';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=64';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -636,11 +636,14 @@ const els = {
   planPacingHint: $('planPacingHint'),
   planAutoGrade: $('planAutoGrade'),
   planGradeGrid: $('planGradeGrid'),
+  planTodayRow: $('planTodayRow'),
+  planStatusBadge: $('planStatusBadge'),
   planTodayTitle: $('planTodayTitle'),
   planReadinessVal: $('planReadinessVal'),
   planTodayFill: $('planTodayFill'),
   planTodayProgressTxt: $('planTodayProgressTxt'),
   planTodayBreakdown: $('planTodayBreakdown'),
+  planSecondaryActions: $('planSecondaryActions'),
   planAdvisor: $('planAdvisor'),
   planAdvisorText: $('planAdvisorText'),
   planAdvisorActions: $('planAdvisorActions'),
@@ -1587,16 +1590,32 @@ function renderLearnView() {
   const totalTodayPlan = s.todayLog.reviewed + s.remainingTodayTotal;
   const todayPct = totalTodayPlan ? Math.min(100, Math.round((s.todayLog.reviewed / totalTodayPlan) * 100)) : 100;
 
+  const hasRunningSrs = Boolean(srsSession && Array.isArray(srsSession.queue) && srsSession.queue.length > 0);
+  if (els.planTodayRow) {
+    els.planTodayRow.classList.toggle('is-current', hasRunningSrs);
+  }
+  if (els.planStatusBadge) {
+    if (hasRunningSrs) {
+      els.planStatusBadge.textContent = '● Aktiv';
+      els.planStatusBadge.className = 'badge badge-primary';
+    } else if (s.remainingTodayTotal === 0) {
+      els.planStatusBadge.textContent = '✓ Fertig';
+      els.planStatusBadge.className = 'badge badge-success';
+    } else {
+      els.planStatusBadge.textContent = '🧠 Tagesziel';
+      els.planStatusBadge.className = 'badge badge-primary';
+    }
+  }
   if (els.planTodayTitle) {
     els.planTodayTitle.textContent =
       s.remainingTodayTotal > 0
         ? `Heute noch ${s.remainingTodayTotal} Fragen`
-        : '🎉 Tagespensum geschafft!';
+        : 'Tagespensum für heute geschafft!';
   }
   if (els.planReadinessVal) {
     els.planReadinessVal.textContent = `~${s.expectedExamPct} %`;
     els.planReadinessVal.className =
-      'plan-readiness-val ' + (s.expectedExamPct >= gradeCfg.minPct ? 'is-on-track' : 'is-behind');
+      'plan-readiness-val-inline ' + (s.expectedExamPct >= gradeCfg.minPct ? 'is-on-track' : 'is-behind');
   }
   if (els.planTodayFill) els.planTodayFill.style.width = `${todayPct}%`;
   if (els.planTodayProgressTxt) {
@@ -1607,7 +1626,7 @@ function renderLearnView() {
   }
 
   if (els.btnSrsStartAll) {
-    if (srsSession && Array.isArray(srsSession.queue) && srsSession.queue.length > 0) {
+    if (hasRunningSrs) {
       els.btnSrsStartAll.textContent = `🧠 Runde fortsetzen (${srsSession.queue.length} offen)`;
       els.btnSrsStartAll.disabled = false;
     } else {
@@ -1647,6 +1666,16 @@ function renderLearnView() {
     els.btnSrsAhead.hidden = aheadCnt === 0;
     els.btnSrsAhead.disabled = aheadCnt === 0;
     els.btnSrsAhead.title = 'Wiederholungen der nächsten 3 Tage schon heute vorziehen, um Puffer aufzubauen';
+  }
+  if (els.planSecondaryActions) {
+    const anyVisible = [
+      els.btnSrsStartDue,
+      els.btnSrsStartNew,
+      els.btnSrsExtra10,
+      els.btnSrsExtra25,
+      els.btnSrsAhead,
+    ].some((b) => b && !b.hidden);
+    els.planSecondaryActions.hidden = !anyVisible;
   }
 
   // Realism & Grade-Adjustment Advisor
@@ -5403,7 +5432,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=63');
+    const mod = await import('/anki-export.js?v=64');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6948,8 +6977,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=63'),
-      fetch('/data/drugs.json?v=63'),
+      fetch('/data/questions.json?v=64'),
+      fetch('/data/drugs.json?v=64'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
