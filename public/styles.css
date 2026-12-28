@@ -19,6 +19,9 @@
   --warning-bg: #fff8e6;
   --warning-border: #f5cc7a;
   --mark: #c27803;
+  --highlight-bg: #fef08a;
+  --highlight-bg-hover: #fde047;
+  --highlight-text: #162032;
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
@@ -46,6 +49,9 @@
   --warning-bg: #32250b;
   --warning-border: #7a5813;
   --mark: #fbbf24;
+  --highlight-bg: rgba(250, 204, 21, 0.30);
+  --highlight-bg-hover: rgba(250, 204, 21, 0.44);
+  --highlight-text: #fef9c3;
   --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
 }
@@ -978,6 +984,54 @@ body.sidebar-reordering * {
   line-height: 1.6;
   margin-bottom: 1.1rem;
   white-space: pre-line;
+  cursor: text;
+}
+
+.question-text::selection,
+.question-text *::selection {
+  background: var(--highlight-bg);
+  color: var(--highlight-text);
+}
+
+.q-highlight {
+  background: var(--highlight-bg);
+  color: var(--highlight-text);
+  border-radius: 2px;
+  padding: 0.06em 0;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.12s ease;
+}
+
+.q-highlight:hover,
+.q-highlight.hl-hover {
+  background: var(--highlight-bg-hover);
+}
+
+.hl-touch-btn {
+  position: fixed;
+  z-index: 125;
+  border: 1px solid var(--warning-border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transform: translate(-50%, -100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hl-touch-btn:hover {
+  background: var(--highlight-bg);
+  color: var(--highlight-text);
 }
 
 /* K-Type Statements */

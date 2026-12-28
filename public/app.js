@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=33';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=34';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -91,6 +91,7 @@ let state = {
   struck: {},           // id -> [originalIdx...]
   stmtMarks: {},        // id -> { stmtIdx: 1 (true) | 2 (false) }
   calcNotes: {},        // id -> string (scratchpad notes for calculation questions)
+  highlights: {},       // id -> [[start, end], ...] yellow textmarker ranges in question text
   drugs: [],            // unique sorted list of seen drugs
   mode: 'learn',        // 'learn' | 'exam'
   theme: 'light',
@@ -152,6 +153,44 @@ function normalizeDiagramOpen(raw) {
   return out;
 }
 
+function normalizeHighlightRanges(ranges, maxLen = Infinity) {
+  if (!Array.isArray(ranges) || ranges.length === 0) return [];
+  const valid = [];
+  for (const r of ranges) {
+    if (!Array.isArray(r) || r.length < 2) continue;
+    const rawStart = Number(r[0]);
+    const rawEnd = Number(r[1]);
+    if (!Number.isFinite(rawStart) || !Number.isFinite(rawEnd)) continue;
+    const s = Math.max(0, Math.min(Math.floor(rawStart), maxLen));
+    const e = Math.max(0, Math.min(Math.floor(rawEnd), maxLen));
+    if (s < e) valid.push([s, e]);
+  }
+  if (valid.length === 0) return [];
+  valid.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const merged = [valid[0]];
+  for (let i = 1; i < valid.length; i++) {
+    const prev = merged[merged.length - 1];
+    const cur = valid[i];
+    if (cur[0] <= prev[1]) {
+      prev[1] = Math.max(prev[1], cur[1]);
+    } else {
+      merged.push(cur);
+    }
+  }
+  return merged;
+}
+
+function normalizeHighlightsMap(raw) {
+  const out = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [k, v] of Object.entries(raw)) {
+      const cleaned = normalizeHighlightRanges(v);
+      if (cleaned.length > 0) out[k] = cleaned;
+    }
+  }
+  return out;
+}
+
 function isDiagramCardOpen(did, diagramDef) {
   if (state.diagramOpen && typeof state.diagramOpen[did] === 'boolean') {
     return state.diagramOpen[did];
@@ -195,6 +234,7 @@ function loadState() {
         struck: parsed.struck || {},
         stmtMarks: parsed.stmtMarks || {},
         calcNotes: parsed.calcNotes && typeof parsed.calcNotes === 'object' ? parsed.calcNotes : {},
+        highlights: normalizeHighlightsMap(parsed.highlights),
         drugs: Array.isArray(parsed.drugs) ? parsed.drugs : [],
         examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
         lastSessionByScope:
@@ -383,6 +423,7 @@ const els = {
   qDellas: $('qDellas'),
   qSubtopic: $('qSubtopic'),
   qUncertain: $('qUncertain'),
+  btnClearHighlights: $('btnClearHighlights'),
   btnClearAnswer: $('btnClearAnswer'),
   btnMark: $('btnMark'),
   qText: $('qText'),
@@ -794,6 +835,352 @@ function setCalcNoteFor(qid, text) {
   else saveState();
 }
 
+function getHighlightsFor(qid) {
+  const raw = examSession
+    ? (examSession.highlights && examSession.highlights[qid])
+    : (state.highlights && state.highlights[qid]);
+  return Array.isArray(raw) ? raw : [];
+}
+
+function setHighlightsFor(qid, ranges) {
+  const container = examSession
+    ? (examSession.highlights || (examSession.highlights = {}))
+    : (state.highlights || (state.highlights = {}));
+  const cleaned = normalizeHighlightRanges(ranges);
+  if (cleaned.length > 0) container[qid] = cleaned;
+  else delete container[qid];
+  if (examSession) saveActiveExamState();
+  else saveState();
+}
+
+function isRangeFullyHighlighted(ranges, start, end) {
+  for (const [s, e] of ranges) {
+    if (s <= start && e >= end) return true;
+  }
+  return false;
+}
+
+function trimRangeWhitespace(start, end, fullText) {
+  let s = start;
+  let e = end;
+  while (s < e && /\s/.test(fullText[s])) s++;
+  while (e > s && /\s/.test(fullText[e - 1])) e--;
+  return s < e ? [s, e] : null;
+}
+
+function toggleHighlightRange(existing, start, end, fullText) {
+  const maxLen = fullText.length;
+  const norm = normalizeHighlightRanges(existing, maxLen);
+  if (isRangeFullyHighlighted(norm, start, end)) {
+    const next = [];
+    for (const [s, e] of norm) {
+      if (e <= start || s >= end) {
+        next.push([s, e]);
+      } else {
+        if (s < start) {
+          const left = trimRangeWhitespace(s, start, fullText);
+          if (left) next.push(left);
+        }
+        if (e > end) {
+          const right = trimRangeWhitespace(end, e, fullText);
+          if (right) next.push(right);
+        }
+      }
+    }
+    return normalizeHighlightRanges(next, maxLen);
+  }
+  return normalizeHighlightRanges([...norm, [start, end]], maxLen);
+}
+
+function getSelectionOffsetsInElement(root, sel) {
+  if (!root || !sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+  try {
+    const range = sel.getRangeAt(0);
+    if (!range.intersectsNode(root)) return null;
+
+    const rootRange = document.createRange();
+    rootRange.selectNodeContents(root);
+    const clamped = range.cloneRange();
+    if (clamped.compareBoundaryPoints(Range.START_TO_START, rootRange) < 0) {
+      clamped.setStart(rootRange.startContainer, rootRange.startOffset);
+    }
+    if (clamped.compareBoundaryPoints(Range.END_TO_END, rootRange) > 0) {
+      clamped.setEnd(rootRange.endContainer, rootRange.endOffset);
+    }
+    if (clamped.collapsed) return null;
+
+    const pre = document.createRange();
+    pre.selectNodeContents(root);
+    pre.setEnd(clamped.startContainer, clamped.startOffset);
+
+    const fullText = root.textContent || '';
+    let start = pre.toString().length;
+    let end = start + clamped.toString().length;
+
+    while (start < end && /\s/.test(fullText[start])) start++;
+    while (end > start && /\s/.test(fullText[end - 1])) end--;
+    if (start >= end) return null;
+    return [start, end];
+  } catch (_) {
+    return null;
+  }
+}
+
+function applyQuestionHighlights(root, ranges) {
+  if (!root || !ranges.length) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let offset = 0;
+  let node;
+  while ((node = walker.nextNode())) {
+    const len = node.nodeValue ? node.nodeValue.length : 0;
+    if (len > 0) {
+      textNodes.push({ node, start: offset, end: offset + len });
+      offset += len;
+    }
+  }
+
+  for (const item of textNodes) {
+    const overlapping = [];
+    for (let i = 0; i < ranges.length; i++) {
+      const [hStart, hEnd] = ranges[i];
+      if (hEnd <= item.start || hStart >= item.end) continue;
+      overlapping.push({
+        idx: i,
+        localStart: Math.max(hStart, item.start) - item.start,
+        localEnd: Math.min(hEnd, item.end) - item.start,
+      });
+    }
+    if (overlapping.length === 0) continue;
+
+    const parent = item.node.parentNode;
+    if (!parent) continue;
+    const insideAbbr = Boolean(
+      parent instanceof Element && parent.closest('.ph-abbr')
+    );
+    const text = item.node.nodeValue;
+    const frag = document.createDocumentFragment();
+    let cursor = 0;
+
+    for (const seg of overlapping) {
+      if (seg.localStart > cursor) {
+        frag.appendChild(document.createTextNode(text.slice(cursor, seg.localStart)));
+      }
+      const mark = document.createElement('mark');
+      mark.className = 'q-highlight';
+      mark.dataset.hlIdx = String(seg.idx);
+      if (!insideAbbr) {
+        mark.title = 'Klicken zum Entfernen der Markierung';
+      }
+      mark.textContent = text.slice(seg.localStart, seg.localEnd);
+      frag.appendChild(mark);
+      cursor = seg.localEnd;
+    }
+    if (cursor < text.length) {
+      frag.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+    parent.replaceChild(frag, item.node);
+  }
+}
+
+function renderQuestionText(q) {
+  if (!q || !els.qText) return;
+  els.qText.innerHTML = formatPharmaHtml(q.text);
+  const fullText = els.qText.textContent || '';
+  const ranges = normalizeHighlightRanges(getHighlightsFor(q.id), fullText.length);
+  applyQuestionHighlights(els.qText, ranges);
+  if (els.btnClearHighlights) {
+    els.btnClearHighlights.hidden = ranges.length === 0;
+  }
+}
+
+let hlTouchBtn = null;
+let pendingTouchRange = null;
+
+function hideTouchHighlightBtn() {
+  pendingTouchRange = null;
+  if (hlTouchBtn) hlTouchBtn.hidden = true;
+}
+
+function initQuestionHighlighter() {
+  if (!els.qText || hlTouchBtn) return;
+
+  hlTouchBtn = document.createElement('button');
+  hlTouchBtn.type = 'button';
+  hlTouchBtn.id = 'hlTouchBtn';
+  hlTouchBtn.className = 'hl-touch-btn';
+  hlTouchBtn.hidden = true;
+  hlTouchBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+  });
+  hlTouchBtn.addEventListener('click', () => {
+    const q = getActiveList()[currentIdx];
+    if (!q || !pendingTouchRange) {
+      hideTouchHighlightBtn();
+      return;
+    }
+    const [start, end] = pendingTouchRange;
+    const fullText = els.qText.textContent || '';
+    const next = toggleHighlightRange(getHighlightsFor(q.id), start, end, fullText);
+    setHighlightsFor(q.id, next);
+    renderQuestionText(q);
+    try {
+      window.getSelection?.()?.removeAllRanges?.();
+    } catch (_) {}
+    hideTouchHighlightBtn();
+  });
+  document.body.appendChild(hlTouchBtn);
+
+  let selectionStartedInQuestion = false;
+  let lastPointerType = 'mouse';
+  let suppressNextQuestionClick = false;
+  let suppressClickTimer = null;
+
+  els.qText.addEventListener('pointerdown', (e) => {
+    lastPointerType = e.pointerType || 'mouse';
+    if (e.button === 0 || e.pointerType === 'touch') {
+      selectionStartedInQuestion = true;
+    }
+  });
+
+  document.addEventListener('pointerup', (e) => {
+    const wasInQuestion = selectionStartedInQuestion;
+    selectionStartedInQuestion = false;
+    lastPointerType = e.pointerType || lastPointerType;
+
+    if (e.pointerType === 'touch') return;
+    if (e.button !== 0) return;
+    if (activeView !== 'quiz' || els.quizCard.hidden) return;
+
+    const sel = window.getSelection?.();
+    if (!sel || sel.isCollapsed) return;
+
+    const anchorIn = sel.anchorNode ? els.qText.contains(sel.anchorNode) : false;
+    const focusIn = sel.focusNode ? els.qText.contains(sel.focusNode) : false;
+    if (!wasInQuestion && !(anchorIn && focusIn)) return;
+
+    const offsets = getSelectionOffsetsInElement(els.qText, sel);
+    if (!offsets) return;
+
+    const q = getActiveList()[currentIdx];
+    if (!q) return;
+
+    const fullText = els.qText.textContent || '';
+    const next = toggleHighlightRange(getHighlightsFor(q.id), offsets[0], offsets[1], fullText);
+    setHighlightsFor(q.id, next);
+    renderQuestionText(q);
+    try {
+      sel.removeAllRanges();
+    } catch (_) {}
+    suppressNextQuestionClick = true;
+    clearTimeout(suppressClickTimer);
+    suppressClickTimer = setTimeout(() => {
+      suppressNextQuestionClick = false;
+    }, 80);
+  });
+
+  els.qText.addEventListener('click', (e) => {
+    if (suppressNextQuestionClick) {
+      suppressNextQuestionClick = false;
+      clearTimeout(suppressClickTimer);
+      return;
+    }
+    const sel = window.getSelection?.();
+    if (sel && !sel.isCollapsed && sel.toString().trim()) return;
+
+    const mark = e.target instanceof Element ? e.target.closest('mark.q-highlight') : null;
+    if (!mark || !els.qText.contains(mark)) return;
+
+    const q = getActiveList()[currentIdx];
+    if (!q) return;
+    const idx = Number(mark.dataset.hlIdx);
+    const fullText = els.qText.textContent || '';
+    const ranges = normalizeHighlightRanges(getHighlightsFor(q.id), fullText.length);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= ranges.length) return;
+
+    ranges.splice(idx, 1);
+    setHighlightsFor(q.id, ranges);
+    renderQuestionText(q);
+    hideAbbrTooltip();
+  });
+
+  // Sync hover state across split highlight segments (e.g. around <abbr>, <sub>, <sup>)
+  let hoveredHlIdx = null;
+  const setHoveredHl = (idx) => {
+    if (hoveredHlIdx === idx) return;
+    if (hoveredHlIdx !== null) {
+      els.qText
+        .querySelectorAll(`mark.q-highlight[data-hl-idx="${hoveredHlIdx}"]`)
+        .forEach((m) => m.classList.remove('hl-hover'));
+    }
+    hoveredHlIdx = idx;
+    if (hoveredHlIdx !== null) {
+      els.qText
+        .querySelectorAll(`mark.q-highlight[data-hl-idx="${hoveredHlIdx}"]`)
+        .forEach((m) => m.classList.add('hl-hover'));
+    }
+  };
+
+  els.qText.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const mark = e.target instanceof Element ? e.target.closest('mark.q-highlight') : null;
+    setHoveredHl(mark && els.qText.contains(mark) ? mark.dataset.hlIdx : null);
+  });
+
+  els.qText.addEventListener('pointerleave', () => {
+    setHoveredHl(null);
+  });
+
+  // Touch selection floating highlight button
+  document.addEventListener('selectionchange', () => {
+    if (lastPointerType !== 'touch' || activeView !== 'quiz' || els.quizCard.hidden) {
+      hideTouchHighlightBtn();
+      return;
+    }
+    const sel = window.getSelection?.();
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+      hideTouchHighlightBtn();
+      return;
+    }
+    const anchorIn = sel.anchorNode ? els.qText.contains(sel.anchorNode) : false;
+    const focusIn = sel.focusNode ? els.qText.contains(sel.focusNode) : false;
+    if (!anchorIn && !focusIn) {
+      hideTouchHighlightBtn();
+      return;
+    }
+    const offsets = getSelectionOffsetsInElement(els.qText, sel);
+    if (!offsets) {
+      hideTouchHighlightBtn();
+      return;
+    }
+    const q = getActiveList()[currentIdx];
+    if (!q) {
+      hideTouchHighlightBtn();
+      return;
+    }
+    const rect = sel.getRangeAt(0).getBoundingClientRect();
+    if (!rect.width && !rect.height) {
+      hideTouchHighlightBtn();
+      return;
+    }
+
+    pendingTouchRange = offsets;
+    const fullText = els.qText.textContent || '';
+    const existing = normalizeHighlightRanges(getHighlightsFor(q.id), fullText.length);
+    const remove = isRangeFullyHighlighted(existing, offsets[0], offsets[1]);
+    hlTouchBtn.textContent = remove ? '✕ Markierung entfernen' : '🖍️ Gelb markieren';
+
+    const centerX = Math.max(84, Math.min(rect.left + rect.width / 2, window.innerWidth - 84));
+    const topY = rect.top > 56 ? rect.top - 10 : rect.bottom + 46;
+    hlTouchBtn.style.left = `${Math.round(centerX)}px`;
+    hlTouchBtn.style.top = `${Math.round(topY)}px`;
+    hlTouchBtn.hidden = false;
+  });
+
+  window.addEventListener('scroll', hideTouchHighlightBtn, true);
+  window.addEventListener('resize', hideTouchHighlightBtn);
+}
+
 function updateCalcNotesMeta(text) {
   const hasContent = text.trim().length > 0;
   els.calcNotesBadge.hidden = !hasContent;
@@ -817,6 +1204,7 @@ function setDrawerOpen(open) {
 // View switching
 function switchView(view, { persist = true } = {}) {
   hideAbbrTooltip();
+  hideTouchHighlightBtn();
   const nextView = VALID_VIEWS.has(view) ? view : 'stats';
   activeView = nextView;
   if (persist && state.activeView !== nextView) {
@@ -1282,6 +1670,7 @@ function saveQuizSessionSnapshot(questionId = null, questionIndex = 0) {
 // Render current question
 function renderQuestion() {
   hideAbbrTooltip();
+  hideTouchHighlightBtn();
   updateStats();
   renderExamBanner();
 
@@ -1314,7 +1703,7 @@ function renderQuestion() {
   els.qSubtopic.innerHTML = formatPharmaHtml(q.subtopic);
   els.qUncertain.hidden = !q.uncertain;
 
-  els.qText.innerHTML = formatPharmaHtml(q.text);
+  renderQuestionText(q);
 
   // K-type statements (1..4)
   if (q.statements && q.statements.length > 0) {
@@ -1760,6 +2149,7 @@ function saveActiveExamState() {
     answers: examSession.answers,
     struck: examSession.struck,
     calcNotes: examSession.calcNotes || {},
+    highlights: examSession.highlights || {},
     finished: examSession.finished,
     reviewOnlyWrong: examSession.reviewOnlyWrong,
     shuffleOptions: examSession.shuffleOptions,
@@ -1813,6 +2203,7 @@ function restoreActiveExam() {
     answers: saved.answers && typeof saved.answers === 'object' ? { ...saved.answers } : {},
     struck: saved.struck && typeof saved.struck === 'object' ? { ...saved.struck } : {},
     calcNotes: saved.calcNotes && typeof saved.calcNotes === 'object' ? { ...saved.calcNotes } : {},
+    highlights: normalizeHighlightsMap(saved.highlights),
     finished: Boolean(saved.finished),
     reviewOnlyWrong: Boolean(saved.reviewOnlyWrong),
     shuffleOptions: saved.shuffleOptions !== false,
@@ -1855,6 +2246,7 @@ function startExam() {
     answers: {},
     struck: {},
     calcNotes: {},
+    highlights: {},
     finished: false,
     reviewOnlyWrong: false,
     shuffleOptions: els.examShuffleOpts.checked,
@@ -2409,6 +2801,7 @@ function importStateBackup(file) {
         struck: incoming.struck || {},
         stmtMarks: incoming.stmtMarks || {},
         calcNotes: incoming.calcNotes && typeof incoming.calcNotes === 'object' ? incoming.calcNotes : {},
+        highlights: normalizeHighlightsMap(incoming.highlights),
         drugs: Array.isArray(incoming.drugs) ? incoming.drugs : state.drugs,
         examHistory: Array.isArray(incoming.examHistory) ? incoming.examHistory : state.examHistory,
         activeView: normalizeActiveView(incoming.activeView),
@@ -3136,6 +3529,13 @@ function bindEvents() {
     renderQuestion();
   });
 
+  els.btnClearHighlights.addEventListener('click', () => {
+    const q = getActiveList()[currentIdx];
+    if (!q) return;
+    setHighlightsFor(q.id, []);
+    renderQuestionText(q);
+  });
+
   els.btnClearAnswer.addEventListener('click', () => {
     const q = getActiveList()[currentIdx];
     if (!q) return;
@@ -3274,12 +3674,13 @@ function bindEvents() {
     e.target.value = '';
   });
   els.btnReset.addEventListener('click', () => {
-    if (!confirm('Wirklich alle gespeicherten Antworten, Markierungen, Durchstreichungen und Rechennotizen löschen?')) return;
+    if (!confirm('Wirklich alle gespeicherten Antworten, Markierungen, Durchstreichungen, Textmarkierungen und Rechennotizen löschen?')) return;
     state.answers = {};
     state.marked = {};
     state.struck = {};
     state.stmtMarks = {};
     state.calcNotes = {};
+    state.highlights = {};
     state.lastSession = null;
     state.lastSessionByScope = {};
     state.activeExam = null;
@@ -3378,11 +3779,12 @@ async function init() {
     syncControlsFromState();
     highlightNavTab(getPreferredInitialView());
     initAbbrTooltips();
+    initQuestionHighlighter();
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=33'),
-      fetch('/data/drugs.json?v=33'),
+      fetch('/data/questions.json?v=34'),
+      fetch('/data/drugs.json?v=34'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

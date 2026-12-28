@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=33">
+  <link rel="stylesheet" href="/styles.css?v=34">
 </head>
 <body>
 
@@ -258,6 +258,7 @@
             <span class="badge badge-warn" id="qUncertain" hidden>* Lösung unsicher</span>
           </div>
           <div class="meta-actions">
+            <button class="btn btn-sm" id="btnClearHighlights" title="Alle gelben Textmarkierungen dieser Frage entfernen" hidden>🖍️ Löschen</button>
             <button class="btn btn-sm" id="btnClearAnswer" title="Eigene Antwort für diese Frage löschen" hidden>↺ Neu</button>
             <button class="btn btn-sm" id="btnMark" title="Frage markieren (Taste M)">☆ Markieren</button>
           </div>
@@ -342,7 +343,7 @@
         </div>
 
         <div class="shortcuts">
-          Tastenkürzel: <kbd>A</kbd>–<kbd>E</kbd> / <kbd>1</kbd>–<kbd>5</kbd> antworten · <kbd>←</kbd>/<kbd>→</kbd> oder <kbd>Leertaste</kbd> navigieren · <kbd>M</kbd> markieren · Rechtsklick streicht durch
+          Tastenkürzel: <kbd>A</kbd>–<kbd>E</kbd> / <kbd>1</kbd>–<kbd>5</kbd> antworten · <kbd>←</kbd>/<kbd>→</kbd> oder <kbd>Leertaste</kbd> navigieren · <kbd>M</kbd> markieren · Rechtsklick streicht durch · Text in Frage auswählen = Textmarker
         </div>
       </article>
 
@@ -538,7 +539,7 @@
 
     <div class="settings-section danger-zone">
       <div class="section-title">Zurücksetzen</div>
-      <p class="muted-sm">Löscht gespeicherte Antworten, Markierungen, Durchstreichungen und Rechennotizen in diesem Browser.</p>
+      <p class="muted-sm">Löscht gespeicherte Antworten, Markierungen, Durchstreichungen, Textmarkierungen und Rechennotizen in diesem Browser.</p>
       <button class="btn btn-danger" id="btnReset">Alle Fortschritte zurücksetzen</button>
     </div>
   </div>
@@ -546,6 +547,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=33"></script>
+<script type="module" src="/app.js?v=34"></script>
 </body>
 </html>
