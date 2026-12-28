@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=49">
+  <link rel="stylesheet" href="/styles.css?v=50">
 </head>
 <body>
 
@@ -247,6 +247,21 @@
       <!-- Active exam result summary -->
       <section class="card exam-result" id="examResultCard" hidden></section>
 
+      <!-- Active study session banner -->
+      <div class="session-banner card" id="sessionBanner" hidden>
+        <div class="session-banner-info">
+          <span class="badge badge-primary" id="sessionBannerBadge">Sitzung</span>
+          <strong class="session-banner-title" id="sessionBannerTitle">–</strong>
+          <span class="session-banner-stats" id="sessionBannerStats">0 / 0 beantwortet</span>
+        </div>
+        <div class="session-banner-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSessionRetryWrong" hidden>Fehler wiederholen</button>
+          <button type="button" class="btn btn-sm" id="btnSessionRestart" title="Gleiche Fragen in einer neuen Sitzung von vorn starten">↺ Neu starten</button>
+          <button type="button" class="btn btn-sm" id="btnSessionRename" title="Sitzung umbenennen">✎</button>
+          <button type="button" class="btn btn-sm" id="btnSessionExit" title="Sitzung pausieren (Stand bleibt unter Statistik → Kreuz-Sitzungen gespeichert)">Pausieren</button>
+        </div>
+      </div>
+
       <!-- Active filter chips -->
       <div class="active-chips" id="activeChips" hidden></div>
 
@@ -390,6 +405,24 @@
     </div>
 
     <div class="kpi-row" id="statsKpiRow"></div>
+
+    <section class="card" id="sessionsCard" style="margin-top:1rem;">
+      <div class="card-head session-card-head">
+        <div class="session-head-left">
+          <h2 class="section-title">Kreuz-Sitzungen</h2>
+          <span class="badge" id="sessionsCountBadge">0</span>
+        </div>
+        <div class="session-head-controls">
+          <div class="session-filter-tabs" id="sessionFilterTabs" role="tablist" aria-label="Sitzungen filtern">
+            <button type="button" class="btn btn-sm btn-active" data-sfilter="all">Alle</button>
+            <button type="button" class="btn btn-sm" data-sfilter="active">Laufend</button>
+            <button type="button" class="btn btn-sm" data-sfilter="done">Fertig</button>
+          </div>
+          <button type="button" class="link-btn" id="btnClearSessions" hidden>Verlauf leeren</button>
+        </div>
+      </div>
+      <div class="session-list" id="sessionList"></div>
+    </section>
 
     <section class="card" style="margin-top:1rem;">
       <div class="card-head">
@@ -550,6 +583,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=49"></script>
+<script type="module" src="/app.js?v=50"></script>
 </body>
 </html>

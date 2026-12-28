@@ -1,8 +1,9 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=49';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=50';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
 const FRESH_ROUND_SESSION_KEY = 'pharma_halle_fresh_round_v1';
+const MAX_STUDY_SESSIONS = 60;
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const DEFAULT_SIDEBAR_ORDER = ['secFilters', 'secDrugs', 'secHeatmap'];
 const SIDEBAR_MIN_BODY_HEIGHT = {
@@ -124,6 +125,8 @@ let state = {
   lastSessionByScope: {}, // { [scopeKey]: { chapters, subtopics, statuses, drug, search, listShuffleSeed, questionId, questionIndex } }
   activeExam: null,     // persisted active/finished exam session for reload resume
   examHistory: [],      // [{ date, total, correct, pct, passed, elapsedSec, scopeLabel }]
+  sessions: [],         // [{ id, title, scopeKey, scopeLabel, questionIds, answers, struck, stmtMarks, currentIdx, createdAt, updatedAt, finishedAt, filters }]
+  activeSessionId: null,
 };
 
 function normalizeActiveView(view) {
@@ -213,6 +216,41 @@ function normalizeHighlightsMap(raw) {
   return out;
 }
 
+function normalizeSessions(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const s of raw) {
+    if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !s.id || seen.has(s.id)) continue;
+    const qIds = Array.isArray(s.questionIds)
+      ? s.questionIds.map((id) => Number(id)).filter((id) => Number.isInteger(id))
+      : [];
+    if (qIds.length === 0) continue;
+    seen.add(s.id);
+    const nowIso = new Date().toISOString();
+    out.push({
+      id: s.id,
+      title: typeof s.title === 'string' && s.title.trim() ? s.title.trim() : 'Kreuz-Sitzung',
+      scopeKey: typeof s.scopeKey === 'string' ? s.scopeKey : 'allg',
+      scopeLabel: typeof s.scopeLabel === 'string' ? s.scopeLabel : '',
+      questionIds: qIds,
+      answers: s.answers && typeof s.answers === 'object' && !Array.isArray(s.answers) ? s.answers : {},
+      struck: s.struck && typeof s.struck === 'object' && !Array.isArray(s.struck) ? s.struck : {},
+      stmtMarks: s.stmtMarks && typeof s.stmtMarks === 'object' && !Array.isArray(s.stmtMarks) ? s.stmtMarks : {},
+      currentIdx:
+        typeof s.currentIdx === 'number' && Number.isFinite(s.currentIdx)
+          ? Math.max(0, Math.min(Math.floor(s.currentIdx), qIds.length - 1))
+          : 0,
+      createdAt: typeof s.createdAt === 'string' ? s.createdAt : nowIso,
+      updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : nowIso,
+      finishedAt: typeof s.finishedAt === 'string' ? s.finishedAt : null,
+      filters: s.filters && typeof s.filters === 'object' ? s.filters : null,
+    });
+    if (out.length >= MAX_STUDY_SESSIONS) break;
+  }
+  return out;
+}
+
 function isDiagramCardOpen(did, diagramDef) {
   if (state.diagramOpen && typeof state.diagramOpen[did] === 'boolean') {
     return state.diagramOpen[did];
@@ -287,7 +325,12 @@ function loadState() {
         diagramOpen: normalizeDiagramOpen(parsed.diagramOpen),
         diagramsDefaultOpen:
           typeof parsed.diagramsDefaultOpen === 'boolean' ? parsed.diagramsDefaultOpen : null,
+        sessions: normalizeSessions(parsed.sessions),
+        activeSessionId: typeof parsed.activeSessionId === 'string' ? parsed.activeSessionId : null,
       };
+      if (state.activeSessionId && !state.sessions.some((s) => s.id === state.activeSessionId)) {
+        state.activeSessionId = null;
+      }
     } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       state.theme = 'dark';
     }
@@ -328,6 +371,7 @@ function getPreferredInitialView() {
   if (state.activeExam && Array.isArray(state.activeExam.questionIds) && state.activeExam.questionIds.length > 0) {
     return 'quiz';
   }
+  if (state.activeSessionId) return 'quiz';
   if (getSavedSessionForScope()) return 'quiz';
   return 'stats';
 }
@@ -352,9 +396,10 @@ let autoNextTimer = null;
 let lastFormulaHintKey = null;
 let lastCalcNotesKey = null;
 
-// Fresh-round practice state (questions start unanswered on filter/stats jump without erasing historical stats)
+// Fresh-round practice state (questions start unanswered on sidebar filter change; auto-promotes to a saved Session on first answer)
 let freshRound = null;
 // { id: number, scopeKey: string, answers: { [qid]: origIdx }, struck: { [qid]: origIdx[] }, stmtMarks: { [qid]: { [idx]: number } } }
+let sessionListFilter = 'all'; // 'all' | 'active' | 'done'
 
 // Dedicated Exam Session state
 let examSession = null;
@@ -440,6 +485,14 @@ const els = {
   btnFinishExam: $('btnFinishExam'),
   btnExitExam: $('btnExitExam'),
   examResultCard: $('examResultCard'),
+  sessionBanner: $('sessionBanner'),
+  sessionBannerBadge: $('sessionBannerBadge'),
+  sessionBannerTitle: $('sessionBannerTitle'),
+  sessionBannerStats: $('sessionBannerStats'),
+  btnSessionRetryWrong: $('btnSessionRetryWrong'),
+  btnSessionRestart: $('btnSessionRestart'),
+  btnSessionRename: $('btnSessionRename'),
+  btnSessionExit: $('btnSessionExit'),
   activeChips: $('activeChips'),
 
   quizCard: $('quizCard'),
@@ -486,6 +539,11 @@ const els = {
   msExamStatsList: $('msExamStatsList'),
   statsScopeHint: $('statsScopeHint'),
   statsKpiRow: $('statsKpiRow'),
+  sessionsCard: $('sessionsCard'),
+  sessionsCountBadge: $('sessionsCountBadge'),
+  sessionFilterTabs: $('sessionFilterTabs'),
+  btnClearSessions: $('btnClearSessions'),
+  sessionList: $('sessionList'),
   chapterStatsList: $('chapterStatsList'),
 
   // Exam setup view
@@ -841,6 +899,7 @@ function applyExamScopesChange(nextScopes, silent = false) {
 
   renderExamScopeLists();
   updateScopeLabels();
+  state.activeSessionId = null;
   initFilters();
   renderDrugs();
   restoreQuizSession();
@@ -860,12 +919,489 @@ function toggleExamScope(scopeId, checked) {
   applyExamScopesChange([...cur]);
 }
 
-function getActiveList() {
-  if (!examSession) return filtered;
-  if (examSession.finished && examSession.reviewOnlyWrong) {
-    return examSession.questions.filter((q) => examSession.answers[q.id] !== q.correct);
+function getActiveSession() {
+  if (examSession || !state.activeSessionId) return null;
+  const sess = (state.sessions || []).find((s) => s.id === state.activeSessionId) || null;
+  if (!sess) state.activeSessionId = null;
+  return sess;
+}
+
+function getSessionQuestions(sess) {
+  if (!sess || !Array.isArray(sess.questionIds)) return [];
+  return sess.questionIds.map((id) => QUESTION_BY_ID.get(id)).filter(Boolean);
+}
+
+function computeSessionStats(sess) {
+  const qs = getSessionQuestions(sess);
+  const total = qs.length;
+  let answered = 0;
+  let ok = 0;
+  let err = 0;
+  const wrongIds = [];
+  for (const q of qs) {
+    const a = sess.answers[q.id];
+    if (a !== undefined) {
+      answered++;
+      if (a === q.correct) ok++;
+      else {
+        err++;
+        wrongIds.push(q.id);
+      }
+    }
   }
-  return examSession.questions;
+  const pct = answered ? Math.round((ok / answered) * 100) : 0;
+  const isDone = total > 0 && answered >= total;
+  return { total, answered, ok, err, pct, isDone, wrongIds };
+}
+
+function shortenChapterTitle(ch) {
+  const idx = ch.indexOf(' – ');
+  return idx > 0 ? ch.slice(0, idx) : ch;
+}
+
+function buildSessionTitle({
+  chapters = [],
+  subtopics = [],
+  statuses = [],
+  drug = null,
+  search = '',
+  statusOverride = null,
+} = {}) {
+  const parts = [];
+  if (chapters.length === 1) {
+    parts.push(chapters[0]);
+  } else if (chapters.length > 1) {
+    const shortList = chapters.slice(0, 2).map(shortenChapterTitle);
+    parts.push(chapters.length > 2 ? `${shortList.join(', ')} +${chapters.length - 2}` : shortList.join(', '));
+  }
+  if (subtopics.length === 1 && chapters.length !== 1) {
+    parts.push(subtopics[0]);
+  } else if (subtopics.length > 0 && chapters.length === 1) {
+    parts.push(subtopics.length === 1 ? subtopics[0] : `${subtopics.length} Unterthemen`);
+  }
+  if (drug) parts.push(`Wirkstoff: ${drug}`);
+  if (search) parts.push(`Suche: „${search}“`);
+
+  if (statusOverride) {
+    parts.push(statusOverride);
+  } else if (statuses.length > 0) {
+    const stLabels = statuses.map((st) => {
+      if (st === 'UNANSWERED') return 'Offen';
+      if (st === 'WRONG') return 'Fehler';
+      if (st === 'CORRECT') return 'Richtig';
+      if (st === 'MARKED') return 'Markiert';
+      if (st === 'UNCERTAIN') return 'Unsicher';
+      return st;
+    });
+    parts.push(stLabels.join(' + '));
+  }
+
+  return parts.length > 0 ? parts.join(' · ') : 'Kreuz-Sitzung';
+}
+
+function formatSessionDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const now = new Date();
+  const sameDay =
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate();
+  const timeStr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  if (sameDay) return `Heute, ${timeStr}`;
+  const yest = new Date(now);
+  yest.setDate(now.getDate() - 1);
+  const isYest =
+    d.getFullYear() === yest.getFullYear() &&
+    d.getMonth() === yest.getMonth() &&
+    d.getDate() === yest.getDate();
+  if (isYest) return `Gestern, ${timeStr}`;
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }) + `, ${timeStr}`;
+}
+
+function startNewSession({ title, questionIds, filters = null, scopeKey = getScopeKey(), scopeLabel = getScopeSummary().trigger }) {
+  const validIds = [...new Set(questionIds)].filter((id) => QUESTION_BY_ID.has(id));
+  if (validIds.length === 0) return null;
+
+  const existing = (state.sessions || []).find(
+    (s) =>
+      s.title === title &&
+      Object.keys(s.answers || {}).length === 0 &&
+      s.questionIds.length === validIds.length &&
+      s.questionIds.every((id, i) => id === validIds[i])
+  );
+
+  const nowIso = new Date().toISOString();
+  let sess;
+  if (existing) {
+    existing.updatedAt = nowIso;
+    existing.currentIdx = 0;
+    state.sessions = [existing, ...state.sessions.filter((s) => s.id !== existing.id)];
+    sess = existing;
+  } else {
+    sess = {
+      id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title: title || 'Kreuz-Sitzung',
+      scopeKey,
+      scopeLabel,
+      questionIds: validIds,
+      answers: {},
+      struck: {},
+      stmtMarks: {},
+      currentIdx: 0,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      finishedAt: null,
+      filters,
+    };
+    state.sessions = [sess, ...(state.sessions || [])].slice(0, MAX_STUDY_SESSIONS);
+  }
+
+  state.activeSessionId = sess.id;
+  clearFreshRound();
+  currentIdx = 0;
+  saveState();
+  renderActiveChips();
+  renderQuestion();
+  return sess;
+}
+
+function promoteFreshRoundToSession() {
+  if (!freshRound || filtered.length === 0) return null;
+  const nowIso = new Date().toISOString();
+  const filters = {
+    chapters: [...selectedChapters],
+    subtopics: [...selectedSubtopics],
+    statuses: [...selectedStatuses],
+    drug: activeDrugFilter || null,
+    search: els.search.value.trim() || '',
+  };
+  const sess = {
+    id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    title: buildSessionTitle(filters),
+    scopeKey: getScopeKey(),
+    scopeLabel: getScopeSummary().trigger,
+    questionIds: filtered.map((q) => q.id),
+    answers: { ...freshRound.answers },
+    struck: { ...freshRound.struck },
+    stmtMarks: { ...freshRound.stmtMarks },
+    currentIdx,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+    finishedAt: null,
+    filters,
+  };
+  state.sessions = [sess, ...(state.sessions || [])].slice(0, MAX_STUDY_SESSIONS);
+  state.activeSessionId = sess.id;
+  clearFreshRound();
+  saveState();
+  renderActiveChips();
+  return sess;
+}
+
+function openSession(sessionId) {
+  if (examSession) {
+    exitExam();
+    if (examSession) return;
+  }
+  const sess = (state.sessions || []).find((s) => s.id === sessionId);
+  if (!sess) return;
+  const qs = getSessionQuestions(sess);
+  if (qs.length === 0) {
+    showToast('Sitzung enthält keine gültigen Fragen mehr.');
+    return;
+  }
+
+  sess.updatedAt = new Date().toISOString();
+  state.sessions = [sess, ...state.sessions.filter((s) => s.id !== sess.id)];
+  state.activeSessionId = sess.id;
+  clearFreshRound();
+  currentIdx = Math.max(0, Math.min(sess.currentIdx || 0, qs.length - 1));
+  saveState();
+  renderActiveChips();
+  switchView('quiz');
+}
+
+function exitActiveSession({ goToStats = false } = {}) {
+  const sess = getActiveSession();
+  if (sess) {
+    sess.currentIdx = currentIdx;
+    sess.updatedAt = new Date().toISOString();
+  }
+  state.activeSessionId = null;
+  clearFreshRound();
+  saveState();
+  renderActiveChips();
+  if (goToStats) {
+    switchView('stats');
+    showToast('Sitzung pausiert – unter „Kreuz-Sitzungen“ jederzeit fortsetzbar.');
+  } else {
+    applyFilters();
+  }
+}
+
+function renameSession(sessionId) {
+  const sess = (state.sessions || []).find((s) => s.id === sessionId);
+  if (!sess) return;
+  const next = prompt('Name der Kreuz-Sitzung:', sess.title);
+  if (next === null) return;
+  const trimmed = next.trim();
+  if (!trimmed) return;
+  sess.title = trimmed;
+  sess.updatedAt = new Date().toISOString();
+  saveState();
+  renderSessionBanner();
+  if (activeView === 'stats') renderSessionsList();
+  showToast('Sitzung umbenannt.');
+}
+
+function deleteSession(sessionId) {
+  const sess = (state.sessions || []).find((s) => s.id === sessionId);
+  if (!sess) return;
+  if (!confirm(`Sitzung „${sess.title}“ aus dem Verlauf entfernen?\n(Dein allgemeiner Lernfortschritt bleibt erhalten.)`)) {
+    return;
+  }
+  state.sessions = state.sessions.filter((s) => s.id !== sessionId);
+  if (state.activeSessionId === sessionId) {
+    state.activeSessionId = null;
+  }
+  saveState();
+  if (activeView === 'stats') renderSessionsList();
+  else renderQuestion();
+  showToast('Sitzung entfernt.');
+}
+
+function restartSession(sessionId) {
+  const sess = (state.sessions || []).find((s) => s.id === sessionId);
+  if (!sess) return;
+  if (examSession) {
+    exitExam();
+    if (examSession) return;
+  }
+  const created = startNewSession({
+    title: sess.title,
+    questionIds: sess.questionIds,
+    filters: sess.filters || null,
+    scopeKey: sess.scopeKey || getScopeKey(),
+    scopeLabel: sess.scopeLabel || getScopeSummary().trigger,
+  });
+  if (created) {
+    switchView('quiz');
+    showToast(`Neue Sitzung gestartet (${created.questionIds.length} Fragen).`);
+  }
+}
+
+function retryWrongFromSession(sessionId) {
+  const sess = (state.sessions || []).find((s) => s.id === sessionId);
+  if (!sess) return;
+  const stats = computeSessionStats(sess);
+  if (stats.wrongIds.length === 0) {
+    showToast('Keine Fehler in dieser Sitzung.');
+    return;
+  }
+  if (examSession) {
+    exitExam();
+    if (examSession) return;
+  }
+  const baseTitle = sess.title.replace(/\s*·\s*(?:Alle|Offen|Fehler)$/i, '');
+  const created = startNewSession({
+    title: `${baseTitle} · Fehler`,
+    questionIds: stats.wrongIds,
+    filters: sess.filters || null,
+    scopeKey: sess.scopeKey || getScopeKey(),
+    scopeLabel: sess.scopeLabel || getScopeSummary().trigger,
+  });
+  if (created) {
+    switchView('quiz');
+    showToast(`Fehler-Sitzung gestartet (${stats.wrongIds.length} Fragen).`);
+  }
+}
+
+function renderSessionBanner() {
+  if (!els.sessionBanner) return;
+  const sess = getActiveSession();
+  if (!sess || examSession) {
+    els.sessionBanner.hidden = true;
+    return;
+  }
+  const st = computeSessionStats(sess);
+  els.sessionBanner.hidden = false;
+  els.sessionBanner.classList.toggle('is-done', st.isDone);
+  els.sessionBannerBadge.textContent = st.isDone ? '✓ Abgeschlossen' : 'Sitzung';
+  els.sessionBannerBadge.className = st.isDone ? 'badge badge-success' : 'badge badge-primary';
+  els.sessionBannerTitle.textContent = sess.title;
+  const accPart = st.answered ? ` · ${st.ok} ✓ · ${st.err} ✗ (${st.pct} %)` : '';
+  els.sessionBannerStats.textContent = `${st.answered} / ${st.total} beantwortet${accPart}`;
+
+  if (st.err > 0) {
+    els.btnSessionRetryWrong.hidden = false;
+    els.btnSessionRetryWrong.textContent = `Fehler wiederholen (${st.err})`;
+  } else {
+    els.btnSessionRetryWrong.hidden = true;
+  }
+  els.btnSessionExit.textContent = st.isDone ? 'Zur Übersicht' : 'Pausieren';
+}
+
+function renderSessionsList() {
+  if (!els.sessionList || !els.sessionsCountBadge) return;
+  const allSessions = state.sessions || [];
+  let activeCnt = 0;
+  let doneCnt = 0;
+  const enriched = allSessions
+    .map((s) => {
+      const stats = computeSessionStats(s);
+      if (stats.total === 0) return null;
+      if (stats.isDone) doneCnt++;
+      else activeCnt++;
+      return { sess: s, stats };
+    })
+    .filter(Boolean);
+
+  if (enriched.length === 0) {
+    els.sessionsCountBadge.textContent = '0';
+  } else if (activeCnt && doneCnt) {
+    els.sessionsCountBadge.textContent = `${activeCnt} laufend · ${doneCnt} fertig`;
+  } else if (activeCnt) {
+    els.sessionsCountBadge.textContent = `${activeCnt} laufend`;
+  } else {
+    els.sessionsCountBadge.textContent = `${doneCnt} fertig`;
+  }
+
+  if (els.btnClearSessions) {
+    els.btnClearSessions.hidden = enriched.length === 0;
+  }
+
+  if (els.sessionFilterTabs) {
+    els.sessionFilterTabs.querySelectorAll('button[data-sfilter]').forEach((btn) => {
+      btn.classList.toggle('btn-active', btn.dataset.sfilter === sessionListFilter);
+    });
+  }
+
+  const visible = enriched.filter(({ stats }) => {
+    if (sessionListFilter === 'active') return !stats.isDone;
+    if (sessionListFilter === 'done') return stats.isDone;
+    return true;
+  });
+
+  els.sessionList.innerHTML = '';
+  if (visible.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'session-empty';
+    empty.textContent =
+      enriched.length === 0
+        ? 'Noch keine Kreuz-Sitzungen gespeichert. Klicke unten bei einem Kapitel auf „Alle kreuzen“ / „Fehler“ oder filtere im Tab „Kreuzen“ und beantworte eine Frage, um automatisch eine Sitzung anzulegen.'
+        : sessionListFilter === 'active'
+          ? 'Keine laufenden Sitzungen vorhanden.'
+          : 'Noch keine abgeschlossenen Sitzungen vorhanden.';
+    els.sessionList.appendChild(empty);
+    return;
+  }
+
+  for (const { sess, stats } of visible) {
+    const row = document.createElement('div');
+    const isCurrent = state.activeSessionId === sess.id && !examSession;
+    row.className = 'session-row' + (isCurrent ? ' is-current' : '');
+
+    const top = document.createElement('div');
+    top.className = 'session-row-top';
+
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'session-title-wrap';
+
+    const badge = document.createElement('span');
+    badge.className = stats.isDone ? 'badge badge-success' : 'badge badge-primary';
+    badge.textContent = stats.isDone ? '✓ Fertig' : isCurrent ? '● Aktiv' : 'Laufend';
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'session-title';
+    titleEl.textContent = sess.title;
+
+    titleWrap.append(badge, titleEl);
+    if (sess.scopeLabel) {
+      const scopeBadge = document.createElement('span');
+      scopeBadge.className = 'badge';
+      scopeBadge.textContent = sess.scopeLabel;
+      titleWrap.appendChild(scopeBadge);
+    }
+
+    const dateEl = document.createElement('span');
+    dateEl.className = 'session-date';
+    dateEl.textContent = formatSessionDate(sess.updatedAt || sess.createdAt);
+
+    top.append(titleWrap, dateEl);
+
+    const meta = document.createElement('div');
+    meta.className = 'session-meta';
+    const accTxt = stats.answered ? `${stats.pct} % Quote` : 'noch nicht begonnen';
+    meta.textContent = `${stats.answered}/${stats.total} gekreuzt · ${stats.ok} richtig · ${stats.err} falsch · ${accTxt}`;
+
+    const bar = document.createElement('div');
+    bar.className = 'dual-bar';
+    const okBar = document.createElement('div');
+    okBar.className = 'dual-bar-ok';
+    okBar.style.width = `${(stats.ok / stats.total) * 100}%`;
+    const errBar = document.createElement('div');
+    errBar.className = 'dual-bar-err';
+    errBar.style.width = `${(stats.err / stats.total) * 100}%`;
+    bar.append(okBar, errBar);
+
+    const actions = document.createElement('div');
+    actions.className = 'session-actions';
+
+    const btnOpen = document.createElement('button');
+    btnOpen.type = 'button';
+    btnOpen.className = 'btn btn-sm ' + (!stats.isDone ? 'btn-primary' : '');
+    btnOpen.textContent = stats.isDone ? 'Ansehen' : 'Fortsetzen';
+    btnOpen.addEventListener('click', () => openSession(sess.id));
+
+    actions.appendChild(btnOpen);
+
+    if (stats.err > 0) {
+      const btnErr = document.createElement('button');
+      btnErr.type = 'button';
+      btnErr.className = 'btn btn-sm ' + (stats.isDone ? 'btn-primary' : '');
+      btnErr.textContent = `Fehler wiederholen (${stats.err})`;
+      btnErr.addEventListener('click', () => retryWrongFromSession(sess.id));
+      actions.appendChild(btnErr);
+    }
+
+    const btnRestart = document.createElement('button');
+    btnRestart.type = 'button';
+    btnRestart.className = 'btn btn-sm';
+    btnRestart.textContent = stats.isDone ? '↺ Nochmal' : '↺ Neu starten';
+    btnRestart.addEventListener('click', () => restartSession(sess.id));
+
+    const btnRename = document.createElement('button');
+    btnRename.type = 'button';
+    btnRename.className = 'btn btn-sm';
+    btnRename.title = 'Sitzung umbenennen';
+    btnRename.textContent = '✎';
+    btnRename.addEventListener('click', () => renameSession(sess.id));
+
+    const btnDel = document.createElement('button');
+    btnDel.type = 'button';
+    btnDel.className = 'btn btn-sm';
+    btnDel.title = 'Sitzung aus Verlauf löschen';
+    btnDel.textContent = '🗑';
+    btnDel.addEventListener('click', () => deleteSession(sess.id));
+
+    actions.append(btnRestart, btnRename, btnDel);
+    row.append(top, meta, bar, actions);
+    els.sessionList.appendChild(row);
+  }
+}
+
+function getActiveList() {
+  if (examSession) {
+    if (examSession.finished && examSession.reviewOnlyWrong) {
+      return examSession.questions.filter((q) => examSession.answers[q.id] !== q.correct);
+    }
+    return examSession.questions;
+  }
+  const activeSess = getActiveSession();
+  if (activeSess) return getSessionQuestions(activeSess);
+  return filtered;
 }
 
 function createFreshRound() {
@@ -913,18 +1449,24 @@ function clearFreshRound() {
 
 function getAnswerFor(qid) {
   if (examSession) return examSession.answers[qid];
+  const activeSess = getActiveSession();
+  if (activeSess) return activeSess.answers[qid];
   if (freshRound) return freshRound.answers[qid];
   return state.answers[qid];
 }
 
 function getStruckFor(qid) {
   if (examSession) return examSession.struck[qid] || [];
+  const activeSess = getActiveSession();
+  if (activeSess) return activeSess.struck[qid] || [];
   if (freshRound) return freshRound.struck[qid] || [];
   return state.struck[qid] || [];
 }
 
 function getStmtMarksFor(qid) {
   if (examSession) return (examSession.stmtMarks && examSession.stmtMarks[qid]) || {};
+  const activeSess = getActiveSession();
+  if (activeSess) return (activeSess.stmtMarks && activeSess.stmtMarks[qid]) || {};
   if (freshRound) return freshRound.stmtMarks[qid] || {};
   return state.stmtMarks[qid] || {};
 }
@@ -1495,7 +2037,7 @@ function hasActiveFilters() {
 }
 
 function renderActiveChips() {
-  if (examSession) {
+  if (examSession || getActiveSession()) {
     els.activeChips.hidden = true;
     return;
   }
@@ -1607,6 +2149,15 @@ function applyFilters(
   if (!keepShuffle) listShuffleSeed = null;
 
   if (fresh) {
+    if (state.activeSessionId) {
+      const prevSess = getActiveSession();
+      if (prevSess) {
+        prevSess.currentIdx = currentIdx;
+        prevSess.updatedAt = new Date().toISOString();
+      }
+      state.activeSessionId = null;
+      saveState();
+    }
     if (forceFresh || hasActiveFilters()) {
       freshRound = createFreshRound();
       saveFreshRoundToSession();
@@ -1798,11 +2349,12 @@ function renderQuestion() {
   hideTouchHighlightBtn();
   updateStats();
   renderExamBanner();
+  renderSessionBanner();
 
   const list = getActiveList();
   renderSidebarHeatmap(list);
   if (list.length === 0) {
-    if (!examSession && activeView === 'quiz') {
+    if (!examSession && !getActiveSession() && activeView === 'quiz') {
       saveQuizSessionSnapshot(null, 0);
     }
     els.quizCard.hidden = true;
@@ -1816,8 +2368,14 @@ function renderQuestion() {
   els.emptyState.hidden = true;
 
   const q = list[currentIdx];
+  const activeSess = getActiveSession();
   if (examSession) {
     saveActiveExamState();
+  } else if (activeSess) {
+    if (activeSess.currentIdx !== currentIdx) {
+      activeSess.currentIdx = currentIdx;
+      saveState();
+    }
   } else if (q && activeView === 'quiz') {
     saveQuizSessionSnapshot(q.id, currentIdx);
   }
@@ -1855,18 +2413,24 @@ function renderQuestion() {
       body.innerHTML = formatPharmaHtml(stmtText, { glossary: false });
 
       const toggle = () => {
+        const curSess = getActiveSession();
         const container = examSession
           ? (examSession.stmtMarks || (examSession.stmtMarks = {}))
-          : freshRound
-            ? freshRound.stmtMarks
-            : state.stmtMarks;
+          : curSess
+            ? (curSess.stmtMarks || (curSess.stmtMarks = {}))
+            : freshRound
+              ? freshRound.stmtMarks
+              : state.stmtMarks;
         const cur = (container[q.id] && container[q.id][idx]) || 0;
         const next = (cur + 1) % 3;
         if (!container[q.id]) container[q.id] = {};
         if (next === 0) delete container[q.id][idx];
         else container[q.id][idx] = next;
         if (examSession) saveActiveExamState();
-        else if (freshRound) saveFreshRoundToSession();
+        else if (curSess) {
+          curSess.updatedAt = new Date().toISOString();
+          saveState();
+        } else if (freshRound) saveFreshRoundToSession();
         else saveState();
         renderQuestion();
       };
@@ -1925,7 +2489,7 @@ function renderQuestion() {
   // Optional formula hint before answering on calculation questions (not in exam mode)
   const qDiagrams = Array.isArray(q.diagrams) ? q.diagrams : [];
   const isCalcQuestion = qDiagrams.includes('pk-formeln');
-  const questionContextKey = `${examSession ? 'exam:' + examSession.seed : freshRound ? 'fresh:' + freshRound.id : 'learn'}:${q.id}`;
+  const questionContextKey = `${examSession ? 'exam:' + examSession.seed : activeSess ? 'sess:' + activeSess.id : freshRound ? 'fresh:' + freshRound.id : 'learn'}:${q.id}`;
   const showFormulaHint =
     state.showDiagrams !== false &&
     !examSession &&
@@ -2158,7 +2722,22 @@ function selectOption(q, origIdx) {
   }
 
   clearTimeout(autoNextTimer);
-  if (freshRound) {
+  let activeSess = getActiveSession();
+  if (!activeSess && freshRound) {
+    activeSess = promoteFreshRoundToSession();
+  }
+  let justFinishedSession = null;
+  if (activeSess) {
+    const wasDone = computeSessionStats(activeSess).isDone;
+    activeSess.answers[q.id] = origIdx;
+    activeSess.currentIdx = currentIdx;
+    activeSess.updatedAt = new Date().toISOString();
+    const afterStats = computeSessionStats(activeSess);
+    if (!wasDone && afterStats.isDone) {
+      activeSess.finishedAt = activeSess.updatedAt;
+      justFinishedSession = afterStats;
+    }
+  } else if (freshRound) {
     freshRound.answers[q.id] = origIdx;
     saveFreshRoundToSession();
   }
@@ -2166,6 +2745,11 @@ function selectOption(q, origIdx) {
   saveState();
   if (state.drugSort === 'wrong_desc') renderDrugs();
   renderQuestion();
+  if (justFinishedSession) {
+    showToast(
+      `✓ Sitzung abgeschlossen: ${justFinishedSession.ok}/${justFinishedSession.total} richtig (${justFinishedSession.pct} %)`
+    );
+  }
 
   if (state.autoNext && state.mode === 'learn' && origIdx === q.correct) {
     const list = getActiveList();
@@ -2179,18 +2763,24 @@ function selectOption(q, origIdx) {
 }
 
 function toggleStrike(qid, origIdx) {
+  const activeSess = getActiveSession();
   const container = examSession
     ? examSession.struck
-    : freshRound
-      ? freshRound.struck
-      : state.struck;
+    : activeSess
+      ? (activeSess.struck || (activeSess.struck = {}))
+      : freshRound
+        ? freshRound.struck
+        : state.struck;
   const arr = container[qid] ? [...container[qid]] : [];
   const pos = arr.indexOf(origIdx);
   if (pos >= 0) arr.splice(pos, 1);
   else arr.push(origIdx);
   container[qid] = arr;
   if (examSession) saveActiveExamState();
-  else if (freshRound) saveFreshRoundToSession();
+  else if (activeSess) {
+    activeSess.updatedAt = new Date().toISOString();
+    saveState();
+  } else if (freshRound) saveFreshRoundToSession();
   else saveState();
   renderQuestion();
 }
@@ -2657,6 +3247,8 @@ function renderStatsView() {
     els.statsKpiRow.appendChild(card);
   }
 
+  renderSessionsList();
+
   els.chapterStatsList.innerHTML = '';
   [...chStats.entries()]
     .sort((a, b) => a[0].localeCompare(b[0], 'de', { numeric: true }))
@@ -2723,6 +3315,21 @@ function getSavedSessionForScope() {
 }
 
 function restoreQuizSession() {
+  const activeSess = getActiveSession();
+  if (activeSess) {
+    const qs = getSessionQuestions(activeSess);
+    if (qs.length > 0) {
+      clearFreshRound();
+      currentIdx = Math.max(0, Math.min(activeSess.currentIdx || 0, qs.length - 1));
+      renderActiveChips();
+      renderDrugs();
+      renderQuestion();
+      return true;
+    }
+    state.activeSessionId = null;
+    saveState();
+  }
+
   const last = getSavedSessionForScope();
   if (!last) {
     clearFreshRound();
@@ -2835,7 +3442,11 @@ function resumeLastSession() {
 }
 
 function jumpToFilter(chapterVal, statusVal) {
-  if (examSession) exitExam();
+  if (examSession) {
+    exitExam();
+    if (examSession) return;
+  }
+  state.activeSessionId = null;
   activeDrugFilter = null;
   els.search.value = '';
   selectedChapters.clear();
@@ -2855,6 +3466,37 @@ function jumpToFilter(chapterVal, statusVal) {
   renderStatusOptions();
   updateMultiSelectLabels();
   applyFilters(null, { fresh: true, forceFresh: true });
+
+  const statusOverride =
+    statusVal === 'ALL'
+      ? 'Alle'
+      : statusVal === 'WRONG'
+        ? 'Fehler'
+        : statusVal === 'UNANSWERED'
+          ? 'Offen'
+          : statusVal === 'WEAK'
+            ? 'Fehler + Markiert'
+            : null;
+  const title = buildSessionTitle({
+    chapters: [...selectedChapters],
+    subtopics: [...selectedSubtopics],
+    statuses: [...selectedStatuses],
+    statusOverride,
+  });
+
+  if (filtered.length > 0) {
+    startNewSession({
+      title,
+      questionIds: filtered.map((q) => q.id),
+      filters: {
+        chapters: [...selectedChapters],
+        subtopics: [...selectedSubtopics],
+        statuses: [...selectedStatuses],
+        drug: null,
+        search: '',
+      },
+    });
+  }
   switchView('quiz');
 }
 
@@ -2875,7 +3517,7 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
     return;
   }
 
-  const groupByChapter = !examSession && listShuffleSeed == null;
+  const groupByChapter = !examSession && listShuffleSeed == null && !getActiveSession()?.shuffled;
   const frag = document.createDocumentFragment();
   let currentCell = null;
   let prevChapter = null;
@@ -3013,7 +3655,13 @@ function importStateBackup(file) {
           typeof incoming.diagramsDefaultOpen === 'boolean'
             ? incoming.diagramsDefaultOpen
             : state.diagramsDefaultOpen,
+        sessions: normalizeSessions(incoming.sessions),
+        activeSessionId:
+          typeof incoming.activeSessionId === 'string' ? incoming.activeSessionId : null,
       };
+      if (state.activeSessionId && !state.sessions.some((s) => s.id === state.activeSessionId)) {
+        state.activeSessionId = null;
+      }
       stopExamTimer();
       examSession = null;
       els.examResultCard.hidden = true;
@@ -3930,12 +4578,65 @@ function bindEvents() {
 
   els.btnShuffle.addEventListener('click', () => {
     if (examSession) return;
+    const activeSess = getActiveSession();
+    if (activeSess) {
+      const seed = Math.floor(Math.random() * 1000000) || 1;
+      activeSess.questionIds = seededShuffle(activeSess.questionIds, seed);
+      activeSess.shuffled = true;
+      activeSess.currentIdx = 0;
+      activeSess.updatedAt = new Date().toISOString();
+      currentIdx = 0;
+      saveState();
+      renderQuestion();
+      showToast('Reihenfolge der Sitzung gemischt.');
+      return;
+    }
     listShuffleSeed = Math.floor(Math.random() * 1000000) || 1;
     filtered = seededShuffle(filtered, listShuffleSeed);
     currentIdx = 0;
     renderQuestion();
     showToast('Reihenfolge gemischt.');
   });
+
+  // Study session controls (banner + Statistik list)
+  if (els.btnSessionRetryWrong) {
+    els.btnSessionRetryWrong.addEventListener('click', () => {
+      if (state.activeSessionId) retryWrongFromSession(state.activeSessionId);
+    });
+  }
+  if (els.btnSessionRestart) {
+    els.btnSessionRestart.addEventListener('click', () => {
+      if (state.activeSessionId) restartSession(state.activeSessionId);
+    });
+  }
+  if (els.btnSessionRename) {
+    els.btnSessionRename.addEventListener('click', () => {
+      if (state.activeSessionId) renameSession(state.activeSessionId);
+    });
+  }
+  if (els.btnSessionExit) {
+    els.btnSessionExit.addEventListener('click', () => exitActiveSession({ goToStats: true }));
+  }
+  if (els.sessionFilterTabs) {
+    els.sessionFilterTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sfilter]');
+      if (!btn) return;
+      sessionListFilter = btn.dataset.sfilter || 'all';
+      renderSessionsList();
+    });
+  }
+  if (els.btnClearSessions) {
+    els.btnClearSessions.addEventListener('click', () => {
+      if (!confirm('Alle gespeicherten Kreuz-Sitzungen aus dem Verlauf entfernen?\n(Dein allgemeiner Lernfortschritt bleibt erhalten.)')) {
+        return;
+      }
+      state.sessions = [];
+      state.activeSessionId = null;
+      saveState();
+      renderSessionsList();
+      showToast('Sitzungsverlauf geleert.');
+    });
+  }
 
   // Drug filter
   els.drugFilterInput.addEventListener('input', renderDrugs);
@@ -3965,9 +4666,15 @@ function bindEvents() {
   els.btnClearAnswer.addEventListener('click', () => {
     const q = getActiveList()[currentIdx];
     if (!q) return;
+    const activeSess = getActiveSession();
     if (examSession) {
       if (examSession.finished) return;
       delete examSession.answers[q.id];
+    } else if (activeSess) {
+      delete activeSess.answers[q.id];
+      activeSess.finishedAt = null;
+      activeSess.updatedAt = new Date().toISOString();
+      saveState();
     } else if (freshRound) {
       delete freshRound.answers[q.id];
       saveFreshRoundToSession();
@@ -4113,6 +4820,8 @@ function bindEvents() {
     state.lastSession = null;
     state.lastSessionByScope = {};
     state.activeExam = null;
+    state.sessions = [];
+    state.activeSessionId = null;
     clearFreshRound();
     stopExamTimer();
     examSession = null;
@@ -4150,8 +4859,14 @@ function bindEvents() {
     if (examSession) {
       saveActiveExamState();
     } else if (activeView === 'quiz') {
-      const q = filtered[currentIdx] || null;
-      saveQuizSessionSnapshot(q ? q.id : null, q ? currentIdx : 0);
+      const activeSess = getActiveSession();
+      if (activeSess) {
+        activeSess.currentIdx = currentIdx;
+        saveState();
+      } else {
+        const q = filtered[currentIdx] || null;
+        saveQuizSessionSnapshot(q ? q.id : null, q ? currentIdx : 0);
+      }
     }
     saveScrollPosition();
   };
@@ -4213,8 +4928,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=49'),
-      fetch('/data/drugs.json?v=49'),
+      fetch('/data/questions.json?v=50'),
+      fetch('/data/drugs.json?v=50'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

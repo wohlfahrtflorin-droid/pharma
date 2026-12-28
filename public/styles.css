@@ -1073,6 +1073,53 @@ body.sidebar-resizing * {
   gap: 0.45rem;
 }
 
+/* Study Session Banner (Amboss/DocsDocs-style) */
+.session-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  border-left: 4px solid var(--primary);
+  padding: 0.72rem 1rem;
+}
+
+.session-banner.is-done {
+  border-left-color: var(--success);
+}
+
+.session-banner-info {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: 0.86rem;
+}
+
+.session-banner-title {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.session-banner-stats {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.session-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+
 /* Question Card */
 .question-card {
   padding: 1.35rem 1.45rem;
@@ -1998,6 +2045,99 @@ kbd {
   display: flex;
   gap: 0.45rem;
   flex-wrap: wrap;
+}
+
+/* Study Sessions List in Statistics */
+.session-card-head {
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.session-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.session-head-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.session-filter-tabs {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.session-row {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.session-row.is-current {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.session-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.session-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.session-title {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.session-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.session-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.session-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.session-empty {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  padding: 0.4rem 0.1rem;
+  line-height: 1.5;
 }
 
 /* Exam Setup & Results */
