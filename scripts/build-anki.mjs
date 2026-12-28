@@ -562,6 +562,59 @@ const BACK_TEMPLATE = `
 </script>
 `;
 
+// Primary exam hierarchy in exact study order (each question appears once in its earliest exam;
+// overlapping chapters remain filterable across all exams via pruefung::* tags)
+const ANKI_EXAMS = [
+  {
+    id: 'allg',
+    name: '01 Allg. Pharma (5. Sem.)',
+    desc: 'Klausur nach dem 5. Semester · Dellas Kap. 1–7, 9.2, 11, 12.2, 14, 23 (537 Fragen).',
+  },
+  {
+    id: 'modul_herz',
+    name: '02 Modul Herz',
+    desc: 'Modulklausur Herz · Dellas Kap. 26–30 (83 Fragen).',
+  },
+  {
+    id: 'modul_lunge',
+    name: '03 Modul Lunge',
+    desc: 'Modulklausur Lunge · Dellas Kap. 33 (7 Fragen).',
+  },
+  {
+    id: 'modul_niere',
+    name: '04 Modul Niere',
+    desc: 'Modulklausur Niere · Dellas Kap. 35, 37 (24 Fragen).',
+  },
+  {
+    id: 'modul_gastro',
+    name: '05 Modul Gastro',
+    desc: 'Modulklausur Gastro · Dellas Kap. 13, 15, 34 (56 Fragen).',
+  },
+  {
+    id: 'modul_msk',
+    name: '06 Modul MSK',
+    desc: 'Modulklausur MSK · Dellas Kap. 16, 17, 38 (weitere MSK-Kapitel 6, 12.2, 29 liegen bereits in 01 Allg. Pharma / 02 Modul Herz – alle 104 MSK-Fragen über Tag pruefung::modul_msk).',
+  },
+  {
+    id: 'modul_system',
+    name: '07 Modul System',
+    desc: 'Modulklausur System · Dellas Kap. 9.1, 24, 25, 39, 40 (weitere System-Kapitel 9.2, 16, 23 liegen bereits in 01 Allg. Pharma / 06 Modul MSK – alle 276 System-Fragen über Tag pruefung::modul_system).',
+  },
+  {
+    id: 'zns_tox',
+    name: '08 ZNS, Psyche & Weitere',
+    desc: 'Übrige Kapitel · Dellas Kap. 8, 10, 18–22, 31–32, 41–46 (155 Fragen).',
+  },
+];
+
+function getPrimaryExam(q) {
+  const exams = Array.isArray(q.exams) ? q.exams : [];
+  for (const ex of ANKI_EXAMS) {
+    if (exams.includes(ex.id)) return ex;
+  }
+  return ANKI_EXAMS[ANKI_EXAMS.length - 1];
+}
+
 function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeckId, guidPrefix, desc, filterFn }) {
   const allQuestions = JSON.parse(fs.readFileSync(QUESTIONS_PATH, 'utf8'));
   const questions = allQuestions.filter((q) => q.duplicateOf == null && filterFn(q));
@@ -650,12 +703,8 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
     CREATE INDEX ix_notes_csum ON notes (csum);
   `);
 
-  // Build deck hierarchy: Parent + 11 Dellas chapter subdecks (exact Dellas order)
-  const chapters = [...new Set(questions.map((q) => q.chapter))].sort((a, b) =>
-    a.localeCompare(b, 'de', { numeric: true })
-  );
-
-  const makeDeck = (id, name, desc = '') => ({
+  // Build 3-level deck hierarchy: Parent -> Exam subdeck -> Dellas chapter sub-subdeck
+  const makeDeck = (id, name, desc = '', collapsed = false) => ({
     id,
     mod: nowSec,
     name,
@@ -664,7 +713,7 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
     revToday: [0, 0],
     newToday: [0, 0],
     timeToday: [0, 0],
-    collapsed: false,
+    collapsed,
     browserCollapsed: false,
     desc,
     dyn: 0,
@@ -675,15 +724,50 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
 
   const decks = {
     '1': makeDeck(1, 'Default'),
-    [String(parentDeckId)]: makeDeck(parentDeckId, parentDeckName, desc),
+    [String(parentDeckId)]: makeDeck(parentDeckId, parentDeckName, desc, false),
   };
 
-  const chapterDeckId = new Map();
-  chapters.forEach((ch, idx) => {
-    const did = parentDeckId + idx + 1;
-    chapterDeckId.set(ch, did);
-    decks[String(did)] = makeDeck(did, `${parentDeckName}::${ch}`);
+  // Group chapters per primary exam in exact exam & Dellas chapter order
+  const examChaptersMap = new Map();
+  for (const ex of ANKI_EXAMS) examChaptersMap.set(ex.id, new Set());
+  for (const q of questions) {
+    const ex = getPrimaryExam(q);
+    examChaptersMap.get(ex.id).add(q.chapter);
+  }
+
+  const examOrderIndex = new Map(ANKI_EXAMS.map((ex, idx) => [ex.id, idx]));
+  const subdeckIdByKey = new Map(); // `${examId}::${chapter}` -> deckId
+  let examDeckCount = 0;
+  let chapterDeckCount = 0;
+
+  ANKI_EXAMS.forEach((ex, examIdx) => {
+    const chSet = examChaptersMap.get(ex.id);
+    if (!chSet || chSet.size === 0) return;
+
+    const examDid = parentDeckId + (examIdx + 1) * 100;
+    const examFullName = `${parentDeckName}::${ex.name}`;
+    decks[String(examDid)] = makeDeck(examDid, examFullName, ex.desc, true);
+    examDeckCount++;
+
+    const sortedChapters = [...chSet].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+    sortedChapters.forEach((ch, chIdx) => {
+      const chDid = examDid + chIdx + 1;
+      subdeckIdByKey.set(`${ex.id}::${ch}`, chDid);
+      decks[String(chDid)] = makeDeck(chDid, `${examFullName}::${ch}`, '', false);
+      chapterDeckCount++;
+    });
   });
+
+  // Sort cards cleanly by exam order -> Dellas chapter order -> existing question order
+  const orderedQuestions = questions
+    .map((q, origIdx) => ({ q, origIdx, examIdx: examOrderIndex.get(getPrimaryExam(q).id) ?? 99 }))
+    .sort(
+      (a, b) =>
+        a.examIdx - b.examIdx ||
+        a.q.chapter.localeCompare(b.q.chapter, 'de', { numeric: true }) ||
+        a.origIdx - b.origIdx
+    )
+    .map((x) => x.q);
 
   const fieldNames = [
     'OrigID',
@@ -825,10 +909,11 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
   );
 
   db.exec('BEGIN');
-  questions.forEach((q, idx) => {
+  orderedQuestions.forEach((q, idx) => {
     const nid = parentDeckId * 10 + q.id;
     const cid = parentDeckId * 10 + 100000 + q.id;
-    const did = chapterDeckId.get(q.chapter) || parentDeckId;
+    const primaryExam = getPrimaryExam(q);
+    const did = subdeckIdByKey.get(`${primaryExam.id}::${q.chapter}`) || parentDeckId;
     const guid = makeGuid(`${guidPrefix}_${q.id}`);
 
     const origIdStr = `#${q.id}`;
@@ -927,29 +1012,25 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
   fs.unlinkSync(tmpDb);
 
   console.log(`Anki deck generated: ${outApkg}`);
-  console.log(`  Cards:    ${questions.length}`);
-  console.log(`  Subdecks: ${chapters.length}`);
-  console.log(`  Size:     ${(zipBuf.length / 1024).toFixed(1)} KB`);
+  console.log(`  Cards:        ${orderedQuestions.length}`);
+  console.log(`  Exam decks:   ${examDeckCount}`);
+  console.log(`  Dellas decks: ${chapterDeckCount}`);
+  console.log(`  Size:         ${(zipBuf.length / 1024).toFixed(1)} KB`);
+}
+
+// Clean up legacy separate 5th-semester deck if still present
+const legacy5SemApkg = path.join(OUT_DIR, 'pharma_5semester_anki.apkg');
+if (fs.existsSync(legacy5SemApkg)) {
+  fs.unlinkSync(legacy5SemApkg);
 }
 
 buildApkg({
-  outFilename: 'pharma_5semester_anki.apkg',
-  parentDeckName: 'Pharma 5. Semester (MLU Halle)',
-  modelId: 1766790100001,
-  modelName: 'Pharma Kreuztrainer (5. Sem)',
-  parentDeckId: 1766790200000,
-  guidPrefix: 'pharma_5sem_mlu',
-  desc: '537 bereinigte Pharmakologie-Altfragen (Teil I Allgemeine Pharma: Dellas Kap. 1–7, 9.2, 11, 12.2, 14, 23; 5. Semester MLU Halle) – erstellt für pharma.gartensklave.de.',
-  filterFn: (q) => Array.isArray(q.exams) && q.exams.includes('allg'),
-});
-
-buildApkg({
   outFilename: 'pharma_gesamt_anki.apkg',
-  parentDeckName: 'Pharma Gesamtkatalog (MLU Halle)',
+  parentDeckName: 'Pharma (MLU Halle)',
   modelId: 1766790100002,
-  modelName: 'Pharma Kreuztrainer (Gesamt)',
+  modelName: 'Pharma Kreuztrainer (MLU Halle)',
   parentDeckId: 1766790300000,
   guidPrefix: 'pharma_gesamt_mlu',
-  desc: '996 bereinigte Pharmakologie-Altfragen nach Dellas-Kapiteln (Allg. Pharma 5. Sem. + alle 6 Modulklausuren + ZNS/Tox) mit pruefung::*-Tags – erstellt für pharma.gartensklave.de.',
+  desc: 'Alle 996 bereinigten Pharmakologie-Altfragen (MLU Halle / Dellas) – gegliedert in Klausur-Unterdecks (01 Allg. Pharma 5. Sem., 02–07 Modulklausuren, 08 ZNS/Weitere) und Dellas-Kapitel als Unter-Unterdecks, inkl. pruefung::*-Tags für Mehrfach-Kapitel. Erstellt für pharma.gartensklave.de.',
   filterFn: () => true,
 });
