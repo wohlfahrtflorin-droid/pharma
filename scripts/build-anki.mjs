@@ -409,13 +409,21 @@ sub { bottom: -0.22em; }
 .pk-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.15; }
 .pk-num { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; text-align: center; }
 .pk-den { padding: 2px 4px 0; text-align: center; }
+.pk-qty { display: inline-flex; align-items: center; gap: 0.16em; vertical-align: middle; white-space: nowrap; }
+.pk-unit-frac { font-size: 0.78em; line-height: 1.08; margin: 0 0.04em; }
+.pk-unit-frac > .pk-num { padding: 0 0.16em 0.09em; border-bottom-width: 1.25px; }
+.pk-unit-frac > .pk-den { padding: 0.09em 0.16em 0; }
+.pk-frac .pk-unit-frac { font-size: 0.82em; }
+.pk-num:has(.pk-unit-frac) { padding-bottom: 4px; }
+.pk-den:has(.pk-unit-frac) { padding-top: 4px; }
 .pk-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
 .sol-calc { display: flex; flex-direction: column; gap: 7px; margin-top: 3px; }
 .sol-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .sol-steps-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sol-step { background: var(--surface); }
 .sol-lines { display: flex; flex-direction: column; gap: 6px; }
-.sol-eq { min-height: 0; }
-.sol-eq-result { color: var(--primary); }
+.sol-eq { display: block; min-height: 0; line-height: 1.45; }
+.sol-eq-result { color: var(--text); }
 .sol-note { line-height: 1.42; }
 abbr.ph-abbr { text-decoration: none; border-bottom: 1px dotted currentColor; cursor: help; }
 abbr.ph-drug { border-bottom-color: var(--primary); }

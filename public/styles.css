@@ -1668,6 +1668,41 @@ body.sidebar-resizing * {
   text-align: center;
 }
 
+.pk-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.pk-unit-frac {
+  font-size: 0.78em;
+  line-height: 1.08;
+  margin: 0 0.04em;
+}
+
+.pk-unit-frac > .pk-num {
+  padding: 0 0.16em 0.09em;
+  border-bottom-width: 1.3px;
+}
+
+.pk-unit-frac > .pk-den {
+  padding: 0.09em 0.16em 0;
+}
+
+.pk-frac .pk-unit-frac {
+  font-size: 0.82em;
+}
+
+.pk-num:has(.pk-unit-frac) {
+  padding-bottom: 0.24rem;
+}
+
+.pk-den:has(.pk-unit-frac) {
+  padding-top: 0.24rem;
+}
+
 .pk-note {
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -1692,6 +1727,10 @@ body.sidebar-resizing * {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.sol-step {
+  background: var(--surface);
+}
+
 .sol-lines {
   display: flex;
   flex-direction: column;
@@ -1699,11 +1738,13 @@ body.sidebar-resizing * {
 }
 
 .sol-eq {
+  display: block;
   min-height: 0;
+  line-height: 1.45;
 }
 
 .sol-eq-result {
-  color: var(--primary);
+  color: var(--text);
 }
 
 .sol-note {

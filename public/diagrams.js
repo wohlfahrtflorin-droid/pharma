@@ -611,6 +611,10 @@ const sDrug = (name) => {
 
 const frac = (num, den) =>
   `<span class="pk-frac"><span class="pk-num">${num}</span><span class="pk-den">${den}</span></span>`;
+const ufrac = (num, den) =>
+  `<span class="pk-frac pk-unit-frac"><span class="pk-num">${num}</span><span class="pk-den">${den}</span></span>`;
+const qty = (val, num, den) =>
+  `<span class="pk-qty">${val}${ufrac(num, den)}</span>`;
 
 export const DIAGRAMS = {
   'dosis-wirkung': {
@@ -1178,7 +1182,7 @@ const Q600_FORMULA = {
     {
       title: 'Erhaltungsdosis (Intervall τ)',
       formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
-      plugged: `${V.DE} = ${frac('8 L/h · 5 mg/L · 8 h', '1')}`,
+      plugged: `${V.DE} = ${frac(`${qty('8', 'L', 'h')} · ${qty('5', 'mg', 'L')} · 8 h`, '1')}`,
       result: `${V.DE} = 320 mg`,
     },
   ],
@@ -1197,8 +1201,8 @@ export const SOLUTION_FORMULAS = {
       {
         title: '2. Steady-State-Konzentration',
         formula: `${V.Css} = ${frac('C(t)', '1 − (½)<sup>n</sup>')}`,
-        plugged: `${V.Css} = ${frac('60 µg/mL', '0,75')}`,
-        result: `${V.Css} = 80 µg/mL`,
+        plugged: `${V.Css} = ${frac(qty('60', 'µg', 'mL'), '0,75')}`,
+        result: `${V.Css} = ${qty('80', 'µg', 'mL')}`,
       },
     ],
   },
@@ -1208,7 +1212,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Bioverfügbarkeit F',
         formula: `${V.F} = ${frac(V.AUCoral, V.AUCiv)}`,
-        plugged: `${V.F}<sub>S</sub> = ${frac('100 mg·h/L', '120 mg·h/L')}`,
+        plugged: `${V.F}<sub>S</sub> = ${frac(qty('100', 'mg·h', 'L'), qty('120', 'mg·h', 'L'))}`,
         result: `${V.F}<sub>S</sub> ≈ 0,83 = 83 % → Substanz S`,
       },
     ],
@@ -1220,8 +1224,8 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Steady-State-Spiegel',
         formula: `${V.Css} = ${frac('Infusionsrate', V.CL)}`,
-        plugged: `${V.Css} = ${frac('1,92 mg/min', '0,64 L/min')}`,
-        result: `${V.Css} = 3,0 mg/L`,
+        plugged: `${V.Css} = ${frac(qty('1,92', 'mg', 'min'), qty('0,64', 'L', 'min'))}`,
+        result: `${V.Css} = ${qty('3,0', 'mg', 'L')}`,
       },
     ],
     note: 'Einheitenumrechnung: CL = 640 mL/min = 0,64 L/min.',
@@ -1232,8 +1236,8 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
-        plugged: `${V.DE} = ${frac('7 L/h · 1 µg/L · 24 h', '0,7')}`,
-        result: `${V.DE} = 240 µg/Tag = 0,24 mg/Tag`,
+        plugged: `${V.DE} = ${frac(`${qty('7', 'L', 'h')} · ${qty('1', 'µg', 'L')} · 24 h`, '0,7')}`,
+        result: `${V.DE} = ${qty('240', 'µg', 'Tag')} = ${qty('0,24', 'mg', 'Tag')}`,
       },
     ],
     note: 'Bioverfügbarkeit F = 70 % = 0,7; Dosierungsintervall τ = 1 Tag = 24 h.',
@@ -1244,14 +1248,14 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Eliminationsrate (Kinetik 0. Ordnung)',
         formula: `k = ${frac('ΔC', 'Δt')}`,
-        plugged: `k = ${frac('8 mg/L − 7 mg/L', '4 h − 3 h')}`,
-        result: 'k = 1 mg/(L·h)',
+        plugged: `k = ${frac(`${qty('8', 'mg', 'L')} − ${qty('7', 'mg', 'L')}`, '4 h − 3 h')}`,
+        result: `k = ${qty('1', 'mg', 'L·h')}`,
       },
       {
         title: '2. Anfangskonzentration',
         formula: `${V.C0} = C(t) + k · t`,
-        plugged: `${V.C0} = 8 mg/L + 1 mg/(L·h) · 3 h`,
-        result: `${V.C0} = 11 mg/L`,
+        plugged: `${V.C0} = ${qty('8', 'mg', 'L')} + ${qty('1', 'mg', 'L·h')} · 3 h`,
+        result: `${V.C0} = ${qty('11', 'mg', 'L')}`,
       },
     ],
     note: 'Bei Kinetik 0. Ordnung wird pro Stunde konstant dieselbe Menge eliminiert (linearer Abfall).',
@@ -1262,7 +1266,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Aufgenommene Dosis',
         formula: `D ≈ ${frac(`C · ${V.Vd}`, V.F)}`,
-        plugged: `D ≈ ${frac('80 mg/L · 35 L', '1')}`,
+        plugged: `D ≈ ${frac(`${qty('80', 'mg', 'L')} · 35 L`, '1')}`,
         result: 'D ≈ 2800 mg = 2,8 g',
       },
     ],
@@ -1292,13 +1296,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Anfangskonzentration nach 2 HWZ (t = 2 h, t1/2 = 1 h)',
         formula: `${V.C0} = ${frac('C(t)', '(½)<sup>n</sup>')}`,
-        plugged: `${V.C0} = ${frac('0,75 mg/L', '(½)<sup>2</sup>')} = ${frac('0,75 mg/L', '0,25')}`,
-        result: `${V.C0} = 3,0 mg/L`,
+        plugged: `${V.C0} = ${frac(qty('0,75', 'mg', 'L'), '(½)<sup>2</sup>')} = ${frac(qty('0,75', 'mg', 'L'), '0,25')}`,
+        result: `${V.C0} = ${qty('3,0', 'mg', 'L')}`,
       },
       {
         title: '2. Ursprünglich injizierte Dosis',
         formula: `D<sub>0</sub> = ${V.C0} · ${V.Vd}`,
-        plugged: 'D<sub>0</sub> = 3,0 mg/L · 130 L',
+        plugged: `D<sub>0</sub> = ${qty('3,0', 'mg', 'L')} · 130 L`,
         result: 'D<sub>0</sub> = 390 mg',
       },
     ],
@@ -1321,7 +1325,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
-        plugged: `${V.DL} = 20 mg/L · 30 L`,
+        plugged: `${V.DL} = ${qty('20', 'mg', 'L')} · 30 L`,
         result: `${V.DL} = 600 mg`,
       },
     ],
@@ -1333,13 +1337,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Anfangskonzentration nach 2 HWZ (t = 6 h, t1/2 = 3 h)',
         formula: `${V.C0} = ${frac('C(t)', '(½)<sup>n</sup>')}`,
-        plugged: `${V.C0} = ${frac('0,25 mg/L', '(½)<sup>2</sup>')} = ${frac('0,25 mg/L', '0,25')}`,
-        result: `${V.C0} = 1,0 mg/L`,
+        plugged: `${V.C0} = ${frac(qty('0,25', 'mg', 'L'), '(½)<sup>2</sup>')} = ${frac(qty('0,25', 'mg', 'L'), '0,25')}`,
+        result: `${V.C0} = ${qty('1,0', 'mg', 'L')}`,
       },
       {
         title: '2. Injizierte Dosis',
         formula: `D<sub>0</sub> = ${V.C0} · ${V.Vd}`,
-        plugged: 'D<sub>0</sub> = 1,0 mg/L · 200 L',
+        plugged: `D<sub>0</sub> = ${qty('1,0', 'mg', 'L')} · 200 L`,
         result: 'D<sub>0</sub> = 200 mg',
       },
     ],
@@ -1349,8 +1353,8 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         title: '1. Bisherige Einzeldosis (alle 8 h)',
-        formula: `D<sub>normal</sub> = Dosis/kg · ${V.KG}`,
-        plugged: 'D<sub>normal</sub> = 5 mg/kg · 72 kg',
+        formula: `D<sub>normal</sub> = ${frac('Dosis', 'kg')} · ${V.KG}`,
+        plugged: `D<sub>normal</sub> = ${qty('5', 'mg', 'kg')} · 72 kg`,
         result: 'D<sub>normal</sub> = 360 mg',
       },
       {
@@ -1368,12 +1372,12 @@ export const SOLUTION_FORMULAS = {
         title: '1. Anfangskonzentration C0 (2 mg = 2000 µg)',
         formula: `${V.C0} = ${frac('D', V.Vd)}`,
         plugged: `${V.C0} = ${frac('2000 µg', '10 L')}`,
-        result: `${V.C0} = 200 µg/L`,
+        result: `${V.C0} = ${qty('200', 'µg', 'L')}`,
       },
       {
         title: '2. Anzahl HWZ & Halbwertszeit',
         formula: `${frac('C(t)', V.C0)} = (½)<sup>n</sup> &nbsp;→&nbsp; ${V.t12} = ${frac('t', 'n')}`,
-        plugged: `${frac('50 µg/L', '200 µg/L')} = ¼ = (½)<sup>2</sup> (n = 2) &nbsp;→&nbsp; ${V.t12} = ${frac('6 h', '2')}`,
+        plugged: `${frac(qty('50', 'µg', 'L'), qty('200', 'µg', 'L'))} = ¼ = (½)<sup>2</sup> (n = 2) &nbsp;→&nbsp; ${V.t12} = ${frac('6 h', '2')}`,
         result: `${V.t12} = 3 h`,
       },
     ],
@@ -1384,13 +1388,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Verteilungsvolumen',
         formula: `${V.Vd} = V<sub>d/kg</sub> · ${V.KG}`,
-        plugged: `${V.Vd} = 0,5 L/kg · 70 kg`,
+        plugged: `${V.Vd} = ${qty('0,5', 'L', 'kg')} · 70 kg`,
         result: `${V.Vd} = 35 L`,
       },
       {
         title: '2. Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
-        plugged: `${V.DL} = 15 mg/L · 35 L`,
+        plugged: `${V.DL} = ${qty('15', 'mg', 'L')} · 35 L`,
         result: `${V.DL} = 525 mg`,
       },
     ],
@@ -1401,8 +1405,8 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Clearance (Steady State)',
         formula: `${V.CL} = ${frac('Dosisrate', V.Css)}`,
-        plugged: `${V.CL} = ${frac('1000 mg/Tag', '1,5 mg/L')} = ${frac('667 L', '24 h')}`,
-        result: `${V.CL} ≈ 27,8 L/h → am nächsten: 29,8 L/h`,
+        plugged: `${V.CL} = ${frac(qty('1000', 'mg', 'Tag'), qty('1,5', 'mg', 'L'))} = ${frac('667 L', '24 h')}`,
+        result: `${V.CL} ≈ ${qty('27,8', 'L', 'h')} → am nächsten: ${qty('29,8', 'L', 'h')}`,
       },
     ],
     note: 'Tagesdosis = 2 × 500 mg = 1000 mg/Tag. Altfrage unsauber gerechnet – 29,8 L/h liegt am nächsten.',
@@ -1442,7 +1446,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
-        plugged: `${V.DE} = ${frac('3,6 L/h · 5 mg/L · 6 h', '1')}`,
+        plugged: `${V.DE} = ${frac(`${qty('3,6', 'L', 'h')} · ${qty('5', 'mg', 'L')} · 6 h`, '1')}`,
         result: `${V.DE} = 108 mg`,
       },
     ],
@@ -1454,7 +1458,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Halbwertszeit (1. Ordnung)',
         formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
-        plugged: `${V.t12} = ${frac('0,693 · 35 L', '0,7 L/h')}`,
+        plugged: `${V.t12} = ${frac('0,693 · 35 L', qty('0,7', 'L', 'h'))}`,
         result: `${V.t12} = 34,65 h ≈ 35 h`,
       },
     ],
@@ -1471,8 +1475,8 @@ export const SOLUTION_FORMULAS = {
       {
         title: '2. Steady-State-Konzentration',
         formula: `${V.Css} = ${frac('C(t)', '1 − (½)<sup>n</sup>')}`,
-        plugged: `${V.Css} = ${frac('3 mg/L', '0,75')}`,
-        result: `${V.Css} = 4 mg/L`,
+        plugged: `${V.Css} = ${frac(qty('3', 'mg', 'L'), '0,75')}`,
+        result: `${V.Css} = ${qty('4', 'mg', 'L')}`,
       },
     ],
   },
@@ -1484,7 +1488,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
-        plugged: `${V.DL} = 4 mg/L · 20 L`,
+        plugged: `${V.DL} = ${qty('4', 'mg', 'L')} · 20 L`,
         result: `${V.DL} = 80 mg`,
       },
     ],
@@ -1495,7 +1499,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
-        plugged: `${V.DE} = ${frac('4,8 L/h · 4 mg/L · 6 h', '1')}`,
+        plugged: `${V.DE} = ${frac(`${qty('4,8', 'L', 'h')} · ${qty('4', 'mg', 'L')} · 6 h`, '1')}`,
         result: `${V.DE} = 115,2 mg ≈ 115 mg`,
       },
     ],
@@ -1507,7 +1511,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Halbwertszeit (1. Ordnung)',
         formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
-        plugged: `${V.t12} = ${frac('0,693 · 160 L', '138,6 L/h')}`,
+        plugged: `${V.t12} = ${frac('0,693 · 160 L', qty('138,6', 'L', 'h'))}`,
         result: `${V.t12} = 0,80 h ≈ 0,81 h (Lösung A)`,
       },
     ],
@@ -1520,7 +1524,7 @@ export const SOLUTION_FORMULAS = {
         title: 'Konzentration (Prozentlösung)',
         formula: `c = ${frac('Masse', 'Volumen')}`,
         plugged: `c = ${frac('2 g', '100 mL')} = ${frac('2000 mg', '100 mL')}`,
-        result: 'c = 20 mg/mL → 20 mg in 1 mL',
+        result: `c = ${qty('20', 'mg', 'mL')} → 20 mg in 1 mL`,
       },
     ],
     note: 'Merke für Prozentlösungen: x % entspricht immer x · 10 mg/mL (das Ampullenvolumen von 4 mL ändert die Konzentration pro mL nicht).',
@@ -1531,14 +1535,14 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Gewichtsadaptierte Clearance (Kind 35 kg)',
         formula: `${V.CL}<sub>Kind</sub> = ${V.CL}<sub>70</sub> · ${frac(V.KG, '70 kg')}`,
-        plugged: `${V.CL}<sub>Kind</sub> = 36 L/h · ${frac('35 kg', '70 kg')}`,
-        result: `${V.CL}<sub>Kind</sub> = 18 L/h`,
+        plugged: `${V.CL}<sub>Kind</sub> = ${qty('36', 'L', 'h')} · ${frac('35 kg', '70 kg')}`,
+        result: `${V.CL}<sub>Kind</sub> = ${qty('18', 'L', 'h')}`,
       },
       {
         title: '2. Intravenöse Infusionsrate',
         formula: `Infusionsrate = ${V.CL}<sub>Kind</sub> · ${V.Css}`,
-        plugged: 'Infusionsrate = 18 L/h · 5 mg/L',
-        result: 'Infusionsrate = 90 mg/h',
+        plugged: `Infusionsrate = ${qty('18', 'L', 'h')} · ${qty('5', 'mg', 'L')}`,
+        result: `Infusionsrate = ${qty('90', 'mg', 'h')}`,
       },
     ],
   },
@@ -1548,13 +1552,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Gewichtsadaptierte Parameter (35 kg = ½ · 70 kg)',
         formula: `${V.Vd}<sub>,Kind</sub> = ${V.Vd}<sub>,70</sub> · ${frac(V.KG, '70 kg')} &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = ${V.CL}<sub>70</sub> · ${frac(V.KG, '70 kg')}`,
-        plugged: `${V.Vd}<sub>,Kind</sub> = 130 L · ${frac('35', '70')} &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = 36 L/h · ${frac('35', '70')}`,
-        result: `${V.Vd}<sub>,Kind</sub> = 65 L &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = 18 L/h`,
+        plugged: `${V.Vd}<sub>,Kind</sub> = 130 L · ${frac('35', '70')} &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = ${qty('36', 'L', 'h')} · ${frac('35', '70')}`,
+        result: `${V.Vd}<sub>,Kind</sub> = 65 L &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = ${qty('18', 'L', 'h')}`,
       },
       {
         title: '2. Halbwertszeit',
         formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
-        plugged: `${V.t12} = ${frac('0,693 · 65 L', '18 L/h')}`,
+        plugged: `${V.t12} = ${frac('0,693 · 65 L', qty('18', 'L', 'h'))}`,
         result: `${V.t12} ≈ 2,5 h`,
       },
     ],
@@ -1574,7 +1578,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: '2. Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}<sub>,Kind</sub>`,
-        plugged: `${V.DL} = 5 mg/L · 65 L`,
+        plugged: `${V.DL} = ${qty('5', 'mg', 'L')} · 65 L`,
         result: `${V.DL} = 325 mg`,
       },
     ],
@@ -1585,7 +1589,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
-        plugged: `${V.DL} = 4 mg/L · 40 L`,
+        plugged: `${V.DL} = ${qty('4', 'mg', 'L')} · 40 L`,
         result: `${V.DL} = 160 mg`,
       },
     ],
