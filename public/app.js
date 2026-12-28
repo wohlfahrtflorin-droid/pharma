@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=66';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=67';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -147,6 +147,7 @@ let state = {
   srs: {},              // { [qid]: { stability, difficulty, reps, lapses, interval, due, lastReview, state } }
   srsPlanByScope: {},   // { [scopeKey]: { examDate, targetGrade, newLimit } }
   srsDailyLog: {},      // { 'YYYY-MM-DD': { reviewed, newLearned, correct } }
+  srsTodayByScope: {},  // { [scopeKey]: { date: 'YYYY-MM-DD', questionIds: number[], results: { [qid]: 'ok'|'err' } } }
   srsSeeded: false,
 };
 
@@ -364,6 +365,10 @@ function loadState() {
         srsDailyLog:
           parsed.srsDailyLog && typeof parsed.srsDailyLog === 'object' && !Array.isArray(parsed.srsDailyLog)
             ? parsed.srsDailyLog
+            : {},
+        srsTodayByScope:
+          parsed.srsTodayByScope && typeof parsed.srsTodayByScope === 'object' && !Array.isArray(parsed.srsTodayByScope)
+            ? parsed.srsTodayByScope
             : {},
         srsSeeded: Boolean(parsed.srsSeeded),
       };
@@ -1272,6 +1277,54 @@ function recordSrsDailyLog(wasNew, wasCorrect) {
   state.srsDailyLog[key] = cur;
 }
 
+function getOrBuildTodaySrsState(scopeKey = getScopeKey()) {
+  if (!state.srsTodayByScope || typeof state.srsTodayByScope !== 'object') {
+    state.srsTodayByScope = {};
+  }
+  const todayKey = getLocalDayKey();
+  const startToday = getStartOfDayMs(0);
+  const endToday = getEndOfDayMs(0);
+  let rec = state.srsTodayByScope[scopeKey];
+
+  if (!rec || rec.date !== todayKey || !Array.isArray(rec.questionIds)) {
+    rec = { date: todayKey, questionIds: [], results: {} };
+    const pool = getScopedQuestions();
+    const doneToday = [];
+    for (const q of pool) {
+      const c = state.srs && state.srs[q.id];
+      if (c && typeof c.lastReview === 'number' && c.lastReview >= startToday) {
+        doneToday.push({ id: q.id, ts: c.lastReview, isOk: c.due > endToday });
+      }
+    }
+    doneToday.sort((a, b) => a.ts - b.ts);
+    for (const item of doneToday) {
+      rec.questionIds.push(item.id);
+      rec.results[item.id] = item.isOk ? 'ok' : 'err';
+    }
+    state.srsTodayByScope[scopeKey] = rec;
+  }
+
+  const seen = new Set();
+  rec.questionIds = rec.questionIds
+    .map((id) => Number(id))
+    .filter((n) => {
+      if (!QUESTION_BY_ID.has(n) || seen.has(n)) return false;
+      seen.add(n);
+      return true;
+    });
+  if (!rec.results || typeof rec.results !== 'object') rec.results = {};
+  return rec;
+}
+
+function recordTodaySrsOutcome(qid, isCorrect, scopeKey = getScopeKey()) {
+  const rec = getOrBuildTodaySrsState(scopeKey);
+  if (!rec.questionIds.includes(qid)) {
+    rec.questionIds.push(qid);
+  }
+  rec.results[qid] = isCorrect ? 'ok' : 'err';
+  return rec;
+}
+
 function syncSrsFromNormalAnswer(q, origIdx) {
   if (!q) return;
   if (!state.srs || typeof state.srs !== 'object') state.srs = {};
@@ -1284,9 +1337,11 @@ function syncSrsFromNormalAnswer(q, origIdx) {
     state.srs[q.id] = computeSrsNext(existing, false, plan, now);
     state.srs[q.id].due = now;
     recordSrsDailyLog(!existing, false);
+    recordTodaySrsOutcome(q.id, false);
   } else if (!existing || existing.due <= getEndOfDayMs(0)) {
     state.srs[q.id] = computeSrsNext(existing, true, plan, now);
     recordSrsDailyLog(!existing, true);
+    recordTodaySrsOutcome(q.id, true);
   }
 }
 
@@ -1519,11 +1574,36 @@ function renderLearnView() {
     });
   }
 
-  // Today's study row
-  const totalTodayPlan = s.todayLog.reviewed + s.remainingTodayTotal;
-  const todayPct = totalTodayPlan ? Math.min(100, Math.round((s.todayLog.reviewed / totalTodayPlan) * 100)) : 100;
+  // Today's study row (consistent unique-question count across Übersicht, Fortschritt & Heatmap)
+  const todayRec = getOrBuildTodaySrsState(getScopeKey());
+  const remainingSet = new Set([...s.dueIds, ...s.todayNewIds]);
+  let doneTodayUnique = 0;
+  for (const id of todayRec.questionIds) {
+    if (todayRec.results[id] === 'ok' && !remainingSet.has(id)) doneTodayUnique++;
+  }
+  const hasRunningSrs = Boolean(
+    srsSession &&
+      srsSession.date === getLocalDayKey() &&
+      srsSession.scopeKey === getScopeKey() &&
+      Array.isArray(srsSession.queue) &&
+      srsSession.queue.length > 0
+  );
+  const totalTodayPlan = hasRunningSrs
+    ? srsSession.initialQueue.length
+    : doneTodayUnique + s.remainingTodayTotal;
+  const doneForDisplay = hasRunningSrs
+    ? (() => {
+        const qSet = new Set(srsSession.queue);
+        const res = srsSession.results || {};
+        let c = 0;
+        for (const id of srsSession.initialQueue) {
+          if (!qSet.has(id) || res[id] === 'ok') c++;
+        }
+        return c;
+      })()
+    : doneTodayUnique;
+  const todayPct = totalTodayPlan ? Math.min(100, Math.round((doneForDisplay / totalTodayPlan) * 100)) : 100;
 
-  const hasRunningSrs = Boolean(srsSession && Array.isArray(srsSession.queue) && srsSession.queue.length > 0);
   if (els.planTodayRow) {
     els.planTodayRow.classList.toggle('is-current', hasRunningSrs);
   }
@@ -1541,9 +1621,9 @@ function renderLearnView() {
   }
   if (els.planTodayTitle) {
     els.planTodayTitle.textContent =
-      s.remainingTodayTotal > 0
-        ? `Heute ${s.todayLog.reviewed} / ${totalTodayPlan}`
-        : `Geschafft (${s.todayLog.reviewed} heute)`;
+      s.remainingTodayTotal > 0 || hasRunningSrs
+        ? `Heute ${doneForDisplay} / ${totalTodayPlan}`
+        : `Geschafft (${doneForDisplay} heute)`;
   }
   if (els.planReadinessVal) {
     els.planReadinessVal.textContent = `~${s.expectedExamPct} %`;
@@ -1732,6 +1812,7 @@ function saveActiveSrsState() {
     return;
   }
   state.activeSrs = {
+    date: srsSession.date || getLocalDayKey(),
     scopeKey: srsSession.scopeKey || getScopeKey(),
     mode: srsSession.mode || 'all',
     title: srsSession.title || 'Tagespensum',
@@ -1764,32 +1845,59 @@ function restoreActiveSrs() {
   if (!saved || !Array.isArray(saved.queue) || saved.queue.length === 0) {
     return false;
   }
+  const todayKey = getLocalDayKey();
+  // If the saved queue is from a previous day, discard stale day queue so today starts fresh
+  if (saved.date && saved.date !== todayKey) {
+    state.activeSrs = null;
+    saveState();
+    return false;
+  }
   const validQueue = saved.queue.map((id) => Number(id)).filter((id) => QUESTION_BY_ID.has(id));
   if (validQueue.length === 0) {
     state.activeSrs = null;
     saveState();
     return false;
   }
-  const rawInitial = Array.isArray(saved.initialQueue) && saved.initialQueue.length > 0
-    ? saved.initialQueue.map((id) => Number(id)).filter((id) => QUESTION_BY_ID.has(id))
-    : [...validQueue];
-  // Ensure every item still in queue is represented in initialQueue
-  for (const id of validQueue) {
-    if (!rawInitial.includes(id)) rawInitial.push(id);
+
+  const scopeKey = typeof saved.scopeKey === 'string' ? saved.scopeKey : getScopeKey();
+  const todayRec = getOrBuildTodaySrsState(scopeKey);
+  const mergedResults = { ...todayRec.results, ...(saved.results && typeof saved.results === 'object' ? saved.results : {}) };
+
+  // Build stable daily initialQueue: keep all of today's reviewed/planned questions + any remaining queue items
+  const rawInitial = [];
+  const seenInit = new Set();
+  const pushInit = (id) => {
+    const n = Number(id);
+    if (!QUESTION_BY_ID.has(n) || seenInit.has(n)) return;
+    seenInit.add(n);
+    rawInitial.push(n);
+  };
+  todayRec.questionIds.forEach(pushInit);
+  if (Array.isArray(saved.initialQueue)) saved.initialQueue.forEach(pushInit);
+  validQueue.forEach(pushInit);
+
+  todayRec.questionIds = [...rawInitial];
+  todayRec.results = { ...mergedResults };
+
+  const queueSet = new Set(validQueue);
+  let computedDone = 0;
+  for (const id of rawInitial) {
+    if (!queueSet.has(id)) computedDone++;
   }
 
   srsSession = {
-    scopeKey: typeof saved.scopeKey === 'string' ? saved.scopeKey : getScopeKey(),
+    date: todayKey,
+    scopeKey,
     mode: typeof saved.mode === 'string' ? saved.mode : 'all',
     title: typeof saved.title === 'string' && saved.title ? saved.title : 'Tagespensum',
     initialQueue: rawInitial,
     queue: validQueue,
-    doneCount: Number(saved.doneCount) || 0,
-    totalInitial: Number(saved.totalInitial) || rawInitial.length,
+    doneCount: Math.max(computedDone, Number(saved.doneCount) || 0),
+    totalInitial: rawInitial.length,
     currentAnswered: Boolean(saved.currentAnswered),
     currentOrigIdx: typeof saved.currentOrigIdx === 'number' ? saved.currentOrigIdx : null,
     lastOutcome: saved.lastOutcome && typeof saved.lastOutcome === 'object' ? saved.lastOutcome : null,
-    results: saved.results && typeof saved.results === 'object' ? { ...saved.results } : {},
+    results: mergedResults,
     struck: saved.struck && typeof saved.struck === 'object' ? { ...saved.struck } : {},
     stmtMarks: saved.stmtMarks && typeof saved.stmtMarks === 'object' ? { ...saved.stmtMarks } : {},
     calcNotes: saved.calcNotes && typeof saved.calcNotes === 'object' ? { ...saved.calcNotes } : {},
@@ -1806,40 +1914,74 @@ function startSrsSession(mode = 'all') {
     exitExam();
     if (examSession) return;
   }
-  // If user clicks main "Runde fortsetzen" button while a round is already active, resume it
-  if (mode === 'all' && srsSession && Array.isArray(srsSession.queue) && srsSession.queue.length > 0) {
+
+  const scopeKey = getScopeKey();
+  const todayKey = getLocalDayKey();
+  const todayRec = getOrBuildTodaySrsState(scopeKey);
+  const s = computeSrsScopeSummary();
+
+  // Always include today's full remaining target in today's plan snapshot
+  const remainingToday = [...s.dueIds, ...s.todayNewIds];
+
+  // If user clicks main "Heute lernen / Fortsetzen" while a same-day round is already active, resume seamlessly!
+  if (
+    mode === 'all' &&
+    srsSession &&
+    srsSession.date === todayKey &&
+    srsSession.scopeKey === scopeKey &&
+    Array.isArray(srsSession.queue) &&
+    srsSession.queue.length > 0
+  ) {
     currentIdx = 0;
     renderActiveChips();
     switchView('quiz');
     return;
   }
 
-  const s = computeSrsScopeSummary();
-  let queue = [];
-  let title = 'Tagespensum';
+  let addQueue = [];
+  let title = `Tagespensum (${s.gradeCfg.label.split(' ')[0]} ${s.gradeCfg.label.split(' ')[1]})`;
   if (mode === 'all') {
-    queue = [...s.dueIds, ...s.todayNewIds];
-    title = `Tagespensum (${s.gradeCfg.label.split(' ')[0]} ${s.gradeCfg.label.split(' ')[1]})`;
-  } else if (mode === 'due') {
-    queue = [...s.dueIds];
-    title = 'Fällige Wiederholungen';
-  } else if (mode === 'new') {
-    queue = [...s.todayNewIds];
-    title = 'Neue Fragen heute';
+    addQueue = remainingToday;
   } else if (mode === 'extra10') {
-    queue = s.newIds.slice(0, 10);
-    title = 'Extra-Runde (+10 neue Fragen)';
-  } else if (mode === 'extra25') {
-    queue = s.newIds.slice(0, 25);
-    title = 'Puffer-Runde (+25 neue Fragen)';
+    addQueue = s.newIds.slice(0, 10);
   } else if (mode === 'ahead') {
-    queue = s.aheadIds.slice(0, 25);
-    title = 'Vorauslernen (nächste 3 Tage)';
+    addQueue = s.aheadIds.slice(0, 25);
   }
 
-  if (queue.length === 0) {
+  if (addQueue.length === 0) {
     showToast('Keine Fragen in dieser Lernplan-Warteschlange.');
     return;
+  }
+
+  // Merge new/remaining items into today's persistent daily list so progress & heatmap NEVER reset mid-day
+  const existingInitSet = new Set(todayRec.questionIds);
+  for (const id of [...remainingToday, ...addQueue]) {
+    if (!existingInitSet.has(id)) {
+      todayRec.questionIds.push(id);
+      existingInitSet.add(id);
+    }
+  }
+
+  // If a same-day session is already paused and user clicked Extra/Ahead, append to the existing queue!
+  let nextQueue;
+  if (
+    mode !== 'all' &&
+    srsSession &&
+    srsSession.date === todayKey &&
+    srsSession.scopeKey === scopeKey &&
+    Array.isArray(srsSession.queue) &&
+    srsSession.queue.length > 0
+  ) {
+    const qSet = new Set(srsSession.queue);
+    nextQueue = [...srsSession.queue];
+    for (const id of addQueue) {
+      if (!qSet.has(id)) {
+        nextQueue.push(id);
+        qSet.add(id);
+      }
+    }
+  } else {
+    nextQueue = [...addQueue];
   }
 
   // Pause any regular study session so SRS runs cleanly
@@ -1851,18 +1993,26 @@ function startSrsSession(mode = 'all') {
   }
   clearFreshRound();
 
+  const initialQueue = [...todayRec.questionIds];
+  const nextQueueSet = new Set(nextQueue);
+  let doneCount = 0;
+  for (const id of initialQueue) {
+    if (!nextQueueSet.has(id) || todayRec.results[id] === 'ok') doneCount++;
+  }
+
   srsSession = {
-    scopeKey: getScopeKey(),
-    mode,
+    date: todayKey,
+    scopeKey,
+    mode: 'all',
     title,
-    initialQueue: [...queue],
-    queue,
-    doneCount: 0,
-    totalInitial: queue.length,
+    initialQueue,
+    queue: nextQueue,
+    doneCount,
+    totalInitial: initialQueue.length,
     currentAnswered: false,
     currentOrigIdx: null,
     lastOutcome: null,
-    results: {},
+    results: { ...todayRec.results },
     struck: {},
     stmtMarks: {},
     calcNotes: {},
@@ -1875,7 +2025,16 @@ function startSrsSession(mode = 'all') {
 }
 
 function exitSrsSession({ goToPlan = true } = {}) {
-  clearActiveSrsState();
+  if (srsSession) {
+    if (srsSession.currentAnswered) {
+      commitCurrentSrsAnswer();
+    }
+    if (srsSession.queue.length === 0) {
+      clearActiveSrsState();
+    } else {
+      saveActiveSrsState();
+    }
+  }
   renderActiveChips();
   updatePlanDueBadge();
   if (goToPlan) {
@@ -3721,7 +3880,7 @@ function updateStats() {
     }
     const answered = correct + wrong;
     const pct = total ? Math.round((correct / total) * 100) : 0;
-    if (els.progScopeTitle) els.progScopeTitle.textContent = 'Fortschritt · Anki-Runde';
+    if (els.progScopeTitle) els.progScopeTitle.textContent = 'Fortschritt · Tagesziel';
     els.progText.textContent = `${correct} / ${total} erledigt`;
     els.progPct.textContent = `${pct}%`;
     els.progFill.style.width = `${pct}%`;
@@ -4217,6 +4376,7 @@ function selectOption(q, origIdx) {
     srsSession.lastOutcome = { isCorrect, nextCard };
     if (!srsSession.results || typeof srsSession.results !== 'object') srsSession.results = {};
     srsSession.results[q.id] = isCorrect ? 'ok' : 'err';
+    recordTodaySrsOutcome(q.id, isCorrect, srsSession.scopeKey || getScopeKey());
     saveActiveSrsState();
     renderQuestion();
 
@@ -5127,9 +5287,12 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
 
   const activeSrsQid = isSrs ? srsSession.queue[0] : null;
   if (isSrs) {
-    const doneNow =
-      (srsSession.doneCount || 0) +
-      (srsSession.currentAnswered && srsSession.lastOutcome && srsSession.lastOutcome.isCorrect ? 1 : 0);
+    const queueSet = new Set(srsSession.queue);
+    const resMap = srsSession.results || {};
+    let doneNow = 0;
+    for (const q of list) {
+      if (!queueSet.has(q.id) || resMap[q.id] === 'ok') doneNow++;
+    }
     els.heatmapCount.textContent = list.length ? `${doneNow} / ${list.length}` : '0 / 0';
   } else {
     els.heatmapCount.textContent = list.length ? `${currentIdx + 1} / ${list.length}` : '0 / 0';
@@ -5297,7 +5460,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=66');
+    const mod = await import('/anki-export.js?v=67');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -5412,6 +5575,10 @@ function importStateBackup(file) {
         srsDailyLog:
           incoming.srsDailyLog && typeof incoming.srsDailyLog === 'object' && !Array.isArray(incoming.srsDailyLog)
             ? incoming.srsDailyLog
+            : {},
+        srsTodayByScope:
+          incoming.srsTodayByScope && typeof incoming.srsTodayByScope === 'object' && !Array.isArray(incoming.srsTodayByScope)
+            ? incoming.srsTodayByScope
             : {},
         srsSeeded: Boolean(incoming.srsSeeded),
         activeSrs:
@@ -6496,6 +6663,7 @@ function bindEvents() {
       }
       state.srs = {};
       state.srsDailyLog = {};
+      state.srsTodayByScope = {};
       state.srsSeeded = true;
       clearActiveSrsState({ persist: false });
       saveState();
@@ -6694,6 +6862,7 @@ function bindEvents() {
     state.sessionsMigrated = true;
     state.srs = {};
     state.srsDailyLog = {};
+    state.srsTodayByScope = {};
     state.srsSeeded = true;
     clearActiveSrsState({ persist: false });
     clearFreshRound();
@@ -6816,8 +6985,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=66'),
-      fetch('/data/drugs.json?v=66'),
+      fetch('/data/questions.json?v=67'),
+      fetch('/data/drugs.json?v=67'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
