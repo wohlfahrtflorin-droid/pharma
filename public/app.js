@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=56';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=57';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -257,6 +257,8 @@ function normalizeSessions(raw) {
       answers: s.answers && typeof s.answers === 'object' && !Array.isArray(s.answers) ? s.answers : {},
       struck: s.struck && typeof s.struck === 'object' && !Array.isArray(s.struck) ? s.struck : {},
       stmtMarks: s.stmtMarks && typeof s.stmtMarks === 'object' && !Array.isArray(s.stmtMarks) ? s.stmtMarks : {},
+      calcNotes: s.calcNotes && typeof s.calcNotes === 'object' && !Array.isArray(s.calcNotes) ? s.calcNotes : {},
+      highlights: normalizeHighlightsMap(s.highlights),
       currentIdx:
         typeof s.currentIdx === 'number' && Number.isFinite(s.currentIdx)
           ? Math.max(0, Math.min(Math.floor(s.currentIdx), qIds.length - 1))
@@ -1819,6 +1821,8 @@ function startSrsSession(mode = 'all') {
     lastOutcome: null,
     struck: {},
     stmtMarks: {},
+    calcNotes: {},
+    highlights: {},
   };
   currentIdx = 0;
   renderActiveChips();
@@ -1901,6 +1905,8 @@ function advanceSrsQueue() {
   if (qid != null) {
     delete srsSession.struck[qid];
     delete srsSession.stmtMarks[qid];
+    delete srsSession.calcNotes[qid];
+    delete srsSession.highlights[qid];
   }
   currentIdx = 0;
 
@@ -2048,6 +2054,8 @@ function startNewSession({ title, questionIds, filters = null, scopeKey = getSco
       answers: {},
       struck: {},
       stmtMarks: {},
+      calcNotes: {},
+      highlights: {},
       currentIdx: 0,
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -2081,11 +2089,15 @@ function promoteCurrentViewToSession({ useFreshRound = false } = {}) {
   let answers = {};
   let struck = {};
   let stmtMarks = {};
+  let calcNotes = {};
+  let highlights = {};
 
   if (useFreshRound && freshRound) {
     answers = { ...freshRound.answers };
     struck = { ...freshRound.struck };
     stmtMarks = { ...freshRound.stmtMarks };
+    calcNotes = { ...(freshRound.calcNotes || {}) };
+    highlights = normalizeHighlightsMap(freshRound.highlights);
   } else {
     for (const id of qIds) {
       if (state.answers[id] !== undefined) answers[id] = state.answers[id];
@@ -2094,6 +2106,12 @@ function promoteCurrentViewToSession({ useFreshRound = false } = {}) {
       }
       if (state.stmtMarks[id] && Object.keys(state.stmtMarks[id]).length > 0) {
         stmtMarks[id] = { ...state.stmtMarks[id] };
+      }
+      if (state.calcNotes && state.calcNotes[id]) {
+        calcNotes[id] = state.calcNotes[id];
+      }
+      if (state.highlights && Array.isArray(state.highlights[id]) && state.highlights[id].length > 0) {
+        highlights[id] = state.highlights[id].map((r) => [...r]);
       }
     }
   }
@@ -2107,6 +2125,8 @@ function promoteCurrentViewToSession({ useFreshRound = false } = {}) {
     answers,
     struck,
     stmtMarks,
+    calcNotes,
+    highlights,
     currentIdx: Math.max(0, Math.min(currentIdx, qIds.length - 1)),
     createdAt: nowIso,
     updatedAt: nowIso,
@@ -2489,6 +2509,8 @@ function createFreshRound() {
     answers: {},
     struck: {},
     stmtMarks: {},
+    calcNotes: {},
+    highlights: {},
   };
 }
 
@@ -2514,6 +2536,8 @@ function loadFreshRoundFromSession(scopeKey) {
       answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
       struck: parsed.struck && typeof parsed.struck === 'object' ? parsed.struck : {},
       stmtMarks: parsed.stmtMarks && typeof parsed.stmtMarks === 'object' ? parsed.stmtMarks : {},
+      calcNotes: parsed.calcNotes && typeof parsed.calcNotes === 'object' ? parsed.calcNotes : {},
+      highlights: normalizeHighlightsMap(parsed.highlights),
     };
   } catch (_) {
     return null;
@@ -2556,34 +2580,65 @@ function getStmtMarksFor(qid) {
 
 function getCalcNoteFor(qid) {
   if (examSession) return (examSession.calcNotes && examSession.calcNotes[qid]) || '';
+  if (srsSession) return (srsSession.calcNotes && srsSession.calcNotes[qid]) || '';
+  const activeSess = getActiveSession();
+  if (activeSess) return (activeSess.calcNotes && activeSess.calcNotes[qid]) || '';
+  if (freshRound) return (freshRound.calcNotes && freshRound.calcNotes[qid]) || '';
   return (state.calcNotes && state.calcNotes[qid]) || '';
 }
 
 function setCalcNoteFor(qid, text) {
+  const activeSess = getActiveSession();
   const container = examSession
     ? (examSession.calcNotes || (examSession.calcNotes = {}))
-    : (state.calcNotes || (state.calcNotes = {}));
+    : srsSession
+      ? (srsSession.calcNotes || (srsSession.calcNotes = {}))
+      : activeSess
+        ? (activeSess.calcNotes || (activeSess.calcNotes = {}))
+        : freshRound
+          ? (freshRound.calcNotes || (freshRound.calcNotes = {}))
+          : (state.calcNotes || (state.calcNotes = {}));
   if (text) container[qid] = text;
   else delete container[qid];
   if (examSession) saveActiveExamState();
+  else if (srsSession) { /* session-local */ }
+  else if (activeSess) saveState();
+  else if (freshRound) saveFreshRoundToSession();
   else saveState();
 }
 
 function getHighlightsFor(qid) {
+  const activeSess = getActiveSession();
   const raw = examSession
     ? (examSession.highlights && examSession.highlights[qid])
-    : (state.highlights && state.highlights[qid]);
+    : srsSession
+      ? (srsSession.highlights && srsSession.highlights[qid])
+      : activeSess
+        ? (activeSess.highlights && activeSess.highlights[qid])
+        : freshRound
+          ? (freshRound.highlights && freshRound.highlights[qid])
+          : (state.highlights && state.highlights[qid]);
   return Array.isArray(raw) ? raw : [];
 }
 
 function setHighlightsFor(qid, ranges) {
+  const activeSess = getActiveSession();
   const container = examSession
     ? (examSession.highlights || (examSession.highlights = {}))
-    : (state.highlights || (state.highlights = {}));
+    : srsSession
+      ? (srsSession.highlights || (srsSession.highlights = {}))
+      : activeSess
+        ? (activeSess.highlights || (activeSess.highlights = {}))
+        : freshRound
+          ? (freshRound.highlights || (freshRound.highlights = {}))
+          : (state.highlights || (state.highlights = {}));
   const cleaned = normalizeHighlightRanges(ranges);
   if (cleaned.length > 0) container[qid] = cleaned;
   else delete container[qid];
   if (examSession) saveActiveExamState();
+  else if (srsSession) { /* session-local */ }
+  else if (activeSess) saveState();
+  else if (freshRound) saveFreshRoundToSession();
   else saveState();
 }
 
@@ -3582,8 +3637,14 @@ function renderQuestion() {
   els.btnMark.textContent = isMarked ? '★ Markiert' : '☆ Markieren';
   els.btnMark.classList.toggle('btn-active', isMarked);
 
+  const hasQuestionData =
+    userAns !== undefined ||
+    getStruckFor(q.id).length > 0 ||
+    Object.keys(getStmtMarksFor(q.id)).length > 0 ||
+    getHighlightsFor(q.id).length > 0 ||
+    getCalcNoteFor(q.id).trim().length > 0;
   els.btnClearAnswer.hidden =
-    userAns === undefined || Boolean(srsSession) || (examSession && examSession.finished);
+    !hasQuestionData || Boolean(srsSession) || (examSession && examSession.finished);
 
   // Optional formula hint before answering on calculation questions (not in exam mode)
   const qDiagrams = Array.isArray(q.diagrams) ? q.diagrams : [];
@@ -5920,21 +5981,31 @@ function bindEvents() {
     const q = getActiveList()[currentIdx];
     if (!q) return;
     const activeSess = getActiveSession();
+    const clearContainer = (c) => {
+      if (!c) return;
+      if (c.answers) delete c.answers[q.id];
+      if (c.struck) delete c.struck[q.id];
+      if (c.stmtMarks) delete c.stmtMarks[q.id];
+      if (c.calcNotes) delete c.calcNotes[q.id];
+      if (c.highlights) delete c.highlights[q.id];
+    };
     if (examSession) {
       if (examSession.finished) return;
-      delete examSession.answers[q.id];
+      clearContainer(examSession);
+      saveActiveExamState();
     } else if (activeSess) {
-      delete activeSess.answers[q.id];
+      clearContainer(activeSess);
       activeSess.finishedAt = null;
       activeSess.updatedAt = new Date().toISOString();
       saveState();
     } else if (freshRound) {
-      delete freshRound.answers[q.id];
+      clearContainer(freshRound);
       saveFreshRoundToSession();
     } else {
-      delete state.answers[q.id];
+      clearContainer(state);
       saveState();
     }
+    lastCalcNotesKey = null;
     renderQuestion();
   });
 
@@ -6202,8 +6273,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=56'),
-      fetch('/data/drugs.json?v=56'),
+      fetch('/data/questions.json?v=57'),
+      fetch('/data/drugs.json?v=57'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
