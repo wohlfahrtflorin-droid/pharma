@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=25';
+import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=26';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -104,6 +104,8 @@ let state = {
   filtersOpen: true,
   drugsOpen: false,
   heatmapOpen: false,
+  formulaHintOpen: false,
+  calcNotesOpen: false,
   sidebarOrder: [...DEFAULT_SIDEBAR_ORDER],
   examScopes: ['allg'], // array of EXAM_SCOPES ids; empty [] = Alle Fragen (Gesamtkatalog)
   activeView: null,     // 'quiz' | 'stats' | 'exam'
@@ -160,6 +162,26 @@ function isDiagramCardOpen(did, diagramDef) {
   return Boolean(diagramDef?.defaultOpen);
 }
 
+const detailsLastOpen = new WeakMap();
+
+function setDetailsOpen(el, open) {
+  if (!el) return;
+  const next = Boolean(open);
+  detailsLastOpen.set(el, next);
+  el.open = next;
+}
+
+function bindPersistentDetails(el, onUserToggle) {
+  if (!el) return;
+  if (!detailsLastOpen.has(el)) detailsLastOpen.set(el, el.open);
+  el.addEventListener('toggle', () => {
+    const prev = detailsLastOpen.get(el);
+    if (el.open === prev) return;
+    detailsLastOpen.set(el, el.open);
+    onUserToggle(el.open);
+  });
+}
+
 function loadState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -194,6 +216,11 @@ function loadState() {
             : null,
         examScopes: normalizeExamScopes(parsed),
         sidebarOrder: normalizeSidebarOrder(parsed.sidebarOrder),
+        filtersOpen: typeof parsed.filtersOpen === 'boolean' ? parsed.filtersOpen : true,
+        drugsOpen: Boolean(parsed.drugsOpen),
+        heatmapOpen: Boolean(parsed.heatmapOpen),
+        formulaHintOpen: Boolean(parsed.formulaHintOpen),
+        calcNotesOpen: Boolean(parsed.calcNotesOpen),
         diagramOpen: normalizeDiagramOpen(parsed.diagramOpen),
         diagramsDefaultOpen:
           typeof parsed.diagramsDefaultOpen === 'boolean' ? parsed.diagramsDefaultOpen : null,
@@ -1395,17 +1422,18 @@ function renderQuestion() {
     if (fDiag) {
       els.formulaHintBox.hidden = false;
       if (lastFormulaHintKey !== questionContextKey) {
-        els.formulaHintBox.open = false;
+        setDetailsOpen(els.formulaHintBox, Boolean(state.formulaHintOpen));
         els.formulaHintBody.innerHTML = `${fDiag.svg}<div class="diag-caption">${formatPharmaHtml(fDiag.caption)}</div>`;
         lastFormulaHintKey = questionContextKey;
       }
     } else {
       els.formulaHintBox.hidden = true;
+      setDetailsOpen(els.formulaHintBox, false);
       lastFormulaHintKey = null;
     }
   } else {
     els.formulaHintBox.hidden = true;
-    els.formulaHintBox.open = false;
+    setDetailsOpen(els.formulaHintBox, false);
     lastFormulaHintKey = null;
   }
 
@@ -1414,7 +1442,7 @@ function renderQuestion() {
     els.calcNotesBox.hidden = false;
     const noteText = getCalcNoteFor(q.id);
     if (lastCalcNotesKey !== questionContextKey) {
-      els.calcNotesBox.open = false;
+      setDetailsOpen(els.calcNotesBox, Boolean(state.calcNotesOpen));
       els.calcNotesInput.value = noteText;
       lastCalcNotesKey = questionContextKey;
     } else if (els.calcNotesInput.value !== noteText) {
@@ -1426,7 +1454,7 @@ function renderQuestion() {
       : 'Wird automatisch für diese Frage gespeichert.';
   } else {
     els.calcNotesBox.hidden = true;
-    els.calcNotesBox.open = false;
+    setDetailsOpen(els.calcNotesBox, false);
     lastCalcNotesKey = null;
   }
 
@@ -2444,6 +2472,20 @@ function importStateBackup(file) {
             : null,
         examScopes: normalizeExamScopes(incoming),
         sidebarOrder: normalizeSidebarOrder(incoming.sidebarOrder),
+        filtersOpen:
+          typeof incoming.filtersOpen === 'boolean' ? incoming.filtersOpen : state.filtersOpen,
+        drugsOpen:
+          typeof incoming.drugsOpen === 'boolean' ? incoming.drugsOpen : state.drugsOpen,
+        heatmapOpen:
+          typeof incoming.heatmapOpen === 'boolean' ? incoming.heatmapOpen : state.heatmapOpen,
+        formulaHintOpen:
+          typeof incoming.formulaHintOpen === 'boolean'
+            ? incoming.formulaHintOpen
+            : state.formulaHintOpen,
+        calcNotesOpen:
+          typeof incoming.calcNotesOpen === 'boolean'
+            ? incoming.calcNotesOpen
+            : state.calcNotesOpen,
         diagramOpen:
           incoming.diagramOpen !== undefined
             ? normalizeDiagramOpen(incoming.diagramOpen)
@@ -2488,9 +2530,9 @@ function syncControlsFromState() {
   els.setShowDrugTags.checked = state.showDrugTags !== false;
   els.setShowDiagrams.checked = state.showDiagrams !== false;
   els.drugSort.value = state.drugSort || 'freq_desc';
-  if (els.secFilters) els.secFilters.open = state.filtersOpen !== false;
-  if (els.secDrugs) els.secDrugs.open = Boolean(state.drugsOpen);
-  if (els.secHeatmap) els.secHeatmap.open = Boolean(state.heatmapOpen);
+  setDetailsOpen(els.secFilters, state.filtersOpen !== false);
+  setDetailsOpen(els.secDrugs, Boolean(state.drugsOpen));
+  setDetailsOpen(els.secHeatmap, Boolean(state.heatmapOpen));
   applySidebarOrder();
 }
 
@@ -3087,25 +3129,27 @@ function bindEvents() {
   });
   els.btnEmptyReset.addEventListener('click', clearAllFilters);
 
-  if (els.secFilters) {
-    els.secFilters.addEventListener('toggle', () => {
-      state.filtersOpen = els.secFilters.open;
-      saveState();
-    });
-  }
-  if (els.secDrugs) {
-    els.secDrugs.addEventListener('toggle', () => {
-      state.drugsOpen = els.secDrugs.open;
-      saveState();
-    });
-  }
-  if (els.secHeatmap) {
-    els.secHeatmap.addEventListener('toggle', () => {
-      state.heatmapOpen = els.secHeatmap.open;
-      saveState();
-      if (els.secHeatmap.open) renderSidebarHeatmap(null, true);
-    });
-  }
+  bindPersistentDetails(els.secFilters, (open) => {
+    state.filtersOpen = open;
+    saveState();
+  });
+  bindPersistentDetails(els.secDrugs, (open) => {
+    state.drugsOpen = open;
+    saveState();
+  });
+  bindPersistentDetails(els.secHeatmap, (open) => {
+    state.heatmapOpen = open;
+    saveState();
+    if (open) renderSidebarHeatmap(null, true);
+  });
+  bindPersistentDetails(els.formulaHintBox, (open) => {
+    state.formulaHintOpen = open;
+    saveState();
+  });
+  bindPersistentDetails(els.calcNotesBox, (open) => {
+    state.calcNotesOpen = open;
+    saveState();
+  });
 
   initSidebarReorder();
 
@@ -3302,6 +3346,28 @@ function bindEvents() {
   });
 
   const flushBeforeUnload = () => {
+    let uiChanged = false;
+    if (els.secFilters && state.filtersOpen !== els.secFilters.open) {
+      state.filtersOpen = els.secFilters.open;
+      uiChanged = true;
+    }
+    if (els.secDrugs && state.drugsOpen !== els.secDrugs.open) {
+      state.drugsOpen = els.secDrugs.open;
+      uiChanged = true;
+    }
+    if (els.secHeatmap && state.heatmapOpen !== els.secHeatmap.open) {
+      state.heatmapOpen = els.secHeatmap.open;
+      uiChanged = true;
+    }
+    if (els.formulaHintBox && !els.formulaHintBox.hidden && state.formulaHintOpen !== els.formulaHintBox.open) {
+      state.formulaHintOpen = els.formulaHintBox.open;
+      uiChanged = true;
+    }
+    if (els.calcNotesBox && !els.calcNotesBox.hidden && state.calcNotesOpen !== els.calcNotesBox.open) {
+      state.calcNotesOpen = els.calcNotesBox.open;
+      uiChanged = true;
+    }
+    if (uiChanged) saveState();
     if (examSession) {
       saveActiveExamState();
     } else if (activeView === 'quiz') {
@@ -3372,8 +3438,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=25'),
-      fetch('/data/drugs.json?v=25'),
+      fetch('/data/questions.json?v=26'),
+      fetch('/data/drugs.json?v=26'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
