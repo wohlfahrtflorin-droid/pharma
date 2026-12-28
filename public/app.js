@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=70';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=71';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -5332,9 +5332,64 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
   });
 
   els.sidebarHeatmap.appendChild(frag);
+  scheduleHeatmapAutoHeight();
   if (scrollToCurrent && currentCell) {
     currentCell.scrollIntoView({ block: 'nearest' });
   }
+}
+
+let heatmapAutoHeightRaf = null;
+function syncHeatmapAutoHeight() {
+  if (!els.secHeatmap || !els.sidebarHeatmap || !els.quizCard || !els.sidebarPanel) return;
+  if (
+    els.secHeatmap.classList.contains('has-custom-height') ||
+    !els.secHeatmap.open ||
+    activeView !== 'quiz' ||
+    els.quizCard.hidden ||
+    window.innerWidth <= 960
+  ) {
+    els.sidebarHeatmap.style.maxHeight = '';
+    return;
+  }
+
+  const layout = els.sidebarPanel.parentElement;
+  if (!layout) return;
+  const layoutRect = layout.getBoundingClientRect();
+  const sbRect = els.sidebarPanel.getBoundingClientRect();
+  const cardRect = els.secHeatmap.getBoundingClientRect();
+  const gridRect = els.sidebarHeatmap.getBoundingClientRect();
+  const quizRect = els.quizCard.getBoundingClientRect();
+  if (quizRect.height <= 0 || gridRect.width <= 0) return;
+
+  // Scroll-invariant document coordinates so sticky sidebar never jitters while scrolling
+  const layoutTopDoc = layoutRect.top + window.scrollY;
+  const quizBottomDoc = quizRect.bottom + window.scrollY;
+  const gridOffsetInSidebar = (gridRect.top - sbRect.top) + els.sidebarPanel.scrollTop;
+  const gridTopDocAtRest = layoutTopDoc + gridOffsetInSidebar;
+  const bottomChrome = Math.max(16, Math.round(cardRect.bottom - gridRect.bottom));
+
+  const maxGridH = Math.max(88, Math.floor(quizBottomDoc - gridTopDocAtRest - bottomChrome));
+  const nextMaxH = `${maxGridH}px`;
+  if (els.sidebarHeatmap.style.maxHeight !== nextMaxH) {
+    els.sidebarHeatmap.style.maxHeight = nextMaxH;
+  }
+}
+
+function scheduleHeatmapAutoHeight() {
+  if (heatmapAutoHeightRaf) cancelAnimationFrame(heatmapAutoHeightRaf);
+  heatmapAutoHeightRaf = requestAnimationFrame(() => {
+    heatmapAutoHeightRaf = null;
+    syncHeatmapAutoHeight();
+  });
+}
+
+function initHeatmapAutoHeight() {
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => scheduleHeatmapAutoHeight());
+    if (els.quizCard) ro.observe(els.quizCard);
+    if (els.sidebarSortable) ro.observe(els.sidebarSortable);
+  }
+  window.addEventListener('resize', scheduleHeatmapAutoHeight);
 }
 
 function triggerFileDownload(blobOrUrl, filename) {
@@ -5377,7 +5432,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=70');
+    const mod = await import('/anki-export.js?v=71');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -5573,12 +5628,16 @@ function setCardBodyHeight(card, px) {
       state.sidebarHeights = {};
     }
     state.sidebarHeights[id] = clamped;
+    if (id === 'secHeatmap' && els.sidebarHeatmap) {
+      els.sidebarHeatmap.style.maxHeight = '';
+    }
   } else {
     card.style.removeProperty('--card-body-height');
     card.classList.remove('has-custom-height');
     if (state.sidebarHeights && id in state.sidebarHeights) {
       delete state.sidebarHeights[id];
     }
+    if (id === 'secHeatmap') scheduleHeatmapAutoHeight();
   }
 }
 
@@ -5624,6 +5683,9 @@ function initSidebarResize() {
     active.currentHeight = nextH;
     active.card.style.setProperty('--card-body-height', `${nextH}px`);
     active.card.classList.add('has-custom-height');
+    if (active.card.id === 'secHeatmap' && els.sidebarHeatmap) {
+      els.sidebarHeatmap.style.maxHeight = '';
+    }
   };
 
   const maybeAutoScroll = (clientY) => {
@@ -6413,17 +6475,22 @@ function bindEvents() {
   bindPersistentDetails(els.secFilters, (open) => {
     state.filtersOpen = open;
     saveState();
+    scheduleHeatmapAutoHeight();
   });
   bindPersistentDetails(els.secDrugs, (open) => {
     state.drugsOpen = open;
     saveState();
+    scheduleHeatmapAutoHeight();
   });
   bindPersistentDetails(els.secHeatmap, (open) => {
     if (!examSession && !srsSession) {
       state.heatmapOpen = open;
       saveState();
     }
-    if (open) renderSidebarHeatmap(null, true);
+    if (open) {
+      renderSidebarHeatmap(null, true);
+      scheduleHeatmapAutoHeight();
+    }
   });
   bindPersistentDetails(els.formulaHintBox, (open) => {
     state.formulaHintOpen = open;
@@ -6436,6 +6503,7 @@ function bindEvents() {
 
   initSidebarReorder();
   initSidebarResize();
+  initHeatmapAutoHeight();
 
   els.btnMode.addEventListener('click', () => {
     state.mode = state.mode === 'learn' ? 'exam' : 'learn';
@@ -6900,8 +6968,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=70'),
-      fetch('/data/drugs.json?v=70'),
+      fetch('/data/questions.json?v=71'),
+      fetch('/data/drugs.json?v=71'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
