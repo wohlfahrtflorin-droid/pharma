@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=68';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=69';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -638,8 +638,6 @@ const els = {
   planAdvisorText: $('planAdvisorText'),
   planAdvisorActions: $('planAdvisorActions'),
   btnSrsStartAll: $('btnSrsStartAll'),
-  btnSrsExtra10: $('btnSrsExtra10'),
-  btnSrsAhead: $('btnSrsAhead'),
   planKpiRow: $('planKpiRow'),
   planForecastChart: $('planForecastChart'),
   btnResetSrs: $('btnResetSrs'),
@@ -1615,24 +1613,21 @@ function renderLearnView() {
   if (els.btnSrsStartAll) {
     if (hasRunningSrs) {
       els.btnSrsStartAll.textContent = `Fortsetzen (${srsSession.queue.length})`;
+      els.btnSrsStartAll.className = 'btn btn-sm btn-primary';
+      els.btnSrsStartAll.disabled = false;
+    } else if (s.remainingTodayTotal > 0) {
+      els.btnSrsStartAll.textContent =
+        doneForDisplay > 0
+          ? `Fortsetzen (${s.remainingTodayTotal})`
+          : `Heute lernen (${s.remainingTodayTotal})`;
+      els.btnSrsStartAll.className = 'btn btn-sm btn-primary';
       els.btnSrsStartAll.disabled = false;
     } else {
-      els.btnSrsStartAll.textContent =
-        s.remainingTodayTotal > 0 ? `Heute lernen (${s.remainingTodayTotal})` : 'Tagesziel erledigt';
-      els.btnSrsStartAll.disabled = s.remainingTodayTotal === 0;
+      const hasAheadPool = s.newIds.length > 0 || s.aheadIds.length > 0 || s.totalPool > 0;
+      els.btnSrsStartAll.textContent = 'Vorauslernen';
+      els.btnSrsStartAll.className = 'btn btn-sm';
+      els.btnSrsStartAll.disabled = !hasAheadPool;
     }
-  }
-  if (els.btnSrsExtra10) {
-    const c10 = Math.min(10, s.newIds.length);
-    els.btnSrsExtra10.textContent = `+${c10} Extra`;
-    els.btnSrsExtra10.hidden = c10 === 0;
-    els.btnSrsExtra10.disabled = c10 === 0;
-  }
-  if (els.btnSrsAhead) {
-    const aheadCnt = s.aheadIds.length;
-    els.btnSrsAhead.textContent = `Vorauslernen (${aheadCnt})`;
-    els.btnSrsAhead.hidden = aheadCnt === 0;
-    els.btnSrsAhead.disabled = aheadCnt === 0;
   }
 
   // Realism & Grade-Adjustment Advisor
@@ -1912,7 +1907,24 @@ function startSrsSession(mode = 'all') {
   let addQueue = [];
   let title = `Tagespensum (${s.gradeCfg.label.split(' ')[0]} ${s.gradeCfg.label.split(' ')[1]})`;
   if (mode === 'all') {
-    addQueue = remainingToday;
+    if (remainingToday.length > 0) {
+      addQueue = remainingToday;
+    } else if (s.newIds.length > 0) {
+      addQueue = s.newIds.slice(0, 10);
+      title = 'Vorauslernen';
+    } else if (s.aheadIds.length > 0) {
+      addQueue = s.aheadIds.slice(0, 10);
+      title = 'Vorauslernen';
+    } else {
+      // Fallback: next 10 soonest-due cards in scope
+      const soonest = getScopedQuestions()
+        .filter((q) => state.srs[q.id] && todayRec.results[q.id] !== 'ok')
+        .sort((a, b) => (state.srs[a.id].due || 0) - (state.srs[b.id].due || 0))
+        .slice(0, 10)
+        .map((q) => q.id);
+      addQueue = soonest;
+      title = 'Vorauslernen';
+    }
   } else if (mode === 'extra10') {
     addQueue = s.newIds.slice(0, 10);
   } else if (mode === 'ahead') {
@@ -5365,7 +5377,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=68');
+    const mod = await import('/anki-export.js?v=69');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6558,8 +6570,6 @@ function bindEvents() {
     });
   }
   if (els.btnSrsStartAll) els.btnSrsStartAll.addEventListener('click', () => startSrsSession('all'));
-  if (els.btnSrsExtra10) els.btnSrsExtra10.addEventListener('click', () => startSrsSession('extra10'));
-  if (els.btnSrsAhead) els.btnSrsAhead.addEventListener('click', () => startSrsSession('ahead'));
   if (els.btnSrsExit) els.btnSrsExit.addEventListener('click', () => exitSrsSession({ goToPlan: true }));
   if (els.btnResetSrs) {
     els.btnResetSrs.addEventListener('click', () => {
@@ -6890,8 +6900,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=68'),
-      fetch('/data/drugs.json?v=68'),
+      fetch('/data/questions.json?v=69'),
+      fetch('/data/drugs.json?v=69'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
