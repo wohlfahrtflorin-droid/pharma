@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=64">
+  <link rel="stylesheet" href="/styles.css?v=65">
 </head>
 <body>
 
@@ -120,8 +120,7 @@
               </summary>
               <div class="ms-panel">
                 <div class="ms-toolbar">
-                  <span class="muted-sm">Mehrfachauswahl</span>
-                  <button type="button" class="link-btn" id="msChapterClear">Alle anzeigen</button>
+                  <button type="button" class="link-btn" id="msChapterClear">Alle</button>
                 </div>
                 <div class="ms-list" id="msChapterList"></div>
               </div>
@@ -135,8 +134,7 @@
               </summary>
               <div class="ms-panel">
                 <div class="ms-toolbar">
-                  <span class="muted-sm">Mehrfachauswahl</span>
-                  <button type="button" class="link-btn" id="msSubtopicClear">Alle anzeigen</button>
+                  <button type="button" class="link-btn" id="msSubtopicClear">Alle</button>
                 </div>
                 <div class="ms-list" id="msSubtopicList"></div>
               </div>
@@ -150,8 +148,7 @@
               </summary>
               <div class="ms-panel">
                 <div class="ms-toolbar">
-                  <span class="muted-sm">Mehrfachauswahl</span>
-                  <button type="button" class="link-btn" id="msStatusClear">Alle anzeigen</button>
+                  <button type="button" class="link-btn" id="msStatusClear">Alle</button>
                 </div>
                 <div class="ms-list" id="msStatusList"></div>
               </div>
@@ -235,11 +232,10 @@
       <div class="exam-banner mode-banner mode-exam card" id="examBanner" hidden>
         <div class="exam-banner-info">
           <span class="badge badge-warn">🎓 Klausur</span>
-          <span id="examProgressText">0 / 30 beantwortet</span>
           <span class="exam-timer" id="examTimer">⏱ 00:00</span>
         </div>
         <div class="exam-banner-actions">
-          <button class="btn btn-sm btn-primary" id="btnFinishExam">Klausur auswerten</button>
+          <button class="btn btn-sm btn-primary" id="btnFinishExam">Auswerten</button>
           <button class="btn btn-sm" id="btnExitExam">Beenden</button>
         </div>
       </div>
@@ -250,12 +246,11 @@
       <!-- Active Anki / SRS learning plan banner -->
       <div class="srs-banner mode-banner mode-srs card" id="srsBanner" hidden>
         <div class="session-banner-info">
-          <span class="badge badge-primary" id="srsBannerBadge">🧠 Anki-Lernplan</span>
+          <span class="badge badge-primary" id="srsBannerBadge">🧠 Anki</span>
           <strong class="session-banner-title" id="srsBannerTitle">Tagesziel</strong>
-          <span class="session-banner-stats" id="srsBannerStats">Noch 0 offen</span>
         </div>
         <div class="session-banner-actions">
-          <button type="button" class="btn btn-sm" id="btnSrsExit">Zur Lernzentrale</button>
+          <button type="button" class="btn btn-sm" id="btnSrsExit">Beenden</button>
         </div>
       </div>
 
@@ -264,13 +259,10 @@
         <div class="session-banner-info">
           <span class="badge badge-study" id="sessionBannerBadge">✏️ Übung</span>
           <strong class="session-banner-title" id="sessionBannerTitle">–</strong>
-          <span class="session-banner-stats" id="sessionBannerStats">0 / 0 beantwortet</span>
         </div>
         <div class="session-banner-actions">
-          <button type="button" class="btn btn-sm btn-primary" id="btnSessionRetryWrong" hidden>Fehler wiederholen</button>
-          <button type="button" class="btn btn-sm" id="btnSessionRestart" title="Gleiche Fragen in einer neuen Sitzung von vorn starten">↺ Neu starten</button>
-          <button type="button" class="btn btn-sm" id="btnSessionRename" title="Sitzung umbenennen">✎</button>
-          <button type="button" class="btn btn-sm" id="btnSessionExit" title="Sitzung pausieren (Stand bleibt im Tab „Lernen“ gespeichert)">Pausieren</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSessionRetryWrong" hidden>Fehler</button>
+          <button type="button" class="btn btn-sm" id="btnSessionExit">Pausieren</button>
         </div>
       </div>
 
@@ -365,16 +357,12 @@
         <!-- Navigation -->
         <div class="nav-bar">
           <button class="btn" id="btnPrev">← Zurück</button>
-          <div class="jump-group" id="jumpGroup">
-            <input type="number" id="jumpInput" min="1" placeholder="Nr." aria-label="Zur Fragennummer springen">
-            <button class="btn btn-sm" id="btnJump">Gehe zu</button>
-          </div>
           <span class="srs-nav-info" id="srsNavInfo" hidden></span>
           <button class="btn btn-primary" id="btnNext">Weiter →</button>
         </div>
 
         <div class="shortcuts">
-          Tastenkürzel: <kbd>A</kbd>–<kbd>E</kbd> / <kbd>1</kbd>–<kbd>5</kbd> antworten · <kbd>←</kbd>/<kbd>→</kbd> oder <kbd>Leertaste</kbd> navigieren · <kbd>M</kbd> markieren · Rechtsklick streicht durch · Text in Frage auswählen = Textmarker
+          <kbd>A</kbd>–<kbd>E</kbd> / <kbd>1</kbd>–<kbd>5</kbd> antworten · <kbd>←</kbd>/<kbd>→</kbd> navigieren · <kbd>M</kbd> markieren · Rechtsklick streicht durch
         </div>
       </article>
 
@@ -387,16 +375,9 @@
   </div>
 </div>
 
-<!-- VIEW 2: LERNEN (AMBOSS-HUB: ANKI-TAGESPLAN + ALLE SITZUNGEN & KLAUSUREN) -->
+<!-- VIEW 2: LERNEN -->
 <div class="view-shell" id="viewLearn" hidden>
   <div class="container-narrow">
-    <div class="view-header">
-      <div>
-        <h1>Lernzentrale</h1>
-        <p class="muted" id="planScopeSubtitle">Dein Anki-Tagesziel, laufende Übungs-Sitzungen und Probeklausuren an einem Ort.</p>
-      </div>
-    </div>
-
     <div class="scope-select-bar card">
       <div class="scope-select-control">
         <span class="field-label" style="margin:0;">Prüfung / Modul</span>
@@ -408,7 +389,7 @@
           <div class="ms-panel">
             <div class="ms-toolbar">
               <button type="button" class="link-btn" id="msExamPlan5Sem">Nur 5. Sem.</button>
-              <button type="button" class="link-btn" id="msExamPlanAll">Alle anzeigen</button>
+              <button type="button" class="link-btn" id="msExamPlanAll">Alle</button>
             </div>
             <div class="ms-list ms-list-tall" id="msExamPlanList"></div>
           </div>
@@ -417,7 +398,7 @@
       <div class="scope-select-hint muted-sm" id="planScopeHint"></div>
     </div>
 
-    <!-- HERO: Anki / FSRS Daily Study Plan (same card layout as Sitzungen) -->
+    <!-- ANKI-LERNPLAN -->
     <section class="card plan-today-card" style="margin-top:1rem;">
       <div class="card-head session-card-head">
         <div class="session-head-left">
@@ -433,40 +414,35 @@
         <div class="session-row-top">
           <div class="session-title-wrap">
             <span class="badge badge-primary" id="planStatusBadge">🧠 Tagesziel</span>
-            <span class="session-title" id="planTodayTitle">Heute noch 0 Fragen</span>
+            <span class="session-title" id="planTodayTitle">Heute 0 / 0</span>
           </div>
           <span class="session-date" title="Geschätzte Trefferquote bis zum Klausurtermin">
             Prognose: <strong class="plan-readiness-val-inline" id="planReadinessVal">–</strong>
           </span>
         </div>
 
-        <div class="session-meta">
-          <span id="planTodayProgressTxt">Heute 0 / 0 bearbeitet</span> · <span id="planTodayBreakdown">0 fällig · 0 neu</span>
-        </div>
+        <div class="session-meta" id="planTodayBreakdown">0 fällig · 0 neu</div>
 
         <div class="dual-bar">
           <div class="dual-bar-ok" id="planTodayFill" style="width:0%"></div>
         </div>
 
         <div class="session-actions" id="planSecondaryActions">
-          <button type="button" class="btn btn-sm" id="btnSrsStartDue" hidden>Nur Fällige (0)</button>
-          <button type="button" class="btn btn-sm" id="btnSrsStartNew" hidden>Nur Neue (0)</button>
           <button type="button" class="btn btn-sm" id="btnSrsExtra10">+10 Extra</button>
-          <button type="button" class="btn btn-sm" id="btnSrsExtra25">+25 Extra</button>
           <button type="button" class="btn btn-sm" id="btnSrsAhead" hidden>Vorauslernen (0)</button>
         </div>
       </div>
 
-      <!-- Realism & Grade Advisor Banner (shown only on warnings) -->
+      <!-- Warning Banner (only shown if behind schedule) -->
       <div class="plan-advisor" id="planAdvisor" hidden>
         <div class="plan-advisor-text" id="planAdvisorText"></div>
         <div class="plan-advisor-actions" id="planAdvisorActions"></div>
       </div>
 
-      <!-- Collapsible Plan Config (Klausurtermin, Puffer, Wunschnote) -->
+      <!-- Collapsible Plan Config -->
       <details class="plan-settings-details" id="planSettingsBox">
         <summary class="plan-settings-summary">
-          <span id="planSettingsSummaryTxt">⚙️ Plan anpassen · Klausurtermin, Puffer &amp; Wunschnote</span>
+          <span id="planSettingsSummaryTxt">⚙️ Plan anpassen</span>
           <span class="chevron" aria-hidden="true">▾</span>
         </summary>
         <div class="plan-settings-body">
@@ -489,76 +465,69 @@
                   <input type="date" id="planExamDate" class="plan-date-native" tabindex="-1" aria-hidden="true">
                 </div>
               </div>
-              <span class="muted-sm" id="planExamMeta">Zwischenklausur Pharmakologie · Di, 19.01.2027, 17:00–18:00 Uhr (HS-UKK 01–04)</span>
             </div>
 
             <div class="plan-field">
-              <label class="field-label" for="planBufferDays">Puffer vor der Klausur</label>
+              <label class="field-label" for="planBufferDays">Puffer</label>
               <select id="planBufferDays" class="plan-select">
-                <option value="0">0 Tage (bis zum Vortag neue Fragen)</option>
-                <option value="2">2 Tage Puffer</option>
-                <option value="4">4 Tage Puffer</option>
-                <option value="7" selected>7 Tage (1 Woche Puffer – Empfohlen)</option>
-                <option value="10">10 Tage Puffer</option>
-                <option value="14">14 Tage (2 Wochen Puffer)</option>
+                <option value="0">0 Tage</option>
+                <option value="2">2 Tage</option>
+                <option value="4">4 Tage</option>
+                <option value="7" selected>7 Tage (1 Woche)</option>
+                <option value="10">10 Tage</option>
+                <option value="14">14 Tage (2 Wochen)</option>
               </select>
-              <span class="muted-sm" id="planBufferHint">Alle neuen Fragen sind 1 Woche vor der Klausur durch – danach reine Festigung.</span>
             </div>
 
             <div class="plan-field">
-              <label class="field-label" for="planNewLimit">Neue Fragen / Tag</label>
+              <label class="field-label" for="planNewLimit">Neue / Tag</label>
               <select id="planNewLimit" class="plan-select">
-                <option value="auto" selected>Automatisch nach Termin &amp; Puffer</option>
-                <option value="15">Max. 15 neue / Tag</option>
-                <option value="25">Max. 25 neue / Tag</option>
-                <option value="40">Max. 40 neue / Tag</option>
-                <option value="60">Max. 60 neue / Tag</option>
-                <option value="80">Max. 80 neue / Tag</option>
-                <option value="100">Max. 100 neue / Tag</option>
+                <option value="auto" selected>Automatisch</option>
+                <option value="15">Max. 15</option>
+                <option value="25">Max. 25</option>
+                <option value="40">Max. 40</option>
+                <option value="60">Max. 60</option>
+                <option value="80">Max. 80</option>
+                <option value="100">Max. 100</option>
               </select>
-              <span class="muted-sm" id="planPacingHint">Berechnet automatisch dein Tagespensum inklusive Puffer.</span>
             </div>
           </div>
 
           <label class="check-row plan-auto-grade-row">
             <input type="checkbox" id="planAutoGrade">
-            <span>Wunschnote automatisch anpassen, falls das Pensum bis zur Klausur nicht mehr realistisch schaffbar ist</span>
+            <span>Wunschnote automatisch anpassen, wenn Zeit knapp wird</span>
           </label>
 
           <div class="plan-grade-block">
-            <span class="field-label">Wunschnote (steuert Ziel-Retention &amp; Wiederholungsabstände)</span>
+            <span class="field-label">Wunschnote</span>
             <div class="grade-grid" id="planGradeGrid" role="radiogroup" aria-label="Wunschnote auswählen">
               <button type="button" class="grade-card" data-grade="1">
                 <span class="grade-num">Note 1</span>
-                <span class="grade-desc">Sehr gut · ≥ 90 %</span>
-                <span class="grade-ret">93 % Retention · engste Intervalle</span>
+                <span class="grade-desc">≥ 90 %</span>
               </button>
               <button type="button" class="grade-card active" data-grade="2">
                 <span class="grade-num">Note 2</span>
-                <span class="grade-desc">Gut · ≥ 80 %</span>
-                <span class="grade-ret">88 % Retention · ausgewogen</span>
+                <span class="grade-desc">≥ 80 %</span>
               </button>
               <button type="button" class="grade-card" data-grade="3">
                 <span class="grade-num">Note 3</span>
-                <span class="grade-desc">Befriedigend · ≥ 70 %</span>
-                <span class="grade-ret">82 % Retention · kompakter</span>
+                <span class="grade-desc">≥ 70 %</span>
               </button>
               <button type="button" class="grade-card" data-grade="4">
                 <span class="grade-num">Note 4</span>
-                <span class="grade-desc">Bestanden · ≥ 60 %</span>
-                <span class="grade-ret">75 % Retention · Minimalpensum</span>
+                <span class="grade-desc">≥ 60 %</span>
               </button>
             </div>
           </div>
 
           <div class="plan-settings-footer">
-            <button type="button" class="link-btn" id="btnResetSrs" title="Nur den Anki-Lernplan zurücksetzen (Fortschritt &amp; Sitzungen bleiben erhalten)">Anki-Lernplan zurücksetzen</button>
+            <button type="button" class="link-btn" id="btnResetSrs">Lernplan zurücksetzen</button>
           </div>
         </div>
       </details>
     </section>
 
-    <!-- UNIFIED SESSIONS CARD -->
+    <!-- SITZUNGEN -->
     <section class="card" id="sessionsCard" style="margin-top:1rem;">
       <div class="card-head session-card-head">
         <div class="session-head-left">
@@ -570,13 +539,11 @@
         </div>
       </div>
 
-      <div class="session-toolbar">
+      <div class="session-toolbar" id="sessionToolbar">
         <div class="session-filter-tabs" id="sessionFilterTabs" role="tablist" aria-label="Sitzungen filtern">
           <button type="button" class="btn btn-sm btn-active" data-sfilter="all">Alle</button>
           <button type="button" class="btn btn-sm" data-sfilter="active">Laufend</button>
           <button type="button" class="btn btn-sm" data-sfilter="done">Fertig</button>
-          <button type="button" class="btn btn-sm" data-sfilter="study">✏️ Übung</button>
-          <button type="button" class="btn btn-sm" data-sfilter="exam">🎓 Klausur</button>
         </div>
         <button type="button" class="link-btn" id="btnClearSessions" hidden>Verlauf leeren</button>
       </div>
@@ -639,21 +606,21 @@
   </div>
 </div>
 
-<!-- MODAL: NEUE SITZUNG KONFIGURIEREN (ÜBUNG ODER KLAUSUR) -->
+<!-- MODAL: NEUE SITZUNG -->
 <dialog class="modal modal-md" id="examSetupModal" aria-labelledby="examSetupModalTitle">
   <div class="modal-head">
-    <h2 id="examSetupModalTitle">Neue Sitzung konfigurieren</h2>
+    <h2 id="examSetupModalTitle">Neue Sitzung</h2>
     <button type="button" class="btn btn-sm" id="btnCloseExamModal">✕</button>
   </div>
   <div class="modal-body">
     <div class="session-mode-grid" id="sessionModeGrid" role="radiogroup" aria-label="Sitzungsmodus auswählen">
       <button type="button" class="session-mode-card mode-study active" data-smode="study">
-        <span class="session-mode-title">✏️ Übungs-Sitzung</span>
-        <span class="session-mode-desc">Mit Sofort-Feedback, Erklärungen &amp; Diagrammen</span>
+        <span class="session-mode-title">✏️ Übung</span>
+        <span class="session-mode-desc">Sofort-Feedback &amp; Erklärungen</span>
       </button>
       <button type="button" class="session-mode-card mode-exam" data-smode="exam">
-        <span class="session-mode-title">🎓 Klausursimulation</span>
-        <span class="session-mode-desc">Ohne Sofort-Feedback · Timer · 60-%-Grenze</span>
+        <span class="session-mode-title">🎓 Klausur</span>
+        <span class="session-mode-desc">Timer · ohne Sofort-Feedback · 60 %</span>
       </button>
     </div>
 
@@ -667,47 +634,46 @@
         <div class="ms-panel">
           <div class="ms-toolbar">
             <button type="button" class="link-btn" id="msExamSetup5Sem">Nur 5. Sem.</button>
-            <button type="button" class="link-btn" id="msExamSetupAll">Alle anzeigen</button>
+            <button type="button" class="link-btn" id="msExamSetupAll">Alle</button>
           </div>
           <div class="ms-list ms-list-tall" id="msExamSetupList"></div>
         </div>
       </details>
-      <span class="muted-sm" id="examScopeHint"></span>
     </div>
 
     <div class="exam-grid">
       <div class="exam-field">
-        <label class="field-label" for="examCount">Anzahl der Fragen</label>
+        <label class="field-label" for="examCount">Anzahl</label>
         <select id="examCount">
-          <option value="20">20 Fragen (Kurztest)</option>
-          <option value="30" selected>30 Fragen (Standard)</option>
-          <option value="50">50 Fragen (Groß)</option>
-          <option value="100">100 Fragen (Marathon)</option>
-          <option value="ALL">Alle passenden Fragen</option>
+          <option value="20">20 Fragen</option>
+          <option value="30" selected>30 Fragen</option>
+          <option value="50">50 Fragen</option>
+          <option value="100">100 Fragen</option>
+          <option value="ALL">Alle passenden</option>
         </select>
       </div>
 
       <div class="exam-field">
-        <label class="field-label" for="examSource">Fragenauswahl</label>
+        <label class="field-label" for="examSource">Auswahl</label>
         <select id="examSource">
           <option value="ALL">Alle Fragen</option>
-          <option value="UNANSWERED">Nur offene Fragen</option>
-          <option value="WRONG">Nur bisher falsch beantwortete</option>
-          <option value="MARKED">Nur markierte Fragen</option>
+          <option value="UNANSWERED">Nur offene</option>
+          <option value="WRONG">Nur falsche</option>
+          <option value="MARKED">Nur markierte</option>
         </select>
       </div>
 
       <div class="exam-field" id="studyNameField">
-        <label class="field-label" for="studySessionName">Sitzungsname (optional)</label>
-        <input type="text" id="studySessionName" class="modal-text-input" placeholder="Automatisch nach Auswahl" maxlength="80">
+        <label class="field-label" for="studySessionName">Name (optional)</label>
+        <input type="text" id="studySessionName" class="modal-text-input" placeholder="Automatisch" maxlength="80">
       </div>
 
       <div class="exam-field" id="examTimeField" hidden>
         <label class="field-label" for="examTimeLimit">Zeitlimit</label>
         <select id="examTimeLimit">
-          <option value="0">Ohne Zeitlimit (Stoppuhr läuft mit)</option>
-          <option value="90" selected>IMPP-Tempo (1,5 Min. pro Frage)</option>
-          <option value="60">Sportlich (1,0 Min. pro Frage)</option>
+          <option value="0">Ohne Zeitlimit</option>
+          <option value="90" selected>1,5 Min. / Frage</option>
+          <option value="60">1,0 Min. / Frage</option>
         </select>
       </div>
 
@@ -715,22 +681,22 @@
         <label class="field-label">Optionen</label>
         <label class="check-row">
           <input type="checkbox" id="examShuffleOpts" checked>
-          <span>Antwortoptionen A–E mischen</span>
+          <span>Antworten A–E mischen</span>
         </label>
         <label class="check-row" id="studyShuffleRow">
           <input type="checkbox" id="studyShuffleOrder">
-          <span>Fragenreihenfolge mischen</span>
+          <span>Fragen mischen</span>
         </label>
         <label class="check-row" id="examSyncRow" hidden>
           <input type="checkbox" id="examSyncProgress" checked>
-          <span>Ergebnisse in Lernfortschritt übernehmen</span>
+          <span>In Fortschritt übernehmen</span>
         </label>
       </div>
     </div>
 
     <div class="exam-chapters-block">
       <div class="card-head">
-        <label class="field-label" style="margin:0;">Kapitel auswählen</label>
+        <label class="field-label" style="margin:0;">Kapitel</label>
         <div style="display:flex;gap:0.5rem;">
           <button class="link-btn" type="button" id="btnExamAllCh">Alle</button>
           <button class="link-btn" type="button" id="btnExamNoneCh">Keine</button>
@@ -740,8 +706,8 @@
     </div>
 
     <div class="exam-start-bar">
-      <span class="muted" id="examPoolInfo">Verfügbare Fragen: –</span>
-      <button type="button" class="btn btn-primary" id="btnStartExam">✏️ Übung starten →</button>
+      <span class="muted" id="examPoolInfo">–</span>
+      <button type="button" class="btn btn-primary" id="btnStartExam">✏️ Übung starten</button>
     </div>
   </div>
 </dialog>
@@ -799,6 +765,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=64"></script>
+<script type="module" src="/app.js?v=65"></script>
 </body>
 </html>
