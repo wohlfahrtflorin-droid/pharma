@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=27';
+import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=28';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -321,7 +321,6 @@ const els = {
   filterDot: $('filterDot'),
   sidebarPanel: $('sidebarPanel'),
   sidebarBackdrop: $('sidebarBackdrop'),
-  btnOpenGrid: $('btnOpenGrid'),
   btnSettings: $('btnSettings'),
   btnTheme: $('btnTheme'),
 
@@ -443,11 +442,6 @@ const els = {
   btnClearExamHistory: $('btnClearExamHistory'),
 
   // Modals
-  gridModal: $('gridModal'),
-  gridModalSub: $('gridModalSub'),
-  btnCloseGrid: $('btnCloseGrid'),
-  questionGrid: $('questionGrid'),
-
   settingsModal: $('settingsModal'),
   btnCloseSettings: $('btnCloseSettings'),
   setAutoNext: $('setAutoNext'),
@@ -2357,6 +2351,7 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
       }
     }
     if (state.marked[q.id]) cell.classList.add('marked');
+    if (q.uncertain) cell.classList.add('uncertain');
     if (idx === currentIdx) {
       cell.classList.add('current');
       currentCell = cell;
@@ -2378,46 +2373,6 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
   if (scrollToCurrent && currentCell) {
     currentCell.scrollIntoView({ block: 'nearest' });
   }
-}
-
-// Question Grid Modal
-function openGridModal() {
-  const list = getActiveList();
-  els.gridModalSub.textContent = `${list.length} Fragen in der aktuellen Auswahl – klicke zum Springen.`;
-  els.questionGrid.innerHTML = '';
-
-  const frag = document.createDocumentFragment();
-  list.forEach((q, idx) => {
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'q-tile';
-    if (idx === currentIdx) tile.classList.add('current');
-    if (state.marked[q.id]) tile.classList.add('marked');
-    if (q.uncertain) tile.classList.add('uncertain');
-
-    const ans = getAnswerFor(q.id);
-    if (ans !== undefined) {
-      if (examSession && !examSession.finished) {
-        tile.classList.add('exam-answered');
-      } else if (ans === q.correct) {
-        tile.classList.add('ok');
-      } else {
-        tile.classList.add('err');
-      }
-    }
-
-    tile.textContent = String(idx + 1);
-    tile.title = `Frage ${idx + 1} (Orig. #${q.id}) – ${q.subtopic}`;
-    tile.addEventListener('click', () => {
-      currentIdx = idx;
-      els.gridModal.close();
-      switchView('quiz');
-    });
-    frag.appendChild(tile);
-  });
-
-  els.questionGrid.appendChild(frag);
-  els.gridModal.showModal();
 }
 
 // Backup Export / Import
@@ -3045,12 +3000,6 @@ function bindEvents() {
     saveState();
   });
 
-  els.btnOpenGrid.addEventListener('click', openGridModal);
-  els.btnCloseGrid.addEventListener('click', () => els.gridModal.close());
-  els.gridModal.addEventListener('click', (e) => {
-    if (e.target === els.gridModal) els.gridModal.close();
-  });
-
   els.btnSettings.addEventListener('click', () => els.settingsModal.showModal());
   els.btnCloseSettings.addEventListener('click', () => els.settingsModal.close());
   els.settingsModal.addEventListener('click', (e) => {
@@ -3386,14 +3335,9 @@ function bindEvents() {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-    if (els.gridModal.open || els.settingsModal.open) return;
+    if (els.settingsModal.open) return;
 
     const k = e.key.toLowerCase();
-    if (k === 'g') {
-      e.preventDefault();
-      openGridModal();
-      return;
-    }
     if (activeView !== 'quiz') return;
 
     const list = getActiveList();
@@ -3438,8 +3382,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=27'),
-      fetch('/data/drugs.json?v=27'),
+      fetch('/data/questions.json?v=28'),
+      fetch('/data/drugs.json?v=28'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

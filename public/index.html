@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=27">
+  <link rel="stylesheet" href="/styles.css?v=28">
 </head>
 <body>
 
@@ -220,6 +220,7 @@
             <span><i class="hm-dot hm-ok"></i>Richtig</span>
             <span><i class="hm-dot hm-err"></i>Falsch</span>
             <span><i class="hm-dot hm-mark"></i>Markiert</span>
+            <span><i class="hm-dot hm-unc"></i>Unsicher (*)</span>
           </div>
           <div class="heatmap-grid" id="sidebarHeatmap" aria-label="Fragen-Heatmap zum direkten Springen"></div>
         </div>
@@ -260,7 +261,6 @@
           <div class="meta-actions">
             <button class="btn btn-sm" id="btnClearAnswer" title="Eigene Antwort für diese Frage löschen" hidden>↺ Neu</button>
             <button class="btn btn-sm" id="btnMark" title="Frage markieren (Taste M)">☆ Markieren</button>
-            <button class="btn btn-sm" id="btnOpenGrid" title="Fragenübersicht öffnen (Taste G)">Übersicht</button>
           </div>
         </div>
 
@@ -343,7 +343,7 @@
         </div>
 
         <div class="shortcuts">
-          Tastenkürzel: <kbd>A</kbd>–<kbd>E</kbd> / <kbd>1</kbd>–<kbd>5</kbd> antworten · <kbd>←</kbd>/<kbd>→</kbd> oder <kbd>Leertaste</kbd> navigieren · <kbd>M</kbd> markieren · <kbd>G</kbd> Übersicht · Rechtsklick streicht durch
+          Tastenkürzel: <kbd>A</kbd>–<kbd>E</kbd> / <kbd>1</kbd>–<kbd>5</kbd> antworten · <kbd>←</kbd>/<kbd>→</kbd> oder <kbd>Leertaste</kbd> navigieren · <kbd>M</kbd> markieren · Rechtsklick streicht durch
         </div>
       </article>
 
@@ -496,25 +496,6 @@
   </div>
 </div>
 
-<!-- MODAL: FRAGENÜBERSICHT (GRID) -->
-<dialog class="modal" id="gridModal" aria-labelledby="gridModalTitle">
-  <div class="modal-head">
-    <div>
-      <h2 id="gridModalTitle">Fragenübersicht</h2>
-      <p class="muted-sm" id="gridModalSub">Klicke auf eine Nummer zum direkten Springen.</p>
-    </div>
-    <button class="btn btn-sm" id="btnCloseGrid">✕</button>
-  </div>
-  <div class="grid-legend">
-    <span><i class="dot dot-open"></i> Offen</span>
-    <span><i class="dot dot-ok"></i> Richtig</span>
-    <span><i class="dot dot-err"></i> Falsch</span>
-    <span><i class="dot dot-mark"></i> Markiert</span>
-    <span><i class="dot dot-unc"></i> Unsicher (*)</span>
-  </div>
-  <div class="q-grid" id="questionGrid"></div>
-</dialog>
-
 <!-- MODAL: EINSTELLUNGEN & BACKUP -->
 <dialog class="modal modal-sm" id="settingsModal" aria-labelledby="settingsModalTitle">
   <div class="modal-head">
@@ -566,6 +547,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=27"></script>
+<script type="module" src="/app.js?v=28"></script>
 </body>
 </html>
