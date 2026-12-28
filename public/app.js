@@ -1,4 +1,4 @@
-import { getDiagram } from '/diagrams.js?v=15';
+import { getDiagram } from '/diagrams.js?v=14';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -2254,8 +2254,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=15'),
-      fetch('/data/drugs.json?v=15'),
+      fetch('/data/questions.json?v=14'),
+      fetch('/data/drugs.json?v=14'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
