@@ -45,19 +45,19 @@ function makeGuid(seedStr) {
 }
 
 function formatQuestionHtml(q) {
-  let html = `<div class="q-stem">${formatPharmaHtml(q.text).replace(/\n/g, '<br>')}</div>`;
+  let html = `<div class="q-stem">${formatPharmaHtml(q.text, { drugs: false }).replace(/\n/g, '<br>')}</div>`;
 
   if (Array.isArray(q.statements) && q.statements.length > 0) {
     const items = q.statements
-      .map((s, i) => `<li><span class="stmt-idx">${i + 1})</span> ${formatPharmaHtml(s)}</li>`)
+      .map((s, i) => `<li><span class="stmt-idx">${i + 1})</span> ${formatPharmaHtml(s, { drugs: false })}</li>`)
       .join('');
     html += `<ol class="q-statements">${items}</ol>`;
   }
 
   if (q.table && Array.isArray(q.table.headers) && Array.isArray(q.table.rows)) {
-    const ths = q.table.headers.map((h) => `<th>${formatPharmaHtml(h)}</th>`).join('');
+    const ths = q.table.headers.map((h) => `<th>${formatPharmaHtml(h, { drugs: false })}</th>`).join('');
     const trs = q.table.rows
-      .map((row) => `<tr>${row.map((c) => `<td>${formatPharmaHtml(c)}</td>`).join('')}</tr>`)
+      .map((row) => `<tr>${row.map((c) => `<td>${formatPharmaHtml(c, { drugs: false })}</td>`).join('')}</tr>`)
       .join('');
     html += `<div class="q-table-wrap"><table class="q-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
   }
@@ -415,6 +415,8 @@ sub { bottom: -0.22em; }
 .sol-eq { min-height: 0; }
 .sol-eq-result { color: var(--primary); }
 .sol-note { line-height: 1.42; }
+abbr.ph-abbr { text-decoration: none; border-bottom: 1px dotted currentColor; cursor: help; }
+abbr.ph-drug { border-bottom-color: var(--primary); }
 @media (max-width: 520px) { .sol-steps-multi { grid-template-columns: 1fr; } }
 `;
 
@@ -947,11 +949,11 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
       escapeHtml(q.subtopic),
       escapeHtml(q.dellas || q.chapter),
       formatQuestionHtml(q),
-      formatPharmaHtml(opts[0] || ''),
-      formatPharmaHtml(opts[1] || ''),
-      formatPharmaHtml(opts[2] || ''),
-      formatPharmaHtml(opts[3] || ''),
-      formatPharmaHtml(opts[4] || ''),
+      formatPharmaHtml(opts[0] || '', { drugs: false }),
+      formatPharmaHtml(opts[1] || '', { drugs: false }),
+      formatPharmaHtml(opts[2] || '', { drugs: false }),
+      formatPharmaHtml(opts[3] || '', { drugs: false }),
+      formatPharmaHtml(opts[4] || '', { drugs: false }),
       String(q.correct),
       q.solutionLetter || LETTERS[q.correct] || '',
       formatPharmaHtml(correctText),
@@ -959,7 +961,7 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
         ? formatExplanationHtml(q)
         : formatPharmaHtml(q.explanation || '').replace(/\n/g, '<br>'),
       uncertainNote ? formatPharmaHtml(uncertainNote) : '',
-      escapeHtml((q.drugs || []).join(', ')),
+      formatPharmaHtml((q.drugs || []).join(', ')),
       diagramHtml,
     ];
 

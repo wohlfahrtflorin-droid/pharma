@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=37';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=38';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -105,6 +105,7 @@ let state = {
   autoNext: false,
   showDrugTags: true,
   showDiagrams: true,
+  hideDrugGlossaryBeforeAnswer: false,
   diagramOpen: {},      // diagramId -> boolean (persisted open/collapsed state per solution diagram)
   diagramsDefaultOpen: null, // null | boolean (fallback preference for newly encountered diagrams)
   drugSort: 'freq_desc',
@@ -510,6 +511,7 @@ const els = {
   setAutoNext: $('setAutoNext'),
   setShowDrugTags: $('setShowDrugTags'),
   setShowDiagrams: $('setShowDiagrams'),
+  setHideDrugGlossaryBeforeAnswer: $('setHideDrugGlossaryBeforeAnswer'),
   btnExportState: $('btnExportState'),
   importStateFile: $('importStateFile'),
   btnReset: $('btnReset'),
@@ -528,15 +530,16 @@ function showToast(msg) {
   }, 2400);
 }
 
-// Instant hover tooltips for pharmacological & medical abbreviations
+// Instant hover tooltips for pharmacological abbreviations & active ingredients
 let abbrTooltipEl = null;
 let activeAbbrTarget = null;
+const GLOSSARY_TARGET_SELECTOR = '.ph-abbr, [data-glossary-tip]';
 
 function hideAbbrTooltip() {
   activeAbbrTarget = null;
   if (abbrTooltipEl) {
     abbrTooltipEl.hidden = true;
-    abbrTooltipEl.classList.remove('below');
+    abbrTooltipEl.classList.remove('below', 'is-drug');
   }
 }
 
@@ -582,7 +585,35 @@ function showAbbrTooltip(target) {
     target.removeAttribute('title');
   }
   activeAbbrTarget = target;
-  abbrTooltipEl.textContent = full;
+  const isDrug = target.getAttribute('data-kind') === 'drug';
+  abbrTooltipEl.classList.toggle('is-drug', isDrug);
+
+  if (isDrug) {
+    const sepIdx = full.indexOf(' · ');
+    const head = document.createElement('div');
+    head.className = 'abbr-tip-head';
+
+    const badge = document.createElement('span');
+    badge.className = 'abbr-tip-badge';
+    badge.textContent = 'Wirkstoff';
+    head.appendChild(badge);
+
+    const cls = document.createElement('strong');
+    cls.className = 'abbr-tip-class';
+    cls.textContent = sepIdx > 0 ? full.slice(0, sepIdx) : full;
+    head.appendChild(cls);
+
+    if (sepIdx > 0) {
+      const detail = document.createElement('div');
+      detail.className = 'abbr-tip-detail';
+      detail.textContent = full.slice(sepIdx + 3);
+      abbrTooltipEl.replaceChildren(head, detail);
+    } else {
+      abbrTooltipEl.replaceChildren(head);
+    }
+  } else {
+    abbrTooltipEl.textContent = full;
+  }
   positionAbbrTooltip(target);
 }
 
@@ -597,7 +628,7 @@ function initAbbrTooltips() {
 
   document.addEventListener('pointerover', (e) => {
     if (e.pointerType === 'touch') return;
-    const el = e.target instanceof Element ? e.target.closest('.ph-abbr') : null;
+    const el = e.target instanceof Element ? e.target.closest(GLOSSARY_TARGET_SELECTOR) : null;
     if (el) {
       if (el !== activeAbbrTarget) showAbbrTooltip(el);
     } else if (activeAbbrTarget) {
@@ -607,20 +638,20 @@ function initAbbrTooltips() {
 
   document.addEventListener('pointerout', (e) => {
     if (!activeAbbrTarget) return;
-    const related = e.relatedTarget instanceof Element ? e.relatedTarget.closest('.ph-abbr') : null;
+    const related = e.relatedTarget instanceof Element ? e.relatedTarget.closest(GLOSSARY_TARGET_SELECTOR) : null;
     if (related !== activeAbbrTarget) {
       hideAbbrTooltip();
     }
   });
 
   document.addEventListener('click', (e) => {
-    const el = e.target instanceof Element ? e.target.closest('.ph-abbr') : null;
+    const el = e.target instanceof Element ? e.target.closest(GLOSSARY_TARGET_SELECTOR) : null;
     if (!el) {
       if (activeAbbrTarget) hideAbbrTooltip();
       return;
     }
     if (e.pointerType === 'touch') {
-      if (el.closest('button.option-btn:not(.locked), .statement-item, summary, a')) return;
+      if (el.closest('button.option-btn:not(.locked), .statement-item, summary, a, button.pill')) return;
       if (activeAbbrTarget === el) hideAbbrTooltip();
       else showAbbrTooltip(el);
     }
@@ -1005,9 +1036,19 @@ function applyQuestionHighlights(root, ranges) {
   }
 }
 
-function renderQuestionText(q) {
+function shouldShowDrugGlossaryInQuestion(q) {
+  if (examSession && !examSession.finished) return false;
+  if (!state.hideDrugGlossaryBeforeAnswer) return true;
+  const userAns = q ? getAnswerFor(q.id) : undefined;
+  const showEval = examSession
+    ? examSession.finished
+    : userAns !== undefined && state.mode === 'learn';
+  return showEval;
+}
+
+function renderQuestionText(q, allowDrugs = shouldShowDrugGlossaryInQuestion(q)) {
   if (!q || !els.qText) return;
-  els.qText.innerHTML = formatPharmaHtml(q.text);
+  els.qText.innerHTML = formatPharmaHtml(q.text, { drugs: allowDrugs });
   const fullText = els.qText.textContent || '';
   const ranges = normalizeHighlightRanges(getHighlightsFor(q.id), fullText.length);
   applyQuestionHighlights(els.qText, ranges);
@@ -1641,7 +1682,14 @@ function renderDrugs() {
       sortMode === 'wrong_desc' && item.wrong > 0
         ? `${item.name} (${item.wrong}✗ / ${item.count})`
         : `${item.name} (${item.count})`;
-    btn.title = `${item.name}: ${item.count} Fragen${item.wrong ? `, davon ${item.wrong} falsch` : ''}`;
+    const drugInfo = getDrugInfo(item.name);
+    if (drugInfo) {
+      btn.setAttribute('data-glossary-tip', '1');
+      btn.setAttribute('data-kind', 'drug');
+      btn.setAttribute('data-full', drugInfo);
+    } else {
+      btn.title = `${item.name}: ${item.count} Fragen${item.wrong ? `, davon ${item.wrong} falsch` : ''}`;
+    }
     btn.addEventListener('click', () => toggleDrugFilter(item.name));
     frag.appendChild(btn);
   }
@@ -1719,13 +1767,19 @@ function renderQuestion() {
     saveQuizSessionSnapshot(q.id, currentIdx);
   }
 
+  const userAns = getAnswerFor(q.id);
+  const showEval = examSession
+    ? examSession.finished
+    : userAns !== undefined && state.mode === 'learn';
+  const allowQuestionDrugs = shouldShowDrugGlossaryInQuestion(q);
+
   els.qCounter.textContent = `Frage ${currentIdx + 1} / ${list.length}`;
   els.qOrigId.textContent = `Orig. #${q.id}`;
-  els.qDellas.innerHTML = formatPharmaHtml(q.dellas || q.chapter);
-  els.qSubtopic.innerHTML = formatPharmaHtml(q.subtopic);
+  els.qDellas.innerHTML = formatPharmaHtml(q.dellas || q.chapter, { drugs: false });
+  els.qSubtopic.innerHTML = formatPharmaHtml(q.subtopic, { drugs: false });
   els.qUncertain.hidden = !q.uncertain;
 
-  renderQuestionText(q);
+  renderQuestionText(q, allowQuestionDrugs);
 
   // K-type statements (1..4)
   if (q.statements && q.statements.length > 0) {
@@ -1744,7 +1798,7 @@ function renderQuestion() {
       num.textContent = m === 1 ? `${idx + 1}) ✓` : m === 2 ? `${idx + 1}) ✗` : `${idx + 1})`;
 
       const body = document.createElement('span');
-      body.innerHTML = formatPharmaHtml(stmtText);
+      body.innerHTML = formatPharmaHtml(stmtText, { drugs: allowQuestionDrugs });
 
       const toggle = () => {
         const cur = (state.stmtMarks[q.id] && state.stmtMarks[q.id][idx]) || 0;
@@ -1780,7 +1834,7 @@ function renderQuestion() {
     const trH = document.createElement('tr');
     for (const h of q.table.headers) {
       const th = document.createElement('th');
-      th.innerHTML = formatPharmaHtml(h);
+      th.innerHTML = formatPharmaHtml(h, { drugs: allowQuestionDrugs });
       trH.appendChild(th);
     }
     thead.appendChild(trH);
@@ -1789,7 +1843,7 @@ function renderQuestion() {
       const tr = document.createElement('tr');
       for (const cell of row) {
         const td = document.createElement('td');
-        td.innerHTML = formatPharmaHtml(cell);
+        td.innerHTML = formatPharmaHtml(cell, { drugs: allowQuestionDrugs });
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
@@ -1805,12 +1859,7 @@ function renderQuestion() {
   els.btnMark.textContent = isMarked ? '★ Markiert' : '☆ Markieren';
   els.btnMark.classList.toggle('btn-active', isMarked);
 
-  const userAns = getAnswerFor(q.id);
   els.btnClearAnswer.hidden = userAns === undefined || (examSession && examSession.finished);
-
-  const showEval = examSession
-    ? examSession.finished
-    : userAns !== undefined && state.mode === 'learn';
 
   // Optional formula hint before answering on calculation questions (not in exam mode)
   const qDiagrams = Array.isArray(q.diagrams) ? q.diagrams : [];
@@ -1899,7 +1948,7 @@ function renderQuestion() {
 
     const textEl = document.createElement('span');
     textEl.className = 'opt-text';
-    textEl.innerHTML = formatPharmaHtml(optText); // Escaped & formatted with sub/sup
+    textEl.innerHTML = formatPharmaHtml(optText, { drugs: allowQuestionDrugs }); // Escaped & formatted with sub/sup
 
     btn.append(letterEl, textEl);
     if (indicator) {
@@ -1959,7 +2008,14 @@ function renderQuestion() {
         pill.type = 'button';
         pill.className = 'pill' + (activeDrugFilter === d ? ' active' : '');
         pill.textContent = d;
-        pill.title = `Alle Fragen zu ${d} anzeigen`;
+        const drugInfo = getDrugInfo(d);
+        if (drugInfo) {
+          pill.setAttribute('data-glossary-tip', '1');
+          pill.setAttribute('data-kind', 'drug');
+          pill.setAttribute('data-full', drugInfo);
+        } else {
+          pill.title = `Alle Fragen zu ${d} anzeigen`;
+        }
         pill.addEventListener('click', () => toggleDrugFilter(d));
         els.expDrugs.appendChild(pill);
       }
@@ -2902,6 +2958,9 @@ function syncControlsFromState() {
   els.setAutoNext.checked = !!state.autoNext;
   els.setShowDrugTags.checked = state.showDrugTags !== false;
   els.setShowDiagrams.checked = state.showDiagrams !== false;
+  if (els.setHideDrugGlossaryBeforeAnswer) {
+    els.setHideDrugGlossaryBeforeAnswer.checked = Boolean(state.hideDrugGlossaryBeforeAnswer);
+  }
   els.drugSort.value = state.drugSort || 'freq_desc';
   setDetailsOpen(els.secFilters, state.filtersOpen !== false);
   setDetailsOpen(els.secDrugs, Boolean(state.drugsOpen));
@@ -3914,6 +3973,13 @@ function bindEvents() {
     saveState();
     renderQuestion();
   });
+  if (els.setHideDrugGlossaryBeforeAnswer) {
+    els.setHideDrugGlossaryBeforeAnswer.addEventListener('change', () => {
+      state.hideDrugGlossaryBeforeAnswer = els.setHideDrugGlossaryBeforeAnswer.checked;
+      saveState();
+      renderQuestion();
+    });
+  }
   els.btnExportState.addEventListener('click', exportStateBackup);
   els.importStateFile.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
@@ -4030,8 +4096,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=37'),
-      fetch('/data/drugs.json?v=37'),
+      fetch('/data/questions.json?v=38'),
+      fetch('/data/drugs.json?v=38'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

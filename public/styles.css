@@ -1985,7 +1985,7 @@ kbd {
   flex-wrap: wrap;
 }
 
-/* Abbreviation hover tooltips */
+/* Abbreviation & drug glossary hover tooltips */
 abbr.ph-abbr {
   text-decoration: none;
   border-bottom: 1px dotted color-mix(in srgb, currentColor 48%, transparent);
@@ -1997,6 +1997,15 @@ abbr.ph-abbr {
 abbr.ph-abbr:hover {
   background: color-mix(in srgb, var(--primary) 13%, transparent);
   border-bottom-color: currentColor;
+}
+
+abbr.ph-drug {
+  border-bottom-color: color-mix(in srgb, var(--primary) 58%, transparent);
+}
+
+abbr.ph-drug:hover {
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  border-bottom-color: var(--primary);
 }
 
 svg .ph-abbr {
@@ -2017,6 +2026,43 @@ svg .ph-abbr {
   box-shadow: var(--shadow-lg);
   pointer-events: none;
   word-wrap: break-word;
+}
+
+.abbr-tooltip.is-drug {
+  max-width: min(380px, calc(100vw - 16px));
+  padding: 0.5rem 0.74rem;
+}
+
+.abbr-tip-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.18rem;
+}
+
+.abbr-tip-badge {
+  display: inline-block;
+  padding: 0.04rem 0.36rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface) 18%, transparent);
+  color: var(--surface);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.abbr-tip-class {
+  font-weight: 700;
+  color: var(--surface);
+}
+
+.abbr-tip-detail {
+  opacity: 0.9;
+  font-weight: 400;
+  line-height: 1.42;
 }
 
 .abbr-tooltip::after {
