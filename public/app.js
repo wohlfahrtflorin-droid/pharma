@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=61';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=62';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -443,6 +443,7 @@ let lastCalcNotesKey = null;
 let freshRound = null;
 // { id: number, scopeKey: string, answers: { [qid]: origIdx }, struck: { [qid]: origIdx[] }, stmtMarks: { [qid]: { [idx]: number } } }
 let sessionListFilter = 'all'; // 'all' | 'active' | 'done' | 'study' | 'exam'
+let newSessionMode = 'study'; // 'study' | 'exam'
 
 // Dedicated Exam Session state
 let examSession = null;
@@ -608,7 +609,6 @@ const els = {
   statsKpiRow: $('statsKpiRow'),
   sessionsCard: $('sessionsCard'),
   sessionsCountBadge: $('sessionsCountBadge'),
-  btnQuickNewStudy: $('btnQuickNewStudy'),
   btnOpenExamModal: $('btnOpenExamModal'),
   sessionFilterTabs: $('sessionFilterTabs'),
   btnClearSessions: $('btnClearSessions'),
@@ -637,7 +637,6 @@ const els = {
   planAutoGrade: $('planAutoGrade'),
   planGradeGrid: $('planGradeGrid'),
   planTodayTitle: $('planTodayTitle'),
-  planTodaySub: $('planTodaySub'),
   planReadinessVal: $('planReadinessVal'),
   planTodayFill: $('planTodayFill'),
   planTodayProgressTxt: $('planTodayProgressTxt'),
@@ -656,9 +655,10 @@ const els = {
   btnResetSrs: $('btnResetSrs'),
   planAlgoInfo: $('planAlgoInfo'),
 
-  // Exam setup modal
+  // Unified New Session (Study / Exam) modal
   examSetupModal: $('examSetupModal'),
   btnCloseExamModal: $('btnCloseExamModal'),
+  sessionModeGrid: $('sessionModeGrid'),
   msExamSetup: $('msExamSetup'),
   msExamSetupLabel: $('msExamSetupLabel'),
   msExamSetup5Sem: $('msExamSetup5Sem'),
@@ -667,8 +667,14 @@ const els = {
   examScopeHint: $('examScopeHint'),
   examCount: $('examCount'),
   examSource: $('examSource'),
+  studyNameField: $('studyNameField'),
+  studySessionName: $('studySessionName'),
+  examTimeField: $('examTimeField'),
   examTimeLimit: $('examTimeLimit'),
   examShuffleOpts: $('examShuffleOpts'),
+  studyShuffleRow: $('studyShuffleRow'),
+  studyShuffleOrder: $('studyShuffleOrder'),
+  examSyncRow: $('examSyncRow'),
   examSyncProgress: $('examSyncProgress'),
   examChapterChecks: $('examChapterChecks'),
   btnExamAllCh: $('btnExamAllCh'),
@@ -1492,10 +1498,10 @@ function renderLearnView() {
   const { plan, gradeCfg, daysLeft } = s;
 
   if (els.planSettingsSummaryTxt) {
-    const datePart = plan.examDate ? `Termin: ${formatIsoDateDE(plan.examDate)}` : 'Kein Termin';
+    const datePart = plan.examDate ? `Klausur ${formatIsoDateDE(plan.examDate)}` : 'Kein Klausurtermin';
     const gradeShort = gradeCfg.label.split(' (')[0];
     const bufPart = `${plan.bufferDays} ${plan.bufferDays === 1 ? 'Tag' : 'Tage'} Puffer`;
-    els.planSettingsSummaryTxt.textContent = `⚙️ Plan anpassen · ${datePart} · ${gradeShort} (≥ ${gradeCfg.minPct} %) · ${bufPart}`;
+    els.planSettingsSummaryTxt.textContent = `⚙️ ${datePart} · Ziel ${gradeShort} (≥ ${gradeCfg.minPct} %) · ${bufPart}`;
   }
 
   if (els.planExamDate) els.planExamDate.value = plan.examDate || '';
@@ -1584,16 +1590,11 @@ function renderLearnView() {
   if (els.planTodayTitle) {
     els.planTodayTitle.textContent =
       s.remainingTodayTotal > 0
-        ? `Heute noch ${s.remainingTodayTotal} Fragen im Lernplan`
-        : '🎉 Tagespensum für heute geschafft!';
-  }
-  if (els.planTodaySub) {
-    els.planTodaySub.textContent = `Ziel: ${gradeCfg.label} (≥ ${gradeCfg.minPct} % · ${Math.round(
-      gradeCfg.retention * 100
-    )} % FSRS-Retention)`;
+        ? `Heute noch ${s.remainingTodayTotal} Fragen`
+        : '🎉 Tagespensum geschafft!';
   }
   if (els.planReadinessVal) {
-    els.planReadinessVal.textContent = `~${s.expectedExamPct} % (Ziel ≥ ${gradeCfg.minPct} %)`;
+    els.planReadinessVal.textContent = `~${s.expectedExamPct} %`;
     els.planReadinessVal.className =
       'plan-readiness-val ' + (s.expectedExamPct >= gradeCfg.minPct ? 'is-on-track' : 'is-behind');
   }
@@ -1602,7 +1603,7 @@ function renderLearnView() {
     els.planTodayProgressTxt.textContent = `Heute ${s.todayLog.reviewed} / ${totalTodayPlan} bearbeitet (${todayPct} %)`;
   }
   if (els.planTodayBreakdown) {
-    els.planTodayBreakdown.textContent = `${s.dueIds.length} fällige Wiederholungen · ${s.todayNewIds.length} neue Fragen`;
+    els.planTodayBreakdown.textContent = `${s.dueIds.length} fällig · ${s.todayNewIds.length} neu`;
   }
 
   if (els.btnSrsStartAll) {
@@ -1617,27 +1618,33 @@ function renderLearnView() {
       els.btnSrsStartAll.disabled = s.remainingTodayTotal === 0;
     }
   }
+  const hasBothDueAndNew = s.dueIds.length > 0 && s.todayNewIds.length > 0;
   if (els.btnSrsStartDue) {
     els.btnSrsStartDue.textContent = `Nur Fällige (${s.dueIds.length})`;
+    els.btnSrsStartDue.hidden = !hasBothDueAndNew;
     els.btnSrsStartDue.disabled = s.dueIds.length === 0;
   }
   if (els.btnSrsStartNew) {
     els.btnSrsStartNew.textContent = `Nur Neue (${s.todayNewIds.length})`;
+    els.btnSrsStartNew.hidden = !hasBothDueAndNew;
     els.btnSrsStartNew.disabled = s.todayNewIds.length === 0;
   }
   if (els.btnSrsExtra10) {
     const c10 = Math.min(10, s.newIds.length);
-    els.btnSrsExtra10.textContent = c10 > 0 ? `+${c10} Extra` : '+10 Extra';
+    els.btnSrsExtra10.textContent = `+${c10} Extra`;
+    els.btnSrsExtra10.hidden = c10 === 0;
     els.btnSrsExtra10.disabled = c10 === 0;
   }
   if (els.btnSrsExtra25) {
     const c25 = Math.min(25, s.newIds.length);
-    els.btnSrsExtra25.textContent = c25 > 0 ? `+${c25} Extra` : '+25 Extra';
+    els.btnSrsExtra25.textContent = `+${c25} Extra`;
+    els.btnSrsExtra25.hidden = s.newIds.length <= 10;
     els.btnSrsExtra25.disabled = c25 === 0;
   }
   if (els.btnSrsAhead) {
     const aheadCnt = s.aheadIds.length;
     els.btnSrsAhead.textContent = `Vorauslernen (${aheadCnt})`;
+    els.btnSrsAhead.hidden = aheadCnt === 0;
     els.btnSrsAhead.disabled = aheadCnt === 0;
     els.btnSrsAhead.title = 'Wiederholungen der nächsten 3 Tage schon heute vorziehen, um Puffer aufzubauen';
   }
@@ -1709,16 +1716,6 @@ function renderLearnView() {
         });
         els.planAdvisorActions.appendChild(btnBuf);
       }
-    } else if (daysLeft != null && daysLeft > 0) {
-      els.planAdvisor.hidden = false;
-      els.planAdvisor.className = 'plan-advisor is-ok';
-      els.planAdvisorText.textContent =
-        s.newIds.length === 0
-          ? `✓ Im Plan für ${gradeCfg.label} – alle Fragen sind bereits im Wiederholungszyklus (${daysLeft} Tage bis zur Klausur).`
-          : `✓ Im Plan für ${gradeCfg.label} · Mit ~${s.dailyNewTarget} neuen/Tag bist du am ${s.finishDateDE} durch (${Math.max(
-              0,
-              s.realBufferDays ?? 0
-            )} Tage Puffer vor der Klausur).`;
     } else {
       els.planAdvisor.hidden = true;
     }
@@ -2550,7 +2547,7 @@ function renderSessionsList() {
     empty.className = 'session-empty';
     if (items.length === 0) {
       empty.textContent =
-        'Noch keine Übungs-Sitzungen oder Probeklausuren gespeichert. Starte oben eine „Freie Übung“, eine „Klausur“ oder wähle im Tab „Statistik“ ein Kapitel zum Kreuzen.';
+        'Noch keine Übungs-Sitzungen oder Probeklausuren gespeichert. Klicke oben auf „+ Neue Sitzung“ oder starte im Tab „Statistik“ ein Kapitel.';
     } else if (sessionListFilter === 'active') {
       empty.textContent = 'Keine laufenden Sitzungen oder Klausuren vorhanden.';
     } else if (sessionListFilter === 'done') {
@@ -2558,7 +2555,7 @@ function renderSessionsList() {
     } else if (sessionListFilter === 'study') {
       empty.textContent = 'Noch keine freien Übungs-Sitzungen gespeichert.';
     } else {
-      empty.textContent = 'Noch keine Probeklausuren gestartet. Klicke oben auf „🎓 + Klausur starten“.';
+      empty.textContent = 'Noch keine Probeklausuren gestartet. Klicke oben auf „+ Neue Sitzung“ und wähle „Klausursimulation“.';
     }
     els.sessionList.appendChild(empty);
     return;
@@ -2704,7 +2701,7 @@ function renderSessionsList() {
       btnNewExam.type = 'button';
       btnNewExam.className = 'btn btn-sm';
       btnNewExam.textContent = '🎓 Neue Klausur';
-      btnNewExam.addEventListener('click', openExamSetupModal);
+      btnNewExam.addEventListener('click', () => openExamSetupModal('exam'));
 
       const btnDel = document.createElement('button');
       btnDel.type = 'button';
@@ -4351,19 +4348,46 @@ function saveExamSetupState() {
   uncheckedByScope[getScopeKey()] = unchecked;
 
   state.examSetup = {
+    mode: newSessionMode,
     count: els.examCount.value,
     source: els.examSource.value,
     timeLimit: els.examTimeLimit.value,
     shuffleOpts: els.examShuffleOpts.checked,
+    shuffleOrder: els.studyShuffleOrder ? els.studyShuffleOrder.checked : false,
     syncProgress: els.examSyncProgress.checked,
     uncheckedChaptersByScope: uncheckedByScope,
   };
   saveState();
 }
 
+function setNewSessionMode(mode, { persist = true } = {}) {
+  newSessionMode = mode === 'exam' ? 'exam' : 'study';
+  const isExam = newSessionMode === 'exam';
+  if (els.sessionModeGrid) {
+    els.sessionModeGrid.querySelectorAll('.session-mode-card').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.smode === newSessionMode);
+    });
+  }
+  if (els.studyNameField) els.studyNameField.hidden = isExam;
+  if (els.studyShuffleRow) els.studyShuffleRow.hidden = isExam;
+  if (els.examTimeField) els.examTimeField.hidden = !isExam;
+  if (els.examSyncRow) els.examSyncRow.hidden = !isExam;
+  if (els.btnStartExam) {
+    els.btnStartExam.textContent = isExam ? '🎓 Klausur starten →' : '✏️ Übung starten →';
+  }
+  updateExamPoolInfo();
+  if (persist) saveExamSetupState();
+}
+
 function restoreExamSetupState() {
   const saved = state.examSetup;
-  if (!saved || typeof saved !== 'object') return;
+  if (!saved || typeof saved !== 'object') {
+    setNewSessionMode('study', { persist: false });
+    return;
+  }
+  if (saved.mode === 'exam' || saved.mode === 'study') {
+    newSessionMode = saved.mode;
+  }
   if (typeof saved.count === 'string' && [...els.examCount.options].some((o) => o.value === saved.count)) {
     els.examCount.value = saved.count;
   }
@@ -4377,6 +4401,9 @@ function restoreExamSetupState() {
     els.examTimeLimit.value = saved.timeLimit;
   }
   if (typeof saved.shuffleOpts === 'boolean') els.examShuffleOpts.checked = saved.shuffleOpts;
+  if (typeof saved.shuffleOrder === 'boolean' && els.studyShuffleOrder) {
+    els.studyShuffleOrder.checked = saved.shuffleOrder;
+  }
   if (typeof saved.syncProgress === 'boolean') els.examSyncProgress.checked = saved.syncProgress;
 
   const uncheckedList =
@@ -4389,6 +4416,7 @@ function restoreExamSetupState() {
       cb.checked = !uncheckedSet.has(cb.value);
     });
   }
+  setNewSessionMode(newSessionMode, { persist: false });
 }
 
 function getExamEligibleQuestions() {
@@ -4411,7 +4439,8 @@ function updateExamPoolInfo() {
   const eligible = getExamEligibleQuestions();
   const reqCount = els.examCount.value === 'ALL' ? eligible.length : parseInt(els.examCount.value, 10);
   const actual = Math.min(eligible.length, reqCount);
-  els.examPoolInfo.textContent = `Verfügbar: ${eligible.length} Fragen · Klausurumfang: ${actual} Fragen`;
+  const label = newSessionMode === 'exam' ? 'Klausur' : 'Übung';
+  els.examPoolInfo.textContent = `Verfügbar: ${eligible.length} Fragen · ${label}: ${actual} Fragen`;
   els.btnStartExam.disabled = actual === 0;
 }
 
@@ -4519,12 +4548,90 @@ function restoreActiveExam() {
   return true;
 }
 
-function openExamSetupModal() {
+function openExamSetupModal(forcedMode = null) {
   renderExamScopeLists();
   updateScopeLabels();
-  updateExamPoolInfo();
+  if (els.studySessionName) els.studySessionName.value = '';
+  if (forcedMode === 'study' || forcedMode === 'exam') {
+    setNewSessionMode(forcedMode, { persist: false });
+  } else {
+    setNewSessionMode(newSessionMode, { persist: false });
+  }
   if (els.examSetupModal && !els.examSetupModal.open) {
     els.examSetupModal.showModal();
+  }
+}
+
+function startStudyFromModal() {
+  const eligible = getExamEligibleQuestions();
+  if (eligible.length === 0) {
+    showToast('Keine passenden Fragen für diese Auswahl.');
+    return;
+  }
+  if (examSession) {
+    exitExam({ goToLearn: false });
+    if (examSession) return;
+  }
+
+  const reqCount = els.examCount.value === 'ALL' ? eligible.length : parseInt(els.examCount.value, 10);
+  const wantShuffleOrder = Boolean(els.studyShuffleOrder && els.studyShuffleOrder.checked);
+  const pool = wantShuffleOrder
+    ? seededShuffle(eligible, Math.floor(Math.random() * 1000000) || 1)
+    : eligible;
+  const chosen = pool.slice(0, reqCount);
+
+  // Sync option-shuffle preference from modal
+  state.shuffleOptions = Boolean(els.examShuffleOpts.checked);
+  els.chkShuffleOptions.checked = state.shuffleOptions;
+
+  const customName = els.studySessionName ? els.studySessionName.value.trim() : '';
+  const allChCount = els.examChapterChecks.querySelectorAll('input').length;
+  const checkedCh = [...els.examChapterChecks.querySelectorAll('input:checked')].map((cb) => cb.value);
+  const srcVal = els.examSource.value;
+  let title = customName;
+  if (!title) {
+    const parts = [];
+    if (checkedCh.length > 0 && checkedCh.length < allChCount) {
+      parts.push(checkedCh.length === 1 ? checkedCh[0] : `${checkedCh.length} Kapitel`);
+    } else {
+      parts.push(getScopeSummary().trigger);
+    }
+    if (srcVal === 'UNANSWERED') parts.push('Offen');
+    else if (srcVal === 'WRONG') parts.push('Fehler');
+    else if (srcVal === 'MARKED') parts.push('Markiert');
+    title = parts.join(' · ');
+  }
+
+  if (els.examSetupModal && els.examSetupModal.open) {
+    els.examSetupModal.close();
+  }
+  saveExamSetupState();
+
+  const created = startNewSession({
+    title,
+    questionIds: chosen.map((q) => q.id),
+    scopeKey: getScopeKey(),
+    scopeLabel: getScopeSummary().trigger,
+    filters: {
+      chapters: checkedCh.length < allChCount ? checkedCh : [],
+      statuses: srcVal !== 'ALL' ? [srcVal] : [],
+    },
+  });
+  if (created) {
+    if (wantShuffleOrder) {
+      created.shuffled = true;
+      saveState();
+    }
+    switchView('quiz');
+    showToast(`Übungs-Sitzung gestartet (${chosen.length} Fragen)`);
+  }
+}
+
+function startConfiguredSession() {
+  if (newSessionMode === 'exam') {
+    startExam();
+  } else {
+    startStudyFromModal();
   }
 }
 
@@ -5230,7 +5337,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=61');
+    const mod = await import('/anki-export.js?v=62');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6148,36 +6255,22 @@ function bindEvents() {
   els.tabQuiz.addEventListener('click', () => switchView('quiz'));
   els.tabStats.addEventListener('click', () => switchView('stats'));
 
-  if (els.btnOpenExamModal) els.btnOpenExamModal.addEventListener('click', openExamSetupModal);
+  if (els.btnOpenExamModal) els.btnOpenExamModal.addEventListener('click', () => openExamSetupModal());
   if (els.btnCloseExamModal && els.examSetupModal) {
     els.btnCloseExamModal.addEventListener('click', () => els.examSetupModal.close());
     els.examSetupModal.addEventListener('click', (e) => {
       if (e.target === els.examSetupModal) els.examSetupModal.close();
     });
   }
-  if (els.btnQuickNewStudy) {
-    els.btnQuickNewStudy.addEventListener('click', () => {
-      if (examSession) {
-        exitExam({ goToLearn: false });
-        if (examSession) return;
-      }
-      if (state.activeSessionId) {
-        const prev = getActiveSession();
-        if (prev) {
-          prev.currentIdx = currentIdx;
-          prev.updatedAt = new Date().toISOString();
-        }
-        state.activeSessionId = null;
-        saveState();
-      }
-      clearActiveSrsState();
-      clearFreshRound();
-      setDetailsOpen(els.secFilters, true);
-      applyFilters(null, { fresh: true });
-      switchView('quiz');
-      if (window.innerWidth <= 960) setDrawerOpen(true);
-      showToast('Filter in der Seitenleiste wählen und direkt loskreuzen.');
+  if (els.sessionModeGrid) {
+    els.sessionModeGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.session-mode-card');
+      if (!btn || !btn.dataset.smode) return;
+      setNewSessionMode(btn.dataset.smode);
     });
+  }
+  if (els.studyShuffleOrder) {
+    els.studyShuffleOrder.addEventListener('change', saveExamSetupState);
   }
 
   els.btnMobileFilters.addEventListener('click', () => setDrawerOpen(true));
@@ -6618,7 +6711,7 @@ function bindEvents() {
     saveExamSetupState();
     updateExamPoolInfo();
   });
-  els.btnStartExam.addEventListener('click', startExam);
+  els.btnStartExam.addEventListener('click', startConfiguredSession);
   els.btnFinishExam.addEventListener('click', () => finishExam(false));
   els.btnExitExam.addEventListener('click', () => exitExam({ goToLearn: true }));
 
@@ -6789,8 +6882,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=61'),
-      fetch('/data/drugs.json?v=61'),
+      fetch('/data/questions.json?v=62'),
+      fetch('/data/drugs.json?v=62'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

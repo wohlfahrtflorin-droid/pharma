@@ -2287,6 +2287,71 @@ kbd {
 .modal-sm { width: min(460px, calc(100vw - 1.5rem)); }
 .modal-md { width: min(720px, calc(100vw - 1.5rem)); }
 
+.session-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.session-mode-card {
+  text-align: left;
+  padding: 0.78rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.session-mode-card:hover {
+  border-color: var(--primary);
+  background: var(--surface-hover);
+}
+
+.session-mode-card.mode-study.active {
+  border-color: var(--study);
+  background: var(--study-bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--study) 30%, transparent);
+}
+
+.session-mode-card.mode-exam.active {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--warning) 30%, transparent);
+}
+
+.session-mode-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.session-mode-card.mode-study.active .session-mode-title { color: var(--study); }
+.session-mode-card.mode-exam.active .session-mode-title { color: var(--warning); }
+
+.session-mode-desc {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.modal-text-input {
+  width: 100%;
+  padding: 0.48rem 0.68rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  .session-mode-grid { grid-template-columns: 1fr; }
+}
+
 .modal::backdrop {
   background: rgba(10, 15, 28, 0.58);
   backdrop-filter: blur(2px);

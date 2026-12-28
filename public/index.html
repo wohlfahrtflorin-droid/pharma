@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=61">
+  <link rel="stylesheet" href="/styles.css?v=62">
 </head>
 <body>
 
@@ -425,24 +425,23 @@
             <span class="badge badge-primary">🧠 Anki-Lernplan</span>
             <span class="badge badge-primary" id="planCountdownBadge">–</span>
           </div>
-          <h2 class="section-title" id="planTodayTitle" style="margin-top:0.35rem;">Dein Tagespensum heute</h2>
-          <p class="muted-sm" id="planTodaySub">–</p>
+          <h2 class="section-title" id="planTodayTitle" style="margin-top:0.35rem;">Heute noch 0 Fragen</h2>
         </div>
-        <div class="plan-readiness" id="planReadinessBox">
-          <span class="plan-readiness-lbl">Klausur-Prognose</span>
+        <div class="plan-readiness" id="planReadinessBox" title="Geschätzte Trefferquote bis zum Klausurtermin">
+          <span class="plan-readiness-lbl">Prognose</span>
           <strong class="plan-readiness-val" id="planReadinessVal">–</strong>
         </div>
       </div>
 
-      <div class="progress-bar-wrap" style="margin:0.85rem 0 0.45rem;">
+      <div class="progress-bar-wrap" style="margin:0.8rem 0 0.42rem;">
         <div class="progress-bar-fill" id="planTodayFill" style="width:0%"></div>
       </div>
       <div class="plan-today-meta">
-        <span id="planTodayProgressTxt">Heute 0 / 0 geschafft</span>
+        <span id="planTodayProgressTxt">Heute 0 / 0 bearbeitet</span>
         <span id="planTodayBreakdown">0 fällig · 0 neu</span>
       </div>
 
-      <!-- Realism & Grade Advisor Banner -->
+      <!-- Realism & Grade Advisor Banner (shown only on warnings) -->
       <div class="plan-advisor" id="planAdvisor" hidden>
         <div class="plan-advisor-text" id="planAdvisorText"></div>
         <div class="plan-advisor-actions" id="planAdvisorActions"></div>
@@ -450,11 +449,11 @@
 
       <div class="plan-actions">
         <button type="button" class="btn btn-primary" id="btnSrsStartAll">🧠 Heute lernen</button>
-        <button type="button" class="btn" id="btnSrsStartDue">Nur Fällige (0)</button>
-        <button type="button" class="btn" id="btnSrsStartNew">Nur Neue (0)</button>
+        <button type="button" class="btn" id="btnSrsStartDue" hidden>Nur Fällige (0)</button>
+        <button type="button" class="btn" id="btnSrsStartNew" hidden>Nur Neue (0)</button>
         <button type="button" class="btn" id="btnSrsExtra10">+10 Extra</button>
         <button type="button" class="btn" id="btnSrsExtra25">+25 Extra</button>
-        <button type="button" class="btn" id="btnSrsAhead">Vorauslernen (0)</button>
+        <button type="button" class="btn" id="btnSrsAhead" hidden>Vorauslernen (0)</button>
       </div>
 
       <!-- Collapsible Plan Config (Klausurtermin, Puffer, Wunschnote) -->
@@ -560,8 +559,7 @@
           <span class="badge" id="sessionsCountBadge">0</span>
         </div>
         <div class="session-head-cta">
-          <button type="button" class="btn btn-sm" id="btnQuickNewStudy">✏️ Freie Übung</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnOpenExamModal">🎓 + Klausur starten</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnOpenExamModal">+ Neue Sitzung</button>
         </div>
       </div>
 
@@ -634,14 +632,23 @@
   </div>
 </div>
 
-<!-- MODAL: KLAUSURSIMULATION STARTEN -->
+<!-- MODAL: NEUE SITZUNG KONFIGURIEREN (ÜBUNG ODER KLAUSUR) -->
 <dialog class="modal modal-md" id="examSetupModal" aria-labelledby="examSetupModalTitle">
   <div class="modal-head">
-    <h2 id="examSetupModalTitle">🎓 Neue Klausursimulation</h2>
+    <h2 id="examSetupModalTitle">Neue Sitzung konfigurieren</h2>
     <button type="button" class="btn btn-sm" id="btnCloseExamModal">✕</button>
   </div>
   <div class="modal-body">
-    <p class="muted-sm" style="margin-bottom:0.85rem;">Realistische Probeklausur ohne Sofort-Feedback. Bestehensgrenze: 60 %.</p>
+    <div class="session-mode-grid" id="sessionModeGrid" role="radiogroup" aria-label="Sitzungsmodus auswählen">
+      <button type="button" class="session-mode-card mode-study active" data-smode="study">
+        <span class="session-mode-title">✏️ Übungs-Sitzung</span>
+        <span class="session-mode-desc">Mit Sofort-Feedback, Erklärungen &amp; Diagrammen</span>
+      </button>
+      <button type="button" class="session-mode-card mode-exam" data-smode="exam">
+        <span class="session-mode-title">🎓 Klausursimulation</span>
+        <span class="session-mode-desc">Ohne Sofort-Feedback · Timer · 60-%-Grenze</span>
+      </button>
+    </div>
 
     <div class="exam-scope-row">
       <span class="field-label" style="margin:0;">Prüfung / Modul</span>
@@ -666,8 +673,8 @@
         <label class="field-label" for="examCount">Anzahl der Fragen</label>
         <select id="examCount">
           <option value="20">20 Fragen (Kurztest)</option>
-          <option value="30" selected>30 Fragen (Standardklausur)</option>
-          <option value="50">50 Fragen (Große Klausur)</option>
+          <option value="30" selected>30 Fragen (Standard)</option>
+          <option value="50">50 Fragen (Groß)</option>
           <option value="100">100 Fragen (Marathon)</option>
           <option value="ALL">Alle passenden Fragen</option>
         </select>
@@ -677,13 +684,18 @@
         <label class="field-label" for="examSource">Fragenauswahl</label>
         <select id="examSource">
           <option value="ALL">Alle Fragen</option>
-          <option value="UNANSWERED">Bevorzugt offene Fragen</option>
+          <option value="UNANSWERED">Nur offene Fragen</option>
           <option value="WRONG">Nur bisher falsch beantwortete</option>
           <option value="MARKED">Nur markierte Fragen</option>
         </select>
       </div>
 
-      <div class="exam-field">
+      <div class="exam-field" id="studyNameField">
+        <label class="field-label" for="studySessionName">Sitzungsname (optional)</label>
+        <input type="text" id="studySessionName" class="modal-text-input" placeholder="Automatisch nach Auswahl" maxlength="80">
+      </div>
+
+      <div class="exam-field" id="examTimeField" hidden>
         <label class="field-label" for="examTimeLimit">Zeitlimit</label>
         <select id="examTimeLimit">
           <option value="0">Ohne Zeitlimit (Stoppuhr läuft mit)</option>
@@ -698,7 +710,11 @@
           <input type="checkbox" id="examShuffleOpts" checked>
           <span>Antwortoptionen A–E mischen</span>
         </label>
-        <label class="check-row">
+        <label class="check-row" id="studyShuffleRow">
+          <input type="checkbox" id="studyShuffleOrder">
+          <span>Fragenreihenfolge mischen</span>
+        </label>
+        <label class="check-row" id="examSyncRow" hidden>
           <input type="checkbox" id="examSyncProgress" checked>
           <span>Ergebnisse in Lernfortschritt übernehmen</span>
         </label>
@@ -718,7 +734,7 @@
 
     <div class="exam-start-bar">
       <span class="muted" id="examPoolInfo">Verfügbare Fragen: –</span>
-      <button type="button" class="btn btn-primary" id="btnStartExam">Klausur starten →</button>
+      <button type="button" class="btn btn-primary" id="btnStartExam">✏️ Übung starten →</button>
     </div>
   </div>
 </dialog>
@@ -776,6 +792,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=61"></script>
+<script type="module" src="/app.js?v=62"></script>
 </body>
 </html>
