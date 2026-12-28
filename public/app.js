@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=79';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=80';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -449,6 +449,8 @@ let freshRound = null;
 // { id: number, scopeKey: string, answers: { [qid]: origIdx }, struck: { [qid]: origIdx[] }, stmtMarks: { [qid]: { [idx]: number } } }
 let sessionListFilter = 'all'; // 'all' | 'active' | 'done' | 'study' | 'exam'
 let newSessionMode = 'study'; // 'study' | 'exam'
+let forecastRange = 'exam'; // '30' | '90' | 'exam'
+let forecastTimeMode = false;
 
 // Dedicated Exam Session state
 let examSession = null;
@@ -608,6 +610,10 @@ const els = {
   statsKpiRow: $('statsKpiRow'),
   statsForecastTitle: $('statsForecastTitle'),
   statsForecastMeta: $('statsForecastMeta'),
+  forecastControls: $('forecastControls'),
+  fcTimeMode: $('fcTimeMode'),
+  fcExamRangeLabel: $('fcExamRangeLabel'),
+  statsForecastSummary: $('statsForecastSummary'),
   sessionsCard: $('sessionsCard'),
   btnOpenExamModal: $('btnOpenExamModal'),
   sessionToolbar: $('sessionToolbar'),
@@ -1699,200 +1705,454 @@ function renderLearnView() {
   renderSessionsList();
 }
 
-function buildExamTimelineBuckets(s) {
-  const { pool, plan, daysLeft, bufferDays, dailyNewTarget, newIds, todayNewIds } = s;
+function niceAxisScale(maxVal, targetTicks = 4) {
+  const safeMax = Math.max(1, maxVal);
+  const rawStep = safeMax / targetTicks;
+  const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / pow;
+  let stepMul = 1;
+  if (norm <= 1) stepMul = 1;
+  else if (norm <= 2) stepMul = 2;
+  else if (norm <= 2.5) stepMul = 2.5;
+  else if (norm <= 5) stepMul = 5;
+  else stepMul = 10;
+  const step = stepMul * pow;
+  const top = Math.max(step, Math.ceil(safeMax / step) * step);
+  const ticks = [];
+  for (let v = 0; v <= top + 1e-6; v += step) {
+    ticks.push(Math.round(v));
+  }
+  return { top, ticks };
+}
+
+function formatDurationMinutesDE(totalMinutes) {
+  const mins = Math.round(totalMinutes);
+  if (mins < 60) return `${mins} Min.`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? `${h.toLocaleString('de-DE')} Std. ${m} Min.` : `${h.toLocaleString('de-DE')} Std.`;
+}
+
+function simulateSrsForecast(s, rangeOpt = 'exam') {
+  const { pool, plan, gradeCfg, daysLeft, bufferDays, dailyNewTarget, newIds, todayNewIds } = s;
   const startToday = getStartOfDayMs(0);
-  const endToday = getEndOfDayMs(0);
   const hasExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
-  const horizonDays = hasExam ? daysLeft : 13; // fallback: next 14 days
+  const examDays = hasExam ? Math.min(730, Math.max(1, daysLeft)) : 90;
 
-  const dayNames = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-  const nowYear = new Date().getFullYear();
+  let horizonDays;
+  if (rangeOpt === '30') horizonDays = hasExam ? Math.min(30, examDays) : 30;
+  else if (rangeOpt === '90') horizonDays = hasExam ? Math.min(90, examDays) : 90;
+  else horizonDays = examDays;
+  horizonDays = Math.max(1, Math.min(730, horizonDays));
 
-  const buckets = [];
-  let granularity = 'day';
+  // Day-indexed queues for fast O(reviews) deterministic FSRS forward simulation
+  const dayQueues = Array.from({ length: horizonDays + 1 }, () => []);
+  const daily = Array.from({ length: horizonDays + 1 }, () => ({
+    mature: 0,
+    young: 0,
+    relearn: 0,
+    newCards: 0,
+  }));
 
-  if (horizonDays <= 14) {
-    granularity = 'day';
-    for (let d = 0; d <= horizonDays; d++) {
-      const dt = new Date(startToday + d * MS_PER_DAY);
-      const isExam = hasExam && d === horizonDays;
-      const dd = String(dt.getDate()).padStart(2, '0');
-      const mm = String(dt.getMonth() + 1).padStart(2, '0');
-      buckets.push({
-        startMs: getStartOfDayMs(d),
-        endMs: getEndOfDayMs(d),
-        label: isExam ? '🎓 Klausur' : d === 0 ? 'Heute' : d === 1 ? 'Morgen' : `${dayNames[dt.getDay()]} ${dd}.${mm}.`,
-        fullLabel: dt.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }),
-        dueCount: 0,
-        newCount: 0,
-        isToday: d === 0,
-        isExam,
-      });
-    }
-  } else if (horizonDays <= 90) {
-    granularity = 'week';
-    const examEndMs = getEndOfDayMs(horizonDays);
-    let curStartDay = 0;
-    let wkIdx = 0;
-    while (curStartDay <= horizonDays) {
-      const curEndDay = Math.min(horizonDays, curStartDay + 6);
-      const dtStart = new Date(startToday + curStartDay * MS_PER_DAY);
-      const dtEnd = new Date(startToday + curEndDay * MS_PER_DAY);
-      const isExam = hasExam && curEndDay === horizonDays;
-      const sStr = `${String(dtStart.getDate()).padStart(2, '0')}.${String(dtStart.getMonth() + 1).padStart(2, '0')}.`;
-      const eStr = `${String(dtEnd.getDate()).padStart(2, '0')}.${String(dtEnd.getMonth() + 1).padStart(2, '0')}.`;
-      buckets.push({
-        startMs: getStartOfDayMs(curStartDay),
-        endMs: curEndDay === horizonDays ? examEndMs : getEndOfDayMs(curEndDay),
-        label: isExam ? `🎓 ${eStr}` : wkIdx === 0 ? 'Diese Wo.' : sStr,
-        fullLabel: `${sStr} – ${eStr}`,
-        dueCount: 0,
-        newCount: 0,
-        isToday: wkIdx === 0,
-        isExam,
-      });
-      curStartDay = curEndDay + 1;
-      wkIdx++;
-    }
-  } else {
-    granularity = 'month';
-    const examEndMs = getEndOfDayMs(horizonDays);
-    const examDt = new Date(startToday + horizonDays * MS_PER_DAY);
-    let y = new Date().getFullYear();
-    let m = new Date().getMonth();
-    const examY = examDt.getFullYear();
-    const examM = examDt.getMonth();
-    let idx = 0;
-
-    while (y < examY || (y === examY && m <= examM)) {
-      const bStart = idx === 0 ? startToday : new Date(y, m, 1, 0, 0, 0, 0).getTime();
-      const isLast = y === examY && m === examM;
-      const bEnd = isLast ? examEndMs : new Date(y, m + 1, 0, 23, 59, 59, 999).getTime();
-      const yrSuffix = y !== nowYear ? ` '${String(y).slice(-2)}` : '';
-      const shortLbl = `${monthNames[m]}${yrSuffix}`;
-      buckets.push({
-        startMs: bStart,
-        endMs: bEnd,
-        label: isLast ? `🎓 ${shortLbl}` : shortLbl,
-        fullLabel: `${monthNames[m]} ${y}`,
-        dueCount: 0,
-        newCount: 0,
-        isToday: idx === 0,
-        isExam: isLast,
-      });
-      m++;
-      if (m > 11) {
-        m = 0;
-        y++;
-      }
-      idx++;
-      if (idx > 24) break;
-    }
-  }
-
-  // 1. Place currently scheduled SRS reviews into buckets (overdue -> bucket 0)
   for (const q of pool) {
-    const card = state.srs[q.id];
-    if (!card) continue;
-    if (card.due <= endToday) {
-      if (buckets.length > 0) buckets[0].dueCount++;
-      continue;
-    }
-    for (let i = 0; i < buckets.length; i++) {
-      if (card.due >= buckets[i].startMs && card.due <= buckets[i].endMs) {
-        buckets[i].dueCount++;
-        break;
-      }
+    const c = state.srs[q.id];
+    if (!c) continue;
+    const dueOffset = c.due <= getEndOfDayMs(0)
+      ? 0
+      : Math.max(0, Math.floor((c.due - startToday) / MS_PER_DAY));
+    if (dueOffset <= horizonDays) {
+      dayQueues[dueOffset].push({
+        stability: c.stability || 1,
+        difficulty: c.difficulty || 5,
+        reps: c.reps || 0,
+        lapses: c.lapses || 0,
+        interval: c.interval || 0,
+        lastReview: c.lastReview || startToday,
+        state: c.state || 'review',
+      });
     }
   }
 
-  // 2. Distribute planned new questions across study days up to (horizonDays - bufferDays)
+  const targetR = gradeCfg.retention || 0.88;
+  const lapseRate = Math.max(0.04, Math.min(0.32, 1 - targetR));
+  let lapseAcc = 0;
   let remNew = newIds.length;
-  if (remNew > 0 && dailyNewTarget > 0 && buckets.length > 0) {
-    const lastNewDay = hasExam ? Math.max(0, horizonDays - bufferDays) : horizonDays;
-    for (let d = 0; d <= lastNewDay && remNew > 0; d++) {
-      const take = d === 0 ? Math.min(remNew, todayNewIds.length) : Math.min(remNew, dailyNewTarget);
-      if (take <= 0) continue;
-      const dayMs = getStartOfDayMs(d) + 12 * 3600000;
-      for (let i = 0; i < buckets.length; i++) {
-        if (dayMs >= buckets[i].startMs && dayMs <= buckets[i].endMs) {
-          buckets[i].newCount += take;
-          break;
+  const lastNewDay = hasExam ? Math.max(0, examDays - bufferDays) : horizonDays;
+
+  for (let d = 0; d <= horizonDays; d++) {
+    const simNow = startToday + d * MS_PER_DAY + 12 * 3600000;
+    const simDaysLeft = hasExam ? Math.max(0, examDays - d) : null;
+    const dayPlan = {
+      ...plan,
+      examDate: hasExam ? plan.examDate : '',
+    };
+
+    // 1. Process scheduled reviews due on day d
+    const dueToday = dayQueues[d];
+    for (let i = 0; i < dueToday.length; i++) {
+      const card = dueToday[i];
+      lapseAcc += lapseRate;
+      const isLapse = lapseAcc >= 1;
+      if (isLapse) {
+        lapseAcc -= 1;
+        daily[d].relearn += 1;
+        // Simulate re-learning: fails once then passes on same day, shorter next interval
+        const failed = {
+          stability: Number(Math.max(0.4, (card.stability || 1) * 0.45).toFixed(2)),
+          difficulty: Math.min(10, Number(((card.difficulty || 5) + 0.6).toFixed(2))),
+          reps: card.reps || 0,
+          lapses: (card.lapses || 0) + 1,
+          interval: 1,
+          lastReview: simNow,
+          state: 'relearning',
+        };
+        const nextDay = d + 1;
+        if (nextDay <= horizonDays) dayQueues[nextDay].push(failed);
+        continue;
+      }
+
+      if ((card.interval || 0) >= 21) daily[d].mature += 1;
+      else daily[d].young += 1;
+
+      // Compute next FSRS interval at day d
+      const prevS = Math.max(0.4, card.stability || 1);
+      const prevD = Math.min(10, Math.max(1, card.difficulty || 5));
+      const elapsed = Math.max(0.5, card.interval || 1);
+      const R = srsRetrievability(elapsed, prevS);
+      const nextD = Math.min(10, Math.max(1, Number((prevD - 0.25 + 0.08 * (5 - prevD)).toFixed(2))));
+      const fsrsGain =
+        1 + Math.exp(0.92) * (11 - nextD) * Math.pow(prevS, -0.22) * (Math.exp(0.82 * (1 - R)) - 1);
+      const nextS = Number(Math.max(prevS * 1.65, prevS * fsrsGain).toFixed(2));
+      let intDays = Math.max(1, Math.round(srsIntervalForRetention(nextS, targetR)));
+      if (simDaysLeft != null && simDaysLeft >= 2) {
+        const rAtExam = srsRetrievability(simDaysLeft, nextS);
+        if (rAtExam < targetR) {
+          intDays = Math.min(intDays, Math.max(1, simDaysLeft - 1));
         }
       }
-      remNew -= take;
+      const nextDay = d + intDays;
+      if (nextDay <= horizonDays) {
+        dayQueues[nextDay].push({
+          stability: nextS,
+          difficulty: nextD,
+          reps: (card.reps || 0) + 1,
+          lapses: card.lapses || 0,
+          interval: intDays,
+          lastReview: simNow,
+          state: 'review',
+        });
+      }
     }
+
+    // 2. Introduce planned new cards up to (examDays - bufferDays)
+    if (d <= lastNewDay && remNew > 0 && dailyNewTarget > 0) {
+      const take = d === 0 ? Math.min(remNew, todayNewIds.length) : Math.min(remNew, dailyNewTarget);
+      if (take > 0) {
+        daily[d].newCards += take;
+        remNew -= take;
+        const firstStab = 2.4;
+        let firstInt = Math.max(1, Math.round(srsIntervalForRetention(firstStab, targetR)));
+        if (simDaysLeft != null && simDaysLeft >= 2) {
+          const rAtExam = srsRetrievability(simDaysLeft, firstStab);
+          if (rAtExam < targetR) firstInt = Math.min(firstInt, Math.max(1, simDaysLeft - 1));
+        }
+        const nextDay = d + firstInt;
+        if (nextDay <= horizonDays) {
+          for (let k = 0; k < take; k++) {
+            dayQueues[nextDay].push({
+              stability: firstStab,
+              difficulty: 4.8,
+              reps: 1,
+              lapses: 0,
+              interval: firstInt,
+              lastReview: simNow,
+              state: 'review',
+            });
+          }
+        }
+      }
+    }
+    void dayPlan;
   }
 
-  return { buckets, granularity, hasExam, horizonDays };
+  // Group into Anki-style sleek bins (1d / 3d / 7d)
+  const binSize = horizonDays <= 40 ? 1 : horizonDays <= 115 ? 3 : 7;
+  const bins = [];
+  let cumulative = 0;
+  let totalDays = horizonDays + 1;
+  let activeDays = 0;
+  let totalReviews = 0;
+
+  for (let d = 0; d <= horizonDays; d++) {
+    const tot = daily[d].mature + daily[d].young + daily[d].relearn + daily[d].newCards;
+    if (tot > 0) activeDays++;
+    totalReviews += tot;
+  }
+
+  for (let startD = 0; startD <= horizonDays; startD += binSize) {
+    const endD = Math.min(horizonDays, startD + binSize - 1);
+    let mature = 0;
+    let young = 0;
+    let relearn = 0;
+    let newCards = 0;
+    for (let d = startD; d <= endD; d++) {
+      mature += daily[d].mature;
+      young += daily[d].young;
+      relearn += daily[d].relearn;
+      newCards += daily[d].newCards;
+    }
+    const total = mature + young + relearn + newCards;
+    cumulative += total;
+    const dtStart = new Date(startToday + startD * MS_PER_DAY);
+    const dtEnd = new Date(startToday + endD * MS_PER_DAY);
+    const fmt = (dt) =>
+      `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getFullYear()).slice(-2)}`;
+    bins.push({
+      startD,
+      endD,
+      mature,
+      young,
+      relearn,
+      newCards,
+      total,
+      cumulative,
+      dateLabel: startD === endD ? fmt(dtStart) : `${fmt(dtStart)} – ${fmt(dtEnd)}`,
+    });
+  }
+
+  return {
+    bins,
+    binSize,
+    horizonDays,
+    examDays,
+    hasExam,
+    totalDays,
+    activeDays,
+    totalReviews,
+    bufferDays,
+  };
 }
 
 function renderPlanAnalytics(summaryArg = null) {
   const s = summaryArg || computeSrsScopeSummary();
   const { plan, daysLeft } = s;
-  const { buckets, granularity, hasExam } = buildExamTimelineBuckets(s);
+  const hasExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
+
+  if (els.fcExamRangeLabel) {
+    els.fcExamRangeLabel.textContent = hasExam
+      ? `Bis Klausur (${formatIsoDateDE(plan.examDate)})`
+      : '3 Monate';
+  }
+  if (els.forecastControls) {
+    els.forecastControls.querySelectorAll('input[name="fcRange"]').forEach((inp) => {
+      inp.checked = inp.value === forecastRange;
+    });
+  }
+  if (els.fcTimeMode) {
+    els.fcTimeMode.checked = forecastTimeMode;
+  }
+
+  const sim = simulateSrsForecast(s, forecastRange);
+  const secPerCard = 22;
+  const toVal = (count) => (forecastTimeMode ? (count * secPerCard) / 60 : count);
 
   if (els.statsForecastTitle) {
-    els.statsForecastTitle.textContent = hasExam
-      ? `Lernplan bis zur Klausur (${formatIsoDateDE(plan.examDate)})`
-      : 'Lernplan-Vorschau (14 Tage)';
+    els.statsForecastTitle.textContent = 'Prognostizierte Wiederholungen';
   }
   if (els.statsForecastMeta) {
-    const unitTxt = granularity === 'month' ? 'pro Monat' : granularity === 'week' ? 'pro Woche' : 'pro Tag';
-    const dayTxt = hasExam
-      ? daysLeft === 0
-        ? 'Heute Klausur'
-        : `Noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'}`
-      : 'Kein Termin';
-    els.statsForecastMeta.textContent = `${dayTxt} · ${unitTxt} · Heute ${s.dueIds.length} fällig`;
+    const binLbl = sim.binSize === 1 ? 'pro Tag' : sim.binSize === 3 ? 'je 3 Tage' : 'pro Woche';
+    els.statsForecastMeta.textContent = hasExam
+      ? `Anzahl der prognostizierten ${forecastTimeMode ? 'Lernminuten' : 'Wiederholungen'} bis ${formatIsoDateDE(plan.examDate)} (${binLbl})`
+      : `Anzahl der prognostizierten ${forecastTimeMode ? 'Lernminuten' : 'Wiederholungen'} (${binLbl})`;
   }
 
-  // Stacked bar chart up to exam date
   if (els.planForecastChart) {
-    const maxVal = Math.max(1, ...buckets.map((b) => b.dueCount + b.newCount));
-    els.planForecastChart.style.setProperty('--fc-cols', String(Math.max(1, buckets.length)));
-    els.planForecastChart.innerHTML = '';
+    const W = 760;
+    const H = 248;
+    const padL = 52;
+    const padR = 58;
+    const padT = 18;
+    const padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
 
-    for (const b of buckets) {
-      const total = b.dueCount + b.newCount;
-      const totalPct = total > 0 ? Math.max(8, Math.round((total / maxVal) * 100)) : 0;
-      const duePct = total > 0 ? Math.round((b.dueCount / total) * totalPct) : 0;
-      const newPct = Math.max(0, totalPct - duePct);
+    const maxBarRaw = Math.max(1, ...sim.bins.map((b) => toVal(b.total)));
+    const maxCumRaw = Math.max(1, toVal(sim.totalReviews));
+    const leftScale = niceAxisScale(maxBarRaw, 4);
+    const rightScale = niceAxisScale(maxCumRaw, 4);
 
-      const col = document.createElement('div');
-      col.className = 'forecast-col';
-      col.title = `${b.fullLabel}: ${total} Fragen (${b.dueCount} fällige Wh. · ${b.newCount} geplante neue)`;
+    const n = Math.max(1, sim.bins.length);
+    const slotW = plotW / n;
+    const barW = Math.max(2.5, Math.min(24, slotW * 0.72));
 
-      const cEl = document.createElement('span');
-      cEl.className = 'forecast-count';
-      cEl.textContent = String(total);
+    const yLeft = (v) => padT + plotH - (v / leftScale.top) * plotH;
+    const yRight = (v) => padT + plotH - (v / rightScale.top) * plotH;
 
-      const wrap = document.createElement('div');
-      wrap.className = 'forecast-bar-wrap' + (b.isExam ? ' is-exam' : '');
-
-      if (newPct > 0) {
-        const segNew = document.createElement('div');
-        segNew.className = 'forecast-seg forecast-seg-new';
-        segNew.style.height = `${newPct}%`;
-        wrap.appendChild(segNew);
-      }
-      if (duePct > 0) {
-        const segDue = document.createElement('div');
-        segDue.className = 'forecast-seg forecast-seg-due';
-        segDue.style.height = `${duePct}%`;
-        wrap.appendChild(segDue);
-      }
-
-      const dEl = document.createElement('span');
-      dEl.className =
-        'forecast-day' + (b.isExam ? ' is-exam' : b.isToday ? ' is-today' : '');
-      dEl.textContent = b.label;
-
-      col.append(cEl, wrap, dEl);
-      els.planForecastChart.appendChild(col);
+    // Cumulative area + line coordinates
+    const cumPoints = sim.bins.map((b, i) => {
+      const cx = padL + (i + 0.5) * slotW;
+      const cy = yRight(toVal(b.cumulative));
+      return [cx, cy];
+    });
+    let cumAreaPath = '';
+    let cumLinePath = '';
+    if (cumPoints.length > 0) {
+      const firstX = padL;
+      const lastX = padL + plotW;
+      const baseY = padT + plotH;
+      const ptsStr = cumPoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L ');
+      cumLinePath = `M ${firstX.toFixed(1)},${baseY.toFixed(1)} L ${ptsStr} L ${lastX.toFixed(1)},${cumPoints[cumPoints.length - 1][1].toFixed(1)}`;
+      cumAreaPath = `${cumLinePath} L ${lastX.toFixed(1)},${baseY.toFixed(1)} Z`;
     }
+
+    // Horizontal gridlines & left/right Y ticks
+    let axesSvg = '';
+    for (const v of leftScale.ticks) {
+      const y = yLeft(v);
+      axesSvg += `<line class="anki-grid-line" x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" />`;
+      axesSvg += `<line class="anki-axis-line" x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" />`;
+      axesSvg += `<text class="anki-axis-tick" x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end">${v.toLocaleString('de-DE')}</text>`;
+    }
+    for (const v of rightScale.ticks) {
+      const y = yRight(v);
+      axesSvg += `<line class="anki-axis-line" x1="${padL + plotW}" y1="${y.toFixed(1)}" x2="${padL + plotW + 4}" y2="${y.toFixed(1)}" />`;
+      axesSvg += `<text class="anki-axis-tick" x="${padL + plotW + 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="start">${v.toLocaleString('de-DE')}</text>`;
+    }
+    axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" />`;
+    axesSvg += `<line class="anki-axis-line" x1="${padL + plotW}" y1="${padT}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
+    axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
+
+    // X-axis ticks (day offsets / dates from Heute to Klausur)
+    const xTickCount = Math.min(7, Math.max(3, Math.floor(plotW / 95)));
+    const startToday = getStartOfDayMs(0);
+    const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    let xTicksSvg = '';
+    for (let t = 0; t <= xTickCount; t++) {
+      const frac = t / xTickCount;
+      const dayOff = Math.round(frac * sim.horizonDays);
+      const x = padL + frac * plotW;
+      const dt = new Date(startToday + dayOff * MS_PER_DAY);
+      let lbl;
+      if (t === 0) lbl = 'Heute';
+      else if (t === xTickCount && hasExam && sim.horizonDays === sim.examDays) {
+        lbl = `🎓 ${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.`;
+      } else if (sim.horizonDays <= 45) {
+        lbl = `+${dayOff} T.`;
+      } else {
+        lbl = `${monthNames[dt.getMonth()]} ${String(dt.getFullYear()).slice(-2)}`;
+      }
+      xTicksSvg += `<line class="anki-axis-line" x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" />`;
+      xTicksSvg += `<text class="anki-axis-tick" x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="${t === 0 ? 'start' : t === xTickCount ? 'end' : 'middle'}">${lbl}</text>`;
+    }
+
+    // Stacked bars
+    let barsSvg = '';
+    sim.bins.forEach((b, i) => {
+      const slotX = padL + i * slotW;
+      const bx = slotX + (slotW - barW) / 2;
+      let curBottom = padT + plotH;
+      const segs = [
+        { cls: 'anki-bar-mature', val: toVal(b.mature) },
+        { cls: 'anki-bar-young', val: toVal(b.young) },
+        { cls: 'anki-bar-relearn', val: toVal(b.relearn) },
+        { cls: 'anki-bar-new', val: toVal(b.newCards) },
+      ];
+      let rects = `<rect class="anki-bar-hit" x="${slotX.toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${plotH}" />`;
+      for (const seg of segs) {
+        if (seg.val <= 0) continue;
+        const h = Math.max(1.2, (seg.val / leftScale.top) * plotH);
+        const y = Math.max(padT, curBottom - h);
+        const actualH = curBottom - y;
+        if (actualH > 0) {
+          rects += `<rect class="${seg.cls}" x="${bx.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${actualH.toFixed(1)}" rx="1.2" />`;
+          curBottom = y;
+        }
+      }
+      barsSvg += `<g class="anki-bar-group" data-bin="${i}">${rects}</g>`;
+    });
+
+    // Exam vertical marker line when exam falls inside selected horizon
+    let examMarkerSvg = '';
+    if (hasExam && sim.examDays <= sim.horizonDays) {
+      const exX = padL + (sim.examDays / Math.max(1, sim.horizonDays)) * plotW;
+      examMarkerSvg = `<line class="anki-exam-marker" x1="${exX.toFixed(1)}" y1="${padT}" x2="${exX.toFixed(1)}" y2="${padT + plotH}" />`;
+    }
+
+    els.planForecastChart.innerHTML = `
+      <svg class="anki-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prognostizierte Wiederholungen bis zur Klausur">
+        ${axesSvg}
+        ${cumAreaPath ? `<path class="anki-cum-area" d="${cumAreaPath}" />` : ''}
+        ${cumLinePath ? `<path class="anki-cum-line" d="${cumLinePath}" />` : ''}
+        ${barsSvg}
+        ${examMarkerSvg}
+        ${xTicksSvg}
+      </svg>
+      <div class="anki-chart-tooltip" hidden></div>
+    `;
+
+    const svgEl = els.planForecastChart.querySelector('svg');
+    const tipEl = els.planForecastChart.querySelector('.anki-chart-tooltip');
+    if (svgEl && tipEl) {
+      svgEl.querySelectorAll('.anki-bar-group').forEach((g) => {
+        const idx = Number(g.getAttribute('data-bin'));
+        const b = sim.bins[idx];
+        if (!b) return;
+        const showTip = () => {
+          const unit = forecastTimeMode ? ' Min.' : '';
+          const fmtV = (c) => (forecastTimeMode ? Math.round(toVal(c)) : c).toLocaleString('de-DE') + unit;
+          const totalTxt = forecastTimeMode
+            ? formatDurationMinutesDE(toVal(b.total))
+            : `${b.total.toLocaleString('de-DE')} Wh.`;
+          const cumTxt = forecastTimeMode
+            ? formatDurationMinutesDE(toVal(b.cumulative))
+            : b.cumulative.toLocaleString('de-DE');
+          tipEl.innerHTML =
+            `<strong>${b.dateLabel}</strong><br>` +
+            `Gesamt: <strong>${totalTxt}</strong> · Aufsummiert: ${cumTxt}<br>` +
+            `Reif: ${fmtV(b.mature)} · Jung: ${fmtV(b.young)} · Erneut: ${fmtV(b.relearn)} · Neu: ${fmtV(b.newCards)}`;
+          const wrapRect = els.planForecastChart.getBoundingClientRect();
+          const gRect = g.getBoundingClientRect();
+          const relX = gRect.left + gRect.width / 2 - wrapRect.left;
+          const clampedX = Math.max(96, Math.min(wrapRect.width - 96, relX));
+          const topBarY = padT + plotH - (toVal(b.total) / leftScale.top) * plotH;
+          const relY = Math.max(36, (topBarY / H) * wrapRect.height);
+          tipEl.style.left = `${clampedX}px`;
+          tipEl.style.top = `${relY}px`;
+          tipEl.hidden = false;
+        };
+        g.addEventListener('mouseenter', showTip);
+        g.addEventListener('click', showTip);
+      });
+      svgEl.addEventListener('mouseleave', () => {
+        tipEl.hidden = true;
+      });
+    }
+  }
+
+  // Anki-style centered summary stats below the chart
+  if (els.statsForecastSummary) {
+    const activePct = sim.totalDays ? ((sim.activeDays / sim.totalDays) * 100).toFixed(1).replace('.', ',') : '0,0';
+    const avgAllVal = sim.totalDays ? sim.totalReviews / sim.totalDays : 0;
+    const avgActiveVal = sim.activeDays ? sim.totalReviews / sim.activeDays : 0;
+    const totalStr = forecastTimeMode
+      ? formatDurationMinutesDE(toVal(sim.totalReviews))
+      : `${sim.totalReviews.toLocaleString('de-DE')} Wiederholungen`;
+    const avgAllStr = forecastTimeMode
+      ? `${Math.max(1, Math.round(toVal(avgAllVal)))} Min./Tag`
+      : `${Math.round(avgAllVal).toLocaleString('de-DE')} Wiederholungen/Tag`;
+    const avgActStr = forecastTimeMode
+      ? `${Math.max(1, Math.round(toVal(avgActiveVal)))} Min./Tag`
+      : `${Math.round(avgActiveVal).toLocaleString('de-DE')} Wiederholungen/Tag`;
+
+    const rows = [
+      ['Lerntage:', `${sim.activeDays} von ${sim.totalDays} (${activePct}%)`],
+      ['Aufsummiert:', totalStr],
+      ['Durchschnitt (jeder Tag):', avgAllStr],
+      ['Durchschnitt an Lerntagen:', avgActStr],
+    ];
+    els.statsForecastSummary.innerHTML = rows
+      .map(([lbl, val]) => `<span class="anki-sum-lbl">${lbl}</span><span class="anki-sum-val">${val}</span>`)
+      .join('');
   }
 }
 
@@ -5596,7 +5856,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=79');
+    const mod = await import('/anki-export.js?v=80');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6803,6 +7063,17 @@ function bindEvents() {
   }
   if (els.btnSrsStartAll) els.btnSrsStartAll.addEventListener('click', () => startSrsSession('all'));
   if (els.btnSrsExit) els.btnSrsExit.addEventListener('click', () => exitSrsSession({ goToPlan: true }));
+  if (els.forecastControls) {
+    els.forecastControls.addEventListener('change', (e) => {
+      if (e.target === els.fcTimeMode) {
+        forecastTimeMode = els.fcTimeMode.checked;
+        renderPlanAnalytics();
+      } else if (e.target && e.target.name === 'fcRange') {
+        forecastRange = e.target.value || 'exam';
+        renderPlanAnalytics();
+      }
+    });
+  }
   if (els.btnResetSrs) {
     els.btnResetSrs.addEventListener('click', () => {
       if (!confirm('Alle Anki-Lernplan-Intervalle & Tageszähler zurücksetzen?\n(Deine beantworteten Fragen und Kreuz-Sitzungen bleiben erhalten.)')) {
@@ -7132,8 +7403,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=79'),
-      fetch('/data/drugs.json?v=79'),
+      fetch('/data/questions.json?v=80'),
+      fetch('/data/drugs.json?v=80'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

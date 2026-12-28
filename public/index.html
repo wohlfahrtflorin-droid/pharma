@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=79">
+  <link rel="stylesheet" href="/styles.css?v=80">
 </head>
 <body>
 
@@ -576,18 +576,42 @@
       <div class="stats-summary-grid" id="statsKpiRow"></div>
     </section>
 
-    <!-- Lernplan bis zur Klausur (Balkendiagramm) -->
+    <!-- Prognostizierte Wiederholungen bis zur Klausur (Anki-Stil) -->
     <section class="card" style="margin-top:1rem;">
-      <div class="card-head">
-        <h2 class="section-title" id="statsForecastTitle">Lernplan bis zur Klausur</h2>
-        <span class="muted-sm" id="statsForecastMeta">Heute 0 fällig</span>
+      <div class="anki-chart-head">
+        <h2 class="anki-chart-title" id="statsForecastTitle">Prognostizierte Wiederholungen</h2>
+        <p class="anki-chart-sub" id="statsForecastMeta">Prognose bis zur Klausur</p>
+        <div class="anki-chart-controls" id="forecastControls">
+          <label class="anki-ctrl-item">
+            <input type="checkbox" id="fcTimeMode">
+            <span>Zeitaufwand</span>
+          </label>
+          <label class="anki-ctrl-item">
+            <input type="radio" name="fcRange" value="30">
+            <span>1 Monat</span>
+          </label>
+          <label class="anki-ctrl-item">
+            <input type="radio" name="fcRange" value="90">
+            <span>3 Monate</span>
+          </label>
+          <label class="anki-ctrl-item">
+            <input type="radio" name="fcRange" value="exam" checked>
+            <span id="fcExamRangeLabel">Bis Klausur</span>
+          </label>
+        </div>
       </div>
-      <div class="forecast-chart" id="planForecastChart" aria-label="Balkendiagramm der geplanten Fragen bis zur Klausur"></div>
-      <div class="forecast-legend">
-        <span><i class="fc-dot fc-due"></i>Fällige Wiederholungen</span>
-        <span><i class="fc-dot fc-new"></i>Geplante neue Fragen</span>
-        <span><i class="fc-dot fc-exam"></i>Klausur</span>
+
+      <div class="anki-svg-wrap" id="planForecastChart" aria-label="Prognostizierte Wiederholungen bis zur Klausur"></div>
+
+      <div class="forecast-legend anki-chart-legend">
+        <span><i class="fc-dot fc-mature"></i>Reif</span>
+        <span><i class="fc-dot fc-young"></i>Jung</span>
+        <span><i class="fc-dot fc-relearn"></i>Erneut</span>
+        <span><i class="fc-dot fc-new"></i>Neu</span>
+        <span><i class="fc-dot fc-cum"></i>Aufsummiert</span>
       </div>
+
+      <div class="anki-chart-summary" id="statsForecastSummary"></div>
     </section>
 
     <section class="card" style="margin-top:1rem;">
@@ -758,6 +782,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=79"></script>
+<script type="module" src="/app.js?v=80"></script>
 </body>
 </html>
