@@ -929,6 +929,12 @@ body.sidebar-resizing * {
   padding: 3px 4px 3px 3px;
 }
 
+.hm-chapter-break {
+  grid-column: 1 / -1;
+  height: 5px;
+  pointer-events: none;
+}
+
 .hm-cell {
   aspect-ratio: 1 / 1;
   width: 100%;

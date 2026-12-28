@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=42';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=43';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2786,9 +2786,19 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
     return;
   }
 
+  const groupByChapter = !examSession && listShuffleSeed == null;
   const frag = document.createDocumentFragment();
   let currentCell = null;
+  let prevChapter = null;
   list.forEach((q, idx) => {
+    if (groupByChapter && prevChapter !== null && q.chapter !== prevChapter) {
+      const brk = document.createElement('span');
+      brk.className = 'hm-chapter-break';
+      brk.setAttribute('aria-hidden', 'true');
+      frag.appendChild(brk);
+    }
+    prevChapter = q.chapter;
+
     const cell = document.createElement('button');
     cell.type = 'button';
     cell.className = 'hm-cell';
@@ -2813,9 +2823,13 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
       currentCell = cell;
     }
 
+    const topicParts = [];
+    if (q.chapter) topicParts.push(q.chapter);
+    if (q.subtopic && q.subtopic !== q.chapter) topicParts.push(q.subtopic);
+    const topicTxt = topicParts.length ? ` – ${topicParts.join(' · ')}` : '';
     const markTxt = state.marked[q.id] ? ' · ★ Markiert' : '';
     const uncTxt = q.uncertain ? ' · * Unsicher' : '';
-    cell.title = `Frage ${idx + 1} (Orig. #${q.id}) – ${q.subtopic} · ${statusLabel}${markTxt}${uncTxt}`;
+    cell.title = `Frage ${idx + 1} (Orig. #${q.id})${topicTxt} · ${statusLabel}${markTxt}${uncTxt}`;
     cell.setAttribute('aria-label', cell.title);
     cell.addEventListener('click', () => {
       currentIdx = idx;
@@ -4105,8 +4119,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=42'),
-      fetch('/data/drugs.json?v=42'),
+      fetch('/data/questions.json?v=43'),
+      fetch('/data/drugs.json?v=43'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
