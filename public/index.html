@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=78">
+  <link rel="stylesheet" href="/styles.css?v=79">
 </head>
 <body>
 
@@ -523,16 +523,16 @@
         <h2 class="section-title">Sitzungen</h2>
         <div class="session-head-cta">
           <button type="button" class="btn btn-sm btn-primary" id="btnOpenExamModal">+ Neue Sitzung</button>
+          <button type="button" class="btn btn-sm btn-danger-outline" id="btnClearSessions" hidden>Verlauf leeren</button>
         </div>
       </div>
 
-      <div class="session-toolbar" id="sessionToolbar">
+      <div class="session-toolbar" id="sessionToolbar" hidden>
         <div class="session-filter-tabs" id="sessionFilterTabs" role="tablist" aria-label="Sitzungen filtern">
           <button type="button" class="btn btn-sm btn-active" data-sfilter="all">Alle</button>
           <button type="button" class="btn btn-sm" data-sfilter="active">Laufend</button>
           <button type="button" class="btn btn-sm" data-sfilter="done">Fertig</button>
         </div>
-        <button type="button" class="btn btn-sm btn-danger-outline" id="btnClearSessions" hidden>Verlauf leeren</button>
       </div>
 
       <div class="chapter-list" id="sessionList"></div>
@@ -758,6 +758,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=78"></script>
+<script type="module" src="/app.js?v=79"></script>
 </body>
 </html>
