@@ -2424,48 +2424,16 @@ svg .ph-abbr {
   background: var(--surface);
 }
 
-.srs-feedback-bar {
-  margin-top: 0.85rem;
-  padding: 0.72rem 0.95rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
-.srs-feedback-bar.is-ok {
-  border-color: var(--success-border);
-  background: var(--success-bg);
-}
-
-.srs-feedback-bar.is-err {
-  border-color: var(--danger-border);
-  background: var(--danger-bg);
-}
-
-.srs-feedback-info {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.86rem;
-}
-
-.srs-feedback-badge {
-  font-weight: 700;
-}
-
-.srs-feedback-bar.is-ok .srs-feedback-badge { color: var(--success); }
-.srs-feedback-bar.is-err .srs-feedback-badge { color: var(--danger); }
-
-.srs-feedback-text {
+.srs-nav-info {
+  font-size: 0.84rem;
   font-weight: 600;
-  color: var(--text);
+  color: var(--text-muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
+
+.srs-nav-info.is-ok { color: var(--success); }
+.srs-nav-info.is-err { color: var(--danger); }
 
 .plan-config-grid {
   display: grid;

@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=57">
+  <link rel="stylesheet" href="/styles.css?v=58">
 </head>
 <body>
 
@@ -361,26 +361,17 @@
           <div class="exp-drugs" id="expDrugs" hidden></div>
         </div>
 
-        <!-- Anki / FSRS Binary Feedback Bar (shown after answering in Lernplan mode) -->
-        <div class="srs-feedback-bar" id="srsRatingBar" hidden>
-          <div class="srs-feedback-info">
-            <span class="srs-feedback-badge" id="srsFeedbackBadge">✓ Richtig</span>
-            <span class="srs-feedback-text" id="srsFeedbackText">Nächste Wiederholung in 3 Tagen</span>
-            <span class="srs-card-meta muted-sm" id="srsCardMeta"></span>
-          </div>
-          <button type="button" class="btn btn-sm btn-primary" id="btnSrsNext">Nächste Frage →</button>
-        </div>
-
         <!-- Contextual SVG Diagrams & Schemas (shown after answering) -->
         <div class="exp-diagrams" id="expDiagrams" hidden></div>
 
         <!-- Navigation -->
         <div class="nav-bar">
           <button class="btn" id="btnPrev">← Zurück</button>
-          <div class="jump-group">
+          <div class="jump-group" id="jumpGroup">
             <input type="number" id="jumpInput" min="1" placeholder="Nr." aria-label="Zur Fragennummer springen">
             <button class="btn btn-sm" id="btnJump">Gehe zu</button>
           </div>
+          <span class="srs-nav-info" id="srsNavInfo" hidden></span>
           <button class="btn btn-primary" id="btnNext">Weiter →</button>
         </div>
 
@@ -788,6 +779,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=57"></script>
+<script type="module" src="/app.js?v=58"></script>
 </body>
 </html>

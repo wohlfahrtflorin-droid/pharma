@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=57';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=58';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -583,14 +583,11 @@ const els = {
   expBody: $('expBody'),
   expUncertain: $('expUncertain'),
   expDrugs: $('expDrugs'),
-  srsRatingBar: $('srsRatingBar'),
-  srsFeedbackBadge: $('srsFeedbackBadge'),
-  srsFeedbackText: $('srsFeedbackText'),
-  srsCardMeta: $('srsCardMeta'),
-  btnSrsNext: $('btnSrsNext'),
   expDiagrams: $('expDiagrams'),
   btnPrev: $('btnPrev'),
   btnNext: $('btnNext'),
+  jumpGroup: $('jumpGroup'),
+  srsNavInfo: $('srsNavInfo'),
   jumpInput: $('jumpInput'),
   btnJump: $('btnJump'),
 
@@ -1139,15 +1136,15 @@ function srsIntervalForRetention(stability, retention) {
 function formatSrsInterval(days) {
   if (days < 1 / 24) {
     const mins = Math.max(1, Math.round(days * 24 * 60));
-    return `${mins} Min`;
+    return `${mins} Min.`;
   }
   if (days < 1) {
     const hrs = Math.max(1, Math.round(days * 24));
-    return `${hrs} Std`;
+    return `${hrs} Std.`;
   }
   const d = Math.round(days);
   if (d === 1) return '1 Tag';
-  if (d < 30) return `${d} Tage`;
+  if (d < 30) return `${d} Tagen`;
   const months = (d / 30).toFixed(1).replace('.', ',');
   return `${months} Mon.`;
 }
@@ -1861,29 +1858,25 @@ function renderSrsBanner() {
 }
 
 function renderSrsRatingBar(q) {
-  if (!els.srsRatingBar) return;
+  if (els.jumpGroup) {
+    els.jumpGroup.hidden = Boolean(srsSession && !examSession);
+  }
+  if (!els.srsNavInfo) return;
   if (!srsSession || examSession || !srsSession.currentAnswered || !srsSession.lastOutcome || !q) {
-    els.srsRatingBar.hidden = true;
+    els.srsNavInfo.hidden = true;
+    els.btnNext.textContent = 'Weiter →';
     return;
   }
   const { isCorrect, nextCard } = srsSession.lastOutcome;
-  els.srsRatingBar.className = 'srs-feedback-bar ' + (isCorrect ? 'is-ok' : 'is-err');
-  if (els.srsFeedbackBadge) {
-    els.srsFeedbackBadge.textContent = isCorrect ? '✓ Richtig' : '✗ Falsch';
-  }
-  if (els.srsFeedbackText) {
-    els.srsFeedbackText.textContent = isCorrect
-      ? `Nächste Wiederholung in ${formatSrsInterval(nextCard.interval)}`
-      : 'Kommt in dieser Runde gleich nochmal';
-  }
-  if (els.srsCardMeta) {
-    els.srsCardMeta.textContent = `(${nextCard.reps}× richtig · ${nextCard.lapses}× falsch)`;
-  }
-  if (els.btnSrsNext) {
-    const isLast = isCorrect && srsSession.queue.length <= 1;
-    els.btnSrsNext.textContent = isLast ? 'Runde abschließen ✓' : 'Nächste Frage →';
-  }
-  els.srsRatingBar.hidden = false;
+  els.srsNavInfo.className = 'srs-nav-info ' + (isCorrect ? 'is-ok' : 'is-err');
+  const mainTxt = isCorrect
+    ? `Nächste Wiederholung in ${formatSrsInterval(nextCard.interval)}`
+    : 'Kommt in dieser Runde gleich nochmal';
+  els.srsNavInfo.textContent = `${mainTxt} (${nextCard.reps}× richtig · ${nextCard.lapses}× falsch)`;
+  els.srsNavInfo.hidden = false;
+
+  const isLast = isCorrect && srsSession.queue.length <= 1;
+  els.btnNext.textContent = isLast ? 'Runde abschließen ✓' : 'Weiter →';
 }
 
 function advanceSrsQueue() {
@@ -5936,7 +5929,6 @@ function bindEvents() {
   if (els.btnSrsExtra25) els.btnSrsExtra25.addEventListener('click', () => startSrsSession('extra25'));
   if (els.btnSrsAhead) els.btnSrsAhead.addEventListener('click', () => startSrsSession('ahead'));
   if (els.btnSrsExit) els.btnSrsExit.addEventListener('click', () => exitSrsSession({ goToPlan: true }));
-  if (els.btnSrsNext) els.btnSrsNext.addEventListener('click', advanceSrsQueue);
   if (els.btnResetSrs) {
     els.btnResetSrs.addEventListener('click', () => {
       if (!confirm('Alle Anki-Lernplan-Intervalle & Tageszähler zurücksetzen?\n(Deine beantworteten Fragen und Kreuz-Sitzungen bleiben erhalten.)')) {
@@ -6273,8 +6265,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=57'),
-      fetch('/data/drugs.json?v=57'),
+      fetch('/data/questions.json?v=58'),
+      fetch('/data/drugs.json?v=58'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
