@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=62';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=63';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -3783,6 +3783,71 @@ function renderDrugs() {
 
 // Progress stats
 function updateStats() {
+  if (examSession) {
+    const total = examSession.questions.length;
+    const answered = Object.keys(examSession.answers).length;
+    const pct = total ? Math.round((answered / total) * 100) : 0;
+    if (els.progScopeTitle) els.progScopeTitle.textContent = 'Fortschritt · Klausur';
+    els.progText.textContent = `${answered} / ${total} beantwortet`;
+    els.progPct.textContent = `${pct}%`;
+    els.progFill.style.width = `${pct}%`;
+    els.progBar.setAttribute('aria-valuenow', String(pct));
+    if (examSession.finished) {
+      const st = computeExamStats(examSession);
+      els.statCorrect.textContent = String(st.correct);
+      els.statWrong.textContent = String(st.wrong);
+      els.statAcc.textContent = `${st.pct}%`;
+    } else {
+      els.statCorrect.textContent = '–';
+      els.statWrong.textContent = '–';
+      els.statAcc.textContent = '–';
+    }
+    return;
+  }
+
+  if (srsSession) {
+    const allIds =
+      Array.isArray(srsSession.initialQueue) && srsSession.initialQueue.length
+        ? srsSession.initialQueue
+        : srsSession.queue;
+    const total = allIds.length;
+    const queueSet = new Set(srsSession.queue);
+    const results = srsSession.results || {};
+    let correct = 0;
+    let wrong = 0;
+    for (const id of allIds) {
+      const res = results[id];
+      if (!queueSet.has(id) || res === 'ok') correct++;
+      else if (res === 'err') wrong++;
+    }
+    const answered = correct + wrong;
+    const pct = total ? Math.round((correct / total) * 100) : 0;
+    if (els.progScopeTitle) els.progScopeTitle.textContent = 'Fortschritt · Anki-Runde';
+    els.progText.textContent = `${correct} / ${total} erledigt`;
+    els.progPct.textContent = `${pct}%`;
+    els.progFill.style.width = `${pct}%`;
+    els.progBar.setAttribute('aria-valuenow', String(pct));
+    els.statCorrect.textContent = String(correct);
+    els.statWrong.textContent = String(wrong);
+    els.statAcc.textContent = answered ? `${Math.round((correct / answered) * 100)}%` : '–';
+    return;
+  }
+
+  const activeSess = getActiveSession();
+  if (activeSess) {
+    const st = computeSessionStats(activeSess);
+    const pct = st.total ? Math.round((st.answered / st.total) * 100) : 0;
+    if (els.progScopeTitle) els.progScopeTitle.textContent = 'Fortschritt · Sitzung';
+    els.progText.textContent = `${st.answered} / ${st.total} beantwortet`;
+    els.progPct.textContent = `${pct}%`;
+    els.progFill.style.width = `${pct}%`;
+    els.progBar.setAttribute('aria-valuenow', String(pct));
+    els.statCorrect.textContent = String(st.ok);
+    els.statWrong.textContent = String(st.err);
+    els.statAcc.textContent = st.answered ? `${st.pct}%` : '–';
+    return;
+  }
+
   const pool = getScopedQuestions();
   const total = pool.length;
   let answered = 0;
@@ -3797,6 +3862,7 @@ function updateStats() {
     }
   }
   const pct = total ? Math.round((answered / total) * 100) : 0;
+  if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${getScopeSummary().short}`;
   els.progText.textContent = `${answered} / ${total} beantwortet`;
   els.progPct.textContent = `${pct}%`;
   els.progFill.style.width = `${pct}%`;
@@ -5337,7 +5403,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=62');
+    const mod = await import('/anki-export.js?v=63');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6882,8 +6948,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=62'),
-      fetch('/data/drugs.json?v=62'),
+      fetch('/data/questions.json?v=63'),
+      fetch('/data/drugs.json?v=63'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
