@@ -564,66 +564,109 @@ const frac = (num, den) =>
 
 export const DIAGRAMS = {
   'dosis-wirkung': {
-    title: 'Dosis-Wirkungs-Kurve (Potenz vs. Efficacy)',
+    title: 'Dosis-Wirkungs-Kurve (Potenz vs. Efficacy – log vs. linear)',
     caption:
-      'Potenz = Lage auf der log-Dosis-Achse (kleine EC50 = hohe Potenz). Efficacy = Maximalwirkung (Emax). Kompetitiver Antagonist verschiebt nach rechts (Emax bleibt); partieller Agonist & nicht-kompetitiver Antagonist senken Emax.',
+      'Links (log-Dosis-Achse, Standard): Sigmoidkurve mit klar ablesbarer Potenz (kleine EC50 = hohe Potenz) und Parallelverschiebung nach rechts durch kompetitive Antagonisten (Emax bleibt). Rechts (lineare Dosis-Achse): gleiche Kurven als Hyperbel (steiler Anfangsanstieg, Sättigung gegen Emax). Partieller Agonist & nicht-kompetitiver Antagonist senken Emax in beiden Darstellungen.',
     defaultOpen: true,
     svg: `
-<svg viewBox="0 0 640 270" class="ph-svg" role="img" aria-label="Dosis-Wirkungs-Kurve mit Vollagonist, kompetitivem Antagonist, partiellem Agonist und nicht-kompetitivem Antagonist">
-  <!-- Grid & Axes -->
-  <line x1="68" y1="30" x2="68" y2="215" class="svg-axis"/>
-  <line x1="68" y1="215" x2="430" y2="215" class="svg-axis"/>
-  <!-- 100% and 50% guides -->
-  <line x1="68" y1="45" x2="425" y2="45" class="svg-grid"/>
-  <line x1="68" y1="130" x2="425" y2="130" class="svg-grid-strong"/>
-  <text x="58" y="49" text-anchor="end" class="svg-lbl">100%</text>
-  <text x="58" y="134" text-anchor="end" class="svg-lbl svg-lbl-bold">50%</text>
-  <text x="58" y="219" text-anchor="end" class="svg-lbl">0%</text>
-  <text x="20" y="128" text-anchor="middle" transform="rotate(-90 20 128)" class="svg-axis-title">Effekt (% E${sSub('max')})</text>
-  <text x="248" y="252" text-anchor="middle" class="svg-axis-title">log [Konzentration / Dosis] →</text>
+<svg viewBox="0 0 640 330" class="ph-svg" role="img" aria-label="Vergleich der Dosis-Wirkungs-Kurve mit logarithmischer (sigmoidal) und linearer X-Achse (Hyperbel) für Vollagonist, kompetitiven Antagonist, partiellen Agonist und nicht-kompetitiven Antagonist">
+  <!-- Panel 1: Logarithmic X-axis (sigmoidal) -->
+  <rect x="10" y="10" width="302" height="248" rx="10" class="svg-box"/>
+  <text x="161" y="30" text-anchor="middle" class="svg-lbl-bold">Logarithmische X-Achse (sigmoidal)</text>
+  <text x="161" y="45" text-anchor="middle" class="svg-mini">Standard · Potenz &amp; Parallelverschiebung</text>
 
-  <!-- Full agonist (primary blue) -->
-  <path d="M 80 212 C 125 212, 148 190, 175 130 C 202 70, 225 47, 275 45 L 420 45" class="svg-curve-primary"/>
-  <!-- EC50 drop line for full agonist -->
-  <line x1="175" y1="130" x2="175" y2="215" class="svg-drop-primary"/>
-  <circle cx="175" cy="130" r="4.5" class="svg-dot-primary"/>
-  <text x="175" y="232" text-anchor="middle" class="svg-lbl-primary">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
+  <!-- Axes & guides (Panel 1) -->
+  <line x1="58" y1="58" x2="58" y2="204" class="svg-axis"/>
+  <line x1="58" y1="204" x2="298" y2="204" class="svg-axis"/>
+  <line x1="58" y1="68" x2="294" y2="68" class="svg-grid"/>
+  <line x1="58" y1="136" x2="294" y2="136" class="svg-grid-strong"/>
+  <text x="52" y="71" text-anchor="end" class="svg-mini">100%</text>
+  <text x="52" y="139" text-anchor="end" class="svg-mini" font-weight="700">50%</text>
+  <text x="52" y="207" text-anchor="end" class="svg-mini">0%</text>
+  <text x="20" y="136" text-anchor="middle" transform="rotate(-90 20 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
+  <text x="178" y="246" text-anchor="middle" class="svg-axis-title">log [Konzentration / Dosis] →</text>
+  <text x="294" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
 
-  <!-- Competitive antagonist (dashed blue, right-shifted, same Emax) -->
-  <path d="M 165 212 C 215 212, 238 190, 265 130 C 292 70, 315 47, 365 45 L 420 45" class="svg-curve-primary svg-dashed"/>
-  <line x1="265" y1="130" x2="265" y2="215" class="svg-drop-muted"/>
-  <circle cx="265" cy="130" r="4" class="svg-dot-primary"/>
-  <text x="265" y="232" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
-  <!-- Right shift arrow -->
-  <line x1="186" y1="112" x2="252" y2="112" class="svg-arrow-muted"/>
-  <polygon points="256,112 248,108 248,116" class="svg-fill-muted"/>
-  <text x="220" y="105" text-anchor="middle" class="svg-mini">Rechtsversch.</text>
+  <!-- Full agonist (Panel 1) -->
+  <path d="M 64 202 C 92 202, 110 184, 128 136 C 146 88, 164 70, 200 68 L 294 68" class="svg-curve-primary"/>
+  <line x1="128" y1="136" x2="128" y2="204" class="svg-drop-primary"/>
+  <circle cx="128" cy="136" r="4" class="svg-dot-primary"/>
+  <text x="128" y="221" text-anchor="middle" class="svg-lbl-primary">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
 
-  <!-- Partial agonist (warning amber, lower Emax ~58%) -->
-  <path d="M 85 212 C 132 212, 158 196, 188 158 C 214 126, 240 114, 290 112 L 420 112" class="svg-curve-warn"/>
-  <text x="418" y="106" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100%</text>
+  <!-- Competitive antagonist (Panel 1) -->
+  <path d="M 140 202 C 168 202, 186 184, 204 136 C 222 88, 240 70, 276 68 L 294 68" class="svg-curve-primary svg-dashed"/>
+  <line x1="204" y1="136" x2="204" y2="204" class="svg-drop-muted"/>
+  <circle cx="204" cy="136" r="3.8" class="svg-dot-primary"/>
+  <text x="204" y="221" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
 
-  <!-- Non-competitive antagonist (danger red dashed, lower Emax ~42%) -->
-  <path d="M 95 212 C 140 212, 165 202, 195 178 C 222 156, 248 148, 295 146 L 420 146" class="svg-curve-danger svg-dashed"/>
+  <!-- Right shift arrow (Panel 1) -->
+  <line x1="144" y1="114" x2="203" y2="114" class="svg-arrow-muted"/>
+  <polygon points="207,114 200,110.5 200,117.5" class="svg-fill-muted"/>
+  <text x="179" y="106" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
 
-  <!-- Legend box -->
-  <rect x="444" y="34" width="184" height="178" rx="8" class="svg-box"/>
-  <text x="456" y="55" class="svg-lbl-bold">Kurven-Legende</text>
+  <!-- Partial agonist (Panel 1, Emax = 62%) -->
+  <path d="M 68 202 C 98 202, 116 190, 138 161 C 160 134, 180 122, 218 120 L 294 120" class="svg-curve-warn"/>
+  <text x="294" y="113" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100%</text>
 
-  <line x1="456" y1="76" x2="482" y2="76" class="svg-curve-primary"/>
-  <text x="490" y="80" class="svg-lbl">Vollagonist</text>
+  <!-- Non-competitive antagonist (Panel 1, Emax = 40%) -->
+  <path d="M 72 202 C 102 202, 122 194, 144 176 C 166 158, 186 152, 224 150 L 294 150" class="svg-curve-danger svg-dashed"/>
 
-  <line x1="456" y1="104" x2="482" y2="104" class="svg-curve-primary svg-dashed"/>
-  <text x="490" y="102" class="svg-lbl">+ kompetitiver</text>
-  <text x="490" y="115" class="svg-mini">Antagonist (E${sSub('max')} =)</text>
+  <!-- Panel 2: Linear X-axis (hyperbolic) -->
+  <rect x="328" y="10" width="302" height="248" rx="10" class="svg-box"/>
+  <text x="479" y="30" text-anchor="middle" class="svg-lbl-bold">Lineare X-Achse (Hyperbel)</text>
+  <text x="479" y="45" text-anchor="middle" class="svg-mini">Direkter Vergleich · steiler Anstieg &amp; Sättigung</text>
 
-  <line x1="456" y1="142" x2="482" y2="142" class="svg-curve-warn"/>
-  <text x="490" y="140" class="svg-lbl">Partieller Agonist</text>
-  <text x="490" y="153" class="svg-mini">(intrins. Aktivität &lt; 1)</text>
+  <!-- Axes & guides (Panel 2) -->
+  <line x1="376" y1="58" x2="376" y2="204" class="svg-axis"/>
+  <line x1="376" y1="204" x2="616" y2="204" class="svg-axis"/>
+  <line x1="376" y1="68" x2="614" y2="68" class="svg-grid"/>
+  <line x1="376" y1="136" x2="614" y2="136" class="svg-grid-strong"/>
+  <text x="370" y="71" text-anchor="end" class="svg-mini">100%</text>
+  <text x="370" y="139" text-anchor="end" class="svg-mini" font-weight="700">50%</text>
+  <text x="370" y="207" text-anchor="end" class="svg-mini">0%</text>
+  <text x="338" y="136" text-anchor="middle" transform="rotate(-90 338 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
+  <text x="496" y="246" text-anchor="middle" class="svg-axis-title">Konzentration / Dosis (linear) →</text>
+  <text x="614" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
+  <text x="376" y="221" text-anchor="middle" class="svg-mini">0</text>
 
-  <line x1="456" y1="180" x2="482" y2="180" class="svg-curve-danger svg-dashed"/>
-  <text x="490" y="178" class="svg-lbl">+ nicht-kompet.</text>
-  <text x="490" y="191" class="svg-mini">Antagonist (E${sSub('max')} ↓)</text>
+  <!-- Full agonist (Panel 2, hyperbola) -->
+  <path d="M 376 204 L 379 187.7 L 382 174.9 L 386 161.5 L 391 148.9 L 398 136 L 406 125.5 L 416 116.3 L 428 108.4 L 442 102 L 460 96.2 L 482 91.4 L 508 87.4 L 538 84.3 L 574 81.6 L 614 79.5" class="svg-curve-primary"/>
+  <line x1="398" y1="136" x2="398" y2="204" class="svg-drop-primary"/>
+  <circle cx="398" cy="136" r="4" class="svg-dot-primary"/>
+  <text x="398" y="221" text-anchor="middle" class="svg-lbl-primary">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
+
+  <!-- Competitive antagonist (Panel 2, hyperbola) -->
+  <path d="M 376 204 L 379 197.7 L 382 192 L 386 185.1 L 391 177.5 L 398 168.4 L 406 159.7 L 416 150.7 L 428 142 L 442 133.9 L 460 125.8 L 482 118.2 L 508 111.5 L 538 105.6 L 574 100.4 L 614 96.1" class="svg-curve-primary svg-dashed"/>
+  <line x1="438" y1="136" x2="438" y2="204" class="svg-drop-muted"/>
+  <circle cx="438" cy="136" r="3.8" class="svg-dot-primary"/>
+  <text x="438" y="221" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
+
+  <!-- Right shift arrow (Panel 2) -->
+  <line x1="418" y1="120" x2="466" y2="120" class="svg-arrow-muted"/>
+  <polygon points="470,120 463,116.5 463,123.5" class="svg-fill-muted"/>
+  <text x="472" y="112" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
+
+  <!-- Partial agonist (Panel 2, hyperbola, Emax = 62%) -->
+  <path d="M 376 204 L 379 198.1 L 382 193 L 386 187.1 L 391 181 L 398 174.1 L 406 167.9 L 416 161.8 L 428 156.3 L 442 151.5 L 460 146.9 L 482 142.8 L 508 139.3 L 538 136.4 L 574 133.9 L 614 131.8" class="svg-curve-warn"/>
+  <text x="614" y="124" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100%</text>
+
+  <!-- Non-competitive antagonist (Panel 2, hyperbola, Emax = 40%) -->
+  <path d="M 376 204 L 379 199.3 L 382 195.4 L 386 191 L 391 186.6 L 398 181.8 L 406 177.7 L 416 173.8 L 428 170.3 L 442 167.4 L 460 164.6 L 482 162.2 L 508 160.2 L 538 158.6 L 574 157.2 L 614 156" class="svg-curve-danger svg-dashed"/>
+
+  <!-- Shared Legend Box -->
+  <rect x="10" y="266" width="620" height="56" rx="10" class="svg-box"/>
+
+  <line x1="26" y1="284" x2="54" y2="284" class="svg-curve-primary"/>
+  <text x="62" y="288" class="svg-lbl"><tspan class="svg-lbl-bold">Vollagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} = 100 %)</tspan></text>
+
+  <line x1="328" y1="284" x2="356" y2="284" class="svg-curve-primary svg-dashed"/>
+  <text x="364" y="288" class="svg-lbl"><tspan class="svg-lbl-bold">+ kompetitiver Antagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} =, EC${sSub('50')} ↑)</tspan></text>
+
+  <line x1="26" y1="306" x2="54" y2="306" class="svg-curve-warn"/>
+  <text x="62" y="310" class="svg-lbl"><tspan class="svg-lbl-bold">Partieller Agonist</tspan> <tspan class="svg-mini">(intrins. Aktivität &lt; 1)</tspan></text>
+
+  <line x1="328" y1="306" x2="356" y2="306" class="svg-curve-danger svg-dashed"/>
+  <text x="364" y="310" class="svg-lbl"><tspan class="svg-lbl-bold">+ nicht-kompet. Antagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} ↓)</tspan></text>
 </svg>`,
   },
 

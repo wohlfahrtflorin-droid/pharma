@@ -1,14 +1,14 @@
-const CACHE_NAME = 'pharma-kreuztrainer-v29';
+const CACHE_NAME = 'pharma-kreuztrainer-v30';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=29',
-  '/app.js?v=29',
-  '/diagrams.js?v=29',
+  '/styles.css?v=30',
+  '/app.js?v=30',
+  '/diagrams.js?v=30',
   '/favicon.svg',
   '/manifest.webmanifest',
-  '/data/questions.json?v=29',
-  '/data/drugs.json?v=29',
+  '/data/questions.json?v=30',
+  '/data/drugs.json?v=30',
 ];
 
 self.addEventListener('install', (event) => {
