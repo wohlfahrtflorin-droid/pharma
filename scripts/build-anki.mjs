@@ -428,16 +428,15 @@ sub { bottom: -0.22em; }
 .sol-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .sol-steps-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sol-step { background: var(--surface); }
-.sol-lines { display: flex; flex-direction: column; gap: 6px; }
-.sol-lines.sol-align { display: grid; grid-template-columns: max-content auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 6px; }
-.sol-row { display: contents; }
+.sol-lines { display: flex; flex-direction: column; gap: 7px; }
+.sol-lines.sol-align { display: grid; grid-template-columns: max-content auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 7px; }
 .sol-lhs, .sol-op, .sol-rhs { font-family: var(--font-math); font-size: 16.5px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.01em; color: var(--text); line-height: 1.42; }
 .sol-lhs { text-align: right; justify-self: end; white-space: nowrap; }
 .sol-op { text-align: center; justify-self: center; }
 .sol-rhs { text-align: left; min-width: 0; }
 .sol-divider { grid-column: 1 / -1; border-top: 1px solid var(--border); margin: 1px 0; }
 .sol-eq { display: block; min-height: 0; line-height: 1.42; }
-.sol-eq-result, .sol-eq-result > .sol-lhs, .sol-eq-result > .sol-op, .sol-eq-result > .sol-rhs { color: var(--text); font-weight: 700; }
+.sol-eq-result { color: var(--text); font-weight: 700; }
 .sol-eq-result .pk-unit-frac { font-weight: 600; }
 .sol-note { line-height: 1.42; }
 abbr.ph-abbr { text-decoration: none; border-bottom: 1px dotted currentColor; cursor: help; }

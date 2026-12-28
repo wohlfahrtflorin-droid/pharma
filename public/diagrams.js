@@ -1682,7 +1682,7 @@ export function renderSolutionFormula(def) {
       const r = s.align === false ? null : splitEqAlign(s.result);
       const linesHtml =
         f && p && r
-          ? `<div class="sol-lines sol-align"><div class="pk-eq sol-eq sol-row"><span class="sol-lhs">${f.lhs}</span><span class="sol-op">${f.op}</span><span class="sol-rhs">${spaceEqOps(f.rhs)}</span></div><div class="pk-eq sol-eq sol-row"><span class="sol-lhs">${p.lhs}</span><span class="sol-op">${p.op}</span><span class="sol-rhs">${spaceEqOps(p.rhs)}</span></div><div class="sol-divider" aria-hidden="true"></div><div class="pk-eq sol-eq sol-row sol-eq-result"><span class="sol-lhs">${r.lhs}</span><span class="sol-op">${r.op}</span><span class="sol-rhs">${spaceEqOps(r.rhs)}</span></div></div>`
+          ? `<div class="sol-lines sol-align"><span class="sol-lhs">${f.lhs}</span><span class="sol-op">${f.op}</span><span class="sol-rhs">${spaceEqOps(f.rhs)}</span><span class="sol-lhs">${p.lhs}</span><span class="sol-op">${p.op}</span><span class="sol-rhs">${spaceEqOps(p.rhs)}</span><div class="sol-divider" aria-hidden="true"></div><span class="sol-lhs sol-eq-result">${r.lhs}</span><span class="sol-op sol-eq-result">${r.op}</span><span class="sol-rhs sol-eq-result">${spaceEqOps(r.rhs)}</span></div>`
           : `<div class="sol-lines"><div class="pk-eq sol-eq">${spaceEqOps(s.formula)}</div><div class="pk-eq sol-eq">${spaceEqOps(s.plugged)}</div><div class="sol-divider" aria-hidden="true"></div><div class="pk-eq sol-eq sol-eq-result">${spaceEqOps(s.result)}</div></div>`;
       return `<div class="pk-card sol-step">${titleHtml}${linesHtml}${cardNoteHtml}</div>`;
     })
