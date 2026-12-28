@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=50';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=51';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -127,6 +127,7 @@ let state = {
   examHistory: [],      // [{ date, total, correct, pct, passed, elapsedSec, scopeLabel }]
   sessions: [],         // [{ id, title, scopeKey, scopeLabel, questionIds, answers, struck, stmtMarks, currentIdx, createdAt, updatedAt, finishedAt, filters }]
   activeSessionId: null,
+  sessionsMigrated: false,
 };
 
 function normalizeActiveView(view) {
@@ -327,6 +328,7 @@ function loadState() {
           typeof parsed.diagramsDefaultOpen === 'boolean' ? parsed.diagramsDefaultOpen : null,
         sessions: normalizeSessions(parsed.sessions),
         activeSessionId: typeof parsed.activeSessionId === 'string' ? parsed.activeSessionId : null,
+        sessionsMigrated: Boolean(parsed.sessionsMigrated),
       };
       if (state.activeSessionId && !state.sessions.some((s) => s.id === state.activeSessionId)) {
         state.activeSessionId = null;
@@ -996,7 +998,7 @@ function buildSessionTitle({
     parts.push(stLabels.join(' + '));
   }
 
-  return parts.length > 0 ? parts.join(' · ') : 'Kreuz-Sitzung';
+  return parts.length > 0 ? parts.join(' · ') : `${getScopeSummary().trigger} · Alle`;
 }
 
 function formatSessionDate(iso) {
@@ -1067,8 +1069,8 @@ function startNewSession({ title, questionIds, filters = null, scopeKey = getSco
   return sess;
 }
 
-function promoteFreshRoundToSession() {
-  if (!freshRound || filtered.length === 0) return null;
+function promoteCurrentViewToSession({ useFreshRound = false } = {}) {
+  if (filtered.length === 0) return null;
   const nowIso = new Date().toISOString();
   const filters = {
     chapters: [...selectedChapters],
@@ -1077,27 +1079,66 @@ function promoteFreshRoundToSession() {
     drug: activeDrugFilter || null,
     search: els.search.value.trim() || '',
   };
+  const qIds = filtered.map((q) => q.id);
+  let answers = {};
+  let struck = {};
+  let stmtMarks = {};
+
+  if (useFreshRound && freshRound) {
+    answers = { ...freshRound.answers };
+    struck = { ...freshRound.struck };
+    stmtMarks = { ...freshRound.stmtMarks };
+  } else {
+    for (const id of qIds) {
+      if (state.answers[id] !== undefined) answers[id] = state.answers[id];
+      if (Array.isArray(state.struck[id]) && state.struck[id].length > 0) {
+        struck[id] = [...state.struck[id]];
+      }
+      if (state.stmtMarks[id] && Object.keys(state.stmtMarks[id]).length > 0) {
+        stmtMarks[id] = { ...state.stmtMarks[id] };
+      }
+    }
+  }
+
   const sess = {
     id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     title: buildSessionTitle(filters),
     scopeKey: getScopeKey(),
     scopeLabel: getScopeSummary().trigger,
-    questionIds: filtered.map((q) => q.id),
-    answers: { ...freshRound.answers },
-    struck: { ...freshRound.struck },
-    stmtMarks: { ...freshRound.stmtMarks },
-    currentIdx,
+    questionIds: qIds,
+    answers,
+    struck,
+    stmtMarks,
+    currentIdx: Math.max(0, Math.min(currentIdx, qIds.length - 1)),
     createdAt: nowIso,
     updatedAt: nowIso,
     finishedAt: null,
+    shuffled: listShuffleSeed != null,
     filters,
   };
+  const st = computeSessionStats(sess);
+  if (st.isDone) sess.finishedAt = nowIso;
+
   state.sessions = [sess, ...(state.sessions || [])].slice(0, MAX_STUDY_SESSIONS);
   state.activeSessionId = sess.id;
+  state.sessionsMigrated = true;
   clearFreshRound();
   saveState();
   renderActiveChips();
   return sess;
+}
+
+function adoptLegacyProgressAsSession() {
+  if (state.sessionsMigrated || (state.sessions && state.sessions.length > 0)) return false;
+  if (examSession || getActiveSession() || filtered.length === 0) return false;
+  const hasAnyAnswerInView = filtered.some((q) => state.answers[q.id] !== undefined);
+  if (!hasAnyAnswerInView) return false;
+  const sess = promoteCurrentViewToSession({ useFreshRound: false });
+  if (sess) {
+    renderSessionBanner();
+    return true;
+  }
+  return false;
 }
 
 function openSession(sessionId) {
@@ -1166,6 +1207,7 @@ function deleteSession(sessionId) {
   if (state.activeSessionId === sessionId) {
     state.activeSessionId = null;
   }
+  state.sessionsMigrated = true;
   saveState();
   if (activeView === 'stats') renderSessionsList();
   else renderQuestion();
@@ -1254,9 +1296,33 @@ function renderSessionsList() {
       if (stats.total === 0) return null;
       if (stats.isDone) doneCnt++;
       else activeCnt++;
-      return { sess: s, stats };
+      return { sess: s, stats, pending: false };
     })
     .filter(Boolean);
+
+  // If the user currently has a pending filtered freshRound in Kreuzen (before first answer), show it at top too
+  if (!examSession && !getActiveSession() && freshRound && filtered.length > 0) {
+    const pendingSess = {
+      id: '__pending_fresh__',
+      title: buildSessionTitle({
+        chapters: [...selectedChapters],
+        subtopics: [...selectedSubtopics],
+        statuses: [...selectedStatuses],
+        drug: activeDrugFilter || null,
+        search: els.search.value.trim() || '',
+      }),
+      scopeKey: getScopeKey(),
+      scopeLabel: getScopeSummary().trigger,
+      questionIds: filtered.map((q) => q.id),
+      answers: freshRound.answers || {},
+      updatedAt: new Date().toISOString(),
+    };
+    const pendingStats = computeSessionStats(pendingSess);
+    if (pendingStats.total > 0) {
+      activeCnt++;
+      enriched.unshift({ sess: pendingSess, stats: pendingStats, pending: true });
+    }
+  }
 
   if (enriched.length === 0) {
     els.sessionsCountBadge.textContent = '0';
@@ -1269,7 +1335,7 @@ function renderSessionsList() {
   }
 
   if (els.btnClearSessions) {
-    els.btnClearSessions.hidden = enriched.length === 0;
+    els.btnClearSessions.hidden = allSessions.length === 0;
   }
 
   if (els.sessionFilterTabs) {
@@ -1298,9 +1364,9 @@ function renderSessionsList() {
     return;
   }
 
-  for (const { sess, stats } of visible) {
+  for (const { sess, stats, pending } of visible) {
     const row = document.createElement('div');
-    const isCurrent = state.activeSessionId === sess.id && !examSession;
+    const isCurrent = pending || (state.activeSessionId === sess.id && !examSession);
     row.className = 'session-row' + (isCurrent ? ' is-current' : '');
 
     const top = document.createElement('div');
@@ -1327,7 +1393,7 @@ function renderSessionsList() {
 
     const dateEl = document.createElement('span');
     dateEl.className = 'session-date';
-    dateEl.textContent = formatSessionDate(sess.updatedAt || sess.createdAt);
+    dateEl.textContent = pending ? 'Aktuelle Auswahl' : formatSessionDate(sess.updatedAt || sess.createdAt);
 
     top.append(titleWrap, dateEl);
 
@@ -1353,40 +1419,50 @@ function renderSessionsList() {
     btnOpen.type = 'button';
     btnOpen.className = 'btn btn-sm ' + (!stats.isDone ? 'btn-primary' : '');
     btnOpen.textContent = stats.isDone ? 'Ansehen' : 'Fortsetzen';
-    btnOpen.addEventListener('click', () => openSession(sess.id));
+    btnOpen.addEventListener('click', () => {
+      if (pending) {
+        promoteCurrentViewToSession({ useFreshRound: true });
+        switchView('quiz');
+      } else {
+        openSession(sess.id);
+      }
+    });
 
     actions.appendChild(btnOpen);
 
-    if (stats.err > 0) {
-      const btnErr = document.createElement('button');
-      btnErr.type = 'button';
-      btnErr.className = 'btn btn-sm ' + (stats.isDone ? 'btn-primary' : '');
-      btnErr.textContent = `Fehler wiederholen (${stats.err})`;
-      btnErr.addEventListener('click', () => retryWrongFromSession(sess.id));
-      actions.appendChild(btnErr);
+    if (!pending) {
+      if (stats.err > 0) {
+        const btnErr = document.createElement('button');
+        btnErr.type = 'button';
+        btnErr.className = 'btn btn-sm ' + (stats.isDone ? 'btn-primary' : '');
+        btnErr.textContent = `Fehler wiederholen (${stats.err})`;
+        btnErr.addEventListener('click', () => retryWrongFromSession(sess.id));
+        actions.appendChild(btnErr);
+      }
+
+      const btnRestart = document.createElement('button');
+      btnRestart.type = 'button';
+      btnRestart.className = 'btn btn-sm';
+      btnRestart.textContent = stats.isDone ? '↺ Nochmal' : '↺ Neu starten';
+      btnRestart.addEventListener('click', () => restartSession(sess.id));
+
+      const btnRename = document.createElement('button');
+      btnRename.type = 'button';
+      btnRename.className = 'btn btn-sm';
+      btnRename.title = 'Sitzung umbenennen';
+      btnRename.textContent = '✎';
+      btnRename.addEventListener('click', () => renameSession(sess.id));
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'btn btn-sm';
+      btnDel.title = 'Sitzung aus Verlauf löschen';
+      btnDel.textContent = '🗑';
+      btnDel.addEventListener('click', () => deleteSession(sess.id));
+
+      actions.append(btnRestart, btnRename, btnDel);
     }
 
-    const btnRestart = document.createElement('button');
-    btnRestart.type = 'button';
-    btnRestart.className = 'btn btn-sm';
-    btnRestart.textContent = stats.isDone ? '↺ Nochmal' : '↺ Neu starten';
-    btnRestart.addEventListener('click', () => restartSession(sess.id));
-
-    const btnRename = document.createElement('button');
-    btnRename.type = 'button';
-    btnRename.className = 'btn btn-sm';
-    btnRename.title = 'Sitzung umbenennen';
-    btnRename.textContent = '✎';
-    btnRename.addEventListener('click', () => renameSession(sess.id));
-
-    const btnDel = document.createElement('button');
-    btnDel.type = 'button';
-    btnDel.className = 'btn btn-sm';
-    btnDel.title = 'Sitzung aus Verlauf löschen';
-    btnDel.textContent = '🗑';
-    btnDel.addEventListener('click', () => deleteSession(sess.id));
-
-    actions.append(btnRestart, btnRename, btnDel);
     row.append(top, meta, bar, actions);
     els.sessionList.appendChild(row);
   }
@@ -2723,8 +2799,8 @@ function selectOption(q, origIdx) {
 
   clearTimeout(autoNextTimer);
   let activeSess = getActiveSession();
-  if (!activeSess && freshRound) {
-    activeSess = promoteFreshRoundToSession();
+  if (!activeSess) {
+    activeSess = promoteCurrentViewToSession({ useFreshRound: Boolean(freshRound) });
   }
   let justFinishedSession = null;
   if (activeSess) {
@@ -3334,7 +3410,8 @@ function restoreQuizSession() {
   if (!last) {
     clearFreshRound();
     applyFilters();
-    return false;
+    adoptLegacyProgressAsSession();
+    return Boolean(getActiveSession());
   }
 
   const scoped = getScopedQuestions();
@@ -3383,6 +3460,7 @@ function restoreQuizSession() {
     fallbackIndex: typeof last.questionIndex === 'number' ? last.questionIndex : 0,
     pinPreserveId: true,
   });
+  adoptLegacyProgressAsSession();
   return true;
 }
 
@@ -4632,6 +4710,7 @@ function bindEvents() {
       }
       state.sessions = [];
       state.activeSessionId = null;
+      state.sessionsMigrated = true;
       saveState();
       renderSessionsList();
       showToast('Sitzungsverlauf geleert.');
@@ -4822,6 +4901,7 @@ function bindEvents() {
     state.activeExam = null;
     state.sessions = [];
     state.activeSessionId = null;
+    state.sessionsMigrated = true;
     clearFreshRound();
     stopExamTimer();
     examSession = null;
@@ -4928,8 +5008,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=50'),
-      fetch('/data/drugs.json?v=50'),
+      fetch('/data/questions.json?v=51'),
+      fetch('/data/drugs.json?v=51'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
