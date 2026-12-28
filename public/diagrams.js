@@ -9,25 +9,460 @@ export function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-// Safely renders pharmacological/chemical subscripts & superscripts on plain text (XSS-safe)
-export function formatPharmaHtml(raw) {
-  let s = escapeHtml(raw);
+// Comprehensive pharmacology & medical abbreviation glossary (hover tooltips)
+export const PHARMA_ABBREVIATIONS = [
+  // Applikationswege & allgemeine Kürzel
+  ['i.v.', 'intravenös (in die Vene)'],
+  ['i. v.', 'intravenös (in die Vene)'],
+  ['p.o.', 'per os (oral / über den Mund)'],
+  ['p. o.', 'per os (oral / über den Mund)'],
+  ['s.c.', 'subkutan (in das Unterhautfettgewebe)'],
+  ['s. c.', 'subkutan (in das Unterhautfettgewebe)'],
+  ['i.m.', 'intramuskulär (in den Muskel)'],
+  ['i. m.', 'intramuskulär (in den Muskel)'],
+  ['z.B.', 'zum Beispiel'],
+  ['z. B.', 'zum Beispiel'],
+  ['bzw.', 'beziehungsweise'],
+  ['ca.', 'circa (ungefähr)'],
+  ['u.a.', 'unter anderem'],
+  ['u. a.', 'unter anderem'],
+  ['v.a.', 'vor allem'],
+  ['v. a.', 'vor allem'],
+  ['o.g.', 'oben genannt'],
+  ['o. g.', 'oben genannt'],
+  ['d.h.', 'das heißt'],
+  ['d. h.', 'das heißt'],
+  ['ggf.', 'gegebenenfalls'],
+  ['sog.', 'sogenannt'],
+  ['vgl.', 'vergleiche'],
+  ['inkl.', 'inklusive'],
+  ['max.', 'maximal'],
+  ['usw.', 'und so weiter'],
+  ['etc.', 'et cetera (und so weiter)'],
+  ['u.U.', 'unter Umständen'],
+  ['u. U.', 'unter Umständen'],
+  ['i.d.R.', 'in der Regel'],
+  ['i. d. R.', 'in der Regel'],
+  ['Kap.', 'Kapitel'],
+  ['Vit.', 'Vitamin'],
+  ['OP', 'Operation'],
+  ['ITS', 'Intensivstation'],
+  ['CT', 'Computertomographie'],
+  ['EEG', 'Elektroenzephalogramm'],
+  ['EKG', 'Elektrokardiogramm'],
+  ['WHO', 'World Health Organization (Weltgesundheitsorganisation)'],
+  ['HNO', 'Hals-Nasen-Ohren-Heilkunde'],
+  ['TEP', 'Totalendoprothese'],
 
+  // Pharmakokinetik, Pharmakodynamik & Einheiten
+  ['HWZ', 'Halbwertszeit (Eliminationshalbwertszeit)'],
+  ['t1/2', 'Halbwertszeit (Zeit bis zur Halbierung der Plasmakonzentration)'],
+  ['T1/2', 'Halbwertszeit (Zeit bis zur Halbierung der Plasmakonzentration)'],
+  ['t½', 'Halbwertszeit (Zeit bis zur Halbierung der Plasmakonzentration)'],
+  ['AUCoral', 'Area under the Curve nach oraler Gabe (Fläche unter der Konzentrations-Zeit-Kurve)'],
+  ['AUCi.v.', 'Area under the Curve nach intravenöser Gabe (Fläche unter der Konzentrations-Zeit-Kurve)'],
+  ['AUC', 'Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)'],
+  ['Vd', 'Verteilungsvolumen (scheinbares Verteilungsvolumen)'],
+  ['CL', 'Clearance (Plasmavolumen, das pro Zeiteinheit vom Wirkstoff befreit wird)'],
+  ['Css', 'Steady-State-Konzentration (Fließgleichgewichts-Konzentration im Plasma)'],
+  ['Cmax', 'Maximale Plasmakonzentration (Spitzenspiegel)'],
+  ['Cmin', 'Minimale Plasmakonzentration (Talspiegel)'],
+  ['tmax', 'Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration'],
+  ['C0', 'Anfangskonzentration zum Zeitpunkt t = 0'],
+  ['EC50', 'Halbmaximale effektive Konzentration (Konzentration für 50 % der Maximalwirkung)'],
+  ['IC50', 'Halbmaximale inhibitorische Konzentration (Konzentration für 50 % Hemmung)'],
+  ['ED50', 'Mittlere effektive Dosis (Dosis für 50 % Wirkung bzw. bei 50 % der Individuen)'],
+  ['LD50', 'Mittlere letale Dosis (Dosis, die bei 50 % tödlich wirkt)'],
+  ['TD50', 'Mittlere toxische Dosis (Dosis, die bei 50 % toxisch wirkt)'],
+  ['Emax', 'Maximal erreichbarer Effekt (Efficacy / maximale Wirksamkeit)'],
+  ['Bmax', 'Maximale Bindungskapazität (Rezeptordichte)'],
+  ['pKa', 'Säureexponent (negativer dekadischer Logarithmus der Säurekonstante Ka)'],
+  ['pKs', 'Säureexponent (negativer dekadischer Logarithmus der Säurekonstante Ks)'],
+  ['PKS', 'Säureexponent (pKs-Wert)'],
+  ['pH', 'potentia Hydrogenii (negativer dekadischer Logarithmus der H⁺-Konzentration)'],
+  ['TDM', 'Therapeutisches Drug Monitoring (Plasmaspiegelkontrolle)'],
+  ['ISA', 'Intrinsische sympathomimetische Aktivität (partielle β-Agonismus-Wirkung)'],
+  ['UAW', 'Unerwünschte Arzneimittelwirkung'],
+  ['NW', 'Nebenwirkung'],
+  ['KI', 'Kontraindikation'],
+  ['KG', 'Körpergewicht'],
+  ['KOF', 'Körperoberfläche'],
+  ['MHK', 'Minimale Hemmkonzentration (niedrigste Antibiotikakonzentration mit Wachstumshemmung)'],
+  ['BHS', 'Blut-Hirn-Schranke'],
+  ['mmHg', 'Millimeter Quecksilbersäule (Blutdruckeinheit)'],
+  ['mm HG', 'Millimeter Quecksilbersäule (Blutdruckeinheit)'],
+  ['mM', 'Millimolar (mmol/l)'],
+  ['nM', 'Nanomolar (nmol/l)'],
+  ['µM', 'Mikromolar (µmol/l)'],
+  ['IE', 'Internationale Einheiten'],
+  ['IU', 'International Units (Internationale Einheiten)'],
+  ['dL', 'Deziliter (100 ml)'],
+  ['mU', 'Milli-Units (Milli-Einheiten)'],
+
+  // CYP-Enzyme, Phase-II-Enzyme & Transporter
+  ['CYP450-14α', 'Cytochrom-P450-14α-Demethylase (Pilz-Enzym der Ergosterolsynthese)'],
+  ['CYP3A4', 'Cytochrom P450 3A4 (wichtigstes arzneistoffmetabolisierendes Leberenzym)'],
+  ['CYP34A', 'Cytochrom P450 3A4 (Tippfehler in der Altfrage für CYP3A4)'],
+  ['CYP2D6', 'Cytochrom P450 2D6 (polymorphes Leberenzym, z. B. für Codein, Metoprolol, TCA)'],
+  ['CYP2C19', 'Cytochrom P450 2C19 (Leberenzym, z. B. Aktivierung von Clopidogrel, Abbau von PPI)'],
+  ['CYP2D19', 'Cytochrom-P450-Isoenzym (Variante/Tippfehler für CYP2C19 in Altfrage)'],
+  ['CYP2C9', 'Cytochrom P450 2C9 (Leberenzym, z. B. Abbau von Phenprocoumon, Phenytoin, NSAR)'],
+  ['CYPC9', 'Cytochrom P450 2C9 (Tippfehler in der Altfrage für CYP2C9)'],
+  ['CYP1A2', 'Cytochrom P450 1A2 (Leberenzym, induzierbar durch Tabakrauch, z. B. Theophyllin, Clozapin)'],
+  ['CYP2E1', 'Cytochrom P450 2E1 (Leberenzym, induzierbar durch Alkohol; bildet NAPQI aus Paracetamol)'],
+  ['CYP17', 'Cytochrom P450 17α-Hydroxylase (Enzym der Steroidhormon-/Androgensynthese)'],
+  ['CYP11', 'Cytochrom P450 11β-Hydroxylase (Enzym der Cortisol-/Aldosteronsynthese)'],
+  ['CYP51', 'Cytochrom P450 51 / Lanosterol-14α-Demethylase (Zielenzym der Azol-Antimykotika)'],
+  ['P450', 'Cytochrom P450 (Hämprotein-Enzymsuperfamilie für Phase-I-Biotransformation)'],
+  ['CYP', 'Cytochrom P450 (Enzyme des hepatischen Phase-I-Arzneistoffmetabolismus)'],
+  ['P-gp', 'P-Glykoprotein (ATP-abhängiger Effluxtransporter, z. B. an Darm & Blut-Hirn-Schranke)'],
+  ['OAT', 'Organischer Anionentransporter (renaler Sekretionstransporter im proximalen Tubulus)'],
+  ['MRP', 'Multidrug-Resistance-Associated Protein (Effluxtransporter)'],
+  ['CTR1', 'Copper Transporter 1 (Kupfertransporter für die Zellaufnahme von Cisplatin)'],
+  ['LNAA', 'Large Neutral Amino Acid Transporter (Transporter für große neutrale Aminosäuren / L-DOPA)'],
+  ['UGT1A1', 'UDP-Glucuronosyltransferase 1A1 (Phase-II-Enzym für Bilirubin und SN-38/Irinotecan)'],
+  ['PXR', 'Pregnan-X-Rezeptor (nukleärer Rezeptor für CYP3A4- und P-gp-Induktion)'],
+  ['TPMT', 'Thiopurin-S-Methyltransferase (Enzym für den Abbau von Azathioprin / 6-Mercaptopurin)'],
+  ['ALDH2', 'Aldehyddehydrogenase 2 (baut Acetaldehyd ab und bioaktiviert Glyceroltrinitrat)'],
+  ['COMT', 'Catechol-O-Methyltransferase (Enzym zum Abbau von Katecholaminen & L-DOPA)'],
+  ['MAO-A', 'Monoaminooxidase Typ A (baut v. a. Serotonin, Noradrenalin und Dopamin ab)'],
+  ['MAO-B', 'Monoaminooxidase Typ B (baut im ZNS bevorzugt Dopamin ab)'],
+  ['MAO', 'Monoaminooxidase (Enzym zum Abbau biogener Amine)'],
+  ['DDC', 'DOPA-Decarboxylase (aromatische L-Aminosäure-Decarboxylase, wandelt L-DOPA in Dopamin um)'],
+  ['CHE', 'Cholinesterase (Acetyl- bzw. Pseudocholinesterase)'],
+
+  // Rezeptoren, Kanäle, Second Messenger & Mediatoren
+  ['GPCR', 'G-Protein-gekoppelter Rezeptor (G-Protein-Coupled Receptor)'],
+  ['cAMP', 'Zyklisches Adenosinmonophosphat (intrazellulärer Second Messenger)'],
+  ['cGMP', 'Zyklisches Guanosinmonophosphat (Second Messenger, z. B. für Vasodilatation durch NO)'],
+  ['IP3', 'Inositol-1,4,5-trisphosphat (Second Messenger für intrazelluläre Ca²⁺-Freisetzung)'],
+  ['PKA', 'Proteinkinase A (cAMP-abhängige Proteinkinase)'],
+  ['PKG', 'Proteinkinase G (cGMP-abhängige Proteinkinase)'],
+  ['AC', 'Adenylylcyclase (Enzym, das ATP in cAMP umwandelt)'],
+  ['ATPase', 'Adenosintriphosphatase (ATP-spaltendes Transportenzym / Ionenpumpe)'],
+  ['ATP', 'Adenosintriphosphat (universeller zellulärer Energieträger)'],
+  ['ADP', 'Adenosindiphosphat (u. a. Aktivator der Thrombozytenaggregation über P2Y₁₂)'],
+  ['AMP', 'Adenosinmonophosphat'],
+  ['GRE', 'Glucocorticoid Response Element (DNA-Bindungssequenz für Glucocorticoid-Rezeptoren)'],
+  ['KATP', 'ATP-abhängiger Kaliumkanal (z. B. in pankreatischen β-Zellen und Gefäßmuskulatur)'],
+  ['GIRK', 'G-Protein-gekoppelter einwärtsgleichrichtender Kaliumkanal'],
+  ['NCX', 'Natrium-Calcium-Austauscher (Na⁺/Ca²⁺-Exchanger)'],
+  ['NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2 (Ziel der Schleifendiuretika in der Henle-Schleife)'],
+  ['NCC', 'Na⁺-Cl⁻-Cotransporter (Ziel der Thiaziddiuretika im distalen Tubulus)'],
+  ['ENaC', 'Epithelialer Natriumkanal (Ziel von Amilorid & Triamteren im Sammelrohr)'],
+  ['AQP2', 'Aquaporin 2 (ADH-gesteuerter Wasserkanal im Sammelrohr)'],
+  ['hERG', 'Human Ether-à-go-go-Related Gene (K⁺-Kanal IKr; Blockade verursacht QT-Verlängerung)'],
+  ['IK,ACh', 'Acetylcholin-aktivierter Kaliumstrom (über M₂-Rezeptoren am Herzen)'],
+  ['IK,Ado', 'Adenosin-aktivierter Kaliumstrom (über A₁-Rezeptoren am AV-Knoten)'],
+  ['IK', 'Repolarisierender Kaliumstrom (IK) im kardialen Aktionspotential'],
+  ['SR', 'Sarkoplasmatisches Retikulum (intrazellulärer Ca²⁺-Speicher der Muskelzelle)'],
+  ['AP', 'Aktionspotential'],
+  ['DADs', 'Delayed Afterdepolarizations (späte Nachdepolarisationen, z. B. bei Digitalis-Intoxikation)'],
+  ['5-HT1B', 'Serotonin-Rezeptor Subtyp 1B (5-Hydroxytryptamin-1B, Ziel der Triptane)'],
+  ['5-HT2A', 'Serotonin-Rezeptor Subtyp 2A (5-Hydroxytryptamin-2A, u. a. Ziel atypischer Antipsychotika)'],
+  ['5-HT3', 'Serotonin-Rezeptor Subtyp 3 (ionenkanalgekoppelter 5-HT-Rezeptor; Ziel der Setrone)'],
+  ['5-HT4', 'Serotonin-Rezeptor Subtyp 4 (prokinetischer Serotoninrezeptor im GI-Trakt)'],
+  ['5-HT', '5-Hydroxytryptamin (Serotonin)'],
+  ['GABA-A', 'Gamma-Aminobuttersäure-Rezeptor Typ A (Cl⁻-Kanal; Ziel von Benzodiazepinen & Barbituraten)'],
+  ['GABAA', 'Gamma-Aminobuttersäure-Rezeptor Typ A (Cl⁻-Kanal; Ziel von Benzodiazepinen & Barbituraten)'],
+  ['GABA-B', 'Gamma-Aminobuttersäure-Rezeptor Typ B (Gi-gekoppelter Rezeptor; Ziel von Baclofen)'],
+  ['GABA', 'Gamma-Aminobuttersäure (wichtigster inhibitorischer Neurotransmitter im ZNS)'],
+  ['NMDA', 'N-Methyl-D-Aspartat (ionotroper Glutamatrezeptor)'],
+  ['ACh', 'Acetylcholin (Neurotransmitter des Parasympathikus & der motorischen Endplatte)'],
+  ['DOPA', 'Dihydroxyphenylalanin (Vorstufe von Dopamin)'],
+  ['DA', 'Dopamin'],
+  ['NA', 'Noradrenalin'],
+  ['AT1', 'Angiotensin-II-Rezeptor Subtyp 1 (vermittelt Vasokonstriktion & Aldosteronfreisetzung)'],
+  ['AT2', 'Angiotensin-II-Rezeptor Subtyp 2'],
+  ['NK1', 'Neurokinin-1-Rezeptor (Substanz-P-Rezeptor; Ziel von Aprepitant bei Emesis)'],
+  ['NK2', 'Neurokinin-2-Rezeptor'],
+  ['P2Y12', 'Purinerger ADP-Rezeptor P2Y₁₂ auf Thrombozyten (Ziel von Clopidogrel, Prasugrel, Ticagrelor)'],
+  ['ETA', 'Endothelin-A-Rezeptor (vermittelt Vasokonstriktion)'],
+  ['ETB', 'Endothelin-B-Rezeptor'],
+  ['H1', 'Histamin-H₁-Rezeptor (Allergie, Pruritus, Wachheit)'],
+  ['H2', 'Histamin-H₂-Rezeptor (Magensäuresekretion der Belegzellen)'],
+  ['H3', 'Histamin-H₃-Rezeptor (präsynaptischer Autorezeptor im ZNS)'],
+  ['M1', 'Muskarinischer Acetylcholinrezeptor M₁ (ZNS, Magensäuresekretion)'],
+  ['M2', 'Muskarinischer Acetylcholinrezeptor M₂ (Herz: Frequenz & AV-Überleitung ↓)'],
+  ['M3', 'Muskarinischer Acetylcholinrezeptor M₃ (glatte Muskulatur, Drüsen, Auge)'],
+  ['M4', 'Muskarinischer Acetylcholinrezeptor M₄ (ZNS)'],
+  ['M5', 'Muskarinischer Acetylcholinrezeptor M₅ (ZNS)'],
+  ['D1', 'Dopamin-D₁-Rezeptor (Gs-gekoppelt)'],
+  ['D2', 'Dopamin-D₂-Rezeptor (Gi-gekoppelt; Ziel von Antipsychotika, Antiemetika & Parkinsonmitteln)'],
+  ['D3', 'Dopamin-D₃-Rezeptor (Gi-gekoppelt, mesolimbisches System)'],
+  ['V1', 'Vasopressin-V₁-Rezeptor (Vasokonstriktion über Gq)'],
+  ['V2', 'Vasopressin-V₂-Rezeptor (Wasserrückresorption in der Niere über Aquaporin 2)'],
+  ['I1', 'Imidazolin-I₁-Rezeptor (zentrale Sympathikolyse, z. B. Moxonidin, Clonidin)'],
+  ['A1', 'Adenosin-A₁-Rezeptor (Gi-gekoppelt; hemmt AV-Knoten)'],
+  ['α1', 'Alpha-1-Adrenozeptor (Gq; Vasokonstriktion, Mydriasis, Sphinkterkontraktion)'],
+  ['α2', 'Alpha-2-Adrenozeptor (Gi; präsynaptische Hemmung der Noradrenalinfreisetzung)'],
+  ['β1', 'Beta-1-Adrenozeptor (Gs; Herz: Frequenz, Kontraktilität & Reninfreisetzung ↑)'],
+  ['β2', 'Beta-2-Adrenozeptor (Gs; Bronchodilatation, Tokolyse, Vasodilatation, Glykogenolyse)'],
+  ['β3', 'Beta-3-Adrenozeptor (Gs; Lipolyse, Detrusorrelaxation der Harnblase)'],
+  ['GLUT2', 'Glukosetransporter Typ 2 (Leber, pankreatische β-Zellen, Darm)'],
+  ['GLUT4', 'Insulinabhängiger Glukosetransporter Typ 4 (Skelettmuskel, Fettgewebe)'],
+  ['URAT1', 'Urat-Transporter 1 (renale Harnsäurerückresorption im proximalen Tubulus)'],
+  ['NPC1L1', 'Niemann-Pick-C1-Like-1-Protein (Cholesterintransporter im Darm; Ziel von Ezetimib)'],
+  ['SGLT2', 'Natrium-Glukose-Cotransporter 2 (Sodium-Glucose Linked Transporter 2 in der Niere)'],
+  ['PPAR-α', 'Peroxisom-Proliferator-aktivierter Rezeptor Alpha (Ziel der Fibrate)'],
+  ['PPAR-γ', 'Peroxisom-Proliferator-aktivierter Rezeptor Gamma (Ziel der Glitazone)'],
+  ['PPAR', 'Peroxisom-Proliferator-aktivierter Rezeptor (nukleärer Transkriptionsfaktor)'],
+  ['GLP-1', 'Glucagon-like Peptide 1 (Inkretinhormon: Insulinfreisetzung ↑, Sättigung ↑)'],
+  ['GLP1', 'Glucagon-like Peptide 1 (Inkretinhormon: Insulinfreisetzung ↑, Sättigung ↑)'],
+  ['GIP', 'Glucose-dependent Insulinotropic Polypeptide (Inkretinhormon)'],
+  ['PCSK9', 'Proproteinkonvertase Subtilisin/Kexin Typ 9 (reguliert Abbau von LDL-Rezeptoren)'],
+  ['HMG-CoA', '3-Hydroxy-3-Methylglutaryl-Coenzym A (Substrat der Statin-gehemmten Reduktase)'],
+  ['HMG', '3-Hydroxy-3-Methylglutaryl (HMG-CoA-Reduktase)'],
+  ['PLA2', 'Phospholipase A₂ (setzt Arachidonsäure aus Membranphospholipiden frei)'],
+  ['PDE-3', 'Phosphodiesterase Typ 3 (baut cAMP in Herz & Gefäßen ab; Ziel von Milrinon)'],
+  ['PDE-5', 'Phosphodiesterase Typ 5 (baut cGMP ab; Ziel von Sildenafil & Tadalafil)'],
+  ['PDE', 'Phosphodiesterase (Enzym zum Abbau von cAMP bzw. cGMP)'],
+  ['COX-1', 'Cyclooxygenase 1 (konstitutiv; Magenschleimhautschutz, Thrombozytenaggregation)'],
+  ['COX-2', 'Cyclooxygenase 2 (induzierbar bei Entzündung, Schmerz und Fieber)'],
+  ['COX', 'Cyclooxygenase (Prostaglandinsynthese-Enzym; Ziel der NSAR)'],
+  ['PGI2', 'Prostacyclin (Prostaglandin I₂: Vasodilatation & Aggregationshemmung)'],
+  ['PGE1', 'Prostaglandin E₁ (z. B. Misoprostol, Alprostadil: Schleimhautschutz, Vasodilatation)'],
+  ['PGE2', 'Prostaglandin E₂ (Entzündung, Fieber, Magenschleimhautschutz)'],
+  ['TXA2', 'Thromboxan A₂ (Vasokonstriktion & Thrombozytenaggregation)'],
+  ['LTB4', 'Leukotrien B₄ (chemotaktischer Entzündungsmediator)'],
+  ['PG', 'Prostaglandin(e)'],
+  ['SH', 'Sulfhydryl- / Thiolgruppe (–SH)'],
+
+  // Herz-Kreislauf & Gerinnung
+  ['RAAS', 'Renin-Angiotensin-Aldosteron-System'],
+  ['ACE', 'Angiotensin-Converting Enzyme (wandelt Angiotensin I in II um und baut Bradykinin ab)'],
+  ['ARNI', 'Angiotensin-Rezeptor-Neprilysin-Inhibitor (Sacubitril/Valsartan)'],
+  ['MRA', 'Mineralokortikoidrezeptor-Antagonist (Aldosteron-Antagonist, z. B. Spironolacton, Eplerenon)'],
+  ['NYHA', 'New York Heart Association (Klassifikation der Herzinsuffizienz I–IV)'],
+  ['KHK', 'Koronare Herzkrankheit'],
+  ['ACS', 'Akutes Koronarsyndrom'],
+  ['STEMI', 'ST-Strecken-Hebungs-Myokardinfarkt (ST-Elevation Myocardial Infarction)'],
+  ['NSTEMI', 'Nicht-ST-Strecken-Hebungs-Myokardinfarkt'],
+  ['HOCM', 'Hypertrophe obstruktive Kardiomyopathie'],
+  ['SVT', 'Supraventrikuläre Tachykardie'],
+  ['WPW', 'Wolff-Parkinson-White-Syndrom (akzessorische Leitungsbahn am Herzen)'],
+  ['HFrEF', 'Herzinsuffizienz mit reduzierter Ejektionsfraktion (Heart Failure with reduced EF)'],
+  ['HFpEF', 'Herzinsuffizienz mit erhaltener Ejektionsfraktion (Heart Failure with preserved EF)'],
+  ['EF', 'Ejektionsfraktion (Auswurffraktion des linken Ventrikels)'],
+  ['HZV', 'Herzzeitvolumen (Schlagvolumen × Herzfrequenz)'],
+  ['RR', 'Blutdruck nach Riva-Rocci'],
+  ['HF', 'Herzfrequenz'],
+  ['PAH', 'Pulmonal-arterielle Hypertonie'],
+  ['AV', 'Atrioventrikulär (Vorhof-Kammer-Überleitung / AV-Knoten)'],
+  ['PR', 'PR-Intervall im EKG (Zeit von Vorhof- bis Kammererregung / AV-Überleitung)'],
+  ['QRS', 'QRS-Komplex im EKG (ventrikuläre Depolarisation / Kammererregung)'],
+  ['QT', 'QT-Intervall im EKG (ventrikuläre De- und Repolarisation)'],
+  ['ST', 'ST-Strecke im EKG (vollständige Kammererregung / Ischämiezeichen)'],
+  ['ISDN', 'Isosorbiddinitrat (organisches Nitrat)'],
+  ['HCT', 'Hydrochlorothiazid (Thiaziddiuretikum)'],
+  ['INR', 'International Normalized Ratio (standardisierter Gerinnungswert für Vitamin-K-Antagonisten)'],
+  ['aPTT', 'Aktivierte partielle Thromboplastinzeit (intrinsische Gerinnung, Kontrolle von UFH)'],
+  ['PTT', 'Partielle Thromboplastinzeit (intrinsische Gerinnung)'],
+  ['PT', 'Prothrombinzeit (Quick-Wert / extrinsische Gerinnung)'],
+  ['TF', 'Tissue Factor (Gewebefaktor / Faktor III, Start der extrinsischen Gerinnung)'],
+  ['UFH', 'Unfraktioniertes Heparin'],
+  ['NMH', 'Niedermolekulares Heparin (z. B. Enoxaparin, Dalteparin)'],
+  ['DOAKs', 'Direkte orale Antikoagulanzien (Apixaban, Rivaroxaban, Edoxaban, Dabigatran)'],
+  ['DOAK', 'Direktes orales Antikoagulans'],
+  ['NOAK', 'Nicht-Vitamin-K-abhängiges orales Antikoagulans (heute meist DOAK)'],
+  ['VKA', 'Vitamin-K-Antagonist (Cumarine wie Phenprocoumon, Warfarin)'],
+  ['PPSB', 'Prothrombinkomplex-Konzentrat (Gerinnungsfaktoren II, VII, IX, X + Protein C/S)'],
+  ['HIT', 'Heparin-induzierte Thrombozytopenie'],
+  ['ATIII', 'Antithrombin III (physiologischer Gerinnungshemmer; Kofaktor für Heparin)'],
+  ['AT III', 'Antithrombin III (physiologischer Gerinnungshemmer; Kofaktor für Heparin)'],
+  ['AT', 'Antithrombin (Kofaktor für Heparine und Fondaparinux)'],
+  ['GP IIb/IIIa', 'Glykoprotein-IIb/IIIa-Rezeptor (Fibrinogenrezeptor auf Thrombozyten)'],
+  ['GPIIb/IIIa', 'Glykoprotein-IIb/IIIa-Rezeptor (Fibrinogenrezeptor auf Thrombozyten)'],
+  ['rt-PA', 'Rekombinanter Gewebe-Plasminogenaktivator (Alteplase; Fibrinolytikum)'],
+  ['t-PA', 'Gewebe-Plasminogenaktivator (Tissue Plasminogen Activator; Fibrinolytikum)'],
+  ['5-ASA', '5-Aminosalicylsäure (Mesalazin; Entzündungshemmer bei CED)'],
+  ['ASS', 'Acetylsalicylsäure (Aspirin)'],
+  ['ASA', 'Acetylsalicylsäure (Acetylsalicylic Acid)'],
+
+  // Lunge, GI, Endokrinologie, Niere & Stoffwechsel
+  ['COPD', 'Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)'],
+  ['ICS', 'Inhalatives Corticosteroid (inhalatives Glucocorticoid)'],
+  ['LABA', 'Long-Acting Beta-2-Agonist (langwirksames β₂-Sympathomimetikum, z. B. Salmeterol, Formoterol)'],
+  ['SABA', 'Short-Acting Beta-2-Agonist (kurzwirksames β₂-Sympathomimetikum, z. B. Salbutamol)'],
+  ['LAMA', 'Long-Acting Muscarinic Antagonist (langwirksames Anticholinergikum, z. B. Tiotropium)'],
+  ['SAMA', 'Short-Acting Muscarinic Antagonist (kurzwirksames Anticholinergikum, z. B. Ipratropium)'],
+  ['LTRA', 'Leukotrienrezeptor-Antagonist (z. B. Montelukast)'],
+  ['GI', 'Gastrointestinal (Magen-Darm-Trakt betreffend)'],
+  ['PPI', 'Protonenpumpeninhibitor (Protonenpumpenhemmer, z. B. Omeprazol, Pantoprazol)'],
+  ['MCP', 'Metoclopramid (Prokinetikum / D₂-Antagonist)'],
+  ['CED', 'Chronisch-entzündliche Darmerkrankung (Morbus Crohn, Colitis ulcerosa)'],
+  ['BZ', 'Blutzucker (Blutglukose)'],
+  ['NPH', 'Neutrales Protamin Hagedorn (Verzögerungsinsulin mit Intermediärwirkung)'],
+  ['HbA1c', 'Glykiertes Hämoglobin A1c (Langzeit-Blutzuckerwert der letzten 8–12 Wochen)'],
+  ['TSHs', 'Thyreoidea-stimulierendes Hormon (Thyreotropin; Genitiv)'],
+  ['TSH', 'Thyreoidea-stimulierendes Hormon (Thyreotropin aus der Hypophyse)'],
+  ['fT4', 'Freies Thyroxin (ungebundenes Schilddrüsenhormon T₄)'],
+  ['T4', 'Thyroxin (Tetraiodthyronin, Prohormon der Schilddrüse)'],
+  ['T3', 'Triiodthyronin (biologisch aktives Schilddrüsenhormon)'],
+  ['TRAK', 'TSH-Rezeptor-Autoantikörper (typisch für Morbus Basedow)'],
+  ['TPO', 'Thyreoperoxidase (Schilddrüsenperoxidase; Ziel der Thyreostatika)'],
+  ['PTU', 'Propylthiouracil (Thyreostatikum, hemmt TPO und periphere T₄→T₃-Konversion)'],
+  ['SIADH', 'Syndrom der inadäquaten ADH-Sekretion (Schwartz-Bartter-Syndrom)'],
+  ['ADH', 'Antidiuretisches Hormon (Vasopressin / Arginin-Vasopressin)'],
+  ['FSH', 'Follikelstimulierendes Hormon (Gonadotropin der Hypophyse)'],
+  ['LH', 'Luteinisierendes Hormon (Gonadotropin der Hypophyse)'],
+  ['DHT', 'Dihydrotestosteron (biologisch wirksamstes Androgen)'],
+  ['NNR', 'Nebennierenrinde'],
+  ['HHN', 'Hypothalamus-Hypophysen-Nebennierenrinden-Achse'],
+  ['SERM', 'Selektiver Estrogenrezeptor-Modulator (z. B. Tamoxifen, Raloxifen)'],
+  ['BPH', 'Benigne Prostatahyperplasie (gutartige Prostatavergrößerung)'],
+  ['VLDL', 'Very Low Density Lipoprotein (triglyceridreiches Lipoprotein)'],
+  ['LDL', 'Low Density Lipoprotein (atherogenes Cholesterin-Lipoprotein)'],
+  ['HDL', 'High Density Lipoprotein (gefäßschützendes Lipoprotein)'],
+  ['eGFR', 'Geschätzte glomeruläre Filtrationsrate (Nierenfunktionsmaß)'],
+  ['GFR', 'Glomeruläre Filtrationsrate (Nierenfunktionsmaß)'],
+  ['ALT', 'Alanin-Aminotransferase (GPT; leberspezifische Transaminase)'],
+  ['AST', 'Aspartat-Aminotransferase (GOT; Transaminase in Leber, Herz & Muskel)'],
+  ['GOT', 'Glutamat-Oxalacetat-Transaminase (AST; Enzym aus Leber, Herz & Muskel)'],
+  ['GPT', 'Glutamat-Pyruvat-Transaminase (ALT; leberspezifisches Enzym)'],
+  ['CK', 'Creatinkinase (Muskelenzym; steigt z. B. bei Statin-Myopathie / Rhabdomyolyse)'],
+
+  // Schmerz, ZNS, Anästhesie & Toxikologie
+  ['ZNS', 'Zentrales Nervensystem (Gehirn und Rückenmark)'],
+  ['NSAR', 'Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)'],
+  ['NSAID', 'Non-Steroidal Anti-Inflammatory Drug (Nichtsteroidales Antirheumatikum / NSAR)'],
+  ['BZD', 'Benzodiazepine (allosterische GABA-A-Modulatoren)'],
+  ['TCA', 'Trizyklische Antidepressiva (z. B. Amitriptylin, Imipramin)'],
+  ['SSRI', 'Selektiver Serotonin-Wiederaufnahmehemmer (z. B. Citalopram, Sertralin, Fluoxetin)'],
+  ['SNRI', 'Serotonin-Noradrenalin-Wiederaufnahmehemmer (z. B. Venlafaxin, Duloxetin)'],
+  ['NDRI', 'Noradrenalin-Dopamin-Wiederaufnahmehemmer (Bupropion)'],
+  ['EPMS', 'Extrapyramidal-motorische Symptome (z. B. Frühdyskinesie, Parkinsonoid, Akathisie)'],
+  ['EPS', 'Extrapyramidale Symptome (Bewegungsstörungen durch D₂-Blockade)'],
+  ['MNS', 'Malignes neuroleptisches Syndrom (Fieber, Rigor, CK ↑ unter Antipsychotika)'],
+  ['LA', 'Lokalanästhetikum / Lokalanästhetika'],
+  ['TIVA', 'Totale intravenöse Anästhesie (z. B. Propofol + Remifentanil ohne Narkosegase)'],
+  ['MH', 'Maligne Hyperthermie (lebensbedrohliche Narkosekomplikation; Antidot: Dantrolen)'],
+  ['THC', 'Delta-9-Tetrahydrocannabinol (psychoaktiver Hauptwirkstoff von Cannabis)'],
+  ['NAPQI', 'N-Acetyl-p-benzochinonimin (hepatotoxischer Paracetamol-Metabolit über CYP2E1)'],
+  ['ACC', 'N-Acetylcystein (Mukolytikum und Antidot bei Paracetamol-Intoxikation)'],
+  ['EDTA', 'Ethylendiamintetraessigsäure (Chelatbildner, z. B. bei Bleivergiftung)'],
+  ['4-DMAP', '4-Dimethylaminophenol (Methämoglobinbildner als Antidot bei Cyanidvergiftung)'],
+  ['DMAP', '4-Dimethylaminophenol (Methämoglobinbildner als Antidot bei Cyanidvergiftung)'],
+  ['ALA', 'Delta-Aminolävulinsäure (Zwischenprodukt der Hämsynthese; steigt bei Bleivergiftung)'],
+  ['HCN', 'Cyanwasserstoff / Blausäure (hemmt die Cytochrom-c-Oxidase der Atmungskette)'],
+  ['MPPT', 'MPTP / 1-Methyl-4-phenyl-1,2,3,6-tetrahydropyridin (neurotoxische Verunreinigung, löst Parkinsonismus aus)'],
+  ['NADPH', 'Nicotinamidadenindinukleotidphosphat (reduzierte Form; wichtig für Glutathion-Regeneration)'],
+  ['N2O', 'Distickstoffmonoxid (Lachgas; Inhalationsanästhetikum)'],
+  ['NO', 'Stickstoffmonoxid (endogener Vasodilatator über cGMP)'],
+  ['CO2', 'Kohlenstoffdioxid'],
+  ['CO₂', 'Kohlenstoffdioxid'],
+  ['CO', 'Kohlenstoffmonoxid (hochaffines Atemgift am Hämoglobin)'],
+  ['NH3', 'Ammoniak'],
+  ['HCl', 'Salzsäure (Chlorwasserstoff)'],
+  ['HCO3-', 'Hydrogencarbonat (Bicarbonat)'],
+  ['HCO₃⁻', 'Hydrogencarbonat (Bicarbonat)'],
+  ['H2O2', 'Wasserstoffperoxid'],
+  ['O2', 'Sauerstoff'],
+
+  // Antiinfektiva, Immunologie & Onkologie
+  ['mRNA', 'Messenger-Ribonukleinsäure (Boten-RNA)'],
+  ['tRNAs', 'Transfer-Ribonukleinsäuren (Transport-RNAs für die Translation)'],
+  ['tRNA', 'Transfer-Ribonukleinsäure (Transport-RNA für die Translation)'],
+  ['rRNA', 'Ribosomale Ribonukleinsäure (Bestandteil der Ribosomen)'],
+  ['DNA', 'Desoxyribonukleinsäure (Erbinformation)'],
+  ['RNA', 'Ribonukleinsäure'],
+  ['PBP', 'Penicillin-bindendes Protein (bakterielle Transpeptidase der Zellwandsynthese)'],
+  ['MRSA', 'Methicillin-resistenter Staphylococcus aureus'],
+  ['MLSB', 'Makrolid-Lincosamid-Streptogramin-B-Resistenz (Modifikation der 23S-rRNA)'],
+  ['INH', 'Isoniazid (Isonicotinsäurehydrazid; Standard-Antituberkulotikum)'],
+  ['RIPE', 'Standard-Vierfachtherapie der Tuberkulose: Rifampicin, Isoniazid, Pyrazinamid, Ethambutol'],
+  ['HIV', 'Humanes Immundefizienz-Virus'],
+  ['AIDS', 'Acquired Immunodeficiency Syndrome (erworbenes Immunschwächesyndrom)'],
+  ['HBV', 'Hepatitis-B-Virus'],
+  ['PCP', 'Pneumocystis-jirovecii-Pneumonie (opportunistische Lungeninfektion)'],
+  ['IGRA', 'Interferon-Gamma-Release-Assay (Bluttest auf latente Tuberkulose vor TNF-α-Blockern)'],
+  ['TK', 'Thymidinkinase (virales Enzym zur Aktivierung von Aciclovir / Ganciclovir)'],
+  ['UL97', 'Virale Proteinkinase UL97 des Zytomegalievirus (aktiviert Ganciclovir)'],
+  ['DHFR', 'Dihydrofolatreduktase (Zielenzym von Methotrexat, Trimethoprim & Pyrimethamin)'],
+  ['DHF', 'Dihydrofolsäure'],
+  ['THF', 'Tetrahydrofolsäure (aktives Folsäure-Coenzym für die Nukleotidsynthese)'],
+  ['MTX', 'Methotrexat (Folsäureantagonist; Zytostatikum und DMARD)'],
+  ['5-FU', '5-Fluorouracil (Pyrimidin-Antimetabolit; hemmt Thymidylatsynthase)'],
+  ['6-MP', '6-Mercaptopurin (Purin-Antimetabolit; aktiver Metabolit von Azathioprin)'],
+  ['SN-38', 'Aktiver Metabolit von Irinotecan (Topoisomerase-I-Hemmer)'],
+  ['TS', 'Thymidylatsynthase (Zielenzym von 5-Fluorouracil)'],
+  ['IMP', 'Inosinmonophosphat (IMP-Dehydrogenase ist Ziel von Mycophenolat-Mofetil)'],
+  ['MOPP', 'Chemotherapie-Schema bei Hodgkin-Lymphom (Mechlorethamin, Vincristin, Procarbazin, Prednison)'],
+  ['ABVD', 'Standard-Chemotherapie bei Hodgkin-Lymphom (Doxorubicin, Bleomycin, Vinblastin, Dacarbazin)'],
+  ['BEACOPP', 'Intensiviertes Hodgkin-Schema (Bleomycin, Etoposid, Doxorubicin, Cyclophosphamid, Vincristin, Procarbazin, Prednison)'],
+  ['PEB', 'Chemotherapie-Schema bei Hodentumoren (Cisplatin, Etoposid, Bleomycin)'],
+  ['AML', 'Akute myeloische Leukämie'],
+  ['CML', 'Chronische myeloische Leukämie'],
+  ['BCR-ABL', 'Fusions-Tyrosinkinase beim Philadelphia-Chromosom (CML; Ziel von Imatinib)'],
+  ['EGFR', 'Epidermal Growth Factor Receptor (Wachstumsfaktor-Rezeptor-Tyrosinkinase)'],
+  ['HER2', 'Human Epidermal Growth Factor Receptor 2 (Ziel von Trastuzumab bei Mammakarzinom)'],
+  ['CD4', 'Cluster of Differentiation 4 (Oberflächenrezeptor auf T-Helferzellen; Eintrittspforte für HIV)'],
+  ['HLA-B', 'Humanes Leukozytenantigen Klasse I Typ B (z. B. HLA-B*5701 bei Abacavir-Hypersensitivität)'],
+  ['MHC', 'Major Histocompatibility Complex (Haupthistokompatibilitätskomplex)'],
+  ['NK', 'Natürliche Killerzellen (Lymphozyten der angeborenen Immunabwehr)'],
+  ['NFAT', 'Nuclear Factor of Activated T-Cells (Transkriptionsfaktor für IL-2; gehemmt durch Calcineurininhibitoren)'],
+  ['mTOR', 'Mechanistic Target of Rapamycin (Proteinkinase der T-Zell-Proliferation; Ziel von Sirolimus/Everolimus)'],
+  ['G-CSF', 'Granulozyten-Kolonie-stimulierender Faktor (z. B. Filgrastim gegen Neutropenie)'],
+  ['GM-CSF', 'Granulozyten-Makrophagen-Kolonie-stimulierender Faktor'],
+  ['TNF-α', 'Tumornekrosefaktor Alpha (proinflammatorisches Zytokin; Ziel von Infliximab, Adalimumab, Etanercept)'],
+  ['TNF', 'Tumornekrosefaktor (proinflammatorisches Zytokin)'],
+  ['IL-1', 'Interleukin 1 (proinflammatorisches Zytokin; Ziel von Anakinra, Canakinumab)'],
+  ['IL1', 'Interleukin 1 (proinflammatorisches Zytokin)'],
+  ['IL-2', 'Interleukin 2 (Wachstumsfaktor für T-Lymphozyten)'],
+  ['IL-6', 'Interleukin 6 (proinflammatorisches Zytokin; Ziel von Tocilizumab)'],
+  ['IgE', 'Immunglobulin E (Antikörper bei Typ-I-Allergie; Ziel von Omalizumab)'],
+  ['IgG', 'Immunglobulin G (häufigste Antikörperklasse im Serum)'],
+  ['DMARDs', 'Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)'],
+  ['DMARD', 'Disease-Modifying Antirheumatic Drug (Basistherapeutikum bei rheumatoider Arthritis)'],
+  ['CNI', 'Calcineurininhibitor (Ciclosporin A, Tacrolimus)'],
+  ['MMF', 'Mycophenolat-Mofetil (Immunsuppressivum; hemmt IMP-Dehydrogenase)'],
+  ['RA', 'Rheumatoide Arthritis'],
+  ['SLE', 'Systemischer Lupus erythematodes'],
+  ['GPA', 'Granulomatose mit Polyangiitis (früher Morbus Wegener)'],
+  ['TTP', 'Thrombotisch-thrombozytopenische Purpura'],
+  ['SJS', 'Stevens-Johnson-Syndrom (schwere arzneimittelinduzierte Hautreaktion)'],
+  ['TEN', 'Toxische epidermale Nekrolyse (Lyell-Syndrom; schwerste Hautreaktion)'],
+  ['EXP-3174', 'Aktiver Carbonsäure-Metabolit von Losartan (stärkerer AT₁-Blocker als Losartan selbst)'],
+
+  // Wichtige klinische Studien in den Altfragen
+  ['UKPDS', 'United Kingdom Prospective Diabetes Study (Meilensteinstudie zu Typ-2-Diabetes / Metformin)'],
+  ['DCCT', 'Diabetes Control and Complications Trial (Studie zur intensivierten Insulintherapie bei Typ-1-Diabetes)'],
+  ['RALES', 'Randomized Aldactone Evaluation Study (Spironolacton senkt Mortalität bei schwerer HFrEF)'],
+  ['EMPHASIS', 'EMPHASIS-HF-Studie (Eplerenon senkt Mortalität bei milder/moderater HFrEF)'],
+  ['CAST', 'Cardiac Arrhythmia Suppression Trial (Klasse-Ic-Antiarrhythmika erhöhen Mortalität nach Infarkt)'],
+  ['ROCKET-AF', 'Rivaroxaban-Studie bei nicht-valvulärem Vorhofflimmern (Vergleich mit Warfarin)'],
+  ['PROMISE', 'Studie zu oralem Milrinon bei chronischer Herzinsuffizienz (erhöhte Mortalität)'],
+  ['I-PRESERVE', 'Irbesartan-Studie bei HFpEF (kein Prognosevorteil durch Sartane bei erhaltener EF)'],
+  ['PRESERVE', 'I-PRESERVE-Studie (Irbesartan bei Herzinsuffizienz mit erhaltener EF / HFpEF)'],
+  ['ASTRONAUT', 'Aliskiren-Studie bei Herzinsuffizienz (kein Nutzen, mehr Hyperkaliämie/Hypotonie)'],
+  ['ATMOSPHERE', 'Aliskiren-Studie bei chronischer HFrEF (Kombination mit Enalapril erhöhte Nebenwirkungen)'],
+];
+
+const ABBR_MAP = new Map(PHARMA_ABBREVIATIONS);
+
+const ABBR_REGEX = (() => {
+  const keys = [...ABBR_MAP.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(
+    `(?<![A-Za-zÄÖÜäöüß0-9α-ωΑ-Ω])(${keys.join('|')})(?![A-Za-zÄÖÜäöüß0-9₂])`,
+    'g'
+  );
+})();
+
+function formatSciSupSub(s, isAbbrToken = false) {
   // 1. Explicit powers: 10^(pKa−pH), 10^1, (½)^n, and scientific notation like "0,3 x 10-8 M"
   s = s.replace(/\b10\^\(([^)]+)\)/g, '10<sup>($1)</sup>');
   s = s.replace(/\b10\^([−-]?\d+)/g, '10<sup>$1</sup>');
   s = s.replace(/([x×]\s*)10-(\d+)(\s*(?:M|mol|mmol|µmol|nmol)\b)/g, '$110<sup>−$2</sup>$3');
   s = s.replace(/\b10-(\d+)(\s*(?:M|mol)\b)/g, '10<sup>−$1</sup>$2');
 
-  // 2. Normalize PDF-spaced receptors (e.g. "H 1 -Rezeptor", "5-HT 3")
-  s = s.replace(/\b(H|M|D|AT|V)\s+([1-5])(?=\s*[-–)]|\s*(?:Rezeptor|Blocker|Antagonist|Agonist))/g, '$1$2');
-  s = s.replace(/\b5-HT\s+([1-4][A-D]?)\b/g, '5-HT$1');
-
-  // 3. Pharmacokinetic & pharmacodynamic variables
-  s = s.replace(/\bt\s*1\/2\b/g, 't<sub>1/2</sub>');
+  // 2. Pharmacokinetic & pharmacodynamic variables
+  s = s.replace(/\b([tT])\s*1\/2\b/g, '$1<sub>1/2</sub>');
   s = s.replace(/\bt½\b/g, 't<sub>1/2</sub>');
-  s = s.replace(/\b(EC|IC|ED|LD)50\b/g, '$1<sub>50</sub>');
-  s = s.replace(/\b(E|C|t)max\b/g, '$1<sub>max</sub>');
+  s = s.replace(/\b(EC|IC|ED|LD|TD)50\b/g, '$1<sub>50</sub>');
+  s = s.replace(/\b(E|B|C|t)max\b/g, '$1<sub>max</sub>');
+  s = s.replace(/\bCmin\b/g, 'C<sub>min</sub>');
   s = s.replace(/\bCss\b/g, 'C<sub>ss</sub>');
   s = s.replace(/\bVd\b/g, 'V<sub>d</sub>');
   s = s.replace(/\bC0\b/g, 'C<sub>0</sub>');
@@ -35,14 +470,14 @@ export function formatPharmaHtml(raw) {
   s = s.replace(/\bAUCoral\b/g, 'AUC<sub>oral</sub>');
   s = s.replace(/\bAUCi\.v\./g, 'AUC<sub>i.v.</sub>');
 
-  // 4. Ions & multi-atom charges (before chemical subscripts so Ca2+ / HCO3- stay exact)
+  // 3. Ions & multi-atom charges (before chemical subscripts so Ca2+ / HCO3- stay exact)
   s = s.replace(/\bHCO3-/g, 'HCO<sub>3</sub><sup>−</sup>');
   s = s.replace(/\bNH4\+/g, 'NH<sub>4</sub><sup>+</sup>');
   s = s.replace(/\b(Ca|Mg|Fe|Zn|Cu|Mn)(2|3)\+/g, '$1<sup>$2+</sup>');
   s = s.replace(/\b(Na|K|H|Li)\+/g, '$1<sup>+</sup>');
   s = s.replace(/\b(Cl|OH)-(?=-|\s|[,.;:)]|$)/g, '$1<sup>−</sup>');
 
-  // 5. Common chemical formulas
+  // 4. Common chemical formulas
   s = s.replace(/\bH2O2\b/g, 'H<sub>2</sub>O<sub>2</sub>');
   s = s.replace(/\bH2O\b/g, 'H<sub>2</sub>O');
   s = s.replace(/\bCO2\b/g, 'CO<sub>2</sub>');
@@ -55,7 +490,7 @@ export function formatPharmaHtml(raw) {
   s = s.replace(/\bCaCO3\b/g, 'CaCO<sub>3</sub>');
   s = s.replace(/\bNaHCO3\b/g, 'NaHCO<sub>3</sub>');
 
-  // 6. Receptors, mediators & vitamins
+  // 5. Receptors, mediators & vitamins
   s = s.replace(/([αβγδ])([1-5])(?![0-9])/g, '$1<sub>$2</sub>');
   s = s.replace(/\b(Alpha|Beta|alpha|beta)([1-3])\b/g, '$1<sub>$2</sub>');
   s = s.replace(/\b5-HT([1-4][A-D]?)\b/g, '5-HT<sub>$1</sub>');
@@ -66,19 +501,63 @@ export function formatPharmaHtml(raw) {
   s = s.replace(/\bTXA2\b/g, 'TXA<sub>2</sub>');
   s = s.replace(/\b(LT[BCDE])4\b/g, '$1<sub>4</sub>');
   s = s.replace(/\b(H|M|D)([1-5])(?=\s*[-–]|\s+(?:Rezeptor|Blocker|Antagonist|Agonist|Cholinozeptor|Histamin|Dopamin)|\b(?![0-9]))/g, '$1<sub>$2</sub>');
-  s = s.replace(/\b(V)([12])(?=\s*[-–]|\s+Rezeptor)/g, '$1<sub>$2</sub>');
+  if (isAbbrToken) {
+    s = s.replace(/^(V)([12])$/, '$1<sub>$2</sub>');
+  } else {
+    s = s.replace(/\b(V)([12])(?=\s*[-–]|\s+Rezeptor)/g, '$1<sub>$2</sub>');
+  }
   s = s.replace(/\b(Vitamin\s+B)(1|2|6|12)\b/gi, '$1<sub>$2</sub>');
   s = s.replace(/\b(Vit\.\s*B)(1|2|6|12)\b/gi, '$1<sub>$2</sub>');
 
-  // 7. Units with exponents (e.g. m^2, mm^2)
+  // 6. Units with exponents (e.g. m^2, mm^2)
   s = s.replace(/\b(m|cm|mm)\^([23])\b/g, '$1<sup>$2</sup>');
 
   return s;
 }
 
-// SVG helpers for baseline-safe subscripts & superscripts
+// Safely renders pharmacological/chemical subscripts, superscripts & hoverable abbreviations (XSS-safe)
+export function formatPharmaHtml(raw) {
+  let s = escapeHtml(raw);
+
+  // Normalize PDF-spaced receptors & half-life (e.g. "H 1 -Rezeptor", "5-HT 3", "t 1/2")
+  s = s.replace(/\b(H|M|D|AT|V)\s+([1-5])(?=\s*[-–)]|\s*(?:Rezeptor|Blocker|Antagonist|Agonist))/g, '$1$2');
+  s = s.replace(/\b5-HT\s+([1-4][A-D]?)\b/g, '5-HT$1');
+  s = s.replace(/\b([tT])\s+1\/2\b/g, '$11/2');
+
+  let out = '';
+  let lastIndex = 0;
+  ABBR_REGEX.lastIndex = 0;
+  let m;
+  while ((m = ABBR_REGEX.exec(s)) !== null) {
+    if (m.index > lastIndex) {
+      out += formatSciSupSub(s.slice(lastIndex, m.index), false);
+    }
+    const token = m[1];
+    const full = ABBR_MAP.get(token);
+    if (full) {
+      const safeFull = escapeHtml(full);
+      out += `<abbr class="ph-abbr" data-full="${safeFull}" title="${safeFull}">${formatSciSupSub(token, true)}</abbr>`;
+    } else {
+      out += formatSciSupSub(token, false);
+    }
+    lastIndex = ABBR_REGEX.lastIndex;
+  }
+  if (lastIndex < s.length) {
+    out += formatSciSupSub(s.slice(lastIndex), false);
+  }
+
+  return out;
+}
+
+const abbrHtml = (innerHtml, full) => {
+  const safe = escapeHtml(full);
+  return `<abbr class="ph-abbr" data-full="${safe}" title="${safe}">${innerHtml}</abbr>`;
+};
+
+// SVG helpers for baseline-safe subscripts, superscripts & hoverable abbreviations
 const sSub = (t) => `<tspan class="svg-sub" dy="3">${t}</tspan><tspan dy="-3">&#8203;</tspan>`;
 const sSup = (t) => `<tspan class="svg-sup" dy="-4">${t}</tspan><tspan dy="4">&#8203;</tspan>`;
+const sAbbr = (inner, full) => `<tspan class="ph-abbr" data-full="${escapeHtml(full)}">${inner}</tspan>`;
 
 const frac = (num, den) =>
   `<span class="pk-frac"><span class="pk-num">${num}</span><span class="pk-den">${den}</span></span>`;
@@ -108,7 +587,7 @@ export const DIAGRAMS = {
   <!-- EC50 drop line for full agonist -->
   <line x1="175" y1="130" x2="175" y2="215" class="svg-drop-primary"/>
   <circle cx="175" cy="130" r="4.5" class="svg-dot-primary"/>
-  <text x="175" y="232" text-anchor="middle" class="svg-lbl-primary">EC${sSub('50')}</text>
+  <text x="175" y="232" text-anchor="middle" class="svg-lbl-primary">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
 
   <!-- Competitive antagonist (dashed blue, right-shifted, same Emax) -->
   <path d="M 165 212 C 215 212, 238 190, 265 130 C 292 70, 315 47, 365 45 L 420 45" class="svg-curve-primary svg-dashed"/>
@@ -161,7 +640,7 @@ export const DIAGRAMS = {
 
   <!-- 100% Css target line -->
   <line x1="72" y1="45" x2="595" y2="45" class="svg-curve-success svg-dashed-thin"/>
-  <text x="595" y="38" text-anchor="end" class="svg-lbl-success">C${sSub('ss')} = 100 % (Infusionsrate / CL)</text>
+  <text x="595" y="38" text-anchor="end" class="svg-lbl-success">${sAbbr(`C${sSub('ss')}`, 'Steady-State-Konzentration (Fließgleichgewicht)')} = 100 % (Infusionsrate / ${sAbbr('CL', 'Clearance')})</text>
 
   <!-- Horizontal guide lines -->
   <line x1="72" y1="130" x2="172" y2="130" class="svg-grid"/>
@@ -350,38 +829,38 @@ export const DIAGRAMS = {
 <div class="pk-grid" role="region" aria-label="Formelkarte Pharmakokinetik">
   <div class="pk-card">
     <div class="pk-title pk-primary">Initialdosis (Loading Dose)</div>
-    <div class="pk-eq">D<sub>L</sub> = C<sub>ziel</sub> · V<sub>d</sub></div>
-    <div class="pk-note">bei oraler Gabe: ÷ F<br>V<sub>d</sub> ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
+    <div class="pk-eq">${abbrHtml('D<sub>L</sub>', 'Loading Dose (Initialdosis / Aufsättigungsdosis)')} = ${abbrHtml('C<sub>ziel</sub>', 'Angestrebte Zielkonzentration im Plasma')} · ${abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen (scheinbares Verteilungsvolumen)')}</div>
+    <div class="pk-note">bei oraler Gabe: ÷ ${abbrHtml('F', 'Bioverfügbarkeit (Fraktion der Dosis, die systemisch verfügbar ist)')}<br>${abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen')} ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-primary">Erhaltungsdosis (Intervall τ)</div>
-    <div class="pk-eq">D<sub>E</sub> = ${frac('CL · C<sub>ss</sub> · τ', 'F')}</div>
-    <div class="pk-note">bei i.v.-Gabe: F = 1<br>Infusionsrate = CL · C<sub>ss</sub></div>
+    <div class="pk-title pk-primary">Erhaltungsdosis (Intervall ${abbrHtml('τ', 'Dosierungsintervall (Zeitabstand zwischen zwei Gaben)')})</div>
+    <div class="pk-eq">${abbrHtml('D<sub>E</sub>', 'Erhaltungsdosis')} = ${frac(`${abbrHtml('CL', 'Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)')} · ${abbrHtml('C<sub>ss</sub>', 'Steady-State-Konzentration (Fließgleichgewicht im Plasma)')} · ${abbrHtml('τ', 'Dosierungsintervall')}`, abbrHtml('F', 'Bioverfügbarkeit (0–1)'))}</div>
+    <div class="pk-note">bei ${abbrHtml('i.v.', 'intravenös (in die Vene)')}-Gabe: ${abbrHtml('F', 'Bioverfügbarkeit')} = 1<br>Infusionsrate = ${abbrHtml('CL', 'Clearance')} · ${abbrHtml('C<sub>ss</sub>', 'Steady-State-Konzentration')}</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-primary">Halbwertszeit (1. Ordnung)</div>
-    <div class="pk-eq">t<sub>1/2</sub> = ${frac('0,693 · V<sub>d</sub>', 'CL')}</div>
-    <div class="pk-note">Merke: ln(2) ≈ 0,693 ≈ 0,7<br>Nach n HWZ noch (½)<sup>n</sup> im Plasma</div>
+    <div class="pk-eq">${abbrHtml('t<sub>1/2</sub>', 'Eliminationshalbwertszeit')} = ${frac(`0,693 · ${abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen')}`, abbrHtml('CL', 'Clearance'))}</div>
+    <div class="pk-note">Merke: ${abbrHtml('ln(2)', 'Natürlicher Logarithmus von 2 ≈ 0,693')} ≈ 0,693 ≈ 0,7<br>Nach n ${abbrHtml('HWZ', 'Halbwertszeit (Eliminationshalbwertszeit)')} noch (½)<sup>n</sup> im Plasma</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-success">Steady-State-Spiegel</div>
-    <div class="pk-eq">C<sub>ss</sub> = ${frac('Infusionsrate', 'CL')}</div>
-    <div class="pk-note">nach 1 / 2 / 3 HWZ: 50 / 75 / 87,5 %<br>nach 4–5 HWZ ≈ Steady State</div>
+    <div class="pk-eq">${abbrHtml('C<sub>ss</sub>', 'Steady-State-Konzentration (Fließgleichgewicht im Plasma)')} = ${frac('Infusionsrate', abbrHtml('CL', 'Clearance'))}</div>
+    <div class="pk-note">nach 1 / 2 / 3 ${abbrHtml('HWZ', 'Halbwertszeit')}: 50 / 75 / 87,5 %<br>nach 4–5 ${abbrHtml('HWZ', 'Halbwertszeit')} ≈ Steady State</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-success">Bioverfügbarkeit F</div>
-    <div class="pk-eq">F = ${frac('AUC<sub>oral</sub>', 'AUC<sub>i.v.</sub>')}</div>
-    <div class="pk-note">gleiche Dosis vorausgesetzt<br>i.v. statt p.o. (F = 50 %): Dosis × 0,5</div>
+    <div class="pk-title pk-success">Bioverfügbarkeit ${abbrHtml('F', 'Bioverfügbarkeit (systemisch verfügbarer Dosisanteil)')}</div>
+    <div class="pk-eq">${abbrHtml('F', 'Bioverfügbarkeit')} = ${frac(abbrHtml('AUC<sub>oral</sub>', 'Area under the Curve nach oraler Gabe'), abbrHtml('AUC<sub>i.v.</sub>', 'Area under the Curve nach intravenöser Gabe'))}</div>
+    <div class="pk-note">gleiche Dosis vorausgesetzt<br>${abbrHtml('i.v.', 'intravenös')} statt ${abbrHtml('p.o.', 'per os (oral)')} (${abbrHtml('F', 'Bioverfügbarkeit')} = 50 %): Dosis × 0,5</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-warn">Niere &amp; Gewicht</div>
-    <div class="pk-eq">CL ↓ 50 % → Dosis × 0,5</div>
-    <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: CL / V<sub>d</sub> × (KG / 70 kg)</div>
+    <div class="pk-eq">${abbrHtml('CL', 'Clearance')} ↓ 50 % → Dosis × 0,5</div>
+    <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: ${abbrHtml('CL', 'Clearance')} / ${abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen')} × (${abbrHtml('KG', 'Körpergewicht')} / 70 kg)</div>
   </div>
 </div>`,
   },
@@ -407,7 +886,7 @@ export const DIAGRAMS = {
 
   <line x1="330" y1="56" x2="394" y2="56" class="svg-axis"/>
   <polygon points="398,56 390,51 390,61" class="svg-fill-text"/>
-  <text x="364" y="47" text-anchor="middle" class="svg-lbl-primary">ACE</text>
+  <text x="364" y="47" text-anchor="middle" class="svg-lbl-primary">${sAbbr('ACE', 'Angiotensin-Converting Enzyme')}</text>
 
   <rect x="400" y="34" width="118" height="44" rx="8" class="svg-box-primary"/>
   <text x="459" y="61" text-anchor="middle" class="svg-lbl-primary">Angiotensin II</text>
@@ -417,15 +896,15 @@ export const DIAGRAMS = {
   <polygon points="459,126 454,118 464,118" class="svg-fill-text"/>
 
   <rect x="380" y="128" width="158" height="44" rx="8" class="svg-box"/>
-  <text x="459" y="148" text-anchor="middle" class="svg-lbl-bold">AT${sSub('1')}-Rezeptor</text>
-  <text x="459" y="163" text-anchor="middle" class="svg-mini">Vasokonstriktion · RR ↑</text>
+  <text x="459" y="148" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`AT${sSub('1')}`, 'Angiotensin-II-Rezeptor Subtyp 1')}-Rezeptor</text>
+  <text x="459" y="163" text-anchor="middle" class="svg-mini">Vasokonstriktion · ${sAbbr('RR', 'Blutdruck nach Riva-Rocci')} ↑</text>
 
   <!-- Arrow down to Aldosterone -->
   <line x1="459" y1="172" x2="459" y2="204" class="svg-axis"/>
   <polygon points="459,208 454,200 464,200" class="svg-fill-text"/>
 
   <rect x="366" y="210" width="186" height="40" rx="8" class="svg-box"/>
-  <text x="459" y="228" text-anchor="middle" class="svg-lbl-bold">Aldosteron (NNR)</text>
+  <text x="459" y="228" text-anchor="middle" class="svg-lbl-bold">Aldosteron (${sAbbr('NNR', 'Nebennierenrinde')})</text>
   <text x="459" y="242" text-anchor="middle" class="svg-mini">Na${sSup('+')} / H${sSub('2')}O-Retention ↑ · K${sSup('+')}-Verlust ↑</text>
 
   <!-- Drug blockers (red callouts) -->
@@ -452,7 +931,7 @@ export const DIAGRAMS = {
 
   <!-- MRA -->
   <rect x="18" y="218" width="286" height="32" rx="7" class="svg-box-danger"/>
-  <text x="161" y="238" text-anchor="middle" class="svg-lbl-danger">⊖ Spironolacton / Eplerenon (MRA → K${sSup('+')} ↑)</text>
+  <text x="161" y="238" text-anchor="middle" class="svg-lbl-danger">⊖ Spironolacton / Eplerenon (${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} → K${sSup('+')} ↑)</text>
   <line x1="304" y1="234" x2="364" y2="234" class="svg-curve-danger svg-dashed-thin"/>
 </svg>`,
   },
@@ -467,11 +946,11 @@ export const DIAGRAMS = {
   <!-- Top pathways -->
   <rect x="24" y="16" width="166" height="38" rx="8" class="svg-box"/>
   <text x="107" y="34" text-anchor="middle" class="svg-lbl-bold">Intrinsisch (XII→XI→IX)</text>
-  <text x="107" y="47" text-anchor="middle" class="svg-mini">Labor: aPTT (UFH)</text>
+  <text x="107" y="47" text-anchor="middle" class="svg-mini">Labor: ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')} (${sAbbr('UFH', 'Unfraktioniertes Heparin')})</text>
 
   <rect x="234" y="16" width="172" height="38" rx="8" class="svg-box"/>
-  <text x="320" y="34" text-anchor="middle" class="svg-lbl-bold">Extrinsisch (TF + VIIa)</text>
-  <text x="320" y="47" text-anchor="middle" class="svg-mini">Labor: Quick / INR (Cumarine)</text>
+  <text x="320" y="34" text-anchor="middle" class="svg-lbl-bold">Extrinsisch (${sAbbr('TF', 'Tissue Factor (Gewebefaktor)')} + VIIa)</text>
+  <text x="320" y="47" text-anchor="middle" class="svg-mini">Labor: Quick / ${sAbbr('INR', 'International Normalized Ratio')} (Cumarine)</text>
 
   <!-- Converge to Xa -->
   <line x1="107" y1="54" x2="195" y2="86" class="svg-axis"/>
@@ -548,21 +1027,21 @@ export const DIAGRAMS = {
   <rect x="292" y="122" width="138" height="68" rx="7" class="svg-box-danger"/>
   <text x="301" y="140" class="svg-lbl-danger">2. Schleifendiuretika</text>
   <text x="301" y="155" class="svg-mini">Furosemid, Torasemid</text>
-  <text x="301" y="168" class="svg-mini">⊖ NKCC2 · stärkste Diurese</text>
+  <text x="301" y="168" class="svg-mini">⊖ ${sAbbr('NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2')} · stärkste Diurese</text>
   <text x="301" y="182" class="svg-mini">K${sSup('+')} ↓ · Ca${sSup('2+')} ↓ · Ototoxizität</text>
   <line x1="276" y1="148" x2="292" y2="148" class="svg-drop-muted"/>
 
   <!-- 3. Distal tubule: Thiazide -->
   <circle cx="358" cy="70" r="6" class="svg-dot-primary"/>
   <rect x="300" y="6" width="162" height="44" rx="7" class="svg-box-primary"/>
-  <text x="309" y="23" class="svg-lbl-primary">3. Thiazide (HCT, Chlortalidon)</text>
-  <text x="309" y="38" class="svg-mini">⊖ NCC · K${sSup('+')} ↓ · Ca${sSup('2+')} ↑ · Harnsäure ↑</text>
+  <text x="309" y="23" class="svg-lbl-primary">3. Thiazide (${sAbbr('HCT', 'Hydrochlorothiazid')}, Chlortalidon)</text>
+  <text x="309" y="38" class="svg-mini">⊖ ${sAbbr('NCC', 'Na⁺-Cl⁻-Cotransporter')} · K${sSup('+')} ↓ · Ca${sSup('2+')} ↑ · Harnsäure ↑</text>
 
   <!-- 4. Collecting duct: K+ sparing & Vaptans -->
   <circle cx="448" cy="130" r="6" class="svg-dot-success"/>
   <rect x="470" y="88" width="160" height="72" rx="7" class="svg-box-success"/>
   <text x="479" y="106" class="svg-lbl-success">4. K${sSup('+')}-Sparer (K${sSup('+')} ↑!)</text>
-  <text x="479" y="121" class="svg-mini">Amilorid, Triamteren (⊖ ENaC)</text>
+  <text x="479" y="121" class="svg-mini">Amilorid, Triamteren (⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')})</text>
   <text x="479" y="135" class="svg-mini">Spironolacton, Eplerenon</text>
   <text x="479" y="149" class="svg-mini">(Aldosteron-Antagonisten)</text>
   <line x1="454" y1="130" x2="470" y2="130" class="svg-drop-muted"/>
@@ -570,7 +1049,7 @@ export const DIAGRAMS = {
   <circle cx="448" cy="198" r="5" class="svg-dot-primary"/>
   <rect x="470" y="176" width="160" height="46" rx="7" class="svg-box"/>
   <text x="479" y="194" class="svg-lbl-bold">5. Vaptane (Tolvaptan)</text>
-  <text x="479" y="210" class="svg-mini">⊖ V${sSub('2')}-Rezeptor (AQP2) · SIADH</text>
+  <text x="479" y="210" class="svg-mini">⊖ ${sAbbr(`V${sSub('2')}`, 'Vasopressin-V₂-Rezeptor')}-Rezeptor (${sAbbr('AQP2', 'Aquaporin 2')}) · ${sAbbr('SIADH', 'Syndrom der inadäquaten ADH-Sekretion')}</text>
   <line x1="453" y1="198" x2="470" y2="198" class="svg-drop-muted"/>
 </svg>`,
   },

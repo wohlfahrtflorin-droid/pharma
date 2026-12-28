@@ -338,11 +338,123 @@ const drugMatchers = rawDrugs.map((name) => ({
   re: new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'iu'),
 }));
 
+// Manually verified near-duplicate IDs to exclude (keeping the cleaner/richer version)
+const DROPPED_DUPLICATE_IDS = new Set([
+  116,  // dup of 44
+  170,  // dup of 24
+  208,  // dup of 142
+  243,  // dup of 1058 (1058 spells Clonazepam correctly)
+  303,  // broken/uncertain alt-version of 740
+  335,  // dup of 7
+  344,  // dup of 204
+  354,  // dup of 217
+  358,  // dup of 184
+  411,  // dup of 150
+  414,  // dup of 217
+  521,  // dup of 231
+  523,  // dup of 232
+  525,  // dup of 233
+  528,  // dup of 235
+  529,  // dup of 236
+  531,  // dup of 237
+  532,  // dup of 238
+  535,  // dup of 239
+  536,  // dup of 240
+  570,  // dup of 250
+  665,  // dup of 242
+  669,  // dup of 1058
+  675,  // dup of 245
+  681,  // dup of 247
+  685,  // dup of 248
+  687,  // dup of 249
+  690,  // dup of 250
+  831,  // dup of 688
+  842,  // dup of 650
+  876,  // dup of 828
+  877,  // dup of 657
+  903,  // dup of 651
+  906,  // dup of 656
+  916,  // dup of 649
+  927,  // dup of 689
+  931,  // dup of 658
+  966,  // dup of 848
+  977,  // dup of 850
+  983,  // dup of 856
+  1003, // dup of 751
+  1013, // dup of 510
+  1037, // dup of 677
+  1059, // dup of 671
+]);
+
+// Previously flagged questions that are pharmacologically clear on closer review (remove '*' flag)
+const CLEARED_UNCERTAIN_IDS = new Set([
+  128, 218, 235, 286, 482, 487, 500, 519, 559, 578,
+  624, 707, 920, 922, 972, 1048, 1055,
+]);
+
+// Specific, medically grounded warning notes for the 46 genuinely uncertain/problematic questions
+const UNCERTAIN_NOTES = {
+  // 1. Fehlerhafte Altfragen (Druck-, Rechen-, Übersetzungs- oder Logikfehler)
+  13: 'Druckfehler in Altfrage: Penicillin-Anaphylaxie ist eine Typ-I-Allergie (IgE); abgedruckt ist fälschlich „Typ2“.',
+  101: 'Verdrehter Fragetext: Gemeint ist der Wirkmechanismus (Hemmung der DNA-Gyrase); Resistenz entsteht durch Gyrase-Mutation.',
+  204: 'Keine Option erfüllt alle Kriterien (Original: Fenoldopam): Clonidin wirkt über GPCR, ist aber nicht kurzwirksam; Nitroprussid wirkt nicht über GPCR.',
+  364: 'Rechenfehler in Altfrage: 1000 mg/Tag ÷ 1,5 mg/l ≈ 27,8 l/h (bei F ≈ 55 % noch weniger); 29,8 l/h liegt nur am nächsten.',
+  390: 'Übersetzungsfehler in Altfrage: Acetazolamid macht eine hyperchlorämische, hypokaliämische Azidose – im Text steht fälschlich „hyperkalämisch“.',
+  527: 'Druckfehler in Lösung C: Triptane sind selektive 5-HT1B/1D-Agonisten, keine „Antagonisten“.',
+  651: 'Keine Option korrekt: Famciclovir/Penciclovir wird durch die virale Thymidinkinase aktiviert und hemmt die DNA-Polymerase (nicht die Thymidinkinase).',
+  773: 'Kommafehler in Altfrage: Mit CL = 1386 l/h ergibt sich t1/2 = 0,08 h; gemeint war CL = 138,6 l/h (→ 0,81 h).',
+  913: 'Falsches Medikament in Lösung D: Standard bei Kryptokokken-Meningitis ist Amphotericin B + Flucytosin, nicht Ketoconazol (kaum ZNS-gängig).',
+  921: 'Frage versehentlich verneint („trifft nicht zu“): A, B, C und E sind alle falsch; nur D (Cisplatin → stark emetogen) trifft zu.',
+  973: 'Widerspruch in Altfrage: Gefragt ist bei β-Lactam-Allergie, aber alle 5 Optionen sind β-Lactame (Ceftriaxon hat nur das geringste Kreuzallergierisiko).',
+
+  // 2. Mehrdeutig (2+ richtige bzw. falsche Antworten)
+  122: 'Mehrdeutig: Bei homozygot fehlendem LDL-Rezeptor wirken sowohl Atorvastatin (A) als auch der PCSK9-Hemmer Alirocumab (E) nicht bzw. kaum.',
+  215: 'Mehrdeutig: Neben Erythromycin (D) ist auch Azithromycin (B) ein in der Schwangerschaft gut einsetzbares Makrolid.',
+  276: 'Mehrdeutig: Neben der Adrenozeptor-Downregulation durch TCA (B) stimmt auch A (Bupropion hemmt die Noradrenalin- und Dopamin-Wiederaufnahme).',
+  329: 'Mehrdeutig („trifft nicht zu“): Sowohl A (MHK muss überschritten werden) als auch E (Ampicillin + Gentamicin wirken synergistisch, nicht antagonistisch) sind falsch.',
+  517: 'Mehrdeutig („keine N-Lost-Verbindung“): Weder Busulfan (B, Alkylsulfonat) noch Procarbazin (E, Methylhydrazin) ist ein N-Lost.',
+  590: 'Mehrdeutig: Neben Rifampicin (B) stimmen auch A (Amiodaron kann über Wolff-Chaikoff-Effekt die Synthese hemmen) und D (Steroide hemmen TSH).',
+  627: 'Mehrdeutig: Sowohl Ipratropium als Bronchodilatator (B) als auch Theophyllin als Adenosin-Rezeptor-Antagonist (C) sind eindeutig richtig.',
+  692: 'Mehrdeutig („trifft nicht zu“): Sowohl B (Wirkung erst nach Wochen) als auch A (PTU hemmt nicht die Hormonfreisetzung, sondern Iodid) treffen nicht zu.',
+  797: 'Mehrdeutig: Neben der hohen oralen Bioverfügbarkeit (E) stimmt auch D (GI-Blutungen waren in ROCKET-AF unter Rivaroxaban häufiger als unter VKA).',
+  880: 'Mehrdeutig („keine Indikation“): Sowohl Schwangerschaft (D, kontraindiziert) als auch hämorrhagische Hautnekrosen (E, UAW!) sind keine Indikationen.',
+  914: 'Mehrdeutig („trifft nicht zu“): Gleich drei Aussagen sind falsch – D (Fentanylpflaster machen Atemdepression), C (Morphin-HWZ ca. 2–3 h) und E (Buprenorphin schwer antagonisierbar).',
+  956: 'Mehrdeutig: Bei Organophosphat-Vergiftung (cholinerges Syndrom) treten sowohl vermehrtes Schwitzen (A) als auch Inkontinenz (D) auf.',
+
+  // 3. Veraltete Leitlinie / Überholter Wissensstand
+  194: 'Leitlinien-Wandel: Bei Penicillin-Anaphylaxie war Azithromycin (A) klassische Antwort, hat aber heute hohe Gonokokken-Resistenzen (Ceftriaxon wird bei geringer Kreuzallergie teils dennoch diskutiert).',
+  199: 'Veraltet / Substanztausch: Das klassische CYP3A4-/QT-Risiko mit Erythromycin bestand bei Terfenadin/Astemizol; Loratadin (E) gilt heute als weitgehend unproblematisch.',
+  463: 'Veraltete Leitlinie: Bei reiner Mitralstenose ohne Klappenprothese wird nach aktuellen ESC-Leitlinien keine Endokarditisprophylaxe mehr durchgeführt.',
+  758: 'Leitlinien-Wandel: Heute ist Metformin bis eGFR 30 ml/min (dosisreduziert) erlaubt; ältere Klausuren werteten CrCl < 60 ml/min als Kontraindikation (vgl. #1040).',
+  933: 'Veraltet: Zum Zeitpunkt der Altklausur gab es kein Antidot für Rivaroxaban; heute ist Andexanet alfa zugelassen.',
+  958: 'Veraltet: Niacin (E) war klassische Lehrbuchantwort für kombinierte Hyperlipidämie, ist aber in Europa vom Markt; klinisch ist Atorvastatin (A) 1. Wahl.',
+  960: 'Veraltete Leitlinie: Ciprofloxacin als Einmalgabe bei Gonorrhö war früher Lehrbuchstandard, ist heute wegen hoher Resistenzraten obsolet.',
+  1040: 'Leitlinien-Wandel: Altfrage wertet Metformin bei CrCl 30 ml/min als kontraindiziert (→ Nateglinid C); nach aktueller Zulassung ist Metformin bis eGFR 30 ml/min noch möglich (vgl. #758).',
+
+  // 4. Klinischer Ermessensspielraum / Zweite vertretbare Antwort
+  85: 'Unscharf formuliert: Additive negative Inotropie mit β-Blockern (D) gilt nur für Verapamil/Diltiazem (nicht Dihydropyridine) und ist klinisch unerwünscht.',
+  109: 'Klinisch strittig: Cotrimoxazol (C) ist klassischer Exanthem-Auslöser, aber auch Piperacillin (B) löst häufig makulopapulöse Arzneimittelexantheme aus.',
+  127: 'Klinisch strittig: Sowohl Clozapin (B) als auch Amitriptylin (A) hemmen stark anticholinerg das Schwitzen; nur „chronische psychiatrische Erkrankung“ deutet auf Clozapin.',
+  160: 'Klinisch heikel: Bei Hepatitis B ist MTX (A) hepatotoxisch, aber auch Etanercept (C) birgt ein HBV-Reaktivierungsrisiko (nur unter laufender Lamivudin-Therapie vertretbar).',
+  175: 'Unscharf / strittig: Atenolol senkt Renin (C), Prazosin aber nicht klassisch (lässt es nur kaum ansteigen); umgekehrt können beide Orthostase (E) auslösen.',
+  245: 'Klinisch strittig: Aplastische Anämie (E) ist unter Haloperidol am seltensten, aber auch Photodermatose (B) und Leukopenie (C) sind eher Phenothiazin-/Clozapin-typisch.',
+  381: 'Klinisch strittig: Okuläre Zystizerkose (D) ist absolut kontraindiziert für Praziquantel; bei Echinococcus (A) ist aber primär Albendazol (nicht Praziquantel) Standard.',
+  457: 'Klinisch strittig: Sowohl Clozapin (B) als auch Amitriptylin (A) hemmen stark anticholinerg das Schwitzen; nur „lang anhaltende psychiatrische Erkrankung“ deutet auf Clozapin.',
+  460: 'Klinisch strittig: Valproinsäure (E) ist bei Migräne Off-Label; Amitriptylin (C) ist primär wegen des AV-Blocks II° (nicht wegen Offenwinkelglaukoms) kontraindiziert.',
+  481: 'Klinisch strittig: Bei Tumorpatienten ist Progression/Schmerzzunahme (B) meist Hauptursache, pharmakologisch ist Toleranzentwicklung (C/D) aber ebenfalls real.',
+  597: 'Klinisch strittig: Proteinurie (C) steht für Gentamicin-Nephrotoxizität, aber tubuläre Hypokaliämie (B) kann unter Aminoglykosiden ebenfalls auftreten.',
+  911: 'Klinisch strittig: Bei WPW + Breitkomplextachykardie ist heute eher Ajmalin/Procainamid 1. Wahl (fehlt in den Optionen), daher bleibt Amiodaron (E).',
+  918: 'Klinisch strittig: Flutamid (A) verhindert den GnRH-Flare, aber bei drohender Rückenmarkskompression wirkt eine sofortige Orchiektomie (D) schneller als Flutamid allein.',
+  1027: 'Unvollständig: In Aussage 3 fehlt bei kolorektaler Prophylaxe die Anaerobier-Abdeckung (z. B. + Metronidazol); ein Cephalosporin 2. Gen. allein reicht streng genommen nicht.',
+  1030: 'Leitlinien-Abweichung: Empirischer Standard ist Ceftriaxon + Ampicillin (1 + 2), diese Option fehlt aber → Lösungsbogen zählt Gentamicin (3, Listerien-Synergist) mit.',
+};
+
 const seenCanonical = new Map();
 let uncertainFixed = 0;
 let kTypeParsed = 0;
 let tablesParsed = 0;
 let exactDuplicates = 0;
+let manualDuplicates = 0;
 const drugFrequency = new Map();
 
 const allRaw = [...raw5SemQuestions, ...extraQuestions];
@@ -350,6 +462,9 @@ const cleanedWithOrder = [];
 
 for (const q of allRaw) {
   let text = String(q.text || '').trim();
+  if (q.id === 204) {
+    text = text.replace('Ein 5-jähriger Mann', 'Ein 50-jähriger Mann');
+  }
   const options = (q.options || []).map((o) => String(o).trim());
   let explanation = String(q.explanation || '').trim();
   let uncertain = Boolean(q.uncertain);
@@ -363,6 +478,15 @@ for (const q of allRaw) {
     uncertainNote = uMatch[1].trim();
     explanation = explanation.replace(unsicherRe, ' ').trim();
     uncertainFixed++;
+  }
+
+  // Apply reviewed uncertain flag cleanup & specific warning explanations
+  if (CLEARED_UNCERTAIN_IDS.has(q.id)) {
+    uncertain = false;
+    uncertainNote = null;
+  } else if (Object.prototype.hasOwnProperty.call(UNCERTAIN_NOTES, q.id)) {
+    uncertain = true;
+    uncertainNote = UNCERTAIN_NOTES[q.id];
   }
 
   // 2. Parse K-type / Aussagenkombinationen: "[1) ... | 2) ... | 3) ... | 4) ...]"
@@ -409,6 +533,12 @@ for (const q of allRaw) {
   const canonicalKey = `${normText}|||${normOpts}`;
   if (seenCanonical.has(canonicalKey)) {
     exactDuplicates++;
+    continue;
+  }
+  if (DROPPED_DUPLICATE_IDS.has(q.id)) {
+    // Also mark canonicalKey as seen so any exact twin (e.g. #899 of #690) is dropped too
+    seenCanonical.set(canonicalKey, null);
+    manualDuplicates++;
     continue;
   }
 
@@ -479,7 +609,7 @@ for (const q of cleanedQuestions) {
 }
 
 console.log('Extraction complete (Full Dellas catalog + Exam Scopes):');
-console.log(`  Total unique questions: ${cleanedQuestions.length} (from ${allRaw.length}, dropped ${exactDuplicates} exact duplicates)`);
+console.log(`  Total unique questions: ${cleanedQuestions.length} (from ${allRaw.length}, dropped ${exactDuplicates} exact + ${manualDuplicates} manual duplicates)`);
 console.log(`  Uncertain fixed:        ${uncertainFixed}`);
 console.log(`  K-type parsed:          ${kTypeParsed}`);
 console.log(`  Tables parsed:          ${tablesParsed}`);

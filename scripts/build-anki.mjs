@@ -863,7 +863,7 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
       q.solutionLetter || LETTERS[q.correct] || '',
       formatPharmaHtml(correctText),
       formatPharmaHtml(q.explanation || '').replace(/\n/g, '<br>'),
-      escapeHtml(uncertainNote),
+      uncertainNote ? formatPharmaHtml(uncertainNote) : '',
       escapeHtml((q.drugs || []).join(', ')),
       diagramHtml,
     ];
@@ -939,7 +939,7 @@ buildApkg({
   modelName: 'Pharma Kreuztrainer (5. Sem)',
   parentDeckId: 1766790200000,
   guidPrefix: 'pharma_5sem_mlu',
-  desc: '556 bereinigte Pharmakologie-Altfragen (Teil I Allgemeine Pharma: Dellas Kap. 1–7, 9.2, 11, 12.2, 14, 23; 5. Semester MLU Halle) – erstellt für pharma.gartensklave.de.',
+  desc: '537 bereinigte Pharmakologie-Altfragen (Teil I Allgemeine Pharma: Dellas Kap. 1–7, 9.2, 11, 12.2, 14, 23; 5. Semester MLU Halle) – erstellt für pharma.gartensklave.de.',
   filterFn: (q) => Array.isArray(q.exams) && q.exams.includes('allg'),
 });
 
@@ -950,6 +950,6 @@ buildApkg({
   modelName: 'Pharma Kreuztrainer (Gesamt)',
   parentDeckId: 1766790300000,
   guidPrefix: 'pharma_gesamt_mlu',
-  desc: '1.040 bereinigte Pharmakologie-Altfragen nach Dellas-Kapiteln (Allg. Pharma 5. Sem. + alle 6 Modulklausuren + ZNS/Tox) mit pruefung::*-Tags – erstellt für pharma.gartensklave.de.',
+  desc: '996 bereinigte Pharmakologie-Altfragen nach Dellas-Kapiteln (Allg. Pharma 5. Sem. + alle 6 Modulklausuren + ZNS/Tox) mit pruefung::*-Tags – erstellt für pharma.gartensklave.de.',
   filterFn: () => true,
 });

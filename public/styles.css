@@ -1098,9 +1098,14 @@ body.sidebar-reordering * {
   line-height: 1.48;
 }
 
-.option-btn:hover:not(:disabled) {
+.option-btn:hover:not(:disabled):not(.locked) {
   border-color: var(--primary);
   background: var(--primary-light);
+}
+
+.option-btn:disabled,
+.option-btn.locked {
+  cursor: default;
 }
 
 .option-btn.selected {
@@ -1864,6 +1869,58 @@ kbd {
   left: 4px;
   font-size: 0.7rem;
   color: var(--warning);
+}
+
+/* Abbreviation hover tooltips */
+abbr.ph-abbr {
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, currentColor 48%, transparent);
+  cursor: help;
+  border-radius: 2px;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+abbr.ph-abbr:hover {
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+  border-bottom-color: currentColor;
+}
+
+svg .ph-abbr {
+  cursor: help;
+}
+
+.abbr-tooltip {
+  position: fixed;
+  z-index: 120;
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 0.44rem 0.68rem;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  word-wrap: break-word;
+}
+
+.abbr-tooltip::after {
+  content: '';
+  position: absolute;
+  left: var(--abbr-arrow-x, 50%);
+  bottom: -5px;
+  transform: translateX(-50%);
+  border-width: 5px 5px 0 5px;
+  border-style: solid;
+  border-color: var(--text) transparent transparent transparent;
+}
+
+.abbr-tooltip.below::after {
+  bottom: auto;
+  top: -5px;
+  border-width: 0 5px 5px 5px;
+  border-color: transparent transparent var(--text) transparent;
 }
 
 /* Toast */

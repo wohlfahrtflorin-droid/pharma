@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Pharma Kreuztrainer – MLU Halle / Dellas</title>
-  <meta name="description" content="Interaktiver Pharmakologie-Kreuztrainer (MLU Halle / Dellas) für Allgemeine Pharmakologie (5. Semester) und alle 6 Modulklausuren mit 1.040 Altfragen, Erklärungen, Diagrammen, Klausursimulation und Wirkstoff-Filter.">
+  <meta name="description" content="Interaktiver Pharmakologie-Kreuztrainer (MLU Halle / Dellas) für Allgemeine Pharmakologie (5. Semester) und alle 6 Modulklausuren mit 996 Altfragen, Erklärungen, Diagrammen, Klausursimulation und Wirkstoff-Filter.">
   <meta name="theme-color" content="#1d5bb8">
   <meta property="og:title" content="Pharma Kreuztrainer – MLU Halle / Dellas">
-  <meta property="og:description" content="1.040 Pharma-Altfragen nach Dellas-Kapiteln & Prüfungsbereich (Allg. Pharma 5. Sem. + 6 Modulklausuren) kreuzen – inkl. Diagramme, Klausursimulation und Anki-Export.">
+  <meta property="og:description" content="996 Pharma-Altfragen nach Dellas-Kapiteln & Prüfungsbereich (Allg. Pharma 5. Sem. + 6 Modulklausuren) kreuzen – inkl. Diagramme, Klausursimulation und Anki-Export.">
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=18">
+  <link rel="stylesheet" href="/styles.css?v=24">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
     </div>
 
     <nav class="nav-tabs" aria-label="Hauptnavigation">
-      <button class="tab-btn active" data-view="stats" id="tabStats">Statistik</button>
+      <button class="tab-btn" data-view="stats" id="tabStats">Statistik</button>
       <button class="tab-btn" data-view="quiz" id="tabQuiz">Kreuzen</button>
       <button class="tab-btn" data-view="exam" id="tabExam">Klausur</button>
     </nav>
@@ -35,7 +35,7 @@
       <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel">
         Filter <span class="badge-dot" id="filterDot" hidden></span>
       </button>
-      <a class="btn btn-sm btn-anki" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg" title="556 bereinigte Fragen (Allg. Pharma 5. Sem.) als interaktives Anki-Deck (.apkg) herunterladen">⬇ Anki</a>
+      <a class="btn btn-sm btn-anki" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg" title="537 bereinigte Fragen (Allg. Pharma 5. Sem.) als interaktives Anki-Deck (.apkg) herunterladen">⬇ Anki</a>
       <button class="btn btn-sm" id="btnSettings" title="Einstellungen & Backup">⚙️</button>
       <button class="btn btn-sm" id="btnTheme" title="Farbschema umschalten">🌙</button>
     </div>
@@ -63,7 +63,7 @@
           <h2 class="section-title" id="progScopeTitle">Fortschritt</h2>
           <span class="muted-sm" id="progPct">0%</span>
         </div>
-        <div class="prog-caption" id="progText">0 / 556 beantwortet</div>
+        <div class="prog-caption" id="progText">0 / 537 beantwortet</div>
         <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar">
           <div class="progress-fill" id="progFill"></div>
         </div>
@@ -251,7 +251,7 @@
       <article class="card question-card" id="quizCard">
         <div class="question-meta">
           <div class="badges">
-            <span class="badge badge-strong" id="qCounter">Frage 1 / 556</span>
+            <span class="badge badge-strong" id="qCounter">Frage 1 / 537</span>
             <span class="badge" id="qOrigId">Orig. #–</span>
             <span class="badge badge-dellas" id="qDellas">Dellas</span>
             <span class="badge" id="qSubtopic">Unterthema</span>
@@ -547,8 +547,8 @@
       <div class="section-title">Anki-Decks (Spaced Repetition)</div>
       <p class="muted-sm">Bereinigte Fragen nach Dellas-Kapiteln mit anklickbaren, gemischten A–E-Optionen, Diagrammen &amp; Erklärungen für Anki Desktop, AnkiDroid und AnkiMobile.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg">⬇ Allg. Pharma 5. Sem. (556)</a>
-        <a class="btn" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_Gesamt_Module_MLU_Halle.apkg">⬇ Gesamtkatalog inkl. Module (1.040)</a>
+        <a class="btn btn-primary" href="/downloads/pharma_5semester_anki.apkg" download="Pharma_5Semester_MLU_Halle.apkg">⬇ Allg. Pharma 5. Sem. (537)</a>
+        <a class="btn" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_Gesamt_Module_MLU_Halle.apkg">⬇ Gesamtkatalog inkl. Module (996)</a>
       </div>
     </div>
 
@@ -572,6 +572,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=18"></script>
+<script type="module" src="/app.js?v=24"></script>
 </body>
 </html>
