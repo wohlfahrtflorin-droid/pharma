@@ -82,7 +82,6 @@ export const PHARMA_ABBREVIATIONS = [
   ['Bmax', 'Maximale Bindungskapazität (Rezeptordichte)'],
   ['pKa', 'Säureexponent (negativer dekadischer Logarithmus der Säurekonstante Ka)'],
   ['pKs', 'Säureexponent (negativer dekadischer Logarithmus der Säurekonstante Ks)'],
-  ['PKS', 'Säureexponent (pKs-Wert)'],
   ['pH', 'potentia Hydrogenii (negativer dekadischer Logarithmus der H⁺-Konzentration)'],
   ['TDM', 'Therapeutisches Drug Monitoring (Plasmaspiegelkontrolle)'],
   ['ISA', 'Intrinsische sympathomimetische Aktivität (partielle β-Agonismus-Wirkung)'],
@@ -94,10 +93,9 @@ export const PHARMA_ABBREVIATIONS = [
   ['MHK', 'Minimale Hemmkonzentration (niedrigste Antibiotikakonzentration mit Wachstumshemmung)'],
   ['BHS', 'Blut-Hirn-Schranke'],
   ['mmHg', 'Millimeter Quecksilbersäule (Blutdruckeinheit)'],
-  ['mm HG', 'Millimeter Quecksilbersäule (Blutdruckeinheit)'],
-  ['mM', 'Millimolar (mmol/l)'],
-  ['nM', 'Nanomolar (nmol/l)'],
-  ['µM', 'Mikromolar (µmol/l)'],
+  ['mM', 'Millimolar (mmol/L)'],
+  ['nM', 'Nanomolar (nmol/L)'],
+  ['µM', 'Mikromolar (µmol/L)'],
   ['IE', 'Internationale Einheiten'],
   ['IU', 'International Units (Internationale Einheiten)'],
   ['dL', 'Deziliter (100 mL)'],
@@ -106,12 +104,9 @@ export const PHARMA_ABBREVIATIONS = [
   // CYP-Enzyme, Phase-II-Enzyme & Transporter
   ['CYP450-14α', 'Cytochrom-P450-14α-Demethylase (Pilz-Enzym der Ergosterolsynthese)'],
   ['CYP3A4', 'Cytochrom P450 3A4 (wichtigstes arzneistoffmetabolisierendes Leberenzym)'],
-  ['CYP34A', 'Cytochrom P450 3A4 (Tippfehler in der Altfrage für CYP3A4)'],
   ['CYP2D6', 'Cytochrom P450 2D6 (polymorphes Leberenzym, z. B. für Codein, Metoprolol, TCA)'],
   ['CYP2C19', 'Cytochrom P450 2C19 (Leberenzym, z. B. Aktivierung von Clopidogrel, Abbau von PPI)'],
-  ['CYP2D19', 'Cytochrom-P450-Isoenzym (Variante/Tippfehler für CYP2C19 in Altfrage)'],
   ['CYP2C9', 'Cytochrom P450 2C9 (Leberenzym, z. B. Abbau von Phenprocoumon, Phenytoin, NSAR)'],
-  ['CYPC9', 'Cytochrom P450 2C9 (Tippfehler in der Altfrage für CYP2C9)'],
   ['CYP1A2', 'Cytochrom P450 1A2 (Leberenzym, induzierbar durch Tabakrauch, z. B. Theophyllin, Clozapin)'],
   ['CYP2E1', 'Cytochrom P450 2E1 (Leberenzym, induzierbar durch Alkohol; bildet NAPQI aus Paracetamol)'],
   ['CYP17', 'Cytochrom P450 17α-Hydroxylase (Enzym der Steroidhormon-/Androgensynthese)'],
@@ -173,6 +168,7 @@ export const PHARMA_ABBREVIATIONS = [
   ['GABA', 'Gamma-Aminobuttersäure (wichtigster inhibitorischer Neurotransmitter im ZNS)'],
   ['NMDA', 'N-Methyl-D-Aspartat (ionotroper Glutamatrezeptor)'],
   ['ACh', 'Acetylcholin (Neurotransmitter des Parasympathikus & der motorischen Endplatte)'],
+  ['L-DOPA', 'Levodopa (L-3,4-Dihydroxyphenylalanin; Vorstufe von Dopamin)'],
   ['DOPA', 'Dihydroxyphenylalanin (Vorstufe von Dopamin)'],
   ['DA', 'Dopamin'],
   ['NA', 'Noradrenalin'],
@@ -203,11 +199,11 @@ export const PHARMA_ABBREVIATIONS = [
   ['β1', 'Beta-1-Adrenozeptor (Gs; Herz: Frequenz, Kontraktilität & Reninfreisetzung ↑)'],
   ['β2', 'Beta-2-Adrenozeptor (Gs; Bronchodilatation, Tokolyse, Vasodilatation, Glykogenolyse)'],
   ['β3', 'Beta-3-Adrenozeptor (Gs; Lipolyse, Detrusorrelaxation der Harnblase)'],
-  ['GLUT2', 'Glukosetransporter Typ 2 (Leber, pankreatische β-Zellen, Darm)'],
-  ['GLUT4', 'Insulinabhängiger Glukosetransporter Typ 4 (Skelettmuskel, Fettgewebe)'],
+  ['GLUT2', 'Glucosetransporter Typ 2 (Leber, pankreatische β-Zellen, Darm)'],
+  ['GLUT4', 'Insulinabhängiger Glucosetransporter Typ 4 (Skelettmuskel, Fettgewebe)'],
   ['URAT1', 'Urat-Transporter 1 (renale Harnsäurerückresorption im proximalen Tubulus)'],
   ['NPC1L1', 'Niemann-Pick-C1-Like-1-Protein (Cholesterintransporter im Darm; Ziel von Ezetimib)'],
-  ['SGLT2', 'Natrium-Glukose-Cotransporter 2 (Sodium-Glucose Linked Transporter 2 in der Niere)'],
+  ['SGLT2', 'Natrium-Glucose-Cotransporter 2 (Sodium-Glucose Linked Transporter 2 in der Niere)'],
   ['PPAR-α', 'Peroxisom-Proliferator-aktivierter Rezeptor Alpha (Ziel der Fibrate)'],
   ['PPAR-γ', 'Peroxisom-Proliferator-aktivierter Rezeptor Gamma (Ziel der Glitazone)'],
   ['PPAR', 'Peroxisom-Proliferator-aktivierter Rezeptor (nukleärer Transkriptionsfaktor)'],
@@ -295,12 +291,13 @@ export const PHARMA_ABBREVIATIONS = [
   ['PPI', 'Protonenpumpeninhibitor (Protonenpumpenhemmer, z. B. Omeprazol, Pantoprazol)'],
   ['MCP', 'Metoclopramid (Prokinetikum / D₂-Antagonist)'],
   ['CED', 'Chronisch-entzündliche Darmerkrankung (Morbus Crohn, Colitis ulcerosa)'],
-  ['BZ', 'Blutzucker (Blutglukose)'],
+  ['BZ', 'Blutzucker (Blutglucose)'],
   ['NPH', 'Neutrales Protamin Hagedorn (Verzögerungsinsulin mit Intermediärwirkung)'],
-  ['HbA1c', 'Glykiertes Hämoglobin A1c (Langzeit-Blutzuckerwert der letzten 8–12 Wochen)'],
+  ['HbA1c', 'Glykiertes Hämoglobin A₁c (Langzeit-Blutzuckerwert der letzten 8–12 Wochen)'],
   ['TSHs', 'Thyreoidea-stimulierendes Hormon (Thyreotropin; Genitiv)'],
   ['TSH', 'Thyreoidea-stimulierendes Hormon (Thyreotropin aus der Hypophyse)'],
   ['fT4', 'Freies Thyroxin (ungebundenes Schilddrüsenhormon T₄)'],
+  ['L-T4', 'Levothyroxin (L-Tetraiodthyronin / Schilddrüsenhormon T₄)'],
   ['T4', 'Thyroxin (Tetraiodthyronin, Prohormon der Schilddrüse)'],
   ['T3', 'Triiodthyronin (biologisch aktives Schilddrüsenhormon)'],
   ['TRAK', 'TSH-Rezeptor-Autoantikörper (typisch für Morbus Basedow)'],
@@ -468,9 +465,9 @@ const ABBR_REGEX = buildGlossaryRegex(ABBR_MAP.keys());
 const GLOSSARY_REGEX = buildGlossaryRegex(GLOSSARY_MAP.keys());
 
 function formatSciSupSub(s, isAbbrToken = false) {
-  // 1. Explicit powers: 10^(pKa−pH), 10^1, (½)^n, and scientific notation like "0,3 x 10-8 M"
+  // 1. Explicit powers: 10^(pKa−pH), 10^-8, 10^1, and scientific notation like "0,3 × 10-8 mol/L"
   s = s.replace(/\b10\^\(([^)]+)\)/g, '10<sup>($1)</sup>');
-  s = s.replace(/\b10\^([−-]?\d+)/g, '10<sup>$1</sup>');
+  s = s.replace(/\b10\^([−-]?)(\d+)/g, (_, sign, exp) => `10<sup>${sign ? '−' : ''}${exp}</sup>`);
   s = s.replace(/([x×]\s*)10-(\d+)(\s*(?:M|mol|mmol|µmol|nmol)\b)/g, '$110<sup>−$2</sup>$3');
   s = s.replace(/\b10-(\d+)(\s*(?:M|mol)\b)/g, '10<sup>−$1</sup>$2');
 
@@ -483,11 +480,13 @@ function formatSciSupSub(s, isAbbrToken = false) {
   s = s.replace(/\bCss\b/g, 'C<sub>ss</sub>');
   s = s.replace(/\bVd\b/g, 'V<sub>d</sub>');
   s = s.replace(/\bC0\b/g, 'C<sub>0</sub>');
-  s = s.replace(/\bpK([as])\b/g, 'pK<sub>$1</sub>');
+  s = s.replace(/\bpK([as])\b/g, 'p<i class="chem-it">K</i><sub>$1</sub>');
+  s = s.replace(/\bHbA1c\b/g, 'HbA<sub>1c</sub>');
   s = s.replace(/\bAUCoral\b/g, 'AUC<sub>oral</sub>');
   s = s.replace(/\bAUCi\.v\./g, 'AUC<sub>i.v.</sub>');
 
-  // 3. Ions & multi-atom charges (before chemical subscripts so Ca2+ / HCO3- stay exact)
+  // 3. Ions, radionuclides & multi-atom charges (before chemical subscripts so Ca2+ / HCO3- stay exact)
+  s = s.replace(/¹³¹I\b/g, '<sup>131</sup>I');
   s = s.replace(/\bHCO3-/g, 'HCO<sub>3</sub><sup>−</sup>');
   s = s.replace(/\bNH4\+/g, 'NH<sub>4</sub><sup>+</sup>');
   s = s.replace(/\b(Ca|Mg|Fe|Zn|Cu|Mn)(2|3)\+/g, '$1<sup>$2+</sup>');
@@ -529,18 +528,36 @@ function formatSciSupSub(s, isAbbrToken = false) {
   // 6. Units with exponents (e.g. m^2, mm^2)
   s = s.replace(/\b(m|cm|mm)\^([23])\b/g, '$1<sup>$2</sup>');
 
+  // 7. IUPAC stereochemical & chemical locant typography (small-caps D/L, italic R/S, cis/trans, N/O/S/p)
+  s = s.replace(
+    /\b([DL])-(?=(?:DOPA|Arginin|Aminosäure|T4|T3|Thyroxin|Isomer|Ala\b|Alanin|Penicillamin))/g,
+    '<span class="chem-sc">$1</span>-'
+  );
+  s = s.replace(/\b([RS])-(?=Enantiomer)/g, '<i class="chem-it">$1</i>-');
+  s = s.replace(/\(([RS])\)-/g, '(<i class="chem-it">$1</i>)-');
+  s = s.replace(/\b(all-trans|All-trans|cis|trans)-(?=[A-Za-zÄÖÜäöüß])/g, '<i class="chem-it">$1</i>-');
+  s = s.replace(/\b(N)-(?=(?:Acetyl|Methyl))/g, '<i class="chem-it">$1</i>-');
+  s = s.replace(/\b(O)-(?=Methyl)/g, '<i class="chem-it">$1</i>-');
+  s = s.replace(/\b(S)-(?=(?:Methyl|[Tt]ransferase))/g, '<i class="chem-it">$1</i>-');
+  s = s.replace(/\b(p)-(?=(?:Aminobenzoe|Benzochinon))/g, '<i class="chem-it">$1</i>-');
+
   return s;
 }
 
 // Safely renders pharmacological/chemical subscripts, superscripts & hoverable abbreviations + drugs (XSS-safe)
 export function formatPharmaHtml(raw, options = {}) {
-  const includeDrugs = options?.drugs !== false;
+  const includeGlossary = options?.glossary !== false;
+  const includeDrugs = includeGlossary && options?.drugs !== false;
   let s = escapeHtml(raw);
 
   // Normalize PDF-spaced receptors & half-life (e.g. "H 1 -Rezeptor", "5-HT 3", "t 1/2")
   s = s.replace(/\b(H|M|D|AT|V)\s+([1-5])(?=\s*[-–)]|\s*(?:Rezeptor|Blocker|Antagonist|Agonist))/g, '$1$2');
   s = s.replace(/\b5-HT\s+([1-4][A-D]?)\b/g, '5-HT$1');
   s = s.replace(/\b([tT])\s+1\/2\b/g, '$11/2');
+
+  if (!includeGlossary) {
+    return formatSciSupSub(s, false);
+  }
 
   const regex = includeDrugs ? GLOSSARY_REGEX : ABBR_REGEX;
   let out = '';
@@ -560,7 +577,7 @@ export function formatPharmaHtml(raw, options = {}) {
     if (entry) {
       const safeFull = escapeHtml(entry.full);
       if (entry.kind === 'drug') {
-        out += `<abbr class="ph-abbr ph-drug" data-kind="drug" data-full="${safeFull}" title="${safeFull}">${token}</abbr>`;
+        out += `<abbr class="ph-abbr ph-drug" data-kind="drug" data-full="${safeFull}" title="${safeFull}">${formatSciSupSub(token, true)}</abbr>`;
       } else {
         out += `<abbr class="ph-abbr" data-full="${safeFull}" title="${safeFull}">${formatSciSupSub(token, true)}</abbr>`;
       }
@@ -613,9 +630,9 @@ export const DIAGRAMS = {
   <line x1="58" y1="204" x2="298" y2="204" class="svg-axis"/>
   <line x1="58" y1="68" x2="294" y2="68" class="svg-grid"/>
   <line x1="58" y1="136" x2="294" y2="136" class="svg-grid-strong"/>
-  <text x="52" y="71" text-anchor="end" class="svg-mini">100%</text>
-  <text x="52" y="139" text-anchor="end" class="svg-mini" font-weight="700">50%</text>
-  <text x="52" y="207" text-anchor="end" class="svg-mini">0%</text>
+  <text x="52" y="71" text-anchor="end" class="svg-mini">100 %</text>
+  <text x="52" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
+  <text x="52" y="207" text-anchor="end" class="svg-mini">0 %</text>
   <text x="20" y="136" text-anchor="middle" transform="rotate(-90 20 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
   <text x="178" y="246" text-anchor="middle" class="svg-axis-title">log [Konzentration / Dosis] →</text>
   <text x="294" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
@@ -639,7 +656,7 @@ export const DIAGRAMS = {
 
   <!-- Partial agonist (Panel 1, Emax = 62%) -->
   <path d="M 68 202 C 98 202, 116 190, 138 161 C 160 134, 180 122, 218 120 L 294 120" class="svg-curve-warn"/>
-  <text x="294" y="113" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100%</text>
+  <text x="294" y="113" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100 %</text>
 
   <!-- Non-competitive antagonist (Panel 1, Emax = 40%) -->
   <path d="M 72 202 C 102 202, 122 194, 144 176 C 166 158, 186 152, 224 150 L 294 150" class="svg-curve-danger svg-dashed"/>
@@ -654,9 +671,9 @@ export const DIAGRAMS = {
   <line x1="376" y1="204" x2="616" y2="204" class="svg-axis"/>
   <line x1="376" y1="68" x2="614" y2="68" class="svg-grid"/>
   <line x1="376" y1="136" x2="614" y2="136" class="svg-grid-strong"/>
-  <text x="370" y="71" text-anchor="end" class="svg-mini">100%</text>
-  <text x="370" y="139" text-anchor="end" class="svg-mini" font-weight="700">50%</text>
-  <text x="370" y="207" text-anchor="end" class="svg-mini">0%</text>
+  <text x="370" y="71" text-anchor="end" class="svg-mini">100 %</text>
+  <text x="370" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
+  <text x="370" y="207" text-anchor="end" class="svg-mini">0 %</text>
   <text x="338" y="136" text-anchor="middle" transform="rotate(-90 338 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
   <text x="496" y="246" text-anchor="middle" class="svg-axis-title">Konzentration / Dosis (linear) →</text>
   <text x="614" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
@@ -681,7 +698,7 @@ export const DIAGRAMS = {
 
   <!-- Partial agonist (Panel 2, hyperbola, Emax = 62%) -->
   <path d="M 376 204 L 379 198.1 L 382 193 L 386 187.1 L 391 181 L 398 174.1 L 406 167.9 L 416 161.8 L 428 156.3 L 442 151.5 L 460 146.9 L 482 142.8 L 508 139.3 L 538 136.4 L 574 133.9 L 614 131.8" class="svg-curve-warn"/>
-  <text x="614" y="124" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100%</text>
+  <text x="614" y="124" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100 %</text>
 
   <!-- Non-competitive antagonist (Panel 2, hyperbola, Emax = 40%) -->
   <path d="M 376 204 L 379 199.3 L 382 195.4 L 386 191 L 391 186.6 L 398 181.8 L 406 177.7 L 416 173.8 L 428 170.3 L 442 167.4 L 460 164.6 L 482 162.2 L 508 160.2 L 538 158.6 L 574 157.2 L 614 156" class="svg-curve-danger svg-dashed"/>
@@ -724,10 +741,10 @@ export const DIAGRAMS = {
   <line x1="72" y1="66.25" x2="372" y2="66.25" class="svg-grid"/>
 
   <!-- Y labels -->
-  <text x="62" y="49" text-anchor="end" class="svg-lbl">100%</text>
-  <text x="62" y="91" text-anchor="end" class="svg-lbl">75%</text>
-  <text x="62" y="134" text-anchor="end" class="svg-lbl">50%</text>
-  <text x="62" y="219" text-anchor="end" class="svg-lbl">0%</text>
+  <text x="62" y="49" text-anchor="end" class="svg-lbl">100 %</text>
+  <text x="62" y="91" text-anchor="end" class="svg-lbl">75 %</text>
+  <text x="62" y="134" text-anchor="end" class="svg-lbl">50 %</text>
+  <text x="62" y="219" text-anchor="end" class="svg-lbl">0 %</text>
   <text x="20" y="128" text-anchor="middle" transform="rotate(-90 20 128)" class="svg-axis-title">Plasmaspiegel (% C${sSub('ss')})</text>
 
   <!-- X ticks (0..5 HWZ, step=100px) -->
@@ -787,9 +804,9 @@ export const DIAGRAMS = {
 
   <line x1="54" y1="62" x2="54" y2="208" class="svg-axis"/>
   <line x1="54" y1="208" x2="292" y2="208" class="svg-axis"/>
-  <text x="46" y="74" text-anchor="end" class="svg-mini">100%</text>
-  <text x="46" y="141" text-anchor="end" class="svg-mini">50%</text>
-  <text x="46" y="175" text-anchor="end" class="svg-mini">25%</text>
+  <text x="46" y="74" text-anchor="end" class="svg-mini">100 %</text>
+  <text x="46" y="141" text-anchor="end" class="svg-mini">50 %</text>
+  <text x="46" y="175" text-anchor="end" class="svg-mini">25 %</text>
   <text x="46" y="211" text-anchor="end" class="svg-mini">0</text>
 
   <!-- Exponential decay: 70 -> 139 -> 173.5 -> 190.75 -->
@@ -832,7 +849,7 @@ export const DIAGRAMS = {
   <line x1="444" y1="116" x2="516" y2="116" class="svg-drop-muted"/>
   <line x1="516" y1="116" x2="516" y2="162" class="svg-drop-muted"/>
   <text x="480" y="110" text-anchor="middle" class="svg-mini">+1 h</text>
-  <text x="545" y="142" text-anchor="middle" class="svg-lbl-warn">−k mg/l</text>
+  <text x="545" y="142" text-anchor="middle" class="svg-lbl-warn">−k mg/L</text>
 
   <text x="372" y="223" text-anchor="middle" class="svg-mini">0 h</text>
   <text x="444" y="223" text-anchor="middle" class="svg-mini">1 h</text>
@@ -862,7 +879,7 @@ export const DIAGRAMS = {
   <!-- i.v. curve + light area -->
   <path d="M 50 70 C 90 120, 150 165, 286 196 L 286 206 L 50 206 Z" class="svg-area-primary"/>
   <path d="M 50 70 C 90 120, 150 165, 286 196" class="svg-curve-primary"/>
-  <text x="92" y="84" class="svg-lbl-primary">i.v. (F = 100%)</text>
+  <text x="92" y="84" class="svg-lbl-primary">i.v. (F = 100 %)</text>
 
   <!-- oral curve + shaded area -->
   <path d="M 50 206 C 72 150, 96 128, 122 132 C 165 140, 218 178, 286 200 L 286 206 Z" class="svg-area-success"/>
@@ -899,7 +916,7 @@ export const DIAGRAMS = {
 
   'pk-formeln': {
     title: 'Formelkarte Pharmakokinetik (Rechenaufgaben)',
-    caption: 'Die 6 wichtigsten Klausurformeln auf einen Blick – achte bei Einheiten immer auf mL/min ↔ l/h!',
+    caption: 'Die 6 wichtigsten Klausurformeln auf einen Blick – achte bei Einheiten immer auf mL/min ↔ L/h!',
     defaultOpen: true,
     svg: `
 <div class="pk-grid" role="region" aria-label="Formelkarte Pharmakokinetik">
@@ -1152,7 +1169,7 @@ const V = {
   AUCiv: abbrHtml('AUC<sub>i.v.</sub>', 'Area under the Curve nach intravenöser Gabe'),
   C0: abbrHtml('C<sub>0</sub>', 'Anfangskonzentration zum Zeitpunkt t = 0'),
   KG: abbrHtml('KG', 'Körpergewicht'),
-  pKa: abbrHtml('pK<sub>a</sub>', 'Säureexponent (pKs-Wert)'),
+  pKa: abbrHtml('p<i class="chem-it">K</i><sub>a</sub>', 'Säureexponent (pKs-Wert)'),
   pH: abbrHtml('pH', 'negativer dekadischer Logarithmus der H⁺-Konzentration'),
 };
 
@@ -1161,7 +1178,7 @@ const Q600_FORMULA = {
     {
       title: 'Erhaltungsdosis (Intervall τ)',
       formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
-      plugged: `${V.DE} = ${frac('8 l/h · 5 mg/l · 8 h', '1')}`,
+      plugged: `${V.DE} = ${frac('8 L/h · 5 mg/L · 8 h', '1')}`,
       result: `${V.DE} = 320 mg`,
     },
   ],
@@ -1191,7 +1208,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Bioverfügbarkeit F',
         formula: `${V.F} = ${frac(V.AUCoral, V.AUCiv)}`,
-        plugged: `${V.F}<sub>S</sub> = ${frac('100 mg·h/l', '120 mg·h/l')}`,
+        plugged: `${V.F}<sub>S</sub> = ${frac('100 mg·h/L', '120 mg·h/L')}`,
         result: `${V.F}<sub>S</sub> ≈ 0,83 = 83 % → Substanz S`,
       },
     ],
@@ -1203,11 +1220,11 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Steady-State-Spiegel',
         formula: `${V.Css} = ${frac('Infusionsrate', V.CL)}`,
-        plugged: `${V.Css} = ${frac('1,92 mg/min', '0,64 l/min')}`,
-        result: `${V.Css} = 3,0 mg/l`,
+        plugged: `${V.Css} = ${frac('1,92 mg/min', '0,64 L/min')}`,
+        result: `${V.Css} = 3,0 mg/L`,
       },
     ],
-    note: 'Einheitenumrechnung: CL = 640 mL/min = 0,64 l/min.',
+    note: 'Einheitenumrechnung: CL = 640 mL/min = 0,64 L/min.',
   },
 
   26: {
@@ -1215,7 +1232,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
-        plugged: `${V.DE} = ${frac('7 l/h · 1 µg/l · 24 h', '0,7')}`,
+        plugged: `${V.DE} = ${frac('7 L/h · 1 µg/L · 24 h', '0,7')}`,
         result: `${V.DE} = 240 µg/Tag = 0,24 mg/Tag`,
       },
     ],
@@ -1227,14 +1244,14 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Eliminationsrate (Kinetik 0. Ordnung)',
         formula: `k = ${frac('ΔC', 'Δt')}`,
-        plugged: `k = ${frac('8 mg/l − 7 mg/l', '4 h − 3 h')}`,
-        result: 'k = 1 mg/(l·h)',
+        plugged: `k = ${frac('8 mg/L − 7 mg/L', '4 h − 3 h')}`,
+        result: 'k = 1 mg/(L·h)',
       },
       {
         title: '2. Anfangskonzentration',
         formula: `${V.C0} = C(t) + k · t`,
-        plugged: `${V.C0} = 8 mg/l + 1 mg/(l·h) · 3 h`,
-        result: `${V.C0} = 11 mg/l`,
+        plugged: `${V.C0} = 8 mg/L + 1 mg/(L·h) · 3 h`,
+        result: `${V.C0} = 11 mg/L`,
       },
     ],
     note: 'Bei Kinetik 0. Ordnung wird pro Stunde konstant dieselbe Menge eliminiert (linearer Abfall).',
@@ -1245,7 +1262,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Aufgenommene Dosis',
         formula: `D ≈ ${frac(`C · ${V.Vd}`, V.F)}`,
-        plugged: `D ≈ ${frac('80 mg/l · 35 l', '1')}`,
+        plugged: `D ≈ ${frac('80 mg/L · 35 L', '1')}`,
         result: 'D ≈ 2800 mg = 2,8 g',
       },
     ],
@@ -1275,13 +1292,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Anfangskonzentration nach 2 HWZ (t = 2 h, t1/2 = 1 h)',
         formula: `${V.C0} = ${frac('C(t)', '(½)<sup>n</sup>')}`,
-        plugged: `${V.C0} = ${frac('0,75 mg/l', '(½)<sup>2</sup>')} = ${frac('0,75 mg/l', '0,25')}`,
-        result: `${V.C0} = 3,0 mg/l`,
+        plugged: `${V.C0} = ${frac('0,75 mg/L', '(½)<sup>2</sup>')} = ${frac('0,75 mg/L', '0,25')}`,
+        result: `${V.C0} = 3,0 mg/L`,
       },
       {
         title: '2. Ursprünglich injizierte Dosis',
         formula: `D<sub>0</sub> = ${V.C0} · ${V.Vd}`,
-        plugged: 'D<sub>0</sub> = 3,0 mg/l · 130 l',
+        plugged: 'D<sub>0</sub> = 3,0 mg/L · 130 L',
         result: 'D<sub>0</sub> = 390 mg',
       },
     ],
@@ -1304,7 +1321,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
-        plugged: `${V.DL} = 20 mg/l · 30 l`,
+        plugged: `${V.DL} = 20 mg/L · 30 L`,
         result: `${V.DL} = 600 mg`,
       },
     ],
@@ -1316,13 +1333,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Anfangskonzentration nach 2 HWZ (t = 6 h, t1/2 = 3 h)',
         formula: `${V.C0} = ${frac('C(t)', '(½)<sup>n</sup>')}`,
-        plugged: `${V.C0} = ${frac('0,25 mg/l', '(½)<sup>2</sup>')} = ${frac('0,25 mg/l', '0,25')}`,
-        result: `${V.C0} = 1,0 mg/l`,
+        plugged: `${V.C0} = ${frac('0,25 mg/L', '(½)<sup>2</sup>')} = ${frac('0,25 mg/L', '0,25')}`,
+        result: `${V.C0} = 1,0 mg/L`,
       },
       {
         title: '2. Injizierte Dosis',
         formula: `D<sub>0</sub> = ${V.C0} · ${V.Vd}`,
-        plugged: 'D<sub>0</sub> = 1,0 mg/l · 200 l',
+        plugged: 'D<sub>0</sub> = 1,0 mg/L · 200 L',
         result: 'D<sub>0</sub> = 200 mg',
       },
     ],
@@ -1350,13 +1367,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Anfangskonzentration C0 (2 mg = 2000 µg)',
         formula: `${V.C0} = ${frac('D', V.Vd)}`,
-        plugged: `${V.C0} = ${frac('2000 µg', '10 l')}`,
-        result: `${V.C0} = 200 µg/l`,
+        plugged: `${V.C0} = ${frac('2000 µg', '10 L')}`,
+        result: `${V.C0} = 200 µg/L`,
       },
       {
         title: '2. Anzahl HWZ & Halbwertszeit',
         formula: `${frac('C(t)', V.C0)} = (½)<sup>n</sup> &nbsp;→&nbsp; ${V.t12} = ${frac('t', 'n')}`,
-        plugged: `${frac('50 µg/l', '200 µg/l')} = ¼ = (½)<sup>2</sup> (n = 2) &nbsp;→&nbsp; ${V.t12} = ${frac('6 h', '2')}`,
+        plugged: `${frac('50 µg/L', '200 µg/L')} = ¼ = (½)<sup>2</sup> (n = 2) &nbsp;→&nbsp; ${V.t12} = ${frac('6 h', '2')}`,
         result: `${V.t12} = 3 h`,
       },
     ],
@@ -1367,13 +1384,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Verteilungsvolumen',
         formula: `${V.Vd} = V<sub>d/kg</sub> · ${V.KG}`,
-        plugged: `${V.Vd} = 0,5 l/kg · 70 kg`,
-        result: `${V.Vd} = 35 l`,
+        plugged: `${V.Vd} = 0,5 L/kg · 70 kg`,
+        result: `${V.Vd} = 35 L`,
       },
       {
         title: '2. Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
-        plugged: `${V.DL} = 15 mg/l · 35 l`,
+        plugged: `${V.DL} = 15 mg/L · 35 L`,
         result: `${V.DL} = 525 mg`,
       },
     ],
@@ -1384,11 +1401,11 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Clearance (Steady State)',
         formula: `${V.CL} = ${frac('Dosisrate', V.Css)}`,
-        plugged: `${V.CL} = ${frac('1000 mg/Tag', '1,5 mg/l')} = ${frac('667 l', '24 h')}`,
-        result: `${V.CL} ≈ 27,8 l/h → am nächsten: 29,8 l/h`,
+        plugged: `${V.CL} = ${frac('1000 mg/Tag', '1,5 mg/L')} = ${frac('667 L', '24 h')}`,
+        result: `${V.CL} ≈ 27,8 L/h → am nächsten: 29,8 L/h`,
       },
     ],
-    note: 'Tagesdosis = 2 × 500 mg = 1000 mg/Tag. Altfrage unsauber gerechnet – 29,8 l/h liegt am nächsten.',
+    note: 'Tagesdosis = 2 × 500 mg = 1000 mg/Tag. Altfrage unsauber gerechnet – 29,8 L/h liegt am nächsten.',
   },
 
   371: {
@@ -1425,11 +1442,11 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
-        plugged: `${V.DE} = ${frac('3,6 l/h · 5 mg/l · 6 h', '1')}`,
+        plugged: `${V.DE} = ${frac('3,6 L/h · 5 mg/L · 6 h', '1')}`,
         result: `${V.DE} = 108 mg`,
       },
     ],
-    note: 'Einheitenumrechnung: CL = 60 mL/min = 0,06 l/min = 3,6 l/h; bei i.v.-Gabe gilt F = 1.',
+    note: 'Einheitenumrechnung: CL = 60 mL/min = 0,06 L/min = 3,6 L/h; bei i.v.-Gabe gilt F = 1.',
   },
 
   566: {
@@ -1437,7 +1454,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Halbwertszeit (1. Ordnung)',
         formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
-        plugged: `${V.t12} = ${frac('0,693 · 35 l', '0,7 l/h')}`,
+        plugged: `${V.t12} = ${frac('0,693 · 35 L', '0,7 L/h')}`,
         result: `${V.t12} = 34,65 h ≈ 35 h`,
       },
     ],
@@ -1454,8 +1471,8 @@ export const SOLUTION_FORMULAS = {
       {
         title: '2. Steady-State-Konzentration',
         formula: `${V.Css} = ${frac('C(t)', '1 − (½)<sup>n</sup>')}`,
-        plugged: `${V.Css} = ${frac('3 mg/l', '0,75')}`,
-        result: `${V.Css} = 4 mg/l`,
+        plugged: `${V.Css} = ${frac('3 mg/L', '0,75')}`,
+        result: `${V.Css} = 4 mg/L`,
       },
     ],
   },
@@ -1467,7 +1484,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
-        plugged: `${V.DL} = 4 mg/l · 20 l`,
+        plugged: `${V.DL} = 4 mg/L · 20 L`,
         result: `${V.DL} = 80 mg`,
       },
     ],
@@ -1478,11 +1495,11 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
-        plugged: `${V.DE} = ${frac('4,8 l/h · 4 mg/l · 6 h', '1')}`,
+        plugged: `${V.DE} = ${frac('4,8 L/h · 4 mg/L · 6 h', '1')}`,
         result: `${V.DE} = 115,2 mg ≈ 115 mg`,
       },
     ],
-    note: 'Einheitenumrechnung: CL = 80 mL/min · 60 min/h = 4800 mL/h = 4,8 l/h; bei i.v.-Gabe gilt F = 1.',
+    note: 'Einheitenumrechnung: CL = 80 mL/min · 60 min/h = 4800 mL/h = 4,8 L/h; bei i.v.-Gabe gilt F = 1.',
   },
 
   773: {
@@ -1490,11 +1507,11 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Halbwertszeit (1. Ordnung)',
         formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
-        plugged: `${V.t12} = ${frac('0,693 · 160 l', '138,6 l/h')}`,
+        plugged: `${V.t12} = ${frac('0,693 · 160 L', '138,6 L/h')}`,
         result: `${V.t12} = 0,80 h ≈ 0,81 h (Lösung A)`,
       },
     ],
-    note: 'Kommafehler in der Altfrage: Mit den abgedruckten CL = 1386 l/h ergäbe sich 0,08 h; gemeint war CL = 138,6 l/h.',
+    note: 'Kommafehler in der Altfrage: Mit den abgedruckten CL = 1386 L/h ergäbe sich 0,08 h; gemeint war CL = 138,6 L/h.',
   },
 
   833: {
@@ -1514,13 +1531,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Gewichtsadaptierte Clearance (Kind 35 kg)',
         formula: `${V.CL}<sub>Kind</sub> = ${V.CL}<sub>70</sub> · ${frac(V.KG, '70 kg')}`,
-        plugged: `${V.CL}<sub>Kind</sub> = 36 l/h · ${frac('35 kg', '70 kg')}`,
-        result: `${V.CL}<sub>Kind</sub> = 18 l/h`,
+        plugged: `${V.CL}<sub>Kind</sub> = 36 L/h · ${frac('35 kg', '70 kg')}`,
+        result: `${V.CL}<sub>Kind</sub> = 18 L/h`,
       },
       {
         title: '2. Intravenöse Infusionsrate',
         formula: `Infusionsrate = ${V.CL}<sub>Kind</sub> · ${V.Css}`,
-        plugged: 'Infusionsrate = 18 l/h · 5 mg/l',
+        plugged: 'Infusionsrate = 18 L/h · 5 mg/L',
         result: 'Infusionsrate = 90 mg/h',
       },
     ],
@@ -1531,13 +1548,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Gewichtsadaptierte Parameter (35 kg = ½ · 70 kg)',
         formula: `${V.Vd}<sub>,Kind</sub> = ${V.Vd}<sub>,70</sub> · ${frac(V.KG, '70 kg')} &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = ${V.CL}<sub>70</sub> · ${frac(V.KG, '70 kg')}`,
-        plugged: `${V.Vd}<sub>,Kind</sub> = 130 l · ${frac('35', '70')} &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = 36 l/h · ${frac('35', '70')}`,
-        result: `${V.Vd}<sub>,Kind</sub> = 65 l &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = 18 l/h`,
+        plugged: `${V.Vd}<sub>,Kind</sub> = 130 L · ${frac('35', '70')} &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = 36 L/h · ${frac('35', '70')}`,
+        result: `${V.Vd}<sub>,Kind</sub> = 65 L &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = 18 L/h`,
       },
       {
         title: '2. Halbwertszeit',
         formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
-        plugged: `${V.t12} = ${frac('0,693 · 65 l', '18 l/h')}`,
+        plugged: `${V.t12} = ${frac('0,693 · 65 L', '18 L/h')}`,
         result: `${V.t12} ≈ 2,5 h`,
       },
     ],
@@ -1551,13 +1568,13 @@ export const SOLUTION_FORMULAS = {
       {
         title: '1. Gewichtsadaptiertes Verteilungsvolumen (Kind 35 kg)',
         formula: `${V.Vd}<sub>,Kind</sub> = ${V.Vd}<sub>,70</sub> · ${frac(V.KG, '70 kg')}`,
-        plugged: `${V.Vd}<sub>,Kind</sub> = 130 l · ${frac('35 kg', '70 kg')}`,
-        result: `${V.Vd}<sub>,Kind</sub> = 65 l`,
+        plugged: `${V.Vd}<sub>,Kind</sub> = 130 L · ${frac('35 kg', '70 kg')}`,
+        result: `${V.Vd}<sub>,Kind</sub> = 65 L`,
       },
       {
         title: '2. Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}<sub>,Kind</sub>`,
-        plugged: `${V.DL} = 5 mg/l · 65 l`,
+        plugged: `${V.DL} = 5 mg/L · 65 L`,
         result: `${V.DL} = 325 mg`,
       },
     ],
@@ -1568,7 +1585,7 @@ export const SOLUTION_FORMULAS = {
       {
         title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
-        plugged: `${V.DL} = 4 mg/l · 40 l`,
+        plugged: `${V.DL} = 4 mg/L · 40 L`,
         result: `${V.DL} = 160 mg`,
       },
     ],

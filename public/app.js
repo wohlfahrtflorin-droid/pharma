@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=39';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=41';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -105,7 +105,6 @@ let state = {
   autoNext: false,
   showDrugTags: true,
   showDiagrams: true,
-  hideDrugGlossaryBeforeAnswer: false,
   diagramOpen: {},      // diagramId -> boolean (persisted open/collapsed state per solution diagram)
   diagramsDefaultOpen: null, // null | boolean (fallback preference for newly encountered diagrams)
   drugSort: 'freq_desc',
@@ -511,7 +510,6 @@ const els = {
   setAutoNext: $('setAutoNext'),
   setShowDrugTags: $('setShowDrugTags'),
   setShowDiagrams: $('setShowDiagrams'),
-  setHideDrugGlossaryBeforeAnswer: $('setHideDrugGlossaryBeforeAnswer'),
   btnExportState: $('btnExportState'),
   importStateFile: $('importStateFile'),
   btnReset: $('btnReset'),
@@ -1036,19 +1034,9 @@ function applyQuestionHighlights(root, ranges) {
   }
 }
 
-function shouldShowDrugGlossaryInQuestion(q) {
-  if (examSession && !examSession.finished) return false;
-  if (!state.hideDrugGlossaryBeforeAnswer) return true;
-  const userAns = q ? getAnswerFor(q.id) : undefined;
-  const showEval = examSession
-    ? examSession.finished
-    : userAns !== undefined && state.mode === 'learn';
-  return showEval;
-}
-
-function renderQuestionText(q, allowDrugs = shouldShowDrugGlossaryInQuestion(q)) {
+function renderQuestionText(q) {
   if (!q || !els.qText) return;
-  els.qText.innerHTML = formatPharmaHtml(q.text, { drugs: allowDrugs });
+  els.qText.innerHTML = formatPharmaHtml(q.text, { glossary: false });
   const fullText = els.qText.textContent || '';
   const ranges = normalizeHighlightRanges(getHighlightsFor(q.id), fullText.length);
   applyQuestionHighlights(els.qText, ranges);
@@ -1771,15 +1759,14 @@ function renderQuestion() {
   const showEval = examSession
     ? examSession.finished
     : userAns !== undefined && state.mode === 'learn';
-  const allowQuestionDrugs = shouldShowDrugGlossaryInQuestion(q);
 
   els.qCounter.textContent = `Frage ${currentIdx + 1} / ${list.length}`;
   els.qOrigId.textContent = `Orig. #${q.id}`;
-  els.qDellas.innerHTML = formatPharmaHtml(q.dellas || q.chapter, { drugs: false });
-  els.qSubtopic.innerHTML = formatPharmaHtml(q.subtopic, { drugs: false });
+  els.qDellas.innerHTML = formatPharmaHtml(q.dellas || q.chapter, { glossary: false });
+  els.qSubtopic.innerHTML = formatPharmaHtml(q.subtopic, { glossary: false });
   els.qUncertain.hidden = !q.uncertain;
 
-  renderQuestionText(q, allowQuestionDrugs);
+  renderQuestionText(q);
 
   // K-type statements (1..4)
   if (q.statements && q.statements.length > 0) {
@@ -1798,7 +1785,7 @@ function renderQuestion() {
       num.textContent = m === 1 ? `${idx + 1}) ✓` : m === 2 ? `${idx + 1}) ✗` : `${idx + 1})`;
 
       const body = document.createElement('span');
-      body.innerHTML = formatPharmaHtml(stmtText, { drugs: allowQuestionDrugs });
+      body.innerHTML = formatPharmaHtml(stmtText, { glossary: false });
 
       const toggle = () => {
         const cur = (state.stmtMarks[q.id] && state.stmtMarks[q.id][idx]) || 0;
@@ -1834,7 +1821,7 @@ function renderQuestion() {
     const trH = document.createElement('tr');
     for (const h of q.table.headers) {
       const th = document.createElement('th');
-      th.innerHTML = formatPharmaHtml(h, { drugs: allowQuestionDrugs });
+      th.innerHTML = formatPharmaHtml(h, { glossary: false });
       trH.appendChild(th);
     }
     thead.appendChild(trH);
@@ -1843,7 +1830,7 @@ function renderQuestion() {
       const tr = document.createElement('tr');
       for (const cell of row) {
         const td = document.createElement('td');
-        td.innerHTML = formatPharmaHtml(cell, { drugs: allowQuestionDrugs });
+        td.innerHTML = formatPharmaHtml(cell, { glossary: false });
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
@@ -1948,7 +1935,7 @@ function renderQuestion() {
 
     const textEl = document.createElement('span');
     textEl.className = 'opt-text';
-    textEl.innerHTML = formatPharmaHtml(optText, { drugs: allowQuestionDrugs }); // Escaped & formatted with sub/sup
+    textEl.innerHTML = formatPharmaHtml(optText, { glossary: false }); // Escaped & formatted with sub/sup (no glossary spoilers)
 
     btn.append(letterEl, textEl);
     if (indicator) {
@@ -2958,9 +2945,6 @@ function syncControlsFromState() {
   els.setAutoNext.checked = !!state.autoNext;
   els.setShowDrugTags.checked = state.showDrugTags !== false;
   els.setShowDiagrams.checked = state.showDiagrams !== false;
-  if (els.setHideDrugGlossaryBeforeAnswer) {
-    els.setHideDrugGlossaryBeforeAnswer.checked = Boolean(state.hideDrugGlossaryBeforeAnswer);
-  }
   els.drugSort.value = state.drugSort || 'freq_desc';
   setDetailsOpen(els.secFilters, state.filtersOpen !== false);
   setDetailsOpen(els.secDrugs, Boolean(state.drugsOpen));
@@ -4005,13 +3989,6 @@ function bindEvents() {
     saveState();
     renderQuestion();
   });
-  if (els.setHideDrugGlossaryBeforeAnswer) {
-    els.setHideDrugGlossaryBeforeAnswer.addEventListener('change', () => {
-      state.hideDrugGlossaryBeforeAnswer = els.setHideDrugGlossaryBeforeAnswer.checked;
-      saveState();
-      renderQuestion();
-    });
-  }
   els.btnExportState.addEventListener('click', exportStateBackup);
   els.importStateFile.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
@@ -4128,8 +4105,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=39'),
-      fetch('/data/drugs.json?v=39'),
+      fetch('/data/questions.json?v=41'),
+      fetch('/data/drugs.json?v=41'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

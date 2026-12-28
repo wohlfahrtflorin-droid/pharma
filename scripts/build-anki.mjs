@@ -45,19 +45,19 @@ function makeGuid(seedStr) {
 }
 
 function formatQuestionHtml(q) {
-  let html = `<div class="q-stem">${formatPharmaHtml(q.text, { drugs: false }).replace(/\n/g, '<br>')}</div>`;
+  let html = `<div class="q-stem">${formatPharmaHtml(q.text, { glossary: false }).replace(/\n/g, '<br>')}</div>`;
 
   if (Array.isArray(q.statements) && q.statements.length > 0) {
     const items = q.statements
-      .map((s, i) => `<li><span class="stmt-idx">${i + 1})</span> ${formatPharmaHtml(s, { drugs: false })}</li>`)
+      .map((s, i) => `<li><span class="stmt-idx">${i + 1})</span> ${formatPharmaHtml(s, { glossary: false })}</li>`)
       .join('');
     html += `<ol class="q-statements">${items}</ol>`;
   }
 
   if (q.table && Array.isArray(q.table.headers) && Array.isArray(q.table.rows)) {
-    const ths = q.table.headers.map((h) => `<th>${formatPharmaHtml(h, { drugs: false })}</th>`).join('');
+    const ths = q.table.headers.map((h) => `<th>${formatPharmaHtml(h, { glossary: false })}</th>`).join('');
     const trs = q.table.rows
-      .map((row) => `<tr>${row.map((c) => `<td>${formatPharmaHtml(c, { drugs: false })}</td>`).join('')}</tr>`)
+      .map((row) => `<tr>${row.map((c) => `<td>${formatPharmaHtml(c, { glossary: false })}</td>`).join('')}</tr>`)
       .join('');
     html += `<div class="q-table-wrap"><table class="q-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
   }
@@ -397,6 +397,8 @@ const CARD_CSS = `
 sub, sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
 sup { top: -0.44em; }
 sub { bottom: -0.22em; }
+.chem-sc { font-size: 0.78em; letter-spacing: 0.02em; }
+.chem-it { font-style: italic; }
 .pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pk-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; display: flex; flex-direction: column; gap: 5px; }
 .pk-title { font-size: 12px; font-weight: 700; line-height: 1.25; }
@@ -949,11 +951,11 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
       escapeHtml(q.subtopic),
       escapeHtml(q.dellas || q.chapter),
       formatQuestionHtml(q),
-      formatPharmaHtml(opts[0] || '', { drugs: false }),
-      formatPharmaHtml(opts[1] || '', { drugs: false }),
-      formatPharmaHtml(opts[2] || '', { drugs: false }),
-      formatPharmaHtml(opts[3] || '', { drugs: false }),
-      formatPharmaHtml(opts[4] || '', { drugs: false }),
+      formatPharmaHtml(opts[0] || '', { glossary: false }),
+      formatPharmaHtml(opts[1] || '', { glossary: false }),
+      formatPharmaHtml(opts[2] || '', { glossary: false }),
+      formatPharmaHtml(opts[3] || '', { glossary: false }),
+      formatPharmaHtml(opts[4] || '', { glossary: false }),
       String(q.correct),
       q.solutionLetter || LETTERS[q.correct] || '',
       formatPharmaHtml(correctText),
