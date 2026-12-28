@@ -1,7 +1,8 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=48';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=49';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
+const FRESH_ROUND_SESSION_KEY = 'pharma_halle_fresh_round_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const DEFAULT_SIDEBAR_ORDER = ['secFilters', 'secDrugs', 'secHeatmap'];
 const SIDEBAR_MIN_BODY_HEIGHT = {
@@ -350,6 +351,10 @@ let optionSeed = Math.floor(Math.random() * 100000);
 let autoNextTimer = null;
 let lastFormulaHintKey = null;
 let lastCalcNotesKey = null;
+
+// Fresh-round practice state (questions start unanswered on filter/stats jump without erasing historical stats)
+let freshRound = null;
+// { id: number, scopeKey: string, answers: { [qid]: origIdx }, struck: { [qid]: origIdx[] }, stmtMarks: { [qid]: { [idx]: number } } }
 
 // Dedicated Exam Session state
 let examSession = null;
@@ -863,12 +868,65 @@ function getActiveList() {
   return examSession.questions;
 }
 
+function createFreshRound() {
+  return {
+    id: Date.now(),
+    scopeKey: getScopeKey(),
+    answers: {},
+    struck: {},
+    stmtMarks: {},
+  };
+}
+
+function saveFreshRoundToSession() {
+  try {
+    if (freshRound) {
+      sessionStorage.setItem(FRESH_ROUND_SESSION_KEY, JSON.stringify(freshRound));
+    } else {
+      sessionStorage.removeItem(FRESH_ROUND_SESSION_KEY);
+    }
+  } catch (_) {}
+}
+
+function loadFreshRoundFromSession(scopeKey) {
+  try {
+    const raw = sessionStorage.getItem(FRESH_ROUND_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || parsed.scopeKey !== scopeKey) return null;
+    return {
+      id: typeof parsed.id === 'number' ? parsed.id : Date.now(),
+      scopeKey,
+      answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
+      struck: parsed.struck && typeof parsed.struck === 'object' ? parsed.struck : {},
+      stmtMarks: parsed.stmtMarks && typeof parsed.stmtMarks === 'object' ? parsed.stmtMarks : {},
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+function clearFreshRound() {
+  freshRound = null;
+  saveFreshRoundToSession();
+}
+
 function getAnswerFor(qid) {
-  return examSession ? examSession.answers[qid] : state.answers[qid];
+  if (examSession) return examSession.answers[qid];
+  if (freshRound) return freshRound.answers[qid];
+  return state.answers[qid];
 }
 
 function getStruckFor(qid) {
-  return examSession ? (examSession.struck[qid] || []) : (state.struck[qid] || []);
+  if (examSession) return examSession.struck[qid] || [];
+  if (freshRound) return freshRound.struck[qid] || [];
+  return state.struck[qid] || [];
+}
+
+function getStmtMarksFor(qid) {
+  if (examSession) return (examSession.stmtMarks && examSession.stmtMarks[qid]) || {};
+  if (freshRound) return freshRound.stmtMarks[qid] || {};
+  return state.stmtMarks[qid] || {};
 }
 
 function getCalcNoteFor(qid) {
@@ -1394,14 +1452,14 @@ function renderChapterOptions(sortedChaptersArg = null) {
   renderCheckboxList(els.msChapterList, items, selectedChapters, () => {
     updateSubtopicOptions();
     updateMultiSelectLabels();
-    applyFilters();
+    applyFilters(null, { fresh: true });
   });
 }
 
 function renderStatusOptions() {
   renderCheckboxList(els.msStatusList, STATUS_OPTIONS, selectedStatuses, () => {
     updateMultiSelectLabels();
-    applyFilters();
+    applyFilters(null, { fresh: true });
   });
 }
 
@@ -1421,7 +1479,7 @@ function updateSubtopicOptions() {
 
   renderCheckboxList(els.msSubtopicList, items, selectedSubtopics, () => {
     updateMultiSelectLabels();
-    applyFilters();
+    applyFilters(null, { fresh: true });
   });
   updateMultiSelectLabels();
 }
@@ -1449,7 +1507,7 @@ function renderActiveChips() {
         selectedChapters.delete(ch);
         renderChapterOptions();
         updateSubtopicOptions();
-        applyFilters();
+        applyFilters(null, { fresh: true });
       },
     });
   }
@@ -1459,7 +1517,7 @@ function renderActiveChips() {
       clear: () => {
         selectedSubtopics.delete(sub);
         updateSubtopicOptions();
-        applyFilters();
+        applyFilters(null, { fresh: true });
       },
     });
   }
@@ -1470,7 +1528,7 @@ function renderActiveChips() {
         selectedStatuses.delete(st);
         renderStatusOptions();
         updateMultiSelectLabels();
-        applyFilters();
+        applyFilters(null, { fresh: true });
       },
     });
   }
@@ -1480,7 +1538,7 @@ function renderActiveChips() {
       clear: () => {
         activeDrugFilter = null;
         renderDrugs();
-        applyFilters();
+        applyFilters(null, { fresh: true });
       },
     });
   }
@@ -1489,7 +1547,7 @@ function renderActiveChips() {
       label: `Suche: „${els.search.value.trim()}“`,
       clear: () => {
         els.search.value = '';
-        applyFilters();
+        applyFilters(null, { fresh: true });
       },
     });
   }
@@ -1525,7 +1583,7 @@ function clearAllFilters() {
   updateSubtopicOptions();
   renderStatusOptions();
   updateMultiSelectLabels();
-  applyFilters();
+  applyFilters(null, { fresh: true });
 }
 
 function matchesSelectedStatuses(q) {
@@ -1543,10 +1601,19 @@ function matchesSelectedStatuses(q) {
 
 function applyFilters(
   preserveCurrentId = null,
-  { keepShuffle = false, fallbackIndex = 0, pinPreserveId = false } = {}
+  { keepShuffle = false, fallbackIndex = 0, pinPreserveId = false, fresh = false, forceFresh = false } = {}
 ) {
   const qStr = els.search.value.trim().toLowerCase();
   if (!keepShuffle) listShuffleSeed = null;
+
+  if (fresh) {
+    if (forceFresh || hasActiveFilters()) {
+      freshRound = createFreshRound();
+      saveFreshRoundToSession();
+    } else {
+      clearFreshRound();
+    }
+  }
 
   filtered = getScopedQuestions().filter((q) => {
     if (selectedChapters.size > 0 && !selectedChapters.has(q.chapter)) return false;
@@ -1600,7 +1667,7 @@ function toggleDrugFilter(drugName) {
     return;
   }
   activeDrugFilter = activeDrugFilter === drugName ? null : drugName;
-  applyFilters();
+  applyFilters(null, { fresh: true });
   if (activeDrugFilter) {
     showToast(`Filter aktiv: ${drugName} (${filtered.length} Fragen)`);
     setDrawerOpen(false);
@@ -1772,7 +1839,7 @@ function renderQuestion() {
   if (q.statements && q.statements.length > 0) {
     els.statementsBox.hidden = false;
     els.statementsList.innerHTML = '';
-    const marks = state.stmtMarks[q.id] || {};
+    const marks = getStmtMarksFor(q.id);
     q.statements.forEach((stmtText, idx) => {
       const li = document.createElement('li');
       const m = marks[idx] || 0;
@@ -1788,12 +1855,19 @@ function renderQuestion() {
       body.innerHTML = formatPharmaHtml(stmtText, { glossary: false });
 
       const toggle = () => {
-        const cur = (state.stmtMarks[q.id] && state.stmtMarks[q.id][idx]) || 0;
+        const container = examSession
+          ? (examSession.stmtMarks || (examSession.stmtMarks = {}))
+          : freshRound
+            ? freshRound.stmtMarks
+            : state.stmtMarks;
+        const cur = (container[q.id] && container[q.id][idx]) || 0;
         const next = (cur + 1) % 3;
-        if (!state.stmtMarks[q.id]) state.stmtMarks[q.id] = {};
-        if (next === 0) delete state.stmtMarks[q.id][idx];
-        else state.stmtMarks[q.id][idx] = next;
-        saveState();
+        if (!container[q.id]) container[q.id] = {};
+        if (next === 0) delete container[q.id][idx];
+        else container[q.id][idx] = next;
+        if (examSession) saveActiveExamState();
+        else if (freshRound) saveFreshRoundToSession();
+        else saveState();
         renderQuestion();
       };
       li.addEventListener('click', toggle);
@@ -1851,7 +1925,7 @@ function renderQuestion() {
   // Optional formula hint before answering on calculation questions (not in exam mode)
   const qDiagrams = Array.isArray(q.diagrams) ? q.diagrams : [];
   const isCalcQuestion = qDiagrams.includes('pk-formeln');
-  const questionContextKey = `${examSession ? 'exam:' + examSession.seed : 'learn'}:${q.id}`;
+  const questionContextKey = `${examSession ? 'exam:' + examSession.seed : freshRound ? 'fresh:' + freshRound.id : 'learn'}:${q.id}`;
   const showFormulaHint =
     state.showDiagrams !== false &&
     !examSession &&
@@ -2079,11 +2153,15 @@ function selectOption(q, origIdx) {
     return;
   }
 
-  if (state.mode === 'learn' && state.answers[q.id] !== undefined) {
+  if (state.mode === 'learn' && getAnswerFor(q.id) !== undefined) {
     return;
   }
 
   clearTimeout(autoNextTimer);
+  if (freshRound) {
+    freshRound.answers[q.id] = origIdx;
+    saveFreshRoundToSession();
+  }
   state.answers[q.id] = origIdx;
   saveState();
   if (state.drugSort === 'wrong_desc') renderDrugs();
@@ -2101,13 +2179,19 @@ function selectOption(q, origIdx) {
 }
 
 function toggleStrike(qid, origIdx) {
-  const container = examSession ? examSession.struck : state.struck;
+  const container = examSession
+    ? examSession.struck
+    : freshRound
+      ? freshRound.struck
+      : state.struck;
   const arr = container[qid] ? [...container[qid]] : [];
   const pos = arr.indexOf(origIdx);
   if (pos >= 0) arr.splice(pos, 1);
   else arr.push(origIdx);
   container[qid] = arr;
-  if (!examSession) saveState();
+  if (examSession) saveActiveExamState();
+  else if (freshRound) saveFreshRoundToSession();
+  else saveState();
   renderQuestion();
 }
 
@@ -2641,6 +2725,7 @@ function getSavedSessionForScope() {
 function restoreQuizSession() {
   const last = getSavedSessionForScope();
   if (!last) {
+    clearFreshRound();
     applyFilters();
     return false;
   }
@@ -2679,6 +2764,9 @@ function restoreQuizSession() {
   els.search.value = typeof last.search === 'string' ? last.search : '';
   listShuffleSeed = typeof last.listShuffleSeed === 'number' ? last.listShuffleSeed : null;
 
+  freshRound = hasActiveFilters() ? loadFreshRoundFromSession(getScopeKey()) : null;
+  if (!freshRound) saveFreshRoundToSession();
+
   renderChapterOptions();
   updateSubtopicOptions();
   renderStatusOptions();
@@ -2696,6 +2784,7 @@ function resumeLastSession() {
     switchView('quiz');
     return;
   }
+  clearFreshRound();
   const scoped = getScopedQuestions();
   const last = getSavedSessionForScope();
   activeDrugFilter = null;
@@ -2765,7 +2854,7 @@ function jumpToFilter(chapterVal, statusVal) {
   updateSubtopicOptions();
   renderStatusOptions();
   updateMultiSelectLabels();
-  applyFilters();
+  applyFilters(null, { fresh: true, forceFresh: true });
   switchView('quiz');
 }
 
@@ -2933,6 +3022,7 @@ function importStateBackup(file) {
       applyTheme();
       renderExamScopeLists();
       updateScopeLabels();
+      clearFreshRound();
       initFilters();
       renderDrugs();
       restoreQuizSession();
@@ -3746,18 +3836,18 @@ function bindEvents() {
     selectedChapters.clear();
     renderChapterOptions();
     updateSubtopicOptions();
-    applyFilters();
+    applyFilters(null, { fresh: true });
   });
   els.msSubtopicClear.addEventListener('click', () => {
     selectedSubtopics.clear();
     updateSubtopicOptions();
-    applyFilters();
+    applyFilters(null, { fresh: true });
   });
   els.msStatusClear.addEventListener('click', () => {
     selectedStatuses.clear();
     renderStatusOptions();
     updateMultiSelectLabels();
-    applyFilters();
+    applyFilters(null, { fresh: true });
   });
 
   // Only keep one multi-select dropdown open at a time, and close on outside click
@@ -3787,7 +3877,7 @@ function bindEvents() {
   let searchDebounce = null;
   els.search.addEventListener('input', () => {
     clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(() => applyFilters(), 140);
+    searchDebounce = setTimeout(() => applyFilters(null, { fresh: true }), 140);
   });
 
   els.chkShuffleOptions.addEventListener('change', () => {
@@ -3878,6 +3968,9 @@ function bindEvents() {
     if (examSession) {
       if (examSession.finished) return;
       delete examSession.answers[q.id];
+    } else if (freshRound) {
+      delete freshRound.answers[q.id];
+      saveFreshRoundToSession();
     } else {
       delete state.answers[q.id];
       saveState();
@@ -4020,6 +4113,7 @@ function bindEvents() {
     state.lastSession = null;
     state.lastSessionByScope = {};
     state.activeExam = null;
+    clearFreshRound();
     stopExamTimer();
     examSession = null;
     els.examResultCard.hidden = true;
@@ -4119,8 +4213,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=48'),
-      fetch('/data/drugs.json?v=48'),
+      fetch('/data/questions.json?v=49'),
+      fetch('/data/drugs.json?v=49'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
