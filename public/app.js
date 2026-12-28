@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=74';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=75';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -1608,14 +1608,11 @@ function renderLearnView() {
 
   if (els.btnSrsStartAll) {
     if (hasRunningSrs) {
-      els.btnSrsStartAll.textContent = `Fortsetzen (${srsSession.queue.length})`;
+      els.btnSrsStartAll.textContent = 'Fortsetzen';
       els.btnSrsStartAll.className = 'btn btn-sm btn-primary';
       els.btnSrsStartAll.disabled = false;
     } else if (s.remainingTodayTotal > 0) {
-      els.btnSrsStartAll.textContent =
-        doneForDisplay > 0
-          ? `Fortsetzen (${s.remainingTodayTotal})`
-          : `Heute lernen (${s.remainingTodayTotal})`;
+      els.btnSrsStartAll.textContent = doneForDisplay > 0 ? 'Fortsetzen' : 'Heute lernen';
       els.btnSrsStartAll.className = 'btn btn-sm btn-primary';
       els.btnSrsStartAll.disabled = false;
     } else {
@@ -1672,7 +1669,7 @@ function renderLearnView() {
         const btnAuto = document.createElement('button');
         btnAuto.type = 'button';
         btnAuto.className = 'btn btn-sm';
-        btnAuto.textContent = `Auto-Pensum (${s.autoDailyNew}/Tag)`;
+        btnAuto.textContent = 'Auto-Pensum';
         btnAuto.addEventListener('click', () => {
           saveSrsPlanPatch({ newLimit: 'auto' });
           renderLearnView();
@@ -2601,7 +2598,7 @@ function renderSessionBanner() {
 
   if (st.err > 0) {
     els.btnSessionRetryWrong.hidden = false;
-    els.btnSessionRetryWrong.textContent = `Fehler (${st.err})`;
+    els.btnSessionRetryWrong.textContent = 'Fehler kreuzen';
   } else {
     els.btnSessionRetryWrong.hidden = true;
   }
@@ -2902,7 +2899,7 @@ function renderSessionsList() {
       const btnErr = document.createElement('button');
       btnErr.type = 'button';
       btnErr.className = 'btn btn-sm';
-      btnErr.textContent = `Fehler kreuzen (${stats.err})`;
+      btnErr.textContent = 'Fehler kreuzen';
       btnErr.disabled = stats.err === 0;
       btnErr.addEventListener('click', () => retryWrongFromSession(sess.id));
 
@@ -4944,7 +4941,7 @@ function renderExamResultCard({ total, correct, wrong, pct, passed, byChapter })
   const btnWrongOnly = document.createElement('button');
   btnWrongOnly.type = 'button';
   btnWrongOnly.className = 'btn btn-sm ' + (examSession.reviewOnlyWrong ? 'btn-primary' : '');
-  btnWrongOnly.textContent = `Nur Fehler (${wrong})`;
+  btnWrongOnly.textContent = 'Nur Fehler';
   btnWrongOnly.disabled = wrong === 0;
   btnWrongOnly.addEventListener('click', () => {
     examSession.reviewOnlyWrong = true;
@@ -4956,7 +4953,7 @@ function renderExamResultCard({ total, correct, wrong, pct, passed, byChapter })
   const btnAllReview = document.createElement('button');
   btnAllReview.type = 'button';
   btnAllReview.className = 'btn btn-sm ' + (!examSession.reviewOnlyWrong ? 'btn-primary' : '');
-  btnAllReview.textContent = `Alle (${total})`;
+  btnAllReview.textContent = 'Alle';
   btnAllReview.addEventListener('click', () => {
     examSession.reviewOnlyWrong = false;
     currentIdx = 0;
@@ -5148,7 +5145,7 @@ function renderStatsView() {
       const btnErr = document.createElement('button');
       btnErr.type = 'button';
       btnErr.className = 'btn btn-sm';
-      btnErr.textContent = `Fehler kreuzen (${s.err})`;
+      btnErr.textContent = 'Fehler kreuzen';
       btnErr.disabled = s.err === 0;
       btnErr.addEventListener('click', () => jumpToFilter(ch, 'WRONG'));
 
@@ -5598,7 +5595,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=74');
+    const mod = await import('/anki-export.js?v=75');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7134,8 +7131,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=74'),
-      fetch('/data/drugs.json?v=74'),
+      fetch('/data/questions.json?v=75'),
+      fetch('/data/drugs.json?v=75'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
