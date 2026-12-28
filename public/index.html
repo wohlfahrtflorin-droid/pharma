@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=72">
+  <link rel="stylesheet" href="/styles.css?v=73">
 </head>
 <body>
 
@@ -540,16 +540,9 @@
   </div>
 </div>
 
-<!-- VIEW 3: STATISTIK (REINE AUSWERTUNG: KPIS + ANKI-PROGNOSEN + DELLAS-KAPITEL) -->
+<!-- VIEW 3: STATISTIK -->
 <div class="view-shell" id="viewStats" hidden>
   <div class="container-narrow">
-    <div class="view-header">
-      <div>
-        <h1>Lernstatistik &amp; Kapitel-Übersicht</h1>
-        <p class="muted" id="statsScopeSubtitle">Dein Fortschritt, Anki-Vorschau und Dellas-Kapitel. Klicke auf ein Kapitel, um direkt zu trainieren.</p>
-      </div>
-    </div>
-
     <div class="scope-select-bar card">
       <div class="scope-select-control">
         <span class="field-label" style="margin:0;">Prüfung / Modul</span>
@@ -561,7 +554,7 @@
           <div class="ms-panel">
             <div class="ms-toolbar">
               <button type="button" class="link-btn" id="msExamStats5Sem">Nur 5. Sem.</button>
-              <button type="button" class="link-btn" id="msExamStatsAll">Alle anzeigen</button>
+              <button type="button" class="link-btn" id="msExamStatsAll">Alle</button>
             </div>
             <div class="ms-list ms-list-tall" id="msExamStatsList"></div>
           </div>
@@ -570,18 +563,26 @@
       <div class="scope-select-hint muted-sm" id="statsScopeHint"></div>
     </div>
 
-    <div class="kpi-row" id="statsKpiRow"></div>
-
-    <!-- Anki Card Breakdown & 7-Day Review Forecast -->
+    <!-- Gesamtfortschritt & Kern-KPIs -->
     <section class="card" style="margin-top:1rem;">
       <div class="card-head">
-        <h2 class="section-title">Anki-Fortschritt &amp; 7-Tage-Vorschau</h2>
+        <h2 class="section-title">Gesamtfortschritt</h2>
+        <span class="muted-sm" id="statsOverallMeta">0 / 0 gekreuzt</span>
       </div>
-      <div class="kpi-row kpi-row-compact" id="planKpiRow"></div>
-      <div class="forecast-chart" id="planForecastChart" style="margin-top:0.85rem;" aria-label="7-Tage-Vorschau der fälligen Wiederholungen"></div>
-      <p class="muted-sm" style="margin-top:0.65rem;" id="planAlgoInfo">
-        FSRS-Spaced-Repetition (Richtig/Falsch): Richtig beantwortete Fragen wandern automatisch weiter nach hinten (abgestimmt auf Wunschnote &amp; Klausurtermin); falsche Fragen kommen in derselben Runde noch einmal.
-      </p>
+      <div class="dual-bar" style="margin-bottom:0.9rem;">
+        <div class="dual-bar-ok" id="statsOverallOk" style="width:0%"></div>
+        <div class="dual-bar-err" id="statsOverallErr" style="width:0%"></div>
+      </div>
+      <div class="stats-summary-grid" id="statsKpiRow"></div>
+    </section>
+
+    <!-- 7-Tage-Vorschau -->
+    <section class="card" style="margin-top:1rem;">
+      <div class="card-head">
+        <h2 class="section-title">7-Tage-Vorschau</h2>
+        <span class="muted-sm" id="statsForecastMeta">Heute 0 fällig</span>
+      </div>
+      <div class="forecast-chart" id="planForecastChart" aria-label="7-Tage-Vorschau der fälligen Wiederholungen"></div>
     </section>
 
     <section class="card" style="margin-top:1rem;">
@@ -752,6 +753,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=72"></script>
+<script type="module" src="/app.js?v=73"></script>
 </body>
 </html>

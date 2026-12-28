@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=72';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=73';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -596,14 +596,17 @@ const els = {
   srsNavInfo: $('srsNavInfo'),
 
   // Stats view
-  statsScopeSubtitle: $('statsScopeSubtitle'),
   msExamStats: $('msExamStats'),
   msExamStatsLabel: $('msExamStatsLabel'),
   msExamStats5Sem: $('msExamStats5Sem'),
   msExamStatsAll: $('msExamStatsAll'),
   msExamStatsList: $('msExamStatsList'),
   statsScopeHint: $('statsScopeHint'),
+  statsOverallMeta: $('statsOverallMeta'),
+  statsOverallOk: $('statsOverallOk'),
+  statsOverallErr: $('statsOverallErr'),
   statsKpiRow: $('statsKpiRow'),
+  statsForecastMeta: $('statsForecastMeta'),
   sessionsCard: $('sessionsCard'),
   btnOpenExamModal: $('btnOpenExamModal'),
   sessionToolbar: $('sessionToolbar'),
@@ -638,10 +641,8 @@ const els = {
   planAdvisorText: $('planAdvisorText'),
   planAdvisorActions: $('planAdvisorActions'),
   btnSrsStartAll: $('btnSrsStartAll'),
-  planKpiRow: $('planKpiRow'),
   planForecastChart: $('planForecastChart'),
   btnResetSrs: $('btnResetSrs'),
-  planAlgoInfo: $('planAlgoInfo'),
 
   // Unified New Session (Study / Exam) modal
   examSetupModal: $('examSetupModal'),
@@ -958,16 +959,9 @@ function updateScopeLabels() {
   const info = getScopeSummary();
   if (els.brandSub) els.brandSub.textContent = `${info.label} · MLU Halle`;
   if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${info.short}`;
-  if (els.statsScopeSubtitle) {
-    els.statsScopeSubtitle.textContent =
-      'Dein Fortschritt nach Dellas-Kapiteln. Klicke auf ein Kapitel, um direkt zu trainieren.';
-  }
-  if (els.statsScopeHint) {
-    els.statsScopeHint.textContent = `${info.desc} · ${info.count} Fragen`;
-  }
-  if (els.planScopeHint) {
-    els.planScopeHint.textContent = `${info.count} Fragen`;
-  }
+  const fullScopeHint = `${info.desc} · ${info.count} Fragen`;
+  if (els.statsScopeHint) els.statsScopeHint.textContent = fullScopeHint;
+  if (els.planScopeHint) els.planScopeHint.textContent = fullScopeHint;
 
   for (const lbl of [
     els.msExamSidebarLabel,
@@ -976,7 +970,8 @@ function updateScopeLabels() {
     els.msExamSetupLabel,
   ]) {
     if (!lbl) continue;
-    lbl.textContent = lbl === els.msExamPlanLabel ? info.label : info.trigger;
+    const hideInlineCount = lbl === els.msExamPlanLabel || lbl === els.msExamStatsLabel;
+    lbl.textContent = hideInlineCount ? info.label : info.trigger;
     lbl.classList.toggle('has-selection', info.hasSelection);
   }
 }
@@ -1708,31 +1703,10 @@ function renderLearnView() {
 
 function renderPlanAnalytics(summaryArg = null) {
   const s = summaryArg || computeSrsScopeSummary();
-  const { gradeCfg, daysLeft } = s;
+  const { daysLeft } = s;
 
-  // KPI Breakdown
-  if (els.planKpiRow) {
-    const kpis = [
-      { val: String(s.newIds.length), lbl: 'Neu (ungesehen)', cls: '' },
-      { val: String(s.dueIds.length), lbl: 'Heute fällig', cls: s.dueIds.length > 0 ? 'err' : 'ok' },
-      { val: String(s.learningCount), lbl: 'In Wiederholung', cls: '' },
-      { val: `${s.examReadyCount} / ${s.totalPool}`, lbl: 'Klausur-reif', cls: 'ok' },
-      { val: s.studiedCount ? `${s.studiedExamPct} %` : '–', lbl: 'Recall (Gelernte)', cls: s.studiedExamPct >= gradeCfg.minPct ? 'ok' : '' },
-      { val: String(s.todayLog.reviewed), lbl: 'Heute gelernt', cls: '' },
-    ];
-    els.planKpiRow.innerHTML = '';
-    for (const k of kpis) {
-      const card = document.createElement('div');
-      card.className = 'kpi-card';
-      const v = document.createElement('div');
-      v.className = 'kpi-val ' + k.cls;
-      v.textContent = k.val;
-      const l = document.createElement('div');
-      l.className = 'kpi-lbl';
-      l.textContent = k.lbl;
-      card.append(v, l);
-      els.planKpiRow.appendChild(card);
-    }
+  if (els.statsForecastMeta) {
+    els.statsForecastMeta.textContent = `Heute ${s.dueIds.length} fällig · ${s.todayLog.reviewed} gelernt`;
   }
 
   // 7-day forecast bar chart
@@ -4909,31 +4883,67 @@ function renderStatsView() {
     if (q.uncertain) uncertain++;
   }
 
+  const srsSummary = computeSrsScopeSummary();
+  const { gradeCfg } = srsSummary;
+  const totalPool = pool.length;
+  const covPct = totalPool ? Math.round((answered / totalPool) * 100) : 0;
   const acc = answered ? `${Math.round((correct / answered) * 100)}%` : '–';
-  const kpis = [
-    { val: `${answered} / ${pool.length}`, lbl: 'Beantwortet', cls: '' },
-    { val: acc, lbl: 'Trefferquote', cls: answered && correct / answered >= 0.6 ? 'ok' : '' },
-    { val: String(correct), lbl: 'Richtig', cls: 'ok' },
-    { val: String(wrong), lbl: 'Falsch', cls: 'err' },
-    { val: String(marked), lbl: 'Markiert (★)', cls: '' },
-    { val: String(uncertain), lbl: 'Unsichere Fragen (*)', cls: '' },
+
+  if (els.statsOverallMeta) {
+    els.statsOverallMeta.textContent = `${answered} / ${totalPool} gekreuzt (${covPct}%) · ${totalPool - answered} offen`;
+  }
+  if (els.statsOverallOk) {
+    els.statsOverallOk.style.width = totalPool ? `${(correct / totalPool) * 100}%` : '0%';
+  }
+  if (els.statsOverallErr) {
+    els.statsOverallErr.style.width = totalPool ? `${(wrong / totalPool) * 100}%` : '0%';
+  }
+
+  const tiles = [
+    {
+      val: acc,
+      lbl: 'Trefferquote',
+      sub: answered ? `${correct} richtig · ${wrong} falsch` : 'Noch keine Antworten',
+      cls: answered ? (correct / answered >= 0.6 ? 'ok' : 'err') : '',
+    },
+    {
+      val: `~${srsSummary.expectedExamPct}%`,
+      lbl: 'Klausur-Prognose',
+      sub: `Ziel ≥ ${gradeCfg.minPct}% (${gradeCfg.label.split(' (')[0]})`,
+      cls: srsSummary.expectedExamPct >= gradeCfg.minPct ? 'ok' : '',
+    },
+    {
+      val: `${srsSummary.examReadyCount} / ${srsSummary.totalPool}`,
+      lbl: 'Klausur-reif',
+      sub: `${srsSummary.newIds.length} neu · ${srsSummary.learningCount} in Wh.`,
+      cls: srsSummary.examReadyCount > 0 ? 'ok' : '',
+    },
+    {
+      val: String(marked),
+      lbl: 'Markiert (★)',
+      sub: uncertain ? `${uncertain} unsichere (*)` : 'Zur gezielten Wiederholung',
+      cls: '',
+    },
   ];
 
   els.statsKpiRow.innerHTML = '';
-  for (const k of kpis) {
-    const card = document.createElement('div');
-    card.className = 'kpi-card';
+  for (const t of tiles) {
+    const tile = document.createElement('div');
+    tile.className = 'stats-tile';
     const v = document.createElement('div');
-    v.className = 'kpi-val ' + k.cls;
-    v.textContent = k.val;
+    v.className = 'stats-tile-val' + (t.cls ? ' ' + t.cls : '');
+    v.textContent = t.val;
     const l = document.createElement('div');
-    l.className = 'kpi-lbl';
-    l.textContent = k.lbl;
-    card.append(v, l);
-    els.statsKpiRow.appendChild(card);
+    l.className = 'stats-tile-lbl';
+    l.textContent = t.lbl;
+    const sub = document.createElement('div');
+    sub.className = 'stats-tile-sub';
+    sub.textContent = t.sub;
+    tile.append(v, l, sub);
+    els.statsKpiRow.appendChild(tile);
   }
 
-  renderPlanAnalytics();
+  renderPlanAnalytics(srsSummary);
 
   els.chapterStatsList.innerHTML = '';
   [...chStats.entries()]
@@ -5432,7 +5442,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=72');
+    const mod = await import('/anki-export.js?v=73');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6968,8 +6978,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=72'),
-      fetch('/data/drugs.json?v=72'),
+      fetch('/data/questions.json?v=73'),
+      fetch('/data/drugs.json?v=73'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

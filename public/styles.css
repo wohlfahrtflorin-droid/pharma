@@ -2051,6 +2051,51 @@ kbd {
 .kpi-val.ok { color: var(--success); }
 .kpi-val.err { color: var(--danger); }
 
+.stats-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.stats-tile {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.stats-tile-val {
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.stats-tile-val.ok { color: var(--success); }
+.stats-tile-val.err { color: var(--danger); }
+
+.stats-tile-lbl {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stats-tile-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .stats-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .chapter-list {
   display: flex;
   flex-direction: column;
