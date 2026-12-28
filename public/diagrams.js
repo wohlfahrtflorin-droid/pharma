@@ -96,7 +96,7 @@ export const PHARMA_ABBREVIATIONS = [
   ['µM', 'Mikromolar (µmol/l)'],
   ['IE', 'Internationale Einheiten'],
   ['IU', 'International Units (Internationale Einheiten)'],
-  ['dL', 'Deziliter (100 ml)'],
+  ['dL', 'Deziliter (100 mL)'],
   ['mU', 'Milli-Units (Milli-Einheiten)'],
 
   // CYP-Enzyme, Phase-II-Enzyme & Transporter
@@ -866,7 +866,7 @@ export const DIAGRAMS = {
 
   'pk-formeln': {
     title: 'Formelkarte Pharmakokinetik (Rechenaufgaben)',
-    caption: 'Die 6 wichtigsten Klausurformeln auf einen Blick – achte bei Einheiten immer auf ml/min ↔ l/h!',
+    caption: 'Die 6 wichtigsten Klausurformeln auf einen Blick – achte bei Einheiten immer auf mL/min ↔ l/h!',
     defaultOpen: true,
     svg: `
 <div class="pk-grid" role="region" aria-label="Formelkarte Pharmakokinetik">
@@ -1146,8 +1146,8 @@ export const SOLUTION_FORMULAS = {
       {
         title: '2. Steady-State-Konzentration',
         formula: `${V.Css} = ${frac('C(t)', '1 − (½)<sup>n</sup>')}`,
-        plugged: `${V.Css} = ${frac('60 µg/ml', '0,75')}`,
-        result: `${V.Css} = 80 µg/ml`,
+        plugged: `${V.Css} = ${frac('60 µg/mL', '0,75')}`,
+        result: `${V.Css} = 80 µg/mL`,
       },
     ],
   },
@@ -1171,7 +1171,7 @@ export const SOLUTION_FORMULAS = {
         result: `${V.Css} = 3,0 mg/l`,
       },
     ],
-    note: 'Einheitenumrechnung: CL = 640 ml/min = 0,64 l/min.',
+    note: 'Einheitenumrechnung: CL = 640 mL/min = 0,64 l/min.',
   },
 
   26: {
@@ -1386,7 +1386,7 @@ export const SOLUTION_FORMULAS = {
         result: `${V.DE} = 108 mg`,
       },
     ],
-    note: 'Einheitenumrechnung: CL = 60 ml/min = 0,06 l/min = 3,6 l/h; bei i.v.-Gabe gilt F = 1.',
+    note: 'Einheitenumrechnung: CL = 60 mL/min = 0,06 l/min = 3,6 l/h; bei i.v.-Gabe gilt F = 1.',
   },
 
   566: {
@@ -1436,7 +1436,7 @@ export const SOLUTION_FORMULAS = {
         result: `${V.DE} = 115,2 mg ≈ 115 mg`,
       },
     ],
-    note: 'Einheitenumrechnung: CL = 80 ml/min · 60 min/h = 4800 ml/h = 4,8 l/h; bei i.v.-Gabe gilt F = 1.',
+    note: 'Einheitenumrechnung: CL = 80 mL/min · 60 min/h = 4800 mL/h = 4,8 l/h; bei i.v.-Gabe gilt F = 1.',
   },
 
   773: {
@@ -1454,11 +1454,11 @@ export const SOLUTION_FORMULAS = {
     steps: [
       {
         formula: `c = ${frac('Masse', 'Volumen')}`,
-        plugged: `c = ${frac('2 g', '100 ml')} = ${frac('2000 mg', '100 ml')}`,
-        result: 'c = 20 mg/ml → 20 mg in 1 ml',
+        plugged: `c = ${frac('2 g', '100 mL')} = ${frac('2000 mg', '100 mL')}`,
+        result: 'c = 20 mg/mL → 20 mg in 1 mL',
       },
     ],
-    note: 'Merke für Prozentlösungen: x % entspricht immer x · 10 mg/ml (das Ampullenvolumen von 4 ml ändert die Konzentration pro ml nicht).',
+    note: 'Merke für Prozentlösungen: x % entspricht immer x · 10 mg/mL (das Ampullenvolumen von 4 mL ändert die Konzentration pro mL nicht).',
   },
 
   884: {

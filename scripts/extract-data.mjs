@@ -425,11 +425,11 @@ const UNCERTAIN_NOTES = {
   194: 'Leitlinien-Wandel: Bei Penicillin-Anaphylaxie war Azithromycin (A) klassische Antwort, hat aber heute hohe Gonokokken-Resistenzen (Ceftriaxon wird bei geringer Kreuzallergie teils dennoch diskutiert).',
   199: 'Veraltet / Substanztausch: Das klassische CYP3A4-/QT-Risiko mit Erythromycin bestand bei Terfenadin/Astemizol; Loratadin (E) gilt heute als weitgehend unproblematisch.',
   463: 'Veraltete Leitlinie: Bei reiner Mitralstenose ohne Klappenprothese wird nach aktuellen ESC-Leitlinien keine Endokarditisprophylaxe mehr durchgeführt.',
-  758: 'Leitlinien-Wandel: Heute ist Metformin bis eGFR 30 ml/min (dosisreduziert) erlaubt; ältere Klausuren werteten CrCl < 60 ml/min als Kontraindikation (vgl. #1040).',
+  758: 'Leitlinien-Wandel: Heute ist Metformin bis eGFR 30 mL/min (dosisreduziert) erlaubt; ältere Klausuren werteten CrCl < 60 mL/min als Kontraindikation (vgl. #1040).',
   933: 'Veraltet: Zum Zeitpunkt der Altklausur gab es kein Antidot für Rivaroxaban; heute ist Andexanet alfa zugelassen.',
   958: 'Veraltet: Niacin (E) war klassische Lehrbuchantwort für kombinierte Hyperlipidämie, ist aber in Europa vom Markt; klinisch ist Atorvastatin (A) 1. Wahl.',
   960: 'Veraltete Leitlinie: Ciprofloxacin als Einmalgabe bei Gonorrhö war früher Lehrbuchstandard, ist heute wegen hoher Resistenzraten obsolet.',
-  1040: 'Leitlinien-Wandel: Altfrage wertet Metformin bei CrCl 30 ml/min als kontraindiziert (→ Nateglinid C); nach aktueller Zulassung ist Metformin bis eGFR 30 ml/min noch möglich (vgl. #758).',
+  1040: 'Leitlinien-Wandel: Altfrage wertet Metformin bei CrCl 30 mL/min als kontraindiziert (→ Nateglinid C); nach aktueller Zulassung ist Metformin bis eGFR 30 mL/min noch möglich (vgl. #758).',
 
   // 4. Klinischer Ermessensspielraum / Zweite vertretbare Antwort
   85: 'Unscharf formuliert: Additive negative Inotropie mit β-Blockern (D) gilt nur für Verapamil/Diltiazem (nicht Dihydropyridine) und ist klinisch unerwünscht.',
@@ -460,13 +460,16 @@ const drugFrequency = new Map();
 const allRaw = [...raw5SemQuestions, ...extraQuestions];
 const cleanedWithOrder = [];
 
+const normalizeUnits = (str) =>
+  typeof str === 'string' ? str.replace(/(?<![A-Za-zÄÖÜäöüß])ml(?![A-Za-zÄÖÜäöüß])/g, 'mL') : str;
+
 for (const q of allRaw) {
-  let text = String(q.text || '').trim();
+  let text = normalizeUnits(String(q.text || '').trim());
   if (q.id === 204) {
     text = text.replace('Ein 5-jähriger Mann', 'Ein 50-jähriger Mann');
   }
-  const options = (q.options || []).map((o) => String(o).trim());
-  let explanation = String(q.explanation || '').trim();
+  const options = (q.options || []).map((o) => normalizeUnits(String(o).trim()));
+  let explanation = normalizeUnits(String(q.explanation || '').trim());
   let uncertain = Boolean(q.uncertain);
   let uncertainNote = null;
 
@@ -573,7 +576,7 @@ for (const q of allRaw) {
     explanation,
     drugs,
   };
-  if (uncertainNote) out.uncertainNote = uncertainNote;
+  if (uncertainNote) out.uncertainNote = normalizeUnits(uncertainNote);
   if (statements) out.statements = statements;
   if (table) out.table = table;
   if (diagrams.length > 0) out.diagrams = diagrams;
