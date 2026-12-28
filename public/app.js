@@ -1,4 +1,4 @@
-import { getDiagram } from '/diagrams.js?v=13';
+import { getDiagram } from '/diagrams.js?v=14';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -97,6 +97,7 @@ let state = {
   drugSort: 'freq_desc',
   filtersOpen: true,
   drugsOpen: false,
+  heatmapOpen: false,
   examScopes: ['allg'], // array of EXAM_SCOPES ids; empty [] = Alle Fragen (Gesamtkatalog)
   lastSession: null,    // legacy fallback
   lastSessionByScope: {}, // { [scopeKey]: { chapters, subtopics, statuses, questionId } }
@@ -204,6 +205,9 @@ const els = {
 
   secFilters: $('secFilters'),
   secDrugs: $('secDrugs'),
+  secHeatmap: $('secHeatmap'),
+  heatmapCount: $('heatmapCount'),
+  sidebarHeatmap: $('sidebarHeatmap'),
   msExamSidebar: $('msExamSidebar'),
   msExamSidebarLabel: $('msExamSidebarLabel'),
   msExamSidebar5Sem: $('msExamSidebar5Sem'),
@@ -985,6 +989,7 @@ function renderQuestion() {
   renderExamBanner();
 
   const list = getActiveList();
+  renderSidebarHeatmap(list);
   if (list.length === 0) {
     els.quizCard.hidden = true;
     els.emptyState.hidden = false;
@@ -1765,6 +1770,68 @@ function jumpToFilter(chapterVal, statusVal) {
   switchView('quiz');
 }
 
+// Sidebar Heatmap Overview
+function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
+  if (!els.secHeatmap || !els.sidebarHeatmap || !els.heatmapCount) return;
+  const list = listArg || getActiveList();
+  els.heatmapCount.textContent = list.length ? `${currentIdx + 1} / ${list.length}` : '0 / 0';
+
+  if (!els.secHeatmap.open) return;
+
+  els.sidebarHeatmap.innerHTML = '';
+  if (list.length === 0) {
+    const empty = document.createElement('span');
+    empty.className = 'muted-sm';
+    empty.textContent = 'Keine Fragen in der Auswahl.';
+    els.sidebarHeatmap.appendChild(empty);
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  let currentCell = null;
+  list.forEach((q, idx) => {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'hm-cell';
+    let statusLabel = 'Offen';
+
+    const ans = getAnswerFor(q.id);
+    if (ans !== undefined) {
+      if (examSession && !examSession.finished) {
+        cell.classList.add('exam-answered');
+        statusLabel = 'Beantwortet';
+      } else if (ans === q.correct) {
+        cell.classList.add('ok');
+        statusLabel = 'Richtig';
+      } else {
+        cell.classList.add('err');
+        statusLabel = 'Falsch';
+      }
+    }
+    if (state.marked[q.id]) cell.classList.add('marked');
+    if (idx === currentIdx) {
+      cell.classList.add('current');
+      currentCell = cell;
+    }
+
+    const markTxt = state.marked[q.id] ? ' · ★ Markiert' : '';
+    const uncTxt = q.uncertain ? ' · * Unsicher' : '';
+    cell.title = `Frage ${idx + 1} (Orig. #${q.id}) – ${q.subtopic} · ${statusLabel}${markTxt}${uncTxt}`;
+    cell.setAttribute('aria-label', cell.title);
+    cell.addEventListener('click', () => {
+      currentIdx = idx;
+      renderQuestion();
+      setDrawerOpen(false);
+    });
+    frag.appendChild(cell);
+  });
+
+  els.sidebarHeatmap.appendChild(frag);
+  if (scrollToCurrent && currentCell) {
+    currentCell.scrollIntoView({ block: 'nearest' });
+  }
+}
+
 // Question Grid Modal
 function openGridModal() {
   const list = getActiveList();
@@ -1871,6 +1938,7 @@ function syncControlsFromState() {
   els.drugSort.value = state.drugSort || 'freq_desc';
   if (els.secFilters) els.secFilters.open = state.filtersOpen !== false;
   if (els.secDrugs) els.secDrugs.open = Boolean(state.drugsOpen);
+  if (els.secHeatmap) els.secHeatmap.open = Boolean(state.heatmapOpen);
 }
 
 // Wire events
@@ -1982,6 +2050,13 @@ function bindEvents() {
     els.secDrugs.addEventListener('toggle', () => {
       state.drugsOpen = els.secDrugs.open;
       saveState();
+    });
+  }
+  if (els.secHeatmap) {
+    els.secHeatmap.addEventListener('toggle', () => {
+      state.heatmapOpen = els.secHeatmap.open;
+      saveState();
+      if (els.secHeatmap.open) renderSidebarHeatmap(null, true);
     });
   }
 
@@ -2179,8 +2254,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=13'),
-      fetch('/data/drugs.json?v=13'),
+      fetch('/data/questions.json?v=14'),
+      fetch('/data/drugs.json?v=14'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

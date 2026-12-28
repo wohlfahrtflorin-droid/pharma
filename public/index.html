@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=13">
+  <link rel="stylesheet" href="/styles.css?v=14">
 </head>
 <body>
 
@@ -193,6 +193,25 @@
             </select>
           </div>
           <div class="drug-pills" id="drugPills" aria-label="Wirkstoffe zum Filtern"></div>
+        </div>
+      </details>
+
+      <details class="card collapsible-card" id="secHeatmap">
+        <summary class="collapsible-head">
+          <span class="section-title">Übersicht (Heatmap)</span>
+          <span class="collapsible-right">
+            <span class="badge" id="heatmapCount">0 / 0</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="heatmap-legend">
+            <span><i class="hm-dot hm-open"></i>Offen</span>
+            <span><i class="hm-dot hm-ok"></i>Richtig</span>
+            <span><i class="hm-dot hm-err"></i>Falsch</span>
+            <span><i class="hm-dot hm-mark"></i>Markiert</span>
+          </div>
+          <div class="heatmap-grid" id="sidebarHeatmap" aria-label="Fragen-Heatmap zum direkten Springen"></div>
         </div>
       </details>
     </aside>
@@ -507,6 +526,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=13"></script>
+<script type="module" src="/app.js?v=14"></script>
 </body>
 </html>
