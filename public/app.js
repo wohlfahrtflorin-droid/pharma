@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=73';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=74';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -606,6 +606,7 @@ const els = {
   statsOverallOk: $('statsOverallOk'),
   statsOverallErr: $('statsOverallErr'),
   statsKpiRow: $('statsKpiRow'),
+  statsForecastTitle: $('statsForecastTitle'),
   statsForecastMeta: $('statsForecastMeta'),
   sessionsCard: $('sessionsCard'),
   btnOpenExamModal: $('btnOpenExamModal'),
@@ -1701,42 +1702,197 @@ function renderLearnView() {
   renderSessionsList();
 }
 
-function renderPlanAnalytics(summaryArg = null) {
-  const s = summaryArg || computeSrsScopeSummary();
-  const { daysLeft } = s;
+function buildExamTimelineBuckets(s) {
+  const { pool, plan, daysLeft, bufferDays, dailyNewTarget, newIds, todayNewIds } = s;
+  const startToday = getStartOfDayMs(0);
+  const endToday = getEndOfDayMs(0);
+  const hasExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
+  const horizonDays = hasExam ? daysLeft : 13; // fallback: next 14 days
 
-  if (els.statsForecastMeta) {
-    els.statsForecastMeta.textContent = `Heute ${s.dueIds.length} fällig · ${s.todayLog.reviewed} gelernt`;
+  const dayNames = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  const nowYear = new Date().getFullYear();
+
+  const buckets = [];
+  let granularity = 'day';
+
+  if (horizonDays <= 14) {
+    granularity = 'day';
+    for (let d = 0; d <= horizonDays; d++) {
+      const dt = new Date(startToday + d * MS_PER_DAY);
+      const isExam = hasExam && d === horizonDays;
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      buckets.push({
+        startMs: getStartOfDayMs(d),
+        endMs: getEndOfDayMs(d),
+        label: isExam ? '🎓 Klausur' : d === 0 ? 'Heute' : d === 1 ? 'Morgen' : `${dayNames[dt.getDay()]} ${dd}.${mm}.`,
+        fullLabel: dt.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }),
+        dueCount: 0,
+        newCount: 0,
+        isToday: d === 0,
+        isExam,
+      });
+    }
+  } else if (horizonDays <= 90) {
+    granularity = 'week';
+    const examEndMs = getEndOfDayMs(horizonDays);
+    let curStartDay = 0;
+    let wkIdx = 0;
+    while (curStartDay <= horizonDays) {
+      const curEndDay = Math.min(horizonDays, curStartDay + 6);
+      const dtStart = new Date(startToday + curStartDay * MS_PER_DAY);
+      const dtEnd = new Date(startToday + curEndDay * MS_PER_DAY);
+      const isExam = hasExam && curEndDay === horizonDays;
+      const sStr = `${String(dtStart.getDate()).padStart(2, '0')}.${String(dtStart.getMonth() + 1).padStart(2, '0')}.`;
+      const eStr = `${String(dtEnd.getDate()).padStart(2, '0')}.${String(dtEnd.getMonth() + 1).padStart(2, '0')}.`;
+      buckets.push({
+        startMs: getStartOfDayMs(curStartDay),
+        endMs: curEndDay === horizonDays ? examEndMs : getEndOfDayMs(curEndDay),
+        label: isExam ? `🎓 ${eStr}` : wkIdx === 0 ? 'Diese Wo.' : sStr,
+        fullLabel: `${sStr} – ${eStr}`,
+        dueCount: 0,
+        newCount: 0,
+        isToday: wkIdx === 0,
+        isExam,
+      });
+      curStartDay = curEndDay + 1;
+      wkIdx++;
+    }
+  } else {
+    granularity = 'month';
+    const examEndMs = getEndOfDayMs(horizonDays);
+    const examDt = new Date(startToday + horizonDays * MS_PER_DAY);
+    let y = new Date().getFullYear();
+    let m = new Date().getMonth();
+    const examY = examDt.getFullYear();
+    const examM = examDt.getMonth();
+    let idx = 0;
+
+    while (y < examY || (y === examY && m <= examM)) {
+      const bStart = idx === 0 ? startToday : new Date(y, m, 1, 0, 0, 0, 0).getTime();
+      const isLast = y === examY && m === examM;
+      const bEnd = isLast ? examEndMs : new Date(y, m + 1, 0, 23, 59, 59, 999).getTime();
+      const yrSuffix = y !== nowYear ? ` '${String(y).slice(-2)}` : '';
+      const shortLbl = `${monthNames[m]}${yrSuffix}`;
+      buckets.push({
+        startMs: bStart,
+        endMs: bEnd,
+        label: isLast ? `🎓 ${shortLbl}` : shortLbl,
+        fullLabel: `${monthNames[m]} ${y}`,
+        dueCount: 0,
+        newCount: 0,
+        isToday: idx === 0,
+        isExam: isLast,
+      });
+      m++;
+      if (m > 11) {
+        m = 0;
+        y++;
+      }
+      idx++;
+      if (idx > 24) break;
+    }
   }
 
-  // 7-day forecast bar chart
+  // 1. Place currently scheduled SRS reviews into buckets (overdue -> bucket 0)
+  for (const q of pool) {
+    const card = state.srs[q.id];
+    if (!card) continue;
+    if (card.due <= endToday) {
+      if (buckets.length > 0) buckets[0].dueCount++;
+      continue;
+    }
+    for (let i = 0; i < buckets.length; i++) {
+      if (card.due >= buckets[i].startMs && card.due <= buckets[i].endMs) {
+        buckets[i].dueCount++;
+        break;
+      }
+    }
+  }
+
+  // 2. Distribute planned new questions across study days up to (horizonDays - bufferDays)
+  let remNew = newIds.length;
+  if (remNew > 0 && dailyNewTarget > 0 && buckets.length > 0) {
+    const lastNewDay = hasExam ? Math.max(0, horizonDays - bufferDays) : horizonDays;
+    for (let d = 0; d <= lastNewDay && remNew > 0; d++) {
+      const take = d === 0 ? Math.min(remNew, todayNewIds.length) : Math.min(remNew, dailyNewTarget);
+      if (take <= 0) continue;
+      const dayMs = getStartOfDayMs(d) + 12 * 3600000;
+      for (let i = 0; i < buckets.length; i++) {
+        if (dayMs >= buckets[i].startMs && dayMs <= buckets[i].endMs) {
+          buckets[i].newCount += take;
+          break;
+        }
+      }
+      remNew -= take;
+    }
+  }
+
+  return { buckets, granularity, hasExam, horizonDays };
+}
+
+function renderPlanAnalytics(summaryArg = null) {
+  const s = summaryArg || computeSrsScopeSummary();
+  const { plan, daysLeft } = s;
+  const { buckets, granularity, hasExam } = buildExamTimelineBuckets(s);
+
+  if (els.statsForecastTitle) {
+    els.statsForecastTitle.textContent = hasExam
+      ? `Lernplan bis zur Klausur (${formatIsoDateDE(plan.examDate)})`
+      : 'Lernplan-Vorschau (14 Tage)';
+  }
+  if (els.statsForecastMeta) {
+    const unitTxt = granularity === 'month' ? 'pro Monat' : granularity === 'week' ? 'pro Woche' : 'pro Tag';
+    const dayTxt = hasExam
+      ? daysLeft === 0
+        ? 'Heute Klausur'
+        : `Noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'}`
+      : 'Kein Termin';
+    els.statsForecastMeta.textContent = `${dayTxt} · ${unitTxt} · Heute ${s.dueIds.length} fällig`;
+  }
+
+  // Stacked bar chart up to exam date
   if (els.planForecastChart) {
-    const maxVal = Math.max(1, ...s.forecast);
-    const dayNames = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    const maxVal = Math.max(1, ...buckets.map((b) => b.dueCount + b.newCount));
+    els.planForecastChart.style.setProperty('--fc-cols', String(Math.max(1, buckets.length)));
     els.planForecastChart.innerHTML = '';
-    for (let i = 0; i < 7; i++) {
-      const dt = new Date();
-      dt.setDate(dt.getDate() + i);
-      const isExamDay = daysLeft === i;
-      const cnt = s.forecast[i];
-      const hPct = cnt > 0 ? Math.max(8, Math.round((cnt / maxVal) * 100)) : 0;
+
+    for (const b of buckets) {
+      const total = b.dueCount + b.newCount;
+      const totalPct = total > 0 ? Math.max(8, Math.round((total / maxVal) * 100)) : 0;
+      const duePct = total > 0 ? Math.round((b.dueCount / total) * totalPct) : 0;
+      const newPct = Math.max(0, totalPct - duePct);
 
       const col = document.createElement('div');
       col.className = 'forecast-col';
+      col.title = `${b.fullLabel}: ${total} Fragen (${b.dueCount} fällige Wh. · ${b.newCount} geplante neue)`;
+
       const cEl = document.createElement('span');
       cEl.className = 'forecast-count';
-      cEl.textContent = String(cnt);
+      cEl.textContent = String(total);
+
       const wrap = document.createElement('div');
-      wrap.className = 'forecast-bar-wrap';
-      const bar = document.createElement('div');
-      bar.className = 'forecast-bar' + (i === 0 ? ' is-today' : '') + (isExamDay ? ' is-exam' : '');
-      bar.style.height = `${hPct}%`;
-      wrap.appendChild(bar);
+      wrap.className = 'forecast-bar-wrap' + (b.isExam ? ' is-exam' : '');
+
+      if (newPct > 0) {
+        const segNew = document.createElement('div');
+        segNew.className = 'forecast-seg forecast-seg-new';
+        segNew.style.height = `${newPct}%`;
+        wrap.appendChild(segNew);
+      }
+      if (duePct > 0) {
+        const segDue = document.createElement('div');
+        segDue.className = 'forecast-seg forecast-seg-due';
+        segDue.style.height = `${duePct}%`;
+        wrap.appendChild(segDue);
+      }
+
       const dEl = document.createElement('span');
-      dEl.className = 'forecast-day' + (isExamDay ? ' is-exam' : '');
-      const dd = String(dt.getDate()).padStart(2, '0');
-      const mm = String(dt.getMonth() + 1).padStart(2, '0');
-      dEl.textContent = isExamDay ? '🎓 Klausur' : i === 0 ? 'Heute' : i === 1 ? 'Morgen' : `${dayNames[dt.getDay()]} ${dd}.${mm}.`;
+      dEl.className =
+        'forecast-day' + (b.isExam ? ' is-exam' : b.isToday ? ' is-today' : '');
+      dEl.textContent = b.label;
+
       col.append(cEl, wrap, dEl);
       els.planForecastChart.appendChild(col);
     }
@@ -5442,7 +5598,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=73');
+    const mod = await import('/anki-export.js?v=74');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6978,8 +7134,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=73'),
-      fetch('/data/drugs.json?v=73'),
+      fetch('/data/questions.json?v=74'),
+      fetch('/data/drugs.json?v=74'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

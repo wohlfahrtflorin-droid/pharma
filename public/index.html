@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=73">
+  <link rel="stylesheet" href="/styles.css?v=74">
 </head>
 <body>
 
@@ -576,13 +576,18 @@
       <div class="stats-summary-grid" id="statsKpiRow"></div>
     </section>
 
-    <!-- 7-Tage-Vorschau -->
+    <!-- Lernplan bis zur Klausur (Balkendiagramm) -->
     <section class="card" style="margin-top:1rem;">
       <div class="card-head">
-        <h2 class="section-title">7-Tage-Vorschau</h2>
+        <h2 class="section-title" id="statsForecastTitle">Lernplan bis zur Klausur</h2>
         <span class="muted-sm" id="statsForecastMeta">Heute 0 fällig</span>
       </div>
-      <div class="forecast-chart" id="planForecastChart" aria-label="7-Tage-Vorschau der fälligen Wiederholungen"></div>
+      <div class="forecast-chart" id="planForecastChart" aria-label="Balkendiagramm der geplanten Fragen bis zur Klausur"></div>
+      <div class="forecast-legend">
+        <span><i class="fc-dot fc-due"></i>Fällige Wiederholungen</span>
+        <span><i class="fc-dot fc-new"></i>Geplante neue Fragen</span>
+        <span><i class="fc-dot fc-exam"></i>Klausur</span>
+      </div>
     </section>
 
     <section class="card" style="margin-top:1rem;">
@@ -753,6 +758,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=73"></script>
+<script type="module" src="/app.js?v=74"></script>
 </body>
 </html>
