@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=53';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=54';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -618,6 +618,8 @@ const els = {
   msExamPlanAll: $('msExamPlanAll'),
   msExamPlanList: $('msExamPlanList'),
   planScopeHint: $('planScopeHint'),
+  planExamDateText: $('planExamDateText'),
+  btnPlanDatePicker: $('btnPlanDatePicker'),
   planExamDate: $('planExamDate'),
   planCountdownBadge: $('planCountdownBadge'),
   planExamMeta: $('planExamMeta'),
@@ -1077,6 +1079,29 @@ function saveSrsPlanPatch(patch, scopeKey = getScopeKey()) {
   saveState();
 }
 
+function formatIsoDateDE(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+function parseDateDEtoIso(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const dt = new Date(year, month - 1, day);
+  if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+    return null;
+  }
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 function getDaysUntilExam(examDateStr) {
   if (!examDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(examDateStr)) return null;
   const [y, m, d] = examDateStr.split('-').map(Number);
@@ -1431,6 +1456,7 @@ function renderPlanView() {
   const { plan, gradeCfg, daysLeft } = s;
 
   if (els.planExamDate) els.planExamDate.value = plan.examDate || '';
+  if (els.planExamDateText) els.planExamDateText.value = formatIsoDateDE(plan.examDate || '');
   if (els.planNewLimit) els.planNewLimit.value = plan.newLimit || 'auto';
 
   const defExam = DEFAULT_EXAM_DATES[getScopeKey()];
@@ -1589,7 +1615,9 @@ function renderPlanView() {
       wrap.appendChild(bar);
       const dEl = document.createElement('span');
       dEl.className = 'forecast-day' + (isExamDay ? ' is-exam' : '');
-      dEl.textContent = isExamDay ? '🎓 Klausur' : i === 0 ? 'Heute' : i === 1 ? 'Morgen' : `${dayNames[dt.getDay()]} ${dt.getDate()}.${dt.getMonth() + 1}.`;
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      dEl.textContent = isExamDay ? '🎓 Klausur' : i === 0 ? 'Heute' : i === 1 ? 'Morgen' : `${dayNames[dt.getDay()]} ${dd}.${mm}.`;
       col.append(cEl, wrap, dEl);
       els.planForecastChart.appendChild(col);
     }
@@ -5624,9 +5652,43 @@ function bindEvents() {
   // Anki / FSRS Learning Plan controls
   if (els.planExamDate) {
     els.planExamDate.addEventListener('change', () => {
-      saveSrsPlanPatch({ examDate: els.planExamDate.value || '' });
+      const iso = els.planExamDate.value || '';
+      saveSrsPlanPatch({ examDate: iso });
       renderPlanView();
-      showToast('Klausurtermin gespeichert.');
+      showToast(iso ? `Klausurtermin: ${formatIsoDateDE(iso)}` : 'Klausurtermin entfernt.');
+    });
+  }
+  if (els.btnPlanDatePicker && els.planExamDate) {
+    els.btnPlanDatePicker.addEventListener('click', () => {
+      if (typeof els.planExamDate.showPicker === 'function') {
+        try {
+          els.planExamDate.showPicker();
+          return;
+        } catch (_) {}
+      }
+      els.planExamDate.focus();
+      els.planExamDate.click();
+    });
+  }
+  if (els.planExamDateText) {
+    const commitGermanDate = () => {
+      const parsed = parseDateDEtoIso(els.planExamDateText.value);
+      if (parsed === null) {
+        showToast('Bitte Datum als TT.MM.JJJJ eingeben (z. B. 19.01.2027).');
+        els.planExamDateText.value = formatIsoDateDE(getSrsPlan().examDate);
+        return;
+      }
+      saveSrsPlanPatch({ examDate: parsed });
+      renderPlanView();
+      showToast(parsed ? `Klausurtermin: ${formatIsoDateDE(parsed)}` : 'Klausurtermin entfernt.');
+    };
+    els.planExamDateText.addEventListener('change', commitGermanDate);
+    els.planExamDateText.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitGermanDate();
+        els.planExamDateText.blur();
+      }
     });
   }
   if (els.planNewLimit) {
@@ -5985,8 +6047,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=53'),
-      fetch('/data/drugs.json?v=53'),
+      fetch('/data/questions.json?v=54'),
+      fetch('/data/drugs.json?v=54'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=53">
+  <link rel="stylesheet" href="/styles.css?v=54">
 </head>
 <body>
 
@@ -519,12 +519,25 @@
     <section class="card plan-config-card" style="margin-top:1rem;">
       <div class="plan-config-grid">
         <div class="plan-field">
-          <label class="field-label" for="planExamDate">Klausurtermin</label>
+          <label class="field-label" for="planExamDateText">Klausurtermin</label>
           <div class="plan-date-row">
-            <input type="date" id="planExamDate" class="plan-date-input">
+            <div class="plan-date-wrap">
+              <input
+                type="text"
+                id="planExamDateText"
+                class="plan-date-input"
+                placeholder="TT.MM.JJJJ"
+                inputmode="numeric"
+                maxlength="10"
+                autocomplete="off"
+                aria-label="Klausurtermin im Format TT.MM.JJJJ"
+              >
+              <button type="button" class="plan-date-picker-btn" id="btnPlanDatePicker" title="Kalender öffnen" aria-label="Kalender öffnen">📅</button>
+              <input type="date" id="planExamDate" class="plan-date-native" tabindex="-1" aria-hidden="true">
+            </div>
             <span class="badge badge-primary" id="planCountdownBadge">–</span>
           </div>
-          <span class="muted-sm" id="planExamMeta">Zwischenklausur Pharmakologie · 17:00–18:00 Uhr (HS-UKK 01–04)</span>
+          <span class="muted-sm" id="planExamMeta">Zwischenklausur Pharmakologie · Di, 19.01.2027, 17:00–18:00 Uhr (HS-UKK 01–04)</span>
         </div>
 
         <div class="plan-field">
@@ -764,6 +777,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=53"></script>
+<script type="module" src="/app.js?v=54"></script>
 </body>
 </html>

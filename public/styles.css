@@ -2535,6 +2535,12 @@ svg .ph-abbr {
   flex-wrap: wrap;
 }
 
+.plan-date-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
 .plan-date-input,
 .plan-select {
   padding: 0.48rem 0.68rem;
@@ -2546,8 +2552,36 @@ svg .ph-abbr {
 }
 
 .plan-date-input {
-  min-width: 165px;
+  width: 148px;
+  padding-right: 2.15rem;
   font-variant-numeric: tabular-nums;
+}
+
+.plan-date-picker-btn {
+  position: absolute;
+  right: 0.28rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  padding: 0.2rem 0.3rem;
+  border-radius: 6px;
+  cursor: pointer;
+  line-height: 1;
+  font-size: 0.95rem;
+}
+
+.plan-date-picker-btn:hover {
+  background: var(--surface-alt);
+}
+
+.plan-date-native {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .plan-grade-block {
