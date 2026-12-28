@@ -378,7 +378,14 @@ sub { bottom: -0.22em; }
   top: 4.35rem;
   max-height: calc(100vh - 5.1rem);
   overflow-y: auto;
-  padding-right: 2px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 2px 3px 6px;
+  margin: -2px -3px -6px;
+}
+
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .prog-caption {
@@ -3071,6 +3078,7 @@ svg .ph-abbr {
     width: min(340px, 88vw);
     max-height: 100vh;
     background: var(--bg);
+    margin: 0;
     padding: 0.9rem;
     z-index: 50;
     transform: translateX(-105%);
