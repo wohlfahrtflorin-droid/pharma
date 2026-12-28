@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=31';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=32';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2312,7 +2312,7 @@ function jumpToFilter(chapterVal, statusVal) {
   switchView('quiz');
 }
 
-// Sidebar Heatmap Overview
+// Sidebar Heatmap Overview (10x10 hundred-blocks with 5x5 quadrant split)
 function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
   if (!els.secHeatmap || !els.sidebarHeatmap || !els.heatmapCount) return;
   const list = listArg || getActiveList();
@@ -2329,44 +2329,129 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
     return;
   }
 
+  const BLOCK_SIZE = 100;
+  const ROW_SIZE = 10;
+  const HALF_SIZE = 5;
+  const isActiveExam = Boolean(examSession && !examSession.finished);
+
   const frag = document.createDocumentFragment();
   let currentCell = null;
-  list.forEach((q, idx) => {
-    const cell = document.createElement('button');
-    cell.type = 'button';
-    cell.className = 'hm-cell';
-    let statusLabel = 'Offen';
 
-    const ans = getAnswerFor(q.id);
-    if (ans !== undefined) {
-      if (examSession && !examSession.finished) {
-        cell.classList.add('exam-answered');
-        statusLabel = 'Beantwortet';
-      } else if (ans === q.correct) {
-        cell.classList.add('ok');
-        statusLabel = 'Richtig';
-      } else {
-        cell.classList.add('err');
-        statusLabel = 'Falsch';
+  for (let blockStart = 0; blockStart < list.length; blockStart += BLOCK_SIZE) {
+    const blockEnd = Math.min(blockStart + BLOCK_SIZE, list.length);
+    const blockTotal = blockEnd - blockStart;
+    const isCurrentBlock = currentIdx >= blockStart && currentIdx < blockEnd;
+
+    const blockEl = document.createElement('div');
+    blockEl.className = isCurrentBlock ? 'hm-block hm-block-current' : 'hm-block';
+    blockEl.setAttribute('role', 'group');
+    blockEl.setAttribute('aria-label', `Fragen ${blockStart + 1} bis ${blockEnd}`);
+
+    const headEl = document.createElement('div');
+    headEl.className = 'hm-block-head';
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'hm-block-title';
+    titleEl.textContent = blockStart + 1 === blockEnd
+      ? `${blockStart + 1}`
+      : `${blockStart + 1}–${blockEnd}`;
+    headEl.appendChild(titleEl);
+
+    const statsEl = document.createElement('span');
+    statsEl.className = 'hm-block-stats';
+    headEl.appendChild(statsEl);
+
+    const rowsEl = document.createElement('div');
+    rowsEl.className = 'hm-block-rows';
+
+    let okCount = 0;
+    let errCount = 0;
+    let answeredCount = 0;
+
+    for (let rowOffset = 0; rowOffset < blockTotal; rowOffset += ROW_SIZE) {
+      const rowIndex = rowOffset / ROW_SIZE;
+      const rowStart = blockStart + rowOffset;
+      const rowEnd = Math.min(rowStart + ROW_SIZE, blockEnd);
+
+      const rowEl = document.createElement('div');
+      rowEl.className = rowIndex === HALF_SIZE ? 'hm-row hm-row-mid-start' : 'hm-row';
+
+      const rowLabel = document.createElement('span');
+      rowLabel.className = 'hm-row-label';
+      rowLabel.setAttribute('aria-hidden', 'true');
+      rowLabel.textContent = String(rowStart + 1);
+      rowEl.appendChild(rowLabel);
+
+      const leftHalf = document.createElement('div');
+      leftHalf.className = 'hm-half';
+      const rightHalf = document.createElement('div');
+      rightHalf.className = 'hm-half';
+
+      for (let idx = rowStart; idx < rowEnd; idx++) {
+        const q = list[idx];
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'hm-cell';
+        let statusLabel = 'Offen';
+
+        const ans = getAnswerFor(q.id);
+        if (ans !== undefined) {
+          answeredCount++;
+          if (isActiveExam) {
+            cell.classList.add('exam-answered');
+            statusLabel = 'Beantwortet';
+          } else if (ans === q.correct) {
+            cell.classList.add('ok');
+            statusLabel = 'Richtig';
+            okCount++;
+          } else {
+            cell.classList.add('err');
+            statusLabel = 'Falsch';
+            errCount++;
+          }
+        }
+        if (state.marked[q.id]) cell.classList.add('marked');
+        if (idx === currentIdx) {
+          cell.classList.add('current');
+          currentCell = cell;
+        }
+
+        const markTxt = state.marked[q.id] ? ' · ★ Markiert' : '';
+        const uncTxt = q.uncertain ? ' · * Unsicher' : '';
+        cell.title = `Frage ${idx + 1} (Orig. #${q.id}) – ${q.subtopic} · ${statusLabel}${markTxt}${uncTxt}`;
+        cell.setAttribute('aria-label', cell.title);
+        cell.addEventListener('click', () => {
+          currentIdx = idx;
+          renderQuestion();
+          setDrawerOpen(false);
+        });
+
+        if (idx - rowStart < HALF_SIZE) {
+          leftHalf.appendChild(cell);
+        } else {
+          rightHalf.appendChild(cell);
+        }
       }
-    }
-    if (state.marked[q.id]) cell.classList.add('marked');
-    if (idx === currentIdx) {
-      cell.classList.add('current');
-      currentCell = cell;
+
+      rowEl.appendChild(leftHalf);
+      rowEl.appendChild(rightHalf);
+      rowsEl.appendChild(rowEl);
     }
 
-    const markTxt = state.marked[q.id] ? ' · ★ Markiert' : '';
-    const uncTxt = q.uncertain ? ' · * Unsicher' : '';
-    cell.title = `Frage ${idx + 1} (Orig. #${q.id}) – ${q.subtopic} · ${statusLabel}${markTxt}${uncTxt}`;
-    cell.setAttribute('aria-label', cell.title);
-    cell.addEventListener('click', () => {
-      currentIdx = idx;
-      renderQuestion();
-      setDrawerOpen(false);
-    });
-    frag.appendChild(cell);
-  });
+    if (answeredCount === 0 || isActiveExam) {
+      statsEl.textContent = `${answeredCount} / ${blockTotal}`;
+    } else {
+      const parts = [];
+      if (okCount > 0) parts.push(`<span class="hm-stat-ok">${okCount}✓</span>`);
+      if (errCount > 0) parts.push(`<span class="hm-stat-err">${errCount}✗</span>`);
+      parts.push(`<span class="hm-stat-total">${answeredCount}/${blockTotal}</span>`);
+      statsEl.innerHTML = parts.join(' ');
+    }
+
+    blockEl.appendChild(headEl);
+    blockEl.appendChild(rowsEl);
+    frag.appendChild(blockEl);
+  }
 
   els.sidebarHeatmap.appendChild(frag);
   if (scrollToCurrent && currentCell) {
@@ -3381,8 +3466,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=31'),
-      fetch('/data/drugs.json?v=31'),
+      fetch('/data/questions.json?v=32'),
+      fetch('/data/drugs.json?v=32'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
