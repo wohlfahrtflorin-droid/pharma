@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=58';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=59';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -489,6 +489,8 @@ const els = {
   sidebarBackdrop: $('sidebarBackdrop'),
   btnSettings: $('btnSettings'),
   btnTheme: $('btnTheme'),
+  btnAnkiExport: $('btnAnkiExport'),
+  btnSettingsAnkiProgress: $('btnSettingsAnkiProgress'),
 
   progScopeTitle: $('progScopeTitle'),
   progText: $('progText'),
@@ -4771,6 +4773,70 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
   }
 }
 
+function triggerFileDownload(blobOrUrl, filename) {
+  const a = document.createElement('a');
+  let revokeUrl = null;
+  if (typeof blobOrUrl === 'string') {
+    a.href = blobOrUrl;
+  } else {
+    revokeUrl = URL.createObjectURL(blobOrUrl);
+    a.href = revokeUrl;
+  }
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  if (revokeUrl) {
+    setTimeout(() => URL.revokeObjectURL(revokeUrl), 1500);
+  }
+}
+
+let ankiExportInFlight = false;
+
+async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) {
+  if (ankiExportInFlight) return;
+  const hasProgress =
+    Object.keys(state.answers || {}).length > 0 ||
+    Object.keys(state.srs || {}).length > 0 ||
+    Object.keys(state.marked || {}).length > 0;
+
+  if (!forcePersonalized && !hasProgress) {
+    triggerFileDownload('/downloads/pharma_gesamt_anki.apkg', 'Pharma_MLU_Halle_Anki.apkg');
+    showToast('Anki-Deck wird heruntergeladen.');
+    return;
+  }
+
+  ankiExportInFlight = true;
+  const origText = triggerBtn ? triggerBtn.textContent : '';
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = '⏳ Erstelle .apkg…';
+  }
+  try {
+    const mod = await import('/anki-export.js?v=59');
+    const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
+      questions: ALL_QUESTIONS,
+      state,
+    });
+    triggerFileDownload(blob, filename);
+    const parts = [];
+    if (stats.reviewCount) parts.push(`${stats.reviewCount} richtig`);
+    if (stats.learningCount) parts.push(`${stats.learningCount} fällig/falsch`);
+    if (stats.flaggedCount) parts.push(`${stats.flaggedCount} ★`);
+    const summary = parts.length ? ` (${parts.join(' · ')})` : ' (neutral)';
+    showToast(`✓ Anki-Deck mit Fortschritt exportiert${summary}`);
+  } catch (err) {
+    console.error('Anki export failed:', err);
+    showToast(`Export fehlgeschlagen: ${err?.message || err}`);
+  } finally {
+    ankiExportInFlight = false;
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = origText;
+    }
+  }
+}
+
 // Backup Export / Import
 function exportStateBackup() {
   const payload = {
@@ -6123,6 +6189,14 @@ function bindEvents() {
     saveState();
     renderQuestion();
   });
+  if (els.btnAnkiExport) {
+    els.btnAnkiExport.addEventListener('click', () => handleAnkiExport(els.btnAnkiExport, { forcePersonalized: false }));
+  }
+  if (els.btnSettingsAnkiProgress) {
+    els.btnSettingsAnkiProgress.addEventListener('click', () =>
+      handleAnkiExport(els.btnSettingsAnkiProgress, { forcePersonalized: true })
+    );
+  }
   els.btnExportState.addEventListener('click', exportStateBackup);
   els.importStateFile.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
@@ -6265,8 +6339,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=58'),
-      fetch('/data/drugs.json?v=58'),
+      fetch('/data/questions.json?v=59'),
+      fetch('/data/drugs.json?v=59'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

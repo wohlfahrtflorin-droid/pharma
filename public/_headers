@@ -19,6 +19,9 @@
 /diagrams.js
   Cache-Control: public, max-age=0, must-revalidate
 
+/anki-export.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /data/*
   Cache-Control: public, max-age=300, must-revalidate
 

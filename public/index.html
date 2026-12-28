@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=58">
+  <link rel="stylesheet" href="/styles.css?v=59">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
       <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel">
         Filter <span class="badge-dot" id="filterDot" hidden></span>
       </button>
-      <a class="btn btn-sm btn-anki" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg" title="Alle 996 bereinigten Pharma-Altfragen nach Klausuren &amp; Dellas-Kapiteln als Anki-Deck (.apkg) herunterladen">⬇ Anki</a>
+      <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">⬇ Anki</button>
       <button class="btn btn-sm" id="btnSettings" title="Einstellungen & Backup">⚙️</button>
       <button class="btn btn-sm" id="btnTheme" title="Farbschema umschalten">🌙</button>
     </div>
@@ -753,10 +753,12 @@
 
     <div class="settings-section">
       <div class="section-title">Anki-Deck (Spaced Repetition)</div>
-      <p class="muted-sm">Alle 996 bereinigten Fragen in Unterdecks nach Klausuren (5. Sem., Modulklausuren, ZNS/Weitere) und Dellas-Kapiteln – mit anklickbaren, gemischten A–E-Optionen, Diagrammen &amp; Erklärungen für Anki Desktop, AnkiDroid und AnkiMobile.</p>
+      <p class="muted-sm">Alle 996 bereinigten Fragen in Unterdecks nach Klausuren (5. Sem., Modulklausuren, ZNS/Weitere) und Dellas-Kapiteln – inkl. deinem aktuellen Website-Lernstand (richtig/falsch, FSRS-Intervalle &amp; ★-Markierungen).</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg">⬇ Anki-Deck herunterladen (996 Fragen)</a>
+        <button type="button" class="btn btn-primary" id="btnSettingsAnkiProgress">⬇ Anki-Deck mit meinem Stand</button>
+        <a class="btn" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg">⬇ Neutrales Deck</a>
       </div>
+      <p class="muted-sm">Hinweis: Im Anki-Import „Lernplanung einbeziehen“ aktivieren. Wenn das Deck schon in Anki liegt und du den Website-Stand komplett übernehmen willst, das alte Deck in Anki vorher löschen.</p>
     </div>
 
     <div class="settings-section">
@@ -779,6 +781,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=58"></script>
+<script type="module" src="/app.js?v=59"></script>
 </body>
 </html>
