@@ -404,6 +404,7 @@ sub { bottom: -0.22em; }
 .chem-it { font-style: italic; }
 .math-inline { font-family: var(--font-math); font-size: 1.06em; font-style: normal; }
 .pk-var { font-style: italic; padding-right: 0.04em; }
+.pk-op { display: inline-block; margin: 0 0.5em; }
 .pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pk-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; display: flex; flex-direction: column; gap: 5px; }
 .pk-title { font-size: 12px; font-weight: 700; line-height: 1.25; }
@@ -411,6 +412,7 @@ sub { bottom: -0.22em; }
 .pk-success { color: var(--success); }
 .pk-warn { color: var(--warning); }
 .pk-eq { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-family: var(--font-math); font-size: 16.5px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.01em; color: var(--text); min-height: 38px; line-height: 1.28; }
+.pk-eq > .pk-op { margin: 0 5px; }
 .pk-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: 0.92em; line-height: 1.16; }
 .pk-num { padding: 0 5px 2px; border-bottom: 1.15px solid currentColor; text-align: center; }
 .pk-den { padding: 2px 5px 0; text-align: center; }
@@ -427,7 +429,7 @@ sub { bottom: -0.22em; }
 .sol-steps-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sol-step { background: var(--surface); }
 .sol-lines { display: flex; flex-direction: column; gap: 6px; }
-.sol-lines.sol-align { display: grid; grid-template-columns: max-content auto minmax(0, 1fr); align-items: center; column-gap: 5px; row-gap: 6px; }
+.sol-lines.sol-align { display: grid; grid-template-columns: max-content auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 6px; }
 .sol-row { display: contents; }
 .sol-lhs, .sol-op, .sol-rhs { font-family: var(--font-math); font-size: 16.5px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.01em; color: var(--text); line-height: 1.42; }
 .sol-lhs { text-align: right; justify-self: end; white-space: nowrap; }

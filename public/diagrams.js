@@ -612,6 +612,7 @@ const sDrug = (name) => {
 
 // LaTeX / DIN 1338 math typography helpers (italic variables, upright units/numbers/subscripts)
 const mv = (sym) => `<i class="pk-var">${sym}</i>`;
+const eqOp = '<span class="pk-op">=</span>';
 const frac = (num, den) =>
   `<span class="pk-frac"><span class="pk-num">${num}</span><span class="pk-den">${den}</span></span>`;
 const ufrac = (num, den) =>
@@ -954,31 +955,31 @@ export const DIAGRAMS = {
 <div class="pk-grid" role="region" aria-label="Formelkarte Pharmakokinetik">
   <div class="pk-card">
     <div class="pk-title pk-primary">Initialdosis (Loading Dose)</div>
-    <div class="pk-eq">${V.DL} = ${V.Cziel} · ${V.Vd}</div>
+    <div class="pk-eq">${V.DL}${eqOp}${V.Cziel} · ${V.Vd}</div>
     <div class="pk-note">bei oraler Gabe: ÷ ${V.F}<br>${V.Vd} ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-primary">Erhaltungsdosis (Intervall ${V.tau})</div>
-    <div class="pk-eq">${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}</div>
+    <div class="pk-eq">${V.DE}${eqOp}${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}</div>
     <div class="pk-note">bei ${abbrHtml('i.v.', 'intravenös (in die Vene)')}-Gabe: ${V.F} = 1<br>Infusionsrate = ${V.CL} · ${V.Css}</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-primary">Halbwertszeit (1. Ordnung)</div>
-    <div class="pk-eq">${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}</div>
+    <div class="pk-eq">${V.t12}${eqOp}${frac(`0,693 · ${V.Vd}`, V.CL)}</div>
     <div class="pk-note">Merke: ${abbrHtml('ln(2)', 'Natürlicher Logarithmus von 2 ≈ 0,693')} ≈ 0,693 ≈ 0,7<br>Nach <span class="math-inline">${mv('n')}</span> ${V.HWZ} noch <span class="math-inline">${halfN}</span> im Plasma</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-success">Steady-State-Spiegel</div>
-    <div class="pk-eq">${V.Css} = ${frac('Infusionsrate', V.CL)}</div>
+    <div class="pk-eq">${V.Css}${eqOp}${frac('Infusionsrate', V.CL)}</div>
     <div class="pk-note">nach 1 / 2 / 3 ${V.HWZ}: 50 / 75 / 87,5 %<br>nach 4–5 ${V.HWZ} ≈ Steady State</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title pk-success">Bioverfügbarkeit ${V.F}</div>
-    <div class="pk-eq">${V.F} = ${frac(V.AUCoral, V.AUCiv)}</div>
+    <div class="pk-eq">${V.F}${eqOp}${frac(V.AUCoral, V.AUCiv)}</div>
     <div class="pk-note">gleiche Dosis vorausgesetzt<br>${abbrHtml('i.v.', 'intravenös')} statt ${abbrHtml('p.o.', 'per os (oral)')} (${V.F} = 50 %): Dosis × 0,5</div>
   </div>
 
@@ -1640,6 +1641,35 @@ function splitEqAlign(html) {
   return null;
 }
 
+function spaceEqOps(html) {
+  let out = '';
+  let inTag = false;
+  for (let i = 0; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === '<') {
+      inTag = true;
+      out += ch;
+      continue;
+    }
+    if (ch === '>') {
+      inTag = false;
+      out += ch;
+      continue;
+    }
+    if (!inTag && (ch === '=' || ch === '≈')) {
+      const hasBefore = i > 0 && html[i - 1] === ' ';
+      const hasAfter = i + 1 < html.length && html[i + 1] === ' ';
+      if (hasBefore && hasAfter) {
+        out = out.slice(0, -1) + `<span class="pk-op">${ch}</span>`;
+        i++;
+        continue;
+      }
+    }
+    out += ch;
+  }
+  return out;
+}
+
 export function renderSolutionFormula(def) {
   const isSingle = def.steps.length === 1;
   const noteInsideCard = isSingle && def.note;
@@ -1652,8 +1682,8 @@ export function renderSolutionFormula(def) {
       const r = s.align === false ? null : splitEqAlign(s.result);
       const linesHtml =
         f && p && r
-          ? `<div class="sol-lines sol-align"><div class="pk-eq sol-eq sol-row"><span class="sol-lhs">${f.lhs}</span><span class="sol-op">${f.op}</span><span class="sol-rhs">${f.rhs}</span></div><div class="pk-eq sol-eq sol-row"><span class="sol-lhs">${p.lhs}</span><span class="sol-op">${p.op}</span><span class="sol-rhs">${p.rhs}</span></div><div class="sol-divider" aria-hidden="true"></div><div class="pk-eq sol-eq sol-row sol-eq-result"><span class="sol-lhs">${r.lhs}</span><span class="sol-op">${r.op}</span><span class="sol-rhs">${r.rhs}</span></div></div>`
-          : `<div class="sol-lines"><div class="pk-eq sol-eq">${s.formula}</div><div class="pk-eq sol-eq">${s.plugged}</div><div class="sol-divider" aria-hidden="true"></div><div class="pk-eq sol-eq sol-eq-result">${s.result}</div></div>`;
+          ? `<div class="sol-lines sol-align"><div class="pk-eq sol-eq sol-row"><span class="sol-lhs">${f.lhs}</span><span class="sol-op">${f.op}</span><span class="sol-rhs">${spaceEqOps(f.rhs)}</span></div><div class="pk-eq sol-eq sol-row"><span class="sol-lhs">${p.lhs}</span><span class="sol-op">${p.op}</span><span class="sol-rhs">${spaceEqOps(p.rhs)}</span></div><div class="sol-divider" aria-hidden="true"></div><div class="pk-eq sol-eq sol-row sol-eq-result"><span class="sol-lhs">${r.lhs}</span><span class="sol-op">${r.op}</span><span class="sol-rhs">${spaceEqOps(r.rhs)}</span></div></div>`
+          : `<div class="sol-lines"><div class="pk-eq sol-eq">${spaceEqOps(s.formula)}</div><div class="pk-eq sol-eq">${spaceEqOps(s.plugged)}</div><div class="sol-divider" aria-hidden="true"></div><div class="pk-eq sol-eq sol-eq-result">${spaceEqOps(s.result)}</div></div>`;
       return `<div class="pk-card sol-step">${titleHtml}${linesHtml}${cardNoteHtml}</div>`;
     })
     .join('');
