@@ -1526,7 +1526,7 @@ export const SOLUTION_FORMULAS = {
         result: `${V.t12} = 0,80 h ≈ 0,81 h (Lösung A)`,
       },
     ],
-    note: 'Kommafehler in der Altfrage: Mit den abgedruckten CL = 1386 L/h ergäbe sich 0,08 h; gemeint war CL = 138,6 L/h.',
+    note: 'Mit ln(2) ≈ 0,7 ergibt sich 0,808 h ≈ 0,81 h.',
   },
 
   833: {
