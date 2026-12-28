@@ -18,6 +18,9 @@
   --warning: #b54708;
   --warning-bg: #fff8e6;
   --warning-border: #f5cc7a;
+  --study: #0f766e;
+  --study-bg: #e6f7f5;
+  --study-border: #7fd4cb;
   --mark: #c27803;
   --highlight-bg: #fef08a;
   --highlight-bg-hover: #fde047;
@@ -49,6 +52,9 @@
   --warning: #fbbf24;
   --warning-bg: #32250b;
   --warning-border: #7a5813;
+  --study: #2dd4bf;
+  --study-bg: #0f2c2a;
+  --study-border: #1d645d;
   --mark: #fbbf24;
   --highlight-bg: rgba(250, 204, 21, 0.30);
   --highlight-bg-hover: rgba(250, 204, 21, 0.44);
@@ -1036,16 +1042,20 @@ body.sidebar-resizing * {
   line-height: 1;
 }
 
-/* Exam Banner */
+/* Unified Mode Banners (Klausur / Anki-Lernplan / Übungs-Sitzung) */
 .exam-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
-  border-left: 4px solid var(--primary);
-  padding: 0.8rem 1rem;
+  border-left: 4px solid var(--warning);
+  padding: 0.75rem 1rem;
 }
+
+.mode-banner.mode-exam { border-left: 4px solid var(--warning); }
+.mode-banner.mode-srs { border-left: 4px solid var(--primary); }
+.mode-banner.mode-study { border-left: 4px solid var(--study); }
 
 .exam-banner-info {
   display: flex;
@@ -1080,7 +1090,7 @@ body.sidebar-resizing * {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.65rem;
-  border-left: 4px solid var(--primary);
+  border-left: 4px solid var(--study);
   padding: 0.72rem 1rem;
 }
 
@@ -1118,6 +1128,18 @@ body.sidebar-resizing * {
   background: var(--success-bg);
   color: var(--success);
   border: 1px solid var(--success-border);
+}
+
+.badge-study {
+  background: var(--study-bg);
+  color: var(--study);
+  border: 1px solid var(--study-border);
+}
+
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
 }
 
 /* Question Card */
@@ -1990,6 +2012,21 @@ kbd {
   gap: 0.75rem;
 }
 
+.kpi-row-compact {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 0.55rem;
+}
+
+.kpi-row-compact .kpi-card {
+  padding: 0.72rem 0.85rem;
+  box-shadow: none;
+  background: var(--surface-alt);
+}
+
+.kpi-row-compact .kpi-val {
+  font-size: 1.25rem;
+}
+
 .kpi-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2059,6 +2096,22 @@ kbd {
   gap: 0.45rem;
 }
 
+.session-head-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.session-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.8rem;
+}
+
 .session-head-controls {
   display: flex;
   align-items: center;
@@ -2069,6 +2122,7 @@ kbd {
 .session-filter-tabs {
   display: flex;
   gap: 0.3rem;
+  flex-wrap: wrap;
 }
 
 .session-list {
@@ -2231,6 +2285,7 @@ kbd {
 }
 
 .modal-sm { width: min(460px, calc(100vw - 1.5rem)); }
+.modal-md { width: min(720px, calc(100vw - 1.5rem)); }
 
 .modal::backdrop {
   background: rgba(10, 15, 28, 0.58);
@@ -2607,12 +2662,71 @@ svg .ph-abbr {
   line-height: 1.3;
 }
 
+.plan-hero-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
 .plan-today-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.85rem;
   flex-wrap: wrap;
+}
+
+.plan-settings-details {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.plan-settings-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  margin: -0.25rem -0.35rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.plan-settings-summary::-webkit-details-marker {
+  display: none;
+}
+
+.plan-settings-summary:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.plan-settings-details[open] > .plan-settings-summary {
+  color: var(--text);
+  margin-bottom: 0.85rem;
+}
+
+.plan-settings-details[open] > .plan-settings-summary .chevron {
+  transform: rotate(180deg);
+}
+
+.plan-settings-body {
+  padding-top: 0.15rem;
+}
+
+.plan-settings-footer {
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  justify-content: flex-end;
 }
 
 .plan-readiness {

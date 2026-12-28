@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=59';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=60';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -102,7 +102,7 @@ const STATUS_OPTIONS = [
   { value: 'UNCERTAIN', label: 'Unsichere (*)' },
 ];
 const STATUS_LABEL_MAP = new Map(STATUS_OPTIONS.map((o) => [o.value, o.label]));
-const VALID_VIEWS = new Set(['quiz', 'stats', 'sessions', 'plan', 'exam']);
+const VALID_VIEWS = new Set(['learn', 'quiz', 'stats']);
 
 let ALL_QUESTIONS = [];
 let CATALOG_DRUGS = [];
@@ -150,6 +150,7 @@ let state = {
 };
 
 function normalizeActiveView(view) {
+  if (view === 'plan' || view === 'sessions' || view === 'exam') return 'learn';
   return VALID_VIEWS.has(view) ? view : null;
 }
 
@@ -400,21 +401,20 @@ function consumeSavedScrollPosition(view) {
 }
 
 function getPreferredInitialView() {
-  if (state.activeView) return state.activeView;
+  const saved = normalizeActiveView(state.activeView);
+  if (saved) return saved;
   if (state.activeExam && Array.isArray(state.activeExam.questionIds) && state.activeExam.questionIds.length > 0) {
     return 'quiz';
   }
   if (state.activeSessionId) return 'quiz';
   if (getSavedSessionForScope()) return 'quiz';
-  return 'stats';
+  return 'learn';
 }
 
 function highlightNavTab(view) {
+  if (els.tabLearn) els.tabLearn.classList.toggle('active', view === 'learn');
   els.tabQuiz.classList.toggle('active', view === 'quiz');
   els.tabStats.classList.toggle('active', view === 'stats');
-  if (els.tabSessions) els.tabSessions.classList.toggle('active', view === 'sessions');
-  if (els.tabPlan) els.tabPlan.classList.toggle('active', view === 'plan');
-  els.tabExam.classList.toggle('active', view === 'exam');
 }
 
 // App runtime state
@@ -434,7 +434,7 @@ let lastCalcNotesKey = null;
 // Fresh-round practice state (questions start unanswered on sidebar filter change; auto-promotes to a saved Session on first answer)
 let freshRound = null;
 // { id: number, scopeKey: string, answers: { [qid]: origIdx }, struck: { [qid]: origIdx[] }, stmtMarks: { [qid]: { [idx]: number } } }
-let sessionListFilter = 'all'; // 'all' | 'active' | 'done'
+let sessionListFilter = 'all'; // 'all' | 'active' | 'done' | 'study' | 'exam'
 
 // Dedicated Exam Session state
 let examSession = null;
@@ -471,17 +471,13 @@ const $ = (id) => document.getElementById(id);
 const els = {
   brandSub: $('brandSub'),
   loadingBanner: $('loadingBanner'),
+  viewLearn: $('viewLearn'),
   viewQuiz: $('viewQuiz'),
   viewStats: $('viewStats'),
-  viewSessions: $('viewSessions'),
-  viewPlan: $('viewPlan'),
-  viewExam: $('viewExam'),
+  tabLearn: $('tabLearn'),
+  tabPlanDue: $('tabPlanDue'),
   tabQuiz: $('tabQuiz'),
   tabStats: $('tabStats'),
-  tabSessions: $('tabSessions'),
-  tabPlan: $('tabPlan'),
-  tabPlanDue: $('tabPlanDue'),
-  tabExam: $('tabExam'),
   btnMobileFilters: $('btnMobileFilters'),
   btnCloseFilters: $('btnCloseFilters'),
   filterDot: $('filterDot'),
@@ -604,12 +600,14 @@ const els = {
   statsKpiRow: $('statsKpiRow'),
   sessionsCard: $('sessionsCard'),
   sessionsCountBadge: $('sessionsCountBadge'),
+  btnQuickNewStudy: $('btnQuickNewStudy'),
+  btnOpenExamModal: $('btnOpenExamModal'),
   sessionFilterTabs: $('sessionFilterTabs'),
   btnClearSessions: $('btnClearSessions'),
   sessionList: $('sessionList'),
   chapterStatsList: $('chapterStatsList'),
 
-  // Plan (Anki / FSRS) view
+  // Learn / Plan (Anki / FSRS) hub
   planScopeSubtitle: $('planScopeSubtitle'),
   msExamPlan: $('msExamPlan'),
   msExamPlanLabel: $('msExamPlanLabel'),
@@ -617,6 +615,8 @@ const els = {
   msExamPlanAll: $('msExamPlanAll'),
   msExamPlanList: $('msExamPlanList'),
   planScopeHint: $('planScopeHint'),
+  planSettingsBox: $('planSettingsBox'),
+  planSettingsSummaryTxt: $('planSettingsSummaryTxt'),
   planExamDateText: $('planExamDateText'),
   btnPlanDatePicker: $('btnPlanDatePicker'),
   planExamDate: $('planExamDate'),
@@ -648,7 +648,9 @@ const els = {
   btnResetSrs: $('btnResetSrs'),
   planAlgoInfo: $('planAlgoInfo'),
 
-  // Exam setup view
+  // Exam setup modal
+  examSetupModal: $('examSetupModal'),
+  btnCloseExamModal: $('btnCloseExamModal'),
   msExamSetup: $('msExamSetup'),
   msExamSetupLabel: $('msExamSetupLabel'),
   msExamSetup5Sem: $('msExamSetup5Sem'),
@@ -665,9 +667,6 @@ const els = {
   btnExamNoneCh: $('btnExamNoneCh'),
   examPoolInfo: $('examPoolInfo'),
   btnStartExam: $('btnStartExam'),
-  examHistoryCard: $('examHistoryCard'),
-  examHistoryList: $('examHistoryList'),
-  btnClearExamHistory: $('btnClearExamHistory'),
 
   // Modals
   settingsModal: $('settingsModal'),
@@ -1020,10 +1019,9 @@ function applyExamScopesChange(nextScopes, silent = false) {
   renderDrugs();
   restoreQuizSession();
   updatePlanDueBadge();
+  if (activeView === 'learn') renderLearnView();
   if (activeView === 'stats') renderStatsView();
-  if (activeView === 'sessions') renderSessionsList();
-  if (activeView === 'plan') renderPlanView();
-  if (activeView === 'exam') updateExamPoolInfo();
+  if (els.examSetupModal && els.examSetupModal.open) updateExamPoolInfo();
 
   if (!silent) {
     const info = getScopeSummary();
@@ -1469,8 +1467,8 @@ function updatePlanDueBadge() {
   els.tabPlanDue.textContent = rem > 99 ? '99+' : String(rem);
 }
 
-function renderPlanView() {
-  if (!els.viewPlan) return;
+function renderLearnView() {
+  if (!els.viewLearn) return;
   renderExamScopeLists();
   updateScopeLabels();
 
@@ -1484,6 +1482,13 @@ function renderPlanView() {
   }
 
   const { plan, gradeCfg, daysLeft } = s;
+
+  if (els.planSettingsSummaryTxt) {
+    const datePart = plan.examDate ? `Termin: ${formatIsoDateDE(plan.examDate)}` : 'Kein Termin';
+    const gradeShort = gradeCfg.label.split(' (')[0];
+    const bufPart = `${plan.bufferDays} ${plan.bufferDays === 1 ? 'Tag' : 'Tage'} Puffer`;
+    els.planSettingsSummaryTxt.textContent = `⚙️ Plan anpassen · ${datePart} · ${gradeShort} (≥ ${gradeCfg.minPct} %) · ${bufPart}`;
+  }
 
   if (els.planExamDate) els.planExamDate.value = plan.examDate || '';
   if (els.planExamDateText) els.planExamDateText.value = formatIsoDateDE(plan.examDate || '');
@@ -1661,7 +1666,7 @@ function renderPlanView() {
         btnGrade.textContent = `Auf ${recCfg.label.split(' (')[0]} anpassen`;
         btnGrade.addEventListener('click', () => {
           saveSrsPlanPatch({ targetGrade: s.recommendedGrade });
-          renderPlanView();
+          renderLearnView();
           showToast(`Wunschnote angepasst auf ${recCfg.label}.`);
         });
         els.planAdvisorActions.appendChild(btnGrade);
@@ -1673,7 +1678,7 @@ function renderPlanView() {
         btnAuto.textContent = `Auto-Pensum (${s.autoDailyNew}/Tag)`;
         btnAuto.addEventListener('click', () => {
           saveSrsPlanPatch({ newLimit: 'auto' });
-          renderPlanView();
+          renderLearnView();
           showToast('Automatisches Tagespensum aktiviert.');
         });
         els.planAdvisorActions.appendChild(btnAuto);
@@ -1686,7 +1691,7 @@ function renderPlanView() {
         btnBuf.textContent = `Puffer auf ${safeBuf} Tage`;
         btnBuf.addEventListener('click', () => {
           saveSrsPlanPatch({ bufferDays: safeBuf });
-          renderPlanView();
+          renderLearnView();
           showToast(`Puffer auf ${safeBuf} Tage angepasst.`);
         });
         els.planAdvisorActions.appendChild(btnBuf);
@@ -1705,6 +1710,14 @@ function renderPlanView() {
       els.planAdvisor.hidden = true;
     }
   }
+
+  updatePlanDueBadge();
+  renderSessionsList();
+}
+
+function renderPlanAnalytics(summaryArg = null) {
+  const s = summaryArg || computeSrsScopeSummary();
+  const { gradeCfg, daysLeft } = s;
 
   // KPI Breakdown
   if (els.planKpiRow) {
@@ -1763,8 +1776,6 @@ function renderPlanView() {
       els.planForecastChart.appendChild(col);
     }
   }
-
-  updatePlanDueBadge();
 }
 
 function startSrsSession(mode = 'all') {
@@ -1833,7 +1844,7 @@ function exitSrsSession({ goToPlan = true } = {}) {
   renderActiveChips();
   updatePlanDueBadge();
   if (goToPlan) {
-    switchView('plan');
+    switchView('learn');
   } else {
     renderQuestion();
   }
@@ -1910,7 +1921,7 @@ function advanceSrsQueue() {
   if (srsSession.queue.length === 0) {
     const done = srsSession.doneCount;
     srsSession = null;
-    switchView('plan');
+    switchView('learn');
     showToast(`🎉 Anki-Runde abgeschlossen! ${done} Fragen gelernt.`);
     return;
   }
@@ -2189,8 +2200,8 @@ function exitActiveSession({ goToSessions = false } = {}) {
   saveState();
   renderActiveChips();
   if (goToSessions) {
-    switchView('sessions');
-    showToast('Sitzung pausiert – im Tab „Sitzungen“ jederzeit fortsetzbar.');
+    switchView('learn');
+    showToast('Sitzung pausiert – unter „Lernen“ jederzeit fortsetzbar.');
   } else {
     applyFilters();
   }
@@ -2207,7 +2218,7 @@ function renameSession(sessionId) {
   sess.updatedAt = new Date().toISOString();
   saveState();
   renderSessionBanner();
-  if (activeView === 'sessions') renderSessionsList();
+  if (activeView === 'learn') renderSessionsList();
   showToast('Sitzung umbenannt.');
 }
 
@@ -2223,7 +2234,7 @@ function deleteSession(sessionId) {
   }
   state.sessionsMigrated = true;
   saveState();
-  if (activeView === 'sessions') renderSessionsList();
+  if (activeView === 'learn') renderSessionsList();
   else renderQuestion();
   showToast('Sitzung entfernt.');
 }
@@ -2284,8 +2295,8 @@ function renderSessionBanner() {
   const st = computeSessionStats(sess);
   els.sessionBanner.hidden = false;
   els.sessionBanner.classList.toggle('is-done', st.isDone);
-  els.sessionBannerBadge.textContent = st.isDone ? '✓ Abgeschlossen' : 'Sitzung';
-  els.sessionBannerBadge.className = st.isDone ? 'badge badge-success' : 'badge badge-primary';
+  els.sessionBannerBadge.textContent = st.isDone ? '✓ Abgeschlossen' : '✏️ Übung';
+  els.sessionBannerBadge.className = st.isDone ? 'badge badge-success' : 'badge badge-study';
   els.sessionBannerTitle.textContent = sess.title;
   const accPart = st.answered ? ` · ${st.ok} ✓ · ${st.err} ✗ (${st.pct} %)` : '';
   els.sessionBannerStats.textContent = `${st.answered} / ${st.total} beantwortet${accPart}`;
@@ -2296,26 +2307,33 @@ function renderSessionBanner() {
   } else {
     els.btnSessionRetryWrong.hidden = true;
   }
-  els.btnSessionExit.textContent = st.isDone ? 'Zur Übersicht' : 'Pausieren';
+  els.btnSessionExit.textContent = st.isDone ? 'Zur Lernzentrale' : 'Pausieren';
 }
 
 function renderSessionsList() {
   if (!els.sessionList || !els.sessionsCountBadge) return;
   const allSessions = state.sessions || [];
+  const allExamHistory = state.examHistory || [];
+  const items = [];
   let activeCnt = 0;
   let doneCnt = 0;
-  const enriched = allSessions
-    .map((s) => {
-      const stats = computeSessionStats(s);
-      if (stats.total === 0) return null;
-      if (stats.isDone) doneCnt++;
-      else activeCnt++;
-      return { sess: s, stats, pending: false };
-    })
-    .filter(Boolean);
 
-  // If the user currently has a pending filtered freshRound in Kreuzen (before first answer), show it at top too
-  if (!examSession && !getActiveSession() && freshRound && filtered.length > 0) {
+  // 1. Currently running (or un-exited finished) examSimulation
+  if (examSession && Array.isArray(examSession.questions) && examSession.questions.length > 0) {
+    const isDone = Boolean(examSession.finished);
+    if (isDone) doneCnt++;
+    else activeCnt++;
+    items.push({
+      kind: 'activeExam',
+      type: 'exam',
+      isDone,
+      pinned: true,
+      sortTs: Number.MAX_SAFE_INTEGER,
+    });
+  }
+
+  // 2. Pending sidebar freshRound (before first answer)
+  if (!examSession && !srsSession && !getActiveSession() && freshRound && filtered.length > 0) {
     const pendingSess = {
       id: '__pending_fresh__',
       title: buildSessionTitle({
@@ -2334,11 +2352,62 @@ function renderSessionsList() {
     const pendingStats = computeSessionStats(pendingSess);
     if (pendingStats.total > 0) {
       activeCnt++;
-      enriched.unshift({ sess: pendingSess, stats: pendingStats, pending: true });
+      items.push({
+        kind: 'study',
+        type: 'study',
+        sess: pendingSess,
+        stats: pendingStats,
+        pending: true,
+        isDone: false,
+        pinned: true,
+        sortTs: Number.MAX_SAFE_INTEGER - 1,
+      });
     }
   }
 
-  if (enriched.length === 0) {
+  // 3. Saved study sessions
+  for (const s of allSessions) {
+    const stats = computeSessionStats(s);
+    if (stats.total === 0) continue;
+    if (stats.isDone) doneCnt++;
+    else activeCnt++;
+    const isCurrent = state.activeSessionId === s.id && !examSession && !srsSession;
+    const ts = Date.parse(s.updatedAt || s.createdAt || '') || 0;
+    items.push({
+      kind: 'study',
+      type: 'study',
+      sess: s,
+      stats,
+      pending: false,
+      isDone: stats.isDone,
+      isCurrent,
+      pinned: isCurrent,
+      sortTs: ts,
+    });
+  }
+
+  // 4. Completed exam simulations (history)
+  allExamHistory.forEach((h, idx) => {
+    doneCnt++;
+    const ts = Date.parse(h.date || '') || 0;
+    items.push({
+      kind: 'examHistory',
+      type: 'exam',
+      entry: h,
+      historyIdx: idx,
+      isDone: true,
+      pinned: false,
+      sortTs: ts,
+    });
+  });
+
+  // Sort: pinned/active items first, then newest timestamp first
+  items.sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return b.sortTs - a.sortTs;
+  });
+
+  if (items.length === 0) {
     els.sessionsCountBadge.textContent = '0';
   } else if (activeCnt && doneCnt) {
     els.sessionsCountBadge.textContent = `${activeCnt} laufend · ${doneCnt} fertig`;
@@ -2349,7 +2418,7 @@ function renderSessionsList() {
   }
 
   if (els.btnClearSessions) {
-    els.btnClearSessions.hidden = allSessions.length === 0;
+    els.btnClearSessions.hidden = allSessions.length === 0 && allExamHistory.length === 0;
   }
 
   if (els.sessionFilterTabs) {
@@ -2358,9 +2427,11 @@ function renderSessionsList() {
     });
   }
 
-  const visible = enriched.filter(({ stats }) => {
-    if (sessionListFilter === 'active') return !stats.isDone;
-    if (sessionListFilter === 'done') return stats.isDone;
+  const visible = items.filter((item) => {
+    if (sessionListFilter === 'active') return !item.isDone;
+    if (sessionListFilter === 'done') return item.isDone;
+    if (sessionListFilter === 'study') return item.type === 'study';
+    if (sessionListFilter === 'exam') return item.type === 'exam';
     return true;
   });
 
@@ -2368,19 +2439,186 @@ function renderSessionsList() {
   if (visible.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'session-empty';
-    empty.textContent =
-      enriched.length === 0
-        ? 'Noch keine Kreuz-Sitzungen gespeichert. Starte unter „Statistik“ ein Kapitel („Alle kreuzen“ / „Fehler“) oder filtere im Tab „Kreuzen“ und beantworte eine Frage, um automatisch eine Sitzung anzulegen.'
-        : sessionListFilter === 'active'
-          ? 'Keine laufenden Sitzungen vorhanden.'
-          : 'Noch keine abgeschlossenen Sitzungen vorhanden.';
+    if (items.length === 0) {
+      empty.textContent =
+        'Noch keine Übungs-Sitzungen oder Probeklausuren gespeichert. Starte oben eine „Freie Übung“, eine „Klausur“ oder wähle im Tab „Statistik“ ein Kapitel zum Kreuzen.';
+    } else if (sessionListFilter === 'active') {
+      empty.textContent = 'Keine laufenden Sitzungen oder Klausuren vorhanden.';
+    } else if (sessionListFilter === 'done') {
+      empty.textContent = 'Noch keine abgeschlossenen Sitzungen oder Klausuren vorhanden.';
+    } else if (sessionListFilter === 'study') {
+      empty.textContent = 'Noch keine freien Übungs-Sitzungen gespeichert.';
+    } else {
+      empty.textContent = 'Noch keine Probeklausuren gestartet. Klicke oben auf „🎓 + Klausur starten“.';
+    }
     els.sessionList.appendChild(empty);
     return;
   }
 
-  for (const { sess, stats, pending } of visible) {
+  for (const item of visible) {
+    if (item.kind === 'activeExam') {
+      const total = examSession.questions.length;
+      const answered = Object.keys(examSession.answers).length;
+      const row = document.createElement('div');
+      row.className = 'session-row is-current';
+
+      const top = document.createElement('div');
+      top.className = 'session-row-top';
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'session-title-wrap';
+
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'badge badge-warn';
+      typeBadge.textContent = '🎓 Klausur';
+
+      const statusBadge = document.createElement('span');
+      statusBadge.className = examSession.finished ? 'badge badge-success' : 'badge badge-primary';
+      statusBadge.textContent = examSession.finished ? '✓ Ausgewertet' : '● Aktiv';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'session-title';
+      titleEl.textContent = `Laufende Klausursimulation (${total} Fragen)`;
+
+      titleWrap.append(typeBadge, statusBadge, titleEl);
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'session-date';
+      dateEl.textContent = `⏱ ${formatTime(examSession.elapsedSec)}`;
+      top.append(titleWrap, dateEl);
+
+      const meta = document.createElement('div');
+      meta.className = 'session-meta';
+      if (examSession.finished) {
+        const st = computeExamStats(examSession);
+        meta.textContent = `${st.passed ? 'Bestanden' : 'Nicht bestanden'} · ${st.correct}/${st.total} richtig (${st.pct} %)`;
+      } else {
+        meta.textContent = `${answered}/${total} beantwortet · ${total - answered} noch offen`;
+      }
+
+      const bar = document.createElement('div');
+      bar.className = 'dual-bar';
+      if (examSession.finished) {
+        const st = computeExamStats(examSession);
+        const okBar = document.createElement('div');
+        okBar.className = 'dual-bar-ok';
+        okBar.style.width = `${(st.correct / st.total) * 100}%`;
+        const errBar = document.createElement('div');
+        errBar.className = 'dual-bar-err';
+        errBar.style.width = `${(st.wrong / st.total) * 100}%`;
+        bar.append(okBar, errBar);
+      } else {
+        const progBar = document.createElement('div');
+        progBar.className = 'dual-bar-ok';
+        progBar.style.width = `${(answered / total) * 100}%`;
+        bar.appendChild(progBar);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'session-actions';
+      const btnResume = document.createElement('button');
+      btnResume.type = 'button';
+      btnResume.className = 'btn btn-sm btn-primary';
+      btnResume.textContent = examSession.finished ? 'Auswertung ansehen' : 'Fortsetzen';
+      btnResume.addEventListener('click', () => switchView('quiz'));
+
+      const btnStop = document.createElement('button');
+      btnStop.type = 'button';
+      btnStop.className = 'btn btn-sm';
+      btnStop.textContent = 'Beenden';
+      btnStop.addEventListener('click', () => {
+        exitExam({ goToLearn: false });
+        renderSessionsList();
+      });
+
+      actions.append(btnResume, btnStop);
+      row.append(top, meta, bar, actions);
+      els.sessionList.appendChild(row);
+      continue;
+    }
+
+    if (item.kind === 'examHistory') {
+      const h = item.entry;
+      const total = Math.max(1, Number(h.total) || 1);
+      const ok = Number(h.correct) || 0;
+      const err = Math.max(0, total - ok);
+
+      const row = document.createElement('div');
+      row.className = 'session-row';
+
+      const top = document.createElement('div');
+      top.className = 'session-row-top';
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'session-title-wrap';
+
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'badge badge-warn';
+      typeBadge.textContent = '🎓 Klausur';
+
+      const verdictBadge = document.createElement('span');
+      verdictBadge.className = h.passed ? 'badge badge-success' : 'badge badge-danger';
+      verdictBadge.textContent = h.passed ? '✓ Bestanden' : '✗ Nicht bestanden';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'session-title';
+      titleEl.textContent = `Probeklausur (${total} Fragen)`;
+
+      titleWrap.append(typeBadge, verdictBadge, titleEl);
+      if (h.scopeLabel) {
+        const scopeBadge = document.createElement('span');
+        scopeBadge.className = 'badge';
+        scopeBadge.textContent = h.scopeLabel;
+        titleWrap.appendChild(scopeBadge);
+      }
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'session-date';
+      dateEl.textContent = formatSessionDate(h.date);
+      top.append(titleWrap, dateEl);
+
+      const meta = document.createElement('div');
+      meta.className = 'session-meta';
+      meta.textContent = `${ok}/${total} richtig (${h.pct} %) · ${err} falsch/offen · ⏱ ${formatTime(h.elapsedSec || 0)}`;
+
+      const bar = document.createElement('div');
+      bar.className = 'dual-bar';
+      const okBar = document.createElement('div');
+      okBar.className = 'dual-bar-ok';
+      okBar.style.width = `${(ok / total) * 100}%`;
+      const errBar = document.createElement('div');
+      errBar.className = 'dual-bar-err';
+      errBar.style.width = `${(err / total) * 100}%`;
+      bar.append(okBar, errBar);
+
+      const actions = document.createElement('div');
+      actions.className = 'session-actions';
+      const btnNewExam = document.createElement('button');
+      btnNewExam.type = 'button';
+      btnNewExam.className = 'btn btn-sm';
+      btnNewExam.textContent = '🎓 Neue Klausur';
+      btnNewExam.addEventListener('click', openExamSetupModal);
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'btn btn-sm';
+      btnDel.title = 'Klausur-Eintrag entfernen';
+      btnDel.textContent = '🗑';
+      btnDel.addEventListener('click', () => {
+        state.examHistory.splice(item.historyIdx, 1);
+        saveState();
+        renderSessionsList();
+        showToast('Klausur-Eintrag entfernt.');
+      });
+
+      actions.append(btnNewExam, btnDel);
+      row.append(top, meta, bar, actions);
+      els.sessionList.appendChild(row);
+      continue;
+    }
+
+    // Study session row (saved or pending freshRound)
+    const { sess, stats, pending } = item;
     const row = document.createElement('div');
-    const isCurrent = pending || (state.activeSessionId === sess.id && !examSession);
+    const isCurrent = pending || Boolean(item.isCurrent);
     row.className = 'session-row' + (isCurrent ? ' is-current' : '');
 
     const top = document.createElement('div');
@@ -2389,15 +2627,19 @@ function renderSessionsList() {
     const titleWrap = document.createElement('div');
     titleWrap.className = 'session-title-wrap';
 
-    const badge = document.createElement('span');
-    badge.className = stats.isDone ? 'badge badge-success' : 'badge badge-primary';
-    badge.textContent = stats.isDone ? '✓ Fertig' : isCurrent ? '● Aktiv' : 'Laufend';
+    const typeBadge = document.createElement('span');
+    typeBadge.className = 'badge badge-study';
+    typeBadge.textContent = '✏️ Übung';
+
+    const statusBadge = document.createElement('span');
+    statusBadge.className = stats.isDone ? 'badge badge-success' : 'badge badge-primary';
+    statusBadge.textContent = stats.isDone ? '✓ Fertig' : isCurrent ? '● Aktiv' : 'Laufend';
 
     const titleEl = document.createElement('span');
     titleEl.className = 'session-title';
     titleEl.textContent = sess.title;
 
-    titleWrap.append(badge, titleEl);
+    titleWrap.append(typeBadge, statusBadge, titleEl);
     if (sess.scopeLabel) {
       const scopeBadge = document.createElement('span');
       scopeBadge.className = 'badge';
@@ -2989,28 +3231,21 @@ function setDrawerOpen(open) {
 function switchView(view, { persist = true } = {}) {
   hideAbbrTooltip();
   hideTouchHighlightBtn();
-  const nextView = VALID_VIEWS.has(view) ? view : 'stats';
+  const nextView = normalizeActiveView(view) || 'learn';
   activeView = nextView;
   if (persist && state.activeView !== nextView) {
     state.activeView = nextView;
     saveState();
   }
+  if (els.viewLearn) els.viewLearn.hidden = nextView !== 'learn';
   els.viewQuiz.hidden = nextView !== 'quiz';
   els.viewStats.hidden = nextView !== 'stats';
-  if (els.viewSessions) els.viewSessions.hidden = nextView !== 'sessions';
-  if (els.viewPlan) els.viewPlan.hidden = nextView !== 'plan';
-  els.viewExam.hidden = nextView !== 'exam';
 
   highlightNavTab(nextView);
   els.btnMobileFilters.hidden = nextView !== 'quiz';
 
+  if (nextView === 'learn') renderLearnView();
   if (nextView === 'stats') renderStatsView();
-  if (nextView === 'sessions') renderSessionsList();
-  if (nextView === 'plan') renderPlanView();
-  if (nextView === 'exam') {
-    updateExamPoolInfo();
-    renderExamHistory();
-  }
   if (nextView === 'quiz') renderQuestion();
 }
 
@@ -3481,10 +3716,25 @@ function saveQuizSessionSnapshot(questionId = null, questionIndex = 0) {
   saveState();
 }
 
+// Context-sensitive sidebar: hide Filter & Wirkstoff drawers during focused Anki/Klausur runs
+let wasInFocusMode = false;
+function updateSidebarContext() {
+  const isFocusMode = Boolean(examSession || srsSession);
+  if (els.secFilters) els.secFilters.hidden = isFocusMode;
+  if (els.secDrugs) els.secDrugs.hidden = isFocusMode;
+  if (isFocusMode && !wasInFocusMode) {
+    setDetailsOpen(els.secHeatmap, true);
+  } else if (!isFocusMode && wasInFocusMode) {
+    setDetailsOpen(els.secHeatmap, Boolean(state.heatmapOpen));
+  }
+  wasInFocusMode = isFocusMode;
+}
+
 // Render current question
 function renderQuestion() {
   hideAbbrTooltip();
   hideTouchHighlightBtn();
+  updateSidebarContext();
   updateStats();
   updatePlanDueBadge();
   renderExamBanner();
@@ -4148,6 +4398,15 @@ function restoreActiveExam() {
   return true;
 }
 
+function openExamSetupModal() {
+  renderExamScopeLists();
+  updateScopeLabels();
+  updateExamPoolInfo();
+  if (els.examSetupModal && !els.examSetupModal.open) {
+    els.examSetupModal.showModal();
+  }
+}
+
 function startExam() {
   const eligible = getExamEligibleQuestions();
   if (eligible.length === 0) {
@@ -4183,6 +4442,9 @@ function startExam() {
 
   currentIdx = 0;
   els.examResultCard.hidden = true;
+  if (els.examSetupModal && els.examSetupModal.open) {
+    els.examSetupModal.close();
+  }
   saveActiveExamState();
   switchView('quiz');
   showToast(`Klausur gestartet (${chosen.length} Fragen)`);
@@ -4326,7 +4588,7 @@ function renderExamResultCard({ total, correct, wrong, pct, passed, byChapter })
   els.examResultCard.appendChild(chWrap);
 }
 
-function exitExam() {
+function exitExam({ goToLearn = false } = {}) {
   if (examSession && !examSession.finished) {
     if (!confirm('Laufende Klausur wirklich abbrechen?')) return;
   }
@@ -4337,34 +4599,10 @@ function exitExam() {
   els.examResultCard.hidden = true;
   currentIdx = 0;
   renderActiveChips();
-  renderQuestion();
-}
-
-function renderExamHistory() {
-  if (!state.examHistory.length) {
-    els.examHistoryCard.hidden = true;
-    return;
-  }
-  els.examHistoryCard.hidden = false;
-  els.examHistoryList.innerHTML = '';
-  for (const h of state.examHistory) {
-    const row = document.createElement('div');
-    row.className = 'history-row';
-    const dt = new Date(h.date).toLocaleString('de-DE', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    const left = document.createElement('div');
-    const scopeTag = h.scopeLabel ? ` · ${h.scopeLabel}` : '';
-    left.innerHTML = `<strong>${h.passed ? '✓ Bestanden' : '✗ Nicht bestanden'}</strong> · ${h.correct}/${h.total} (${h.pct}%)${scopeTag}`;
-    const right = document.createElement('span');
-    right.className = 'muted-sm';
-    right.textContent = `${dt} · ⏱ ${formatTime(h.elapsedSec)}`;
-    row.append(left, right);
-    els.examHistoryList.appendChild(row);
+  if (goToLearn) {
+    switchView('learn');
+  } else {
+    renderQuestion();
   }
 }
 
@@ -4429,6 +4667,8 @@ function renderStatsView() {
     card.append(v, l);
     els.statsKpiRow.appendChild(card);
   }
+
+  renderPlanAnalytics();
 
   els.chapterStatsList.innerHTML = '';
   [...chStats.entries()]
@@ -4813,7 +5053,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=59');
+    const mod = await import('/anki-export.js?v=60');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -4947,7 +5187,7 @@ function importStateBackup(file) {
       renderDrugs();
       restoreQuizSession();
       restoreActiveExam();
-      switchView(state.activeView || activeView || 'stats', { persist: false });
+      switchView(state.activeView || activeView || 'learn', { persist: false });
       els.settingsModal.close();
       showToast(`Backup importiert (${Object.keys(state.answers).length} Antworten).`);
     } catch (err) {
@@ -5723,11 +5963,41 @@ function initSidebarReorder() {
 
 // Wire events
 function bindEvents() {
+  if (els.tabLearn) els.tabLearn.addEventListener('click', () => switchView('learn'));
   els.tabQuiz.addEventListener('click', () => switchView('quiz'));
   els.tabStats.addEventListener('click', () => switchView('stats'));
-  if (els.tabSessions) els.tabSessions.addEventListener('click', () => switchView('sessions'));
-  if (els.tabPlan) els.tabPlan.addEventListener('click', () => switchView('plan'));
-  els.tabExam.addEventListener('click', () => switchView('exam'));
+
+  if (els.btnOpenExamModal) els.btnOpenExamModal.addEventListener('click', openExamSetupModal);
+  if (els.btnCloseExamModal && els.examSetupModal) {
+    els.btnCloseExamModal.addEventListener('click', () => els.examSetupModal.close());
+    els.examSetupModal.addEventListener('click', (e) => {
+      if (e.target === els.examSetupModal) els.examSetupModal.close();
+    });
+  }
+  if (els.btnQuickNewStudy) {
+    els.btnQuickNewStudy.addEventListener('click', () => {
+      if (examSession) {
+        exitExam({ goToLearn: false });
+        if (examSession) return;
+      }
+      if (state.activeSessionId) {
+        const prev = getActiveSession();
+        if (prev) {
+          prev.currentIdx = currentIdx;
+          prev.updatedAt = new Date().toISOString();
+        }
+        state.activeSessionId = null;
+        saveState();
+      }
+      srsSession = null;
+      clearFreshRound();
+      setDetailsOpen(els.secFilters, true);
+      applyFilters(null, { fresh: true });
+      switchView('quiz');
+      if (window.innerWidth <= 960) setDrawerOpen(true);
+      showToast('Filter in der Seitenleiste wählen und direkt loskreuzen.');
+    });
+  }
 
   els.btnMobileFilters.addEventListener('click', () => setDrawerOpen(true));
   els.btnCloseFilters.addEventListener('click', () => setDrawerOpen(false));
@@ -5831,8 +6101,10 @@ function bindEvents() {
     saveState();
   });
   bindPersistentDetails(els.secHeatmap, (open) => {
-    state.heatmapOpen = open;
-    saveState();
+    if (!examSession && !srsSession) {
+      state.heatmapOpen = open;
+      saveState();
+    }
     if (open) renderSidebarHeatmap(null, true);
   });
   bindPersistentDetails(els.formulaHintBox, (open) => {
@@ -5906,15 +6178,16 @@ function bindEvents() {
   }
   if (els.btnClearSessions) {
     els.btnClearSessions.addEventListener('click', () => {
-      if (!confirm('Alle gespeicherten Kreuz-Sitzungen aus dem Verlauf entfernen?\n(Dein allgemeiner Lernfortschritt bleibt erhalten.)')) {
+      if (!confirm('Alle gespeicherten Übungs-Sitzungen und Klausur-Einträge aus dem Verlauf entfernen?\n(Dein allgemeiner Lernfortschritt bleibt erhalten.)')) {
         return;
       }
       state.sessions = [];
+      state.examHistory = [];
       state.activeSessionId = null;
       state.sessionsMigrated = true;
       saveState();
       renderSessionsList();
-      showToast('Sitzungsverlauf geleert.');
+      showToast('Sitzungs- & Klausurverlauf geleert.');
     });
   }
 
@@ -5923,7 +6196,7 @@ function bindEvents() {
     els.planExamDate.addEventListener('change', () => {
       const iso = els.planExamDate.value || '';
       saveSrsPlanPatch({ examDate: iso });
-      renderPlanView();
+      renderLearnView();
       showToast(iso ? `Klausurtermin: ${formatIsoDateDE(iso)}` : 'Klausurtermin entfernt.');
     });
   }
@@ -5948,7 +6221,7 @@ function bindEvents() {
         return;
       }
       saveSrsPlanPatch({ examDate: parsed });
-      renderPlanView();
+      renderLearnView();
       showToast(parsed ? `Klausurtermin: ${formatIsoDateDE(parsed)}` : 'Klausurtermin entfernt.');
     };
     els.planExamDateText.addEventListener('change', commitGermanDate);
@@ -5963,19 +6236,19 @@ function bindEvents() {
   if (els.planBufferDays) {
     els.planBufferDays.addEventListener('change', () => {
       saveSrsPlanPatch({ bufferDays: Number(els.planBufferDays.value) || 0 });
-      renderPlanView();
+      renderLearnView();
     });
   }
   if (els.planNewLimit) {
     els.planNewLimit.addEventListener('change', () => {
       saveSrsPlanPatch({ newLimit: els.planNewLimit.value });
-      renderPlanView();
+      renderLearnView();
     });
   }
   if (els.planAutoGrade) {
     els.planAutoGrade.addEventListener('change', () => {
       saveSrsPlanPatch({ autoAdjustGrade: els.planAutoGrade.checked });
-      renderPlanView();
+      renderLearnView();
     });
   }
   if (els.planGradeGrid) {
@@ -5983,7 +6256,7 @@ function bindEvents() {
       const btn = e.target.closest('.grade-card');
       if (!btn || !btn.dataset.grade) return;
       saveSrsPlanPatch({ targetGrade: btn.dataset.grade });
-      renderPlanView();
+      renderLearnView();
       const cfg = GRADE_CONFIGS[btn.dataset.grade];
       if (cfg) showToast(`Wunschnote: ${cfg.label} (${Math.round(cfg.retention * 100)} % Retention)`);
     });
@@ -6005,7 +6278,7 @@ function bindEvents() {
       state.srsSeeded = true;
       srsSession = null;
       saveState();
-      renderPlanView();
+      renderLearnView();
       showToast('Anki-Lernplan zurückgesetzt.');
     });
   }
@@ -6166,13 +6439,7 @@ function bindEvents() {
   });
   els.btnStartExam.addEventListener('click', startExam);
   els.btnFinishExam.addEventListener('click', () => finishExam(false));
-  els.btnExitExam.addEventListener('click', exitExam);
-  els.btnClearExamHistory.addEventListener('click', () => {
-    if (!confirm('Klausurverlauf löschen?')) return;
-    state.examHistory = [];
-    saveState();
-    renderExamHistory();
-  });
+  els.btnExitExam.addEventListener('click', () => exitExam({ goToLearn: true }));
 
   // Settings & Backup
   els.setAutoNext.addEventListener('change', () => {
@@ -6227,24 +6494,24 @@ function bindEvents() {
     els.examResultCard.hidden = true;
     saveState();
     els.settingsModal.close();
+    if (activeView === 'learn') renderLearnView();
     if (activeView === 'stats') renderStatsView();
-    if (activeView === 'sessions') renderSessionsList();
-    if (activeView === 'plan') renderPlanView();
     renderQuestion();
     showToast('Fortschritt zurückgesetzt.');
   });
 
   const flushBeforeUnload = () => {
     let uiChanged = false;
-    if (els.secFilters && state.filtersOpen !== els.secFilters.open) {
+    const isFocus = Boolean(examSession || srsSession);
+    if (!isFocus && els.secFilters && state.filtersOpen !== els.secFilters.open) {
       state.filtersOpen = els.secFilters.open;
       uiChanged = true;
     }
-    if (els.secDrugs && state.drugsOpen !== els.secDrugs.open) {
+    if (!isFocus && els.secDrugs && state.drugsOpen !== els.secDrugs.open) {
       state.drugsOpen = els.secDrugs.open;
       uiChanged = true;
     }
-    if (els.secHeatmap && state.heatmapOpen !== els.secHeatmap.open) {
+    if (!isFocus && els.secHeatmap && state.heatmapOpen !== els.secHeatmap.open) {
       state.heatmapOpen = els.secHeatmap.open;
       uiChanged = true;
     }
@@ -6281,7 +6548,7 @@ function bindEvents() {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-    if (els.settingsModal.open) return;
+    if (els.settingsModal.open || (els.examSetupModal && els.examSetupModal.open)) return;
 
     const k = e.key.toLowerCase();
     if (activeView !== 'quiz') return;
@@ -6339,8 +6606,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=59'),
-      fetch('/data/drugs.json?v=59'),
+      fetch('/data/questions.json?v=60'),
+      fetch('/data/drugs.json?v=60'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
@@ -6357,7 +6624,7 @@ async function init() {
     const hasQuizSession = restoreQuizSession();
     const hasActiveExam = restoreActiveExam();
     const initialView =
-      state.activeView || (hasActiveExam || hasQuizSession ? 'quiz' : 'stats');
+      normalizeActiveView(state.activeView) || (hasActiveExam || hasQuizSession ? 'quiz' : 'learn');
 
     els.loadingBanner.hidden = true;
     switchView(initialView);
