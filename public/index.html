@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=12">
+  <link rel="stylesheet" href="/styles.css?v=13">
 </head>
 <body>
 
@@ -93,8 +93,20 @@
         </summary>
         <div class="collapsible-body">
           <div class="filter-group">
-            <label class="field-label" for="sidebarExamScope">Prüfung / Modul</label>
-            <select id="sidebarExamScope" aria-label="Prüfungsbereich wählen"></select>
+            <label class="field-label">Prüfung / Modul</label>
+            <details class="multi-select" id="msExamSidebar">
+              <summary class="ms-trigger">
+                <span class="ms-label" id="msExamSidebarLabel">Allg. Pharma (5. Sem.)</span>
+                <span class="ms-caret" aria-hidden="true">▾</span>
+              </summary>
+              <div class="ms-panel">
+                <div class="ms-toolbar">
+                  <button type="button" class="link-btn" id="msExamSidebar5Sem">Nur 5. Sem.</button>
+                  <button type="button" class="link-btn" id="msExamSidebarAll">Alle anzeigen</button>
+                </div>
+                <div class="ms-list ms-list-tall" id="msExamSidebarList"></div>
+              </div>
+            </details>
 
             <label class="field-label">Dellas-Kapitel</label>
             <details class="multi-select" id="msChapter">
@@ -294,7 +306,25 @@
       </div>
     </div>
 
-    <div class="scope-bar card" id="statsScopeBar" role="tablist" aria-label="Prüfungsbereich auswählen"></div>
+    <div class="scope-select-bar card">
+      <div class="scope-select-control">
+        <span class="field-label" style="margin:0;">Prüfung / Modul</span>
+        <details class="multi-select multi-select-popover" id="msExamStats">
+          <summary class="ms-trigger">
+            <span class="ms-label" id="msExamStatsLabel">Allg. Pharma (5. Sem.)</span>
+            <span class="ms-caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="ms-panel">
+            <div class="ms-toolbar">
+              <button type="button" class="link-btn" id="msExamStats5Sem">Nur 5. Sem.</button>
+              <button type="button" class="link-btn" id="msExamStatsAll">Alle anzeigen</button>
+            </div>
+            <div class="ms-list ms-list-tall" id="msExamStatsList"></div>
+          </div>
+        </details>
+      </div>
+      <div class="scope-select-hint muted-sm" id="statsScopeHint"></div>
+    </div>
 
     <div class="kpi-row" id="statsKpiRow"></div>
 
@@ -319,8 +349,20 @@
 
     <section class="card exam-setup-card">
       <div class="exam-scope-row">
-        <label class="field-label" for="examScopeSelect" style="margin:0;">Prüfungsbereich</label>
-        <select id="examScopeSelect" aria-label="Prüfungsbereich für Probeklausur"></select>
+        <span class="field-label" style="margin:0;">Prüfung / Modul</span>
+        <details class="multi-select multi-select-popover" id="msExamSetup">
+          <summary class="ms-trigger">
+            <span class="ms-label" id="msExamSetupLabel">Allg. Pharma (5. Sem.)</span>
+            <span class="ms-caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="ms-panel">
+            <div class="ms-toolbar">
+              <button type="button" class="link-btn" id="msExamSetup5Sem">Nur 5. Sem.</button>
+              <button type="button" class="link-btn" id="msExamSetupAll">Alle anzeigen</button>
+            </div>
+            <div class="ms-list ms-list-tall" id="msExamSetupList"></div>
+          </div>
+        </details>
         <span class="muted-sm" id="examScopeHint"></span>
       </div>
       <div class="exam-grid">
@@ -465,6 +507,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=12"></script>
+<script type="module" src="/app.js?v=13"></script>
 </body>
 </html>

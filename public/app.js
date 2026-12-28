@@ -1,7 +1,13 @@
-import { getDiagram } from '/diagrams.js?v=12';
+import { getDiagram } from '/diagrams.js?v=13';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+const EXAM_SCOPE_GROUPS = [
+  { key: 'core', label: '5. Semester (Hauptklausur)' },
+  { key: 'module', label: 'Modulklausuren (Spezielle Pharma)' },
+  { key: 'extra', label: 'Weitere / Spätere Semester' },
+];
 
 const EXAM_SCOPES = [
   {
@@ -60,13 +66,6 @@ const EXAM_SCOPES = [
     group: 'extra',
     desc: 'Spätere Semester / Klinische Pharma · Dellas Kap. 18–22, 46 & Kl. Pharmakologie',
   },
-  {
-    id: 'all',
-    label: 'Alle Fragen (Gesamtkatalog)',
-    pill: 'Alle',
-    group: 'extra',
-    desc: 'Kompletter Halle-Fragenkatalog inkl. 5. Semester, aller 6 Module & ZNS/Tox',
-  },
 ];
 const EXAM_SCOPE_MAP = new Map(EXAM_SCOPES.map((s) => [s.id, s]));
 
@@ -98,11 +97,22 @@ let state = {
   drugSort: 'freq_desc',
   filtersOpen: true,
   drugsOpen: false,
-  examScope: 'allg',    // 'allg' | 'modul_herz' | ... | 'zns_tox' | 'all'
+  examScopes: ['allg'], // array of EXAM_SCOPES ids; empty [] = Alle Fragen (Gesamtkatalog)
   lastSession: null,    // legacy fallback
-  lastSessionByScope: {}, // { [scopeId]: { chapters, subtopics, statuses, questionId } }
+  lastSessionByScope: {}, // { [scopeKey]: { chapters, subtopics, statuses, questionId } }
   examHistory: [],      // [{ date, total, correct, pct, passed, elapsedSec, scopeLabel }]
 };
+
+function normalizeExamScopes(parsed) {
+  if (Array.isArray(parsed.examScopes)) {
+    return [...new Set(parsed.examScopes.filter((id) => EXAM_SCOPE_MAP.has(id)))];
+  }
+  if (typeof parsed.examScope === 'string') {
+    if (parsed.examScope === 'all') return [];
+    if (EXAM_SCOPE_MAP.has(parsed.examScope)) return [parsed.examScope];
+  }
+  return ['allg'];
+}
 
 function loadState() {
   try {
@@ -122,7 +132,7 @@ function loadState() {
           parsed.lastSessionByScope && typeof parsed.lastSessionByScope === 'object'
             ? parsed.lastSessionByScope
             : {},
-        examScope: EXAM_SCOPE_MAP.has(parsed.examScope) ? parsed.examScope : 'allg',
+        examScopes: normalizeExamScopes(parsed),
       };
     } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       state.theme = 'dark';
@@ -194,7 +204,11 @@ const els = {
 
   secFilters: $('secFilters'),
   secDrugs: $('secDrugs'),
-  sidebarExamScope: $('sidebarExamScope'),
+  msExamSidebar: $('msExamSidebar'),
+  msExamSidebarLabel: $('msExamSidebarLabel'),
+  msExamSidebar5Sem: $('msExamSidebar5Sem'),
+  msExamSidebarAll: $('msExamSidebarAll'),
+  msExamSidebarList: $('msExamSidebarList'),
   msChapter: $('msChapter'),
   msChapterLabel: $('msChapterLabel'),
   msChapterClear: $('msChapterClear'),
@@ -256,7 +270,12 @@ const els = {
 
   // Stats view
   statsScopeSubtitle: $('statsScopeSubtitle'),
-  statsScopeBar: $('statsScopeBar'),
+  msExamStats: $('msExamStats'),
+  msExamStatsLabel: $('msExamStatsLabel'),
+  msExamStats5Sem: $('msExamStats5Sem'),
+  msExamStatsAll: $('msExamStatsAll'),
+  msExamStatsList: $('msExamStatsList'),
+  statsScopeHint: $('statsScopeHint'),
   statsKpiRow: $('statsKpiRow'),
   chapterStatsList: $('chapterStatsList'),
   btnContinue: $('btnContinue'),
@@ -264,7 +283,11 @@ const els = {
   btnTrainWrong: $('btnTrainWrong'),
 
   // Exam setup view
-  examScopeSelect: $('examScopeSelect'),
+  msExamSetup: $('msExamSetup'),
+  msExamSetupLabel: $('msExamSetupLabel'),
+  msExamSetup5Sem: $('msExamSetup5Sem'),
+  msExamSetupAll: $('msExamSetupAll'),
+  msExamSetupList: $('msExamSetupList'),
   examScopeHint: $('examScopeHint'),
   examCount: $('examCount'),
   examSource: $('examSource'),
@@ -337,102 +360,126 @@ function getOptionOrder(q) {
   return seededShuffle(base, seed);
 }
 
-function getScopeMeta(scopeId = state.examScope) {
-  return EXAM_SCOPE_MAP.get(scopeId) || EXAM_SCOPES[0];
+function getScopeKey(scopes = state.examScopes) {
+  if (!Array.isArray(scopes) || scopes.length === 0) return 'all';
+  return [...scopes].sort().join('+');
 }
 
-function getQuestionsForScope(scopeId = state.examScope) {
+function getQuestionsForScope(scopeId) {
   if (scopeId === 'all') return ALL_QUESTIONS;
   return ALL_QUESTIONS.filter((q) => Array.isArray(q.exams) && q.exams.includes(scopeId));
 }
 
 function getScopedQuestions() {
-  return getQuestionsForScope(state.examScope);
+  const scopes = state.examScopes;
+  if (!Array.isArray(scopes) || scopes.length === 0) return ALL_QUESTIONS;
+  const set = new Set(scopes);
+  return ALL_QUESTIONS.filter(
+    (q) => Array.isArray(q.exams) && q.exams.some((ex) => set.has(ex))
+  );
 }
 
-function populateScopeSelects() {
-  const selects = [els.sidebarExamScope, els.examScopeSelect].filter(Boolean);
-  for (const sel of selects) {
-    sel.innerHTML = '';
-    const groups = [
-      { label: '5. Semester (Hauptklausur)', key: 'core' },
-      { label: 'Modulklausuren (Spezielle Pharma)', key: 'module' },
-      { label: 'Weitere / Spätere Semester', key: 'extra' },
-    ];
-    for (const g of groups) {
-      const og = document.createElement('optgroup');
-      og.label = g.label;
-      for (const sc of EXAM_SCOPES.filter((s) => s.group === g.key)) {
-        const opt = document.createElement('option');
-        opt.value = sc.id;
-        const cnt = getQuestionsForScope(sc.id).length;
-        opt.textContent = `${sc.label} (${cnt})`;
-        og.appendChild(opt);
-      }
-      sel.appendChild(og);
-    }
-    sel.value = state.examScope;
+function getScopeSummary() {
+  const scopes = Array.isArray(state.examScopes) ? state.examScopes : [];
+  const cnt = getScopedQuestions().length;
+  if (scopes.length === 0) {
+    return {
+      label: 'Alle Fragen (Gesamtkatalog)',
+      short: 'Alle Fragen',
+      trigger: `Alle Fragen (Gesamtkatalog) (${cnt})`,
+      desc: 'Kompletter Halle-Fragenkatalog inkl. 5. Semester, aller 6 Module & ZNS/Tox',
+      hasSelection: false,
+      count: cnt,
+    };
   }
+  if (scopes.length === 1) {
+    const sc = EXAM_SCOPE_MAP.get(scopes[0]) || EXAM_SCOPES[0];
+    return {
+      label: sc.label,
+      short: sc.pill,
+      trigger: `${sc.label} (${cnt})`,
+      desc: sc.desc,
+      hasSelection: true,
+      count: cnt,
+    };
+  }
+  const metas = EXAM_SCOPES.filter((s) => scopes.includes(s.id));
+  const names = metas.map((m) => m.pill);
+  const joined = names.join(' + ');
+  return {
+    label: names.length <= 3 ? joined : `${names.length} Prüfungen`,
+    short: `${names.length} Prüfungen`,
+    trigger:
+      names.length === 2
+        ? `${joined} (${cnt})`
+        : `${names.length} Prüfungen ausgewählt (${cnt})`,
+    desc: `Kombinierte Auswahl: ${metas.map((m) => m.label).join(' · ')}`,
+    hasSelection: true,
+    count: cnt,
+  };
 }
 
-function renderStatsScopeBar() {
-  if (!els.statsScopeBar) return;
-  els.statsScopeBar.innerHTML = '';
+function renderExamScopeLists() {
+  const containers = [els.msExamSidebarList, els.msExamStatsList, els.msExamSetupList].filter(Boolean);
+  const selectedSet = new Set(state.examScopes || []);
 
-  const addGroup = (groupKey, prefixLabel) => {
-    if (prefixLabel) {
-      const lbl = document.createElement('span');
-      lbl.className = 'scope-group-label';
-      lbl.textContent = prefixLabel;
-      els.statsScopeBar.appendChild(lbl);
-    }
-    for (const sc of EXAM_SCOPES.filter((s) => s.group === groupKey)) {
-      const cnt = getQuestionsForScope(sc.id).length;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.role = 'tab';
-      btn.setAttribute('aria-selected', String(state.examScope === sc.id));
-      btn.className =
-        'scope-pill' +
-        (state.examScope === sc.id ? ' active' : '') +
-        (sc.group === 'extra' ? ' scope-muted' : '');
-      btn.title = sc.desc;
-      btn.innerHTML = `<span>${sc.pill}</span><span class="scope-cnt">${cnt}</span>`;
-      btn.addEventListener('click', () => setExamScope(sc.id));
-      els.statsScopeBar.appendChild(btn);
-    }
-  };
+  for (const container of containers) {
+    container.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const grp of EXAM_SCOPE_GROUPS) {
+      const heading = document.createElement('div');
+      heading.className = 'ms-group-title';
+      heading.textContent = grp.label;
+      frag.appendChild(heading);
 
-  addGroup('core', '');
-  const d1 = document.createElement('span');
-  d1.className = 'scope-divider';
-  els.statsScopeBar.appendChild(d1);
-  addGroup('module', 'Module:');
-  const d2 = document.createElement('span');
-  d2.className = 'scope-divider';
-  els.statsScopeBar.appendChild(d2);
-  addGroup('extra', '');
+      for (const sc of EXAM_SCOPES.filter((s) => s.group === grp.key)) {
+        const cnt = getQuestionsForScope(sc.id).length;
+        const label = document.createElement('label');
+        label.className = 'check-row';
+        label.title = sc.desc;
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = sc.id;
+        cb.checked = selectedSet.has(sc.id);
+        cb.addEventListener('change', () => toggleExamScope(sc.id, cb.checked));
+
+        const span = document.createElement('span');
+        span.textContent = `${sc.label} (${cnt})`;
+        label.append(cb, span);
+        frag.appendChild(label);
+      }
+    }
+    container.appendChild(frag);
+  }
 }
 
 function updateScopeLabels() {
-  const meta = getScopeMeta();
-  const cnt = getScopedQuestions().length;
-  if (els.brandSub) els.brandSub.textContent = `${meta.label} · MLU Halle`;
-  if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${meta.pill}`;
+  const info = getScopeSummary();
+  if (els.brandSub) els.brandSub.textContent = `${info.label} · MLU Halle`;
+  if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${info.short}`;
   if (els.statsScopeSubtitle) {
-    els.statsScopeSubtitle.textContent = `${meta.desc} (${cnt} Fragen). Klicke auf ein Kapitel oder auf „Fortsetzen“, um direkt zu trainieren.`;
+    els.statsScopeSubtitle.textContent =
+      'Dein Fortschritt nach Dellas-Kapiteln. Klicke auf ein Kapitel oder auf „Fortsetzen“, um direkt zu trainieren.';
+  }
+  if (els.statsScopeHint) {
+    els.statsScopeHint.textContent = `${info.desc} · ${info.count} Fragen`;
   }
   if (els.examScopeHint) {
-    els.examScopeHint.textContent = meta.desc;
+    els.examScopeHint.textContent = `${info.desc} · ${info.count} Fragen`;
   }
-  if (els.sidebarExamScope) els.sidebarExamScope.value = state.examScope;
-  if (els.examScopeSelect) els.examScopeSelect.value = state.examScope;
+
+  for (const lbl of [els.msExamSidebarLabel, els.msExamStatsLabel, els.msExamSetupLabel]) {
+    if (!lbl) continue;
+    lbl.textContent = info.trigger;
+    lbl.classList.toggle('has-selection', info.hasSelection);
+  }
 }
 
-function setExamScope(newScope, silent = false) {
-  if (!EXAM_SCOPE_MAP.has(newScope)) return;
+function applyExamScopesChange(nextScopes, silent = false) {
   if (examSession && !examSession.finished) {
-    if (!confirm('Laufende Klausur beenden und Prüfungsbereich wechseln?')) {
+    if (!confirm('Laufende Klausur beenden und Prüfungsauswahl ändern?')) {
+      renderExamScopeLists();
       updateScopeLabels();
       return;
     }
@@ -444,7 +491,9 @@ function setExamScope(newScope, silent = false) {
     els.examResultCard.hidden = true;
   }
 
-  state.examScope = newScope;
+  // Keep canonical EXAM_SCOPES order
+  const validSet = new Set(nextScopes.filter((id) => EXAM_SCOPE_MAP.has(id)));
+  state.examScopes = EXAM_SCOPES.map((s) => s.id).filter((id) => validSet.has(id));
   saveState();
 
   selectedChapters.clear();
@@ -453,8 +502,8 @@ function setExamScope(newScope, silent = false) {
   activeDrugFilter = null;
   els.search.value = '';
 
+  renderExamScopeLists();
   updateScopeLabels();
-  renderStatsScopeBar();
   initFilters();
   renderDrugs();
   applyFilters();
@@ -462,10 +511,16 @@ function setExamScope(newScope, silent = false) {
   if (activeView === 'exam') updateExamPoolInfo();
 
   if (!silent) {
-    const meta = getScopeMeta();
-    const cnt = getScopedQuestions().length;
-    showToast(`Prüfungsbereich: ${meta.label} (${cnt} Fragen)`);
+    const info = getScopeSummary();
+    showToast(`Auswahl: ${info.trigger}`);
   }
+}
+
+function toggleExamScope(scopeId, checked) {
+  const cur = new Set(state.examScopes || []);
+  if (checked) cur.add(scopeId);
+  else cur.delete(scopeId);
+  applyExamScopesChange([...cur]);
 }
 
 function getActiveList() {
@@ -544,10 +599,10 @@ function renderCheckboxList(container, items, selectedSet, onToggle) {
 
 function updateMultiSelectLabels() {
   const scoped = getScopedQuestions();
-  const meta = getScopeMeta();
+  const info = getScopeSummary();
   // Chapters
   if (selectedChapters.size === 0) {
-    els.msChapterLabel.textContent = `Alle Kapitel in ${meta.pill} (${scoped.length})`;
+    els.msChapterLabel.textContent = `Alle Kapitel in ${info.short} (${scoped.length})`;
     els.msChapterLabel.classList.remove('has-selection');
   } else if (selectedChapters.size === 1) {
     els.msChapterLabel.textContent = [...selectedChapters][0];
@@ -950,7 +1005,7 @@ function renderQuestion() {
       questionId: q.id,
     };
     state.lastSession = sessionSnap;
-    state.lastSessionByScope[state.examScope] = sessionSnap;
+    state.lastSessionByScope[getScopeKey()] = sessionSnap;
     saveState();
   }
 
@@ -1390,7 +1445,7 @@ function finishExam(autoTimeout = false) {
 
   state.examHistory.unshift({
     date: new Date().toISOString(),
-    scopeLabel: getScopeMeta().label,
+    scopeLabel: getScopeSummary().label,
     total,
     correct,
     pct,
@@ -1512,8 +1567,8 @@ function renderExamHistory() {
 
 // Statistics View
 function renderStatsView() {
+  renderExamScopeLists();
   updateScopeLabels();
-  renderStatsScopeBar();
   const pool = getScopedQuestions();
 
   let answered = 0;
@@ -1635,9 +1690,10 @@ function resumeLastSession() {
     return;
   }
   const scoped = getScopedQuestions();
+  const scopeKey = getScopeKey();
   const last =
-    (state.lastSessionByScope && state.lastSessionByScope[state.examScope]) ||
-    (state.examScope === 'allg' ? state.lastSession : null);
+    (state.lastSessionByScope && state.lastSessionByScope[scopeKey]) ||
+    (scopeKey === 'allg' ? state.lastSession : null);
   activeDrugFilter = null;
   els.search.value = '';
   selectedChapters.clear();
@@ -1785,12 +1841,13 @@ function importStateBackup(file) {
         stmtMarks: incoming.stmtMarks || {},
         drugs: Array.isArray(incoming.drugs) ? incoming.drugs : state.drugs,
         examHistory: Array.isArray(incoming.examHistory) ? incoming.examHistory : state.examHistory,
+        examScopes: normalizeExamScopes(incoming),
       };
       saveState();
       syncControlsFromState();
       applyTheme();
+      renderExamScopeLists();
       updateScopeLabels();
-      renderStatsScopeBar();
       initFilters();
       renderDrugs();
       applyFilters();
@@ -1844,9 +1901,13 @@ function bindEvents() {
     if (e.target === els.settingsModal) els.settingsModal.close();
   });
 
-  // Exam scope switchers (synced across Sidebar, Statistik & Klausur)
-  els.sidebarExamScope.addEventListener('change', () => setExamScope(els.sidebarExamScope.value));
-  els.examScopeSelect.addEventListener('change', () => setExamScope(els.examScopeSelect.value));
+  // Exam scope multi-select quick actions (synced across Sidebar, Statistik & Klausur)
+  [els.msExamSidebar5Sem, els.msExamStats5Sem, els.msExamSetup5Sem].forEach((btn) => {
+    btn.addEventListener('click', () => applyExamScopesChange(['allg']));
+  });
+  [els.msExamSidebarAll, els.msExamStatsAll, els.msExamSetupAll].forEach((btn) => {
+    btn.addEventListener('click', () => applyExamScopesChange([]));
+  });
 
   // Multi-select filter controls
   els.msChapterClear.addEventListener('click', () => {
@@ -1868,7 +1929,14 @@ function bindEvents() {
   });
 
   // Only keep one multi-select dropdown open at a time, and close on outside click
-  const multiSelects = [els.msChapter, els.msSubtopic, els.msStatus];
+  const multiSelects = [
+    els.msExamSidebar,
+    els.msExamStats,
+    els.msExamSetup,
+    els.msChapter,
+    els.msSubtopic,
+    els.msStatus,
+  ];
   multiSelects.forEach((ms) => {
     ms.addEventListener('toggle', () => {
       if (ms.open) {
@@ -2111,17 +2179,16 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=12'),
-      fetch('/data/drugs.json?v=12'),
+      fetch('/data/questions.json?v=13'),
+      fetch('/data/drugs.json?v=13'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
     CATALOG_DRUGS = await dRes.json();
     QUESTION_BY_ID = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
 
-    populateScopeSelects();
+    renderExamScopeLists();
     updateScopeLabels();
-    renderStatsScopeBar();
     initFilters();
     renderDrugs();
     applyFilters();
