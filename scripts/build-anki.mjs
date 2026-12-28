@@ -201,8 +201,9 @@ const CARD_CSS = `
 .ph-badge-warn { background: #fff7e0; color: #b54708; border: 1px solid #f5cc7a; }
 .nightMode .ph-badge-warn, .night_mode .ph-badge-warn { background: #34260c; color: #fbbf24; border-color: #7a5813; }
 .q-stem {
-  font-size: 17px;
+  font-size: 17.5px;
   font-weight: 500;
+  line-height: 1.55;
   margin-bottom: 14px;
 }
 .q-statements {
@@ -228,39 +229,50 @@ const CARD_CSS = `
   flex-direction: column;
   gap: 8px;
 }
-.ph-opt {
+button.ph-opt, .ph-opt {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   text-align: left;
-  padding: 10px 12px;
+  padding: 11px 14px;
   border-radius: 9px;
   border: 1.5px solid #dce3ee;
   background: #ffffff;
   color: inherit;
-  font-size: 15px;
-  line-height: 1.45;
+  font-family: inherit !important;
+  font-size: 16px !important;
+  font-weight: 400;
+  line-height: 1.5;
   cursor: pointer;
   box-sizing: border-box;
 }
+.ph-txt {
+  flex: 1;
+  font-size: 16px !important;
+  line-height: 1.5;
+}
+.nightMode button.ph-opt, .night_mode button.ph-opt,
 .nightMode .ph-opt, .night_mode .ph-opt { background: #1a263b; border-color: #2c3d5c; }
-.ph-opt:hover { border-color: #1d5bb8; background: #eef4fe; }
+button.ph-opt:hover, .ph-opt:hover { border-color: #1d5bb8; background: #eef4fe; }
+.nightMode button.ph-opt:hover, .night_mode button.ph-opt:hover,
 .nightMode .ph-opt:hover, .night_mode .ph-opt:hover { border-color: #5294ff; background: #203252; }
-.ph-opt.correct { border-color: #157a4c !important; background: #e7f7ef !important; }
+button.ph-opt.correct, .ph-opt.correct { border-color: #157a4c !important; background: #e7f7ef !important; }
+.nightMode button.ph-opt.correct, .night_mode button.ph-opt.correct,
 .nightMode .ph-opt.correct, .night_mode .ph-opt.correct { border-color: #34d399 !important; background: #103226 !important; }
-.ph-opt.wrong { border-color: #b42318 !important; background: #fef0ef !important; }
+button.ph-opt.wrong, .ph-opt.wrong { border-color: #b42318 !important; background: #fef0ef !important; }
+.nightMode button.ph-opt.wrong, .night_mode button.ph-opt.wrong,
 .nightMode .ph-opt.wrong, .night_mode .ph-opt.wrong { border-color: #f87171 !important; background: #3b1a1d !important; }
 .ph-letter {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
   background: #eef2f8;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px !important;
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -296,8 +308,8 @@ const CARD_CSS = `
   border-color: #7f2e33;
   border-left-color: #f87171;
 }
-.ph-exp-title { font-weight: 700; margin-bottom: 5px; font-size: 15px; }
-.ph-exp-body { font-size: 14.5px; }
+.ph-exp-title { font-weight: 700; margin-bottom: 5px; font-size: 16px; }
+.ph-exp-body { font-size: 15.5px; }
 .ph-uncertain {
   margin-top: 10px;
   padding: 8px 10px;
@@ -463,7 +475,7 @@ const FRONT_TEMPLATE = `
     <button type="button" class="ph-opt" data-orig="4"><span class="ph-letter">E</span><span class="ph-txt">{{OptE}}</span></button>
   </div>
 
-  <div class="ph-hint" id="phHint">Option antippen zum Kreuzen (Reihenfolge wird gemischt) · danach Antwort zeigen</div>
+  <div class="ph-hint" id="phHint">Option antippen zum Kreuzen &amp; direkt Antwort anzeigen (Reihenfolge wird gemischt)</div>
 </div>
 
 <script>
@@ -508,8 +520,16 @@ const FRONT_TEMPLATE = `
       var hint = document.getElementById('phHint');
       if (hint) {
         hint.textContent = orig === correct
-          ? '✓ Richtig! Jetzt „Antwort zeigen“ für die Erklärung.'
-          : '✗ Falsch – richtige Antwort ist grün markiert. Jetzt „Antwort zeigen“.';
+          ? '✓ Richtig!'
+          : '✗ Falsch – richtige Antwort ist grün markiert.';
+      }
+      // Flip immediately to Back ("Antwort anzeigen") on Anki Desktop, AnkiDroid & AnkiMobile
+      if (typeof pycmd === 'function') {
+        pycmd('ans');
+      } else if (typeof showAnswer === 'function') {
+        showAnswer();
+      } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ans) {
+        window.webkit.messageHandlers.ans.postMessage('');
       }
     });
   });
