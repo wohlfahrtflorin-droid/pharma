@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=30';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=31';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -1531,7 +1531,7 @@ function renderQuestion() {
       els.expTitle.textContent = `✗ Falsch – Richtig wäre ${correctDisplayLetter}`;
     }
 
-    els.expBody.innerHTML = formatPharmaHtml(q.explanation || 'Keine Erklärung hinterlegt.');
+    els.expBody.innerHTML = formatExplanationHtml(q);
 
     if (q.uncertain) {
       els.expUncertain.hidden = false;
@@ -3381,8 +3381,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=30'),
-      fetch('/data/drugs.json?v=30'),
+      fetch('/data/questions.json?v=31'),
+      fetch('/data/drugs.json?v=31'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

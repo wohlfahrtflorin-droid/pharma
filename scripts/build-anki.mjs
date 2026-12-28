@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import zlib from 'node:zlib';
-import { DIAGRAMS, formatPharmaHtml } from '../public/diagrams.js';
+import { DIAGRAMS, formatPharmaHtml, formatExplanationHtml, SOLUTION_FORMULAS } from '../public/diagrams.js';
 
 const ROOT = process.cwd();
 const QUESTIONS_PATH = path.join(ROOT, 'public', 'data', 'questions.json');
@@ -408,6 +408,14 @@ sub { bottom: -0.22em; }
 .pk-num { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; text-align: center; }
 .pk-den { padding: 2px 4px 0; text-align: center; }
 .pk-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+.sol-calc { display: flex; flex-direction: column; gap: 7px; margin-top: 3px; }
+.sol-step { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+.sol-step-title { font-size: 11.5px; font-weight: 700; color: var(--primary); line-height: 1.3; }
+.sol-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 6px; }
+.sol-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); white-space: nowrap; }
+.sol-eq { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.25; }
+.sol-eq-result { color: var(--primary); font-size: 14.5px; }
+.sol-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.42; }
 `;
 
 const FRONT_TEMPLATE = `
@@ -947,7 +955,9 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
       String(q.correct),
       q.solutionLetter || LETTERS[q.correct] || '',
       formatPharmaHtml(correctText),
-      formatPharmaHtml(q.explanation || '').replace(/\n/g, '<br>'),
+      SOLUTION_FORMULAS[q.id]
+        ? formatExplanationHtml(q)
+        : formatPharmaHtml(q.explanation || '').replace(/\n/g, '<br>'),
       uncertainNote ? formatPharmaHtml(uncertainNote) : '',
       escapeHtml((q.drugs || []).join(', ')),
       diagramHtml,

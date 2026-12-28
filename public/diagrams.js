@@ -1101,3 +1101,444 @@ export const DIAGRAMS = {
 export function getDiagram(id) {
   return DIAGRAMS[id] || null;
 }
+
+// Structured step-by-step HTML formulas (Originalformel -> Eingesetzt -> Lösung)
+// for all pharmacokinetic & pharmacological calculation questions
+const V = {
+  DL: abbrHtml('D<sub>L</sub>', 'Loading Dose (Initialdosis / Aufsättigungsdosis)'),
+  DE: abbrHtml('D<sub>E</sub>', 'Erhaltungsdosis'),
+  Cziel: abbrHtml('C<sub>ziel</sub>', 'Angestrebte Zielkonzentration im Plasma'),
+  Vd: abbrHtml('V<sub>d</sub>', 'Verteilungsvolumen (scheinbares Verteilungsvolumen)'),
+  CL: abbrHtml('CL', 'Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)'),
+  Css: abbrHtml('C<sub>ss</sub>', 'Steady-State-Konzentration (Fließgleichgewicht im Plasma)'),
+  tau: abbrHtml('τ', 'Dosierungsintervall (Zeitabstand zwischen zwei Gaben)'),
+  F: abbrHtml('F', 'Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)'),
+  t12: abbrHtml('t<sub>1/2</sub>', 'Eliminationshalbwertszeit'),
+  HWZ: abbrHtml('HWZ', 'Halbwertszeit (Eliminationshalbwertszeit)'),
+  AUCoral: abbrHtml('AUC<sub>oral</sub>', 'Area under the Curve nach oraler Gabe'),
+  AUCiv: abbrHtml('AUC<sub>i.v.</sub>', 'Area under the Curve nach intravenöser Gabe'),
+  C0: abbrHtml('C<sub>0</sub>', 'Anfangskonzentration zum Zeitpunkt t = 0'),
+  KG: abbrHtml('KG', 'Körpergewicht'),
+  pKa: abbrHtml('pK<sub>a</sub>', 'Säureexponent (pKs-Wert)'),
+  pH: abbrHtml('pH', 'negativer dekadischer Logarithmus der H⁺-Konzentration'),
+};
+
+const Q600_FORMULA = {
+  steps: [
+    {
+      formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
+      plugged: `${V.DE} = ${frac('8 l/h · 5 mg/l · 8 h', '1')}`,
+      result: `${V.DE} = 320 mg`,
+    },
+  ],
+  note: 'Bei i.v.-Gabe beträgt die Bioverfügbarkeit F = 1 (100 %).',
+};
+
+export const SOLUTION_FORMULAS = {
+  3: {
+    steps: [
+      {
+        title: '1. Anzahl der Halbwertszeiten (08:00 → 14:00 Uhr = 6 h)',
+        formula: `n = ${frac('t', V.t12)}`,
+        plugged: `n = ${frac('6 h', '3 h')}`,
+        result: `n = 2 ${V.HWZ} → 1 − (½)<sup>2</sup> = 75 % = 0,75`,
+      },
+      {
+        title: '2. Steady-State-Konzentration',
+        formula: `${V.Css} = ${frac('C(t)', '1 − (½)<sup>n</sup>')}`,
+        plugged: `${V.Css} = ${frac('60 µg/ml', '0,75')}`,
+        result: `${V.Css} = 80 µg/ml`,
+      },
+    ],
+  },
+
+  4: {
+    steps: [
+      {
+        formula: `${V.F} = ${frac(V.AUCoral, V.AUCiv)}`,
+        plugged: `${V.F}<sub>S</sub> = ${frac('100 mg·h/l', '120 mg·h/l')}`,
+        result: `${V.F}<sub>S</sub> ≈ 0,83 = 83 % → Substanz S`,
+      },
+    ],
+    note: 'Zum Vergleich: P = 50/600 ≈ 8,3 % · Q = 200/2000 = 10 % · R = 30/400 = 7,5 % · T = 45/90 = 50 %.',
+  },
+
+  5: {
+    steps: [
+      {
+        formula: `${V.Css} = ${frac('Infusionsrate', V.CL)}`,
+        plugged: `${V.Css} = ${frac('1,92 mg/min', '0,64 l/min')}`,
+        result: `${V.Css} = 3,0 mg/l`,
+      },
+    ],
+    note: 'Einheitenumrechnung: CL = 640 ml/min = 0,64 l/min.',
+  },
+
+  26: {
+    steps: [
+      {
+        formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
+        plugged: `${V.DE} = ${frac('7 l/h · 1 µg/l · 24 h', '0,7')}`,
+        result: `${V.DE} = 240 µg/Tag = 0,24 mg/Tag`,
+      },
+    ],
+    note: 'Bioverfügbarkeit F = 70 % = 0,7; Dosierungsintervall τ = 1 Tag = 24 h.',
+  },
+
+  31: {
+    steps: [
+      {
+        title: '1. Eliminationsrate (Kinetik 0. Ordnung)',
+        formula: `k = ${frac('ΔC', 'Δt')}`,
+        plugged: `k = ${frac('8 mg/l − 7 mg/l', '4 h − 3 h')}`,
+        result: 'k = 1 mg/(l·h)',
+      },
+      {
+        title: '2. Anfangskonzentration',
+        formula: `${V.C0} = C(t) + k · t`,
+        plugged: `${V.C0} = 8 mg/l + 1 mg/(l·h) · 3 h`,
+        result: `${V.C0} = 11 mg/l`,
+      },
+    ],
+    note: 'Bei Kinetik 0. Ordnung wird pro Stunde konstant dieselbe Menge eliminiert (linearer Abfall).',
+  },
+
+  33: {
+    steps: [
+      {
+        formula: `D ≈ ${frac(`C · ${V.Vd}`, V.F)}`,
+        plugged: `D ≈ ${frac('80 mg/l · 35 l', '1')}`,
+        result: 'D ≈ 2800 mg = 2,8 g',
+      },
+    ],
+    note: 'Bei praktisch vollständiger Bioverfügbarkeit (F ≈ 1); die Elimination über 2 h (bei t1/2 = 7,5 h) wird in dieser Aufgabe vernachlässigt.',
+  },
+
+  200: {
+    steps: [
+      {
+        title: '1. Henderson-Hasselbalch (schwache Base)',
+        formula: `${frac('[BH<sup>+</sup>]', '[B]')} = 10<sup>${V.pKa} − ${V.pH}</sup>`,
+        plugged: `${frac('[BH<sup>+</sup>]', '[B]')} = 10<sup>7,7 − 6,7</sup> = 10<sup>1</sup>`,
+        result: `${frac('[BH<sup>+</sup>]', '[B]')} = 10 : 1`,
+      },
+      {
+        title: '2. Nicht-ionisierter Anteil [B]',
+        formula: `Anteil<sub>B</sub> = ${frac('1', `1 + 10<sup>${V.pKa} − ${V.pH}</sup>`)}`,
+        plugged: `Anteil<sub>B</sub> = ${frac('1', '1 + 10')} = ${frac('1', '11')}`,
+        result: 'Anteil<sub>B</sub> ≈ 9,1 % ≈ 10 %',
+      },
+    ],
+    note: 'Deshalb wirken LA im sauren, entzündeten Gewebe schlechter (geringerer membranpermeabler, ungeladener Anteil).',
+  },
+
+  252: {
+    steps: [
+      {
+        title: '1. Anfangskonzentration nach 2 HWZ (t = 2 h, t1/2 = 1 h)',
+        formula: `${V.C0} = ${frac('C(t)', '(½)<sup>n</sup>')}`,
+        plugged: `${V.C0} = ${frac('0,75 mg/l', '(½)<sup>2</sup>')} = ${frac('0,75 mg/l', '0,25')}`,
+        result: `${V.C0} = 3,0 mg/l`,
+      },
+      {
+        title: '2. Ursprünglich injizierte Dosis',
+        formula: `D<sub>0</sub> = ${V.C0} · ${V.Vd}`,
+        plugged: 'D<sub>0</sub> = 3,0 mg/l · 130 l',
+        result: 'D<sub>0</sub> = 390 mg',
+      },
+    ],
+  },
+
+  258: {
+    steps: [
+      {
+        formula: `D<sub>neu</sub> = D<sub>normal</sub> · ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)}`,
+        plugged: 'D<sub>neu</sub> = 100 mg · 0,5',
+        result: 'D<sub>neu</sub> = 50 mg',
+      },
+    ],
+    note: 'Gentamicin wird fast rein renal eliminiert → Dosis proportional zur Kreatinin-Clearance reduzieren.',
+  },
+
+  331: {
+    steps: [
+      {
+        formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
+        plugged: `${V.DL} = 20 mg/l · 30 l`,
+        result: `${V.DL} = 600 mg`,
+      },
+    ],
+    note: 'Die Initialdosis hängt nur von Zielkonzentration und Vd ab – nicht von CL oder HWZ.',
+  },
+
+  333: {
+    steps: [
+      {
+        title: '1. Anfangskonzentration nach 2 HWZ (t = 6 h, t1/2 = 3 h)',
+        formula: `${V.C0} = ${frac('C(t)', '(½)<sup>n</sup>')}`,
+        plugged: `${V.C0} = ${frac('0,25 mg/l', '(½)<sup>2</sup>')} = ${frac('0,25 mg/l', '0,25')}`,
+        result: `${V.C0} = 1,0 mg/l`,
+      },
+      {
+        title: '2. Injizierte Dosis',
+        formula: `D<sub>0</sub> = ${V.C0} · ${V.Vd}`,
+        plugged: 'D<sub>0</sub> = 1,0 mg/l · 200 l',
+        result: 'D<sub>0</sub> = 200 mg',
+      },
+    ],
+  },
+
+  361: {
+    steps: [
+      {
+        title: '1. Bisherige Einzeldosis (alle 8 h)',
+        formula: `D<sub>normal</sub> = Dosis/kg · ${V.KG}`,
+        plugged: 'D<sub>normal</sub> = 5 mg/kg · 72 kg',
+        result: 'D<sub>normal</sub> = 360 mg',
+      },
+      {
+        title: '2. Anpassung bei halbierter Clearance',
+        formula: `D<sub>neu</sub> = D<sub>normal</sub> · ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)}`,
+        plugged: 'D<sub>neu</sub> = 360 mg · 0,5',
+        result: 'D<sub>neu</sub> = 180 mg alle 8 h',
+      },
+    ],
+  },
+
+  362: {
+    steps: [
+      {
+        title: '1. Anfangskonzentration C0 (2 mg = 2000 µg)',
+        formula: `${V.C0} = ${frac('D', V.Vd)}`,
+        plugged: `${V.C0} = ${frac('2000 µg', '10 l')}`,
+        result: `${V.C0} = 200 µg/l`,
+      },
+      {
+        title: '2. Anzahl HWZ & Halbwertszeit',
+        formula: `${frac('C(t)', V.C0)} = (½)<sup>n</sup> &nbsp;→&nbsp; ${V.t12} = ${frac('t', 'n')}`,
+        plugged: `${frac('50 µg/l', '200 µg/l')} = ¼ = (½)<sup>2</sup> (n = 2) &nbsp;→&nbsp; ${V.t12} = ${frac('6 h', '2')}`,
+        result: `${V.t12} = 3 h`,
+      },
+    ],
+  },
+
+  363: {
+    steps: [
+      {
+        title: '1. Verteilungsvolumen',
+        formula: `${V.Vd} = V<sub>d/kg</sub> · ${V.KG}`,
+        plugged: `${V.Vd} = 0,5 l/kg · 70 kg`,
+        result: `${V.Vd} = 35 l`,
+      },
+      {
+        title: '2. Initialdosis (Loading Dose)',
+        formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
+        plugged: `${V.DL} = 15 mg/l · 35 l`,
+        result: `${V.DL} = 525 mg`,
+      },
+    ],
+  },
+
+  364: {
+    steps: [
+      {
+        formula: `${V.CL} = ${frac('Dosisrate', V.Css)}`,
+        plugged: `${V.CL} = ${frac('1000 mg/Tag', '1,5 mg/l')} = ${frac('667 l', '24 h')}`,
+        result: `${V.CL} ≈ 27,8 l/h → am nächsten: 29,8 l/h`,
+      },
+    ],
+    note: 'Tagesdosis = 2 × 500 mg = 1000 mg/Tag. Altfrage unsauber gerechnet – 29,8 l/h liegt am nächsten.',
+  },
+
+  371: {
+    steps: [
+      {
+        title: '1. Anzahl benötigter Halbwertszeiten',
+        formula: `${frac(V.C0, 'C<sub>Schwelle</sub>')} = 2<sup>n</sup>`,
+        plugged: '8 = 2<sup>3</sup>',
+        result: `n = 3 ${V.HWZ}`,
+      },
+      {
+        title: '2. Dauer bis unter die Toxizitätsschwelle',
+        formula: `t = n · ${V.t12}`,
+        plugged: 't = 3 · 56 h',
+        result: 't = 168 h = 7 Tage',
+      },
+    ],
+  },
+
+  505: {
+    steps: [
+      {
+        formula: `${frac(`${V.DE}<sub>,i.v.,neu</sub>`, `${V.DE}<sub>,oral</sub>`)} = ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)} · ${V.F}`,
+        plugged: `${frac(`${V.DE}<sub>,i.v.,neu</sub>`, `${V.DE}<sub>,oral</sub>`)} = 0,5 · 0,5`,
+        result: '= 0,25 = 25 % der oralen Normaldosis',
+      },
+    ],
+    note: 'i.v. statt p.o. bei F = 50 % halbiert die Dosis (× 0,5); Clearance auf 50 % reduziert halbiert sie nochmals (× 0,5).',
+  },
+
+  565: {
+    steps: [
+      {
+        formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
+        plugged: `${V.DE} = ${frac('3,6 l/h · 5 mg/l · 6 h', '1')}`,
+        result: `${V.DE} = 108 mg`,
+      },
+    ],
+    note: 'Einheitenumrechnung: CL = 60 ml/min = 0,06 l/min = 3,6 l/h; bei i.v.-Gabe gilt F = 1.',
+  },
+
+  566: {
+    steps: [
+      {
+        formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
+        plugged: `${V.t12} = ${frac('0,693 · 35 l', '0,7 l/h')}`,
+        result: `${V.t12} = 34,65 h ≈ 35 h`,
+      },
+    ],
+  },
+
+  588: {
+    steps: [
+      {
+        title: '1. Anzahl der Halbwertszeiten (09:00 → 13:00 Uhr = 4 h)',
+        formula: `n = ${frac('t', V.t12)}`,
+        plugged: `n = ${frac('4 h', '2 h')}`,
+        result: `n = 2 ${V.HWZ} → 1 − (½)<sup>2</sup> = 75 % = 0,75`,
+      },
+      {
+        title: '2. Steady-State-Konzentration',
+        formula: `${V.Css} = ${frac('C(t)', '1 − (½)<sup>n</sup>')}`,
+        plugged: `${V.Css} = ${frac('3 mg/l', '0,75')}`,
+        result: `${V.Css} = 4 mg/l`,
+      },
+    ],
+  },
+
+  600: Q600_FORMULA,
+
+  771: {
+    steps: [
+      {
+        formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
+        plugged: `${V.DL} = 4 mg/l · 20 l`,
+        result: `${V.DL} = 80 mg`,
+      },
+    ],
+  },
+
+  772: {
+    steps: [
+      {
+        formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
+        plugged: `${V.DE} = ${frac('4,8 l/h · 4 mg/l · 6 h', '1')}`,
+        result: `${V.DE} = 115,2 mg ≈ 115 mg`,
+      },
+    ],
+    note: 'Einheitenumrechnung: CL = 80 ml/min · 60 min/h = 4800 ml/h = 4,8 l/h; bei i.v.-Gabe gilt F = 1.',
+  },
+
+  773: {
+    steps: [
+      {
+        formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
+        plugged: `${V.t12} = ${frac('0,693 · 160 l', '138,6 l/h')}`,
+        result: `${V.t12} = 0,80 h ≈ 0,81 h (Lösung A)`,
+      },
+    ],
+    note: 'Kommafehler in der Altfrage: Mit den abgedruckten CL = 1386 l/h ergäbe sich 0,08 h; gemeint war CL = 138,6 l/h.',
+  },
+
+  833: {
+    steps: [
+      {
+        formula: `c = ${frac('Masse', 'Volumen')}`,
+        plugged: `c = ${frac('2 g', '100 ml')} = ${frac('2000 mg', '100 ml')}`,
+        result: 'c = 20 mg/ml → 20 mg in 1 ml',
+      },
+    ],
+    note: 'Merke für Prozentlösungen: x % entspricht immer x · 10 mg/ml (das Ampullenvolumen von 4 ml ändert die Konzentration pro ml nicht).',
+  },
+
+  884: {
+    steps: [
+      {
+        title: '1. Gewichtsadaptierte Clearance (Kind 35 kg)',
+        formula: `${V.CL}<sub>Kind</sub> = ${V.CL}<sub>70</sub> · ${frac(V.KG, '70 kg')}`,
+        plugged: `${V.CL}<sub>Kind</sub> = 36 l/h · ${frac('35 kg', '70 kg')}`,
+        result: `${V.CL}<sub>Kind</sub> = 18 l/h`,
+      },
+      {
+        title: '2. Intravenöse Infusionsrate',
+        formula: `Infusionsrate = ${V.CL}<sub>Kind</sub> · ${V.Css}`,
+        plugged: 'Infusionsrate = 18 l/h · 5 mg/l',
+        result: 'Infusionsrate = 90 mg/h',
+      },
+    ],
+  },
+
+  885: {
+    steps: [
+      {
+        title: '1. Gewichtsadaptierte Parameter (35 kg = ½ · 70 kg)',
+        formula: `${V.Vd}<sub>,Kind</sub> = ${V.Vd}<sub>,70</sub> · ${frac(V.KG, '70 kg')} &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = ${V.CL}<sub>70</sub> · ${frac(V.KG, '70 kg')}`,
+        plugged: `${V.Vd}<sub>,Kind</sub> = 130 l · ${frac('35', '70')} &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = 36 l/h · ${frac('35', '70')}`,
+        result: `${V.Vd}<sub>,Kind</sub> = 65 l &nbsp;·&nbsp; ${V.CL}<sub>Kind</sub> = 18 l/h`,
+      },
+      {
+        title: '2. Halbwertszeit',
+        formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
+        plugged: `${V.t12} = ${frac('0,693 · 65 l', '18 l/h')}`,
+        result: `${V.t12} ≈ 2,5 h`,
+      },
+    ],
+    note: 'Der Gewichtsfaktor (35/70) kürzt sich bei t1/2 sogar heraus, da Vd und CL gleichermaßen skaliert werden.',
+  },
+
+  942: Q600_FORMULA,
+
+  955: {
+    steps: [
+      {
+        title: '1. Gewichtsadaptiertes Verteilungsvolumen (Kind 35 kg)',
+        formula: `${V.Vd}<sub>,Kind</sub> = ${V.Vd}<sub>,70</sub> · ${frac(V.KG, '70 kg')}`,
+        plugged: `${V.Vd}<sub>,Kind</sub> = 130 l · ${frac('35 kg', '70 kg')}`,
+        result: `${V.Vd}<sub>,Kind</sub> = 65 l`,
+      },
+      {
+        title: '2. Initialdosis (Loading Dose)',
+        formula: `${V.DL} = ${V.Cziel} · ${V.Vd}<sub>,Kind</sub>`,
+        plugged: `${V.DL} = 5 mg/l · 65 l`,
+        result: `${V.DL} = 325 mg`,
+      },
+    ],
+  },
+
+  990: {
+    steps: [
+      {
+        formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
+        plugged: `${V.DL} = 4 mg/l · 40 l`,
+        result: `${V.DL} = 160 mg`,
+      },
+    ],
+  },
+};
+
+export function renderSolutionFormula(def) {
+  const stepsHtml = def.steps
+    .map((s) => {
+      const titleHtml = s.title ? `<div class="sol-step-title">${formatPharmaHtml(s.title)}</div>` : '';
+      return `<div class="sol-step">${titleHtml}<div class="sol-rows"><span class="sol-lbl">Formel</span><div class="sol-eq">${s.formula}</div><span class="sol-lbl">Eingesetzt</span><div class="sol-eq">${s.plugged}</div><span class="sol-lbl">Lösung</span><div class="sol-eq sol-eq-result">${s.result}</div></div></div>`;
+    })
+    .join('');
+  const noteHtml = def.note ? `<div class="sol-note">${formatPharmaHtml(def.note)}</div>` : '';
+  return `<div class="sol-calc">${stepsHtml}${noteHtml}</div>`;
+}
+
+export function formatExplanationHtml(q) {
+  const f = q && SOLUTION_FORMULAS[q.id];
+  if (f) return renderSolutionFormula(f);
+  return formatPharmaHtml(q?.explanation || 'Keine Erklärung hinterlegt.');
+}
