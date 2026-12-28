@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=55">
+  <link rel="stylesheet" href="/styles.css?v=56">
 </head>
 <body>
 
@@ -525,18 +525,37 @@
         </div>
 
         <div class="plan-field">
+          <label class="field-label" for="planBufferDays">Puffer vor der Klausur</label>
+          <select id="planBufferDays" class="plan-select">
+            <option value="0">0 Tage (bis zum Vortag neue Fragen)</option>
+            <option value="2">2 Tage Puffer</option>
+            <option value="4">4 Tage Puffer</option>
+            <option value="7" selected>7 Tage (1 Woche Puffer – Empfohlen)</option>
+            <option value="10">10 Tage Puffer</option>
+            <option value="14">14 Tage (2 Wochen Puffer)</option>
+          </select>
+          <span class="muted-sm" id="planBufferHint">Alle neuen Fragen sind 1 Woche vor der Klausur durch – danach reine Festigung.</span>
+        </div>
+
+        <div class="plan-field">
           <label class="field-label" for="planNewLimit">Neue Fragen / Tag</label>
           <select id="planNewLimit" class="plan-select">
-            <option value="auto" selected>Automatisch bis Klausurtermin (Empfohlen)</option>
+            <option value="auto" selected>Automatisch nach Termin &amp; Puffer</option>
             <option value="15">Max. 15 neue / Tag</option>
             <option value="25">Max. 25 neue / Tag</option>
             <option value="40">Max. 40 neue / Tag</option>
             <option value="60">Max. 60 neue / Tag</option>
+            <option value="80">Max. 80 neue / Tag</option>
             <option value="100">Max. 100 neue / Tag</option>
           </select>
-          <span class="muted-sm" id="planPacingHint">Berechnet automatisch inkl. 2 Tagen Puffer vor der Klausur.</span>
+          <span class="muted-sm" id="planPacingHint">Berechnet automatisch dein Tagespensum inklusive Puffer.</span>
         </div>
       </div>
+
+      <label class="check-row plan-auto-grade-row">
+        <input type="checkbox" id="planAutoGrade">
+        <span>Wunschnote automatisch anpassen, falls das Pensum bis zur Klausur nicht mehr realistisch schaffbar ist</span>
+      </label>
 
       <div class="plan-grade-block">
         <span class="field-label">Wunschnote (steuert Ziel-Retention &amp; Wiederholungsabstände)</span>
@@ -586,11 +605,19 @@
         <span id="planTodayBreakdown">0 fällig · 0 neu</span>
       </div>
 
+      <!-- Realism & Grade Advisor Banner -->
+      <div class="plan-advisor" id="planAdvisor" hidden>
+        <div class="plan-advisor-text" id="planAdvisorText"></div>
+        <div class="plan-advisor-actions" id="planAdvisorActions"></div>
+      </div>
+
       <div class="plan-actions">
         <button type="button" class="btn btn-primary" id="btnSrsStartAll">🧠 Heute lernen</button>
         <button type="button" class="btn" id="btnSrsStartDue">Nur Fällige (0)</button>
         <button type="button" class="btn" id="btnSrsStartNew">Nur Neue (0)</button>
-        <button type="button" class="btn" id="btnSrsExtra">+10 Extra-Fragen</button>
+        <button type="button" class="btn" id="btnSrsExtra10">+10 Extra</button>
+        <button type="button" class="btn" id="btnSrsExtra25">+25 Extra</button>
+        <button type="button" class="btn" id="btnSrsAhead">Vorauslernen (0)</button>
       </div>
     </section>
 
@@ -761,6 +788,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=55"></script>
+<script type="module" src="/app.js?v=56"></script>
 </body>
 </html>

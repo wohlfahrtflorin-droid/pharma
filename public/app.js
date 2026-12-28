@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=55';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=56';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -621,8 +621,11 @@ const els = {
   planExamDate: $('planExamDate'),
   planCountdownBadge: $('planCountdownBadge'),
   planExamMeta: $('planExamMeta'),
+  planBufferDays: $('planBufferDays'),
+  planBufferHint: $('planBufferHint'),
   planNewLimit: $('planNewLimit'),
   planPacingHint: $('planPacingHint'),
+  planAutoGrade: $('planAutoGrade'),
   planGradeGrid: $('planGradeGrid'),
   planTodayTitle: $('planTodayTitle'),
   planTodaySub: $('planTodaySub'),
@@ -630,10 +633,15 @@ const els = {
   planTodayFill: $('planTodayFill'),
   planTodayProgressTxt: $('planTodayProgressTxt'),
   planTodayBreakdown: $('planTodayBreakdown'),
+  planAdvisor: $('planAdvisor'),
+  planAdvisorText: $('planAdvisorText'),
+  planAdvisorActions: $('planAdvisorActions'),
   btnSrsStartAll: $('btnSrsStartAll'),
   btnSrsStartDue: $('btnSrsStartDue'),
   btnSrsStartNew: $('btnSrsStartNew'),
-  btnSrsExtra: $('btnSrsExtra'),
+  btnSrsExtra10: $('btnSrsExtra10'),
+  btnSrsExtra25: $('btnSrsExtra25'),
+  btnSrsAhead: $('btnSrsAhead'),
   planKpiRow: $('planKpiRow'),
   planForecastChart: $('planForecastChart'),
   btnResetSrs: $('btnResetSrs'),
@@ -1065,7 +1073,14 @@ function getSrsPlan(scopeKey = getScopeKey()) {
         : '';
   const targetGrade = saved && GRADE_CONFIGS[saved.targetGrade] ? saved.targetGrade : '2';
   const newLimit = saved && saved.newLimit !== undefined ? String(saved.newLimit) : 'auto';
-  return { examDate, targetGrade, newLimit };
+  const daysLeft = getDaysUntilExam(examDate);
+  const defaultBuffer = daysLeft != null && daysLeft >= 10 ? 7 : 2;
+  const bufferDays =
+    saved && typeof saved.bufferDays === 'number' && Number.isFinite(saved.bufferDays) && saved.bufferDays >= 0
+      ? Math.round(saved.bufferDays)
+      : defaultBuffer;
+  const autoAdjustGrade = Boolean(saved && saved.autoAdjustGrade);
+  return { examDate, targetGrade, newLimit, bufferDays, autoAdjustGrade };
 }
 
 function saveSrsPlanPatch(patch, scopeKey = getScopeKey()) {
@@ -1288,6 +1303,7 @@ function computeSrsScopeSummary() {
   const todayLog = getTodaySrsLog();
 
   const dueIds = [];
+  const aheadIds = [];
   const newIds = [];
   let learningCount = 0;
   let reviewCount = 0;
@@ -1298,6 +1314,7 @@ function computeSrsScopeSummary() {
 
   const forecast = [0, 0, 0, 0, 0, 0, 0];
   const dayStarts = Array.from({ length: 8 }, (_, i) => getStartOfDayMs(i));
+  const aheadHorizon = getEndOfDayMs(3);
 
   for (const q of pool) {
     const card = state.srs[q.id];
@@ -1316,6 +1333,9 @@ function computeSrsScopeSummary() {
       dueIds.push({ id: q.id, due: card.due, lapses: card.lapses || 0 });
       forecast[0]++;
     } else {
+      if (card.due <= aheadHorizon) {
+        aheadIds.push({ id: q.id, due: card.due });
+      }
       for (let d = 1; d < 7; d++) {
         if (card.due >= dayStarts[d] && card.due < dayStarts[d + 1]) {
           forecast[d]++;
@@ -1340,13 +1360,16 @@ function computeSrsScopeSummary() {
     }
   }
 
-  // Sort due cards: most lapsed / earliest due first
+  // Sort due cards: most lapsed / earliest due first; ahead cards earliest due first
   dueIds.sort((a, b) => b.lapses - a.lapses || a.due - b.due);
+  aheadIds.sort((a, b) => a.due - b.due);
   const sortedDueIds = dueIds.map((x) => x.id);
+  const sortedAheadIds = aheadIds.map((x) => x.id);
 
-  // Calculate today's new-card quota from exam date (or manual limit)
+  // Calculate today's new-card quota from exam date + user-selected buffer (e.g. 7 days = 1 week)
+  const bufferDays = plan.bufferDays;
   const effectiveStudyDays =
-    daysLeft != null ? Math.max(1, daysLeft - gradeCfg.bufferDays) : 14;
+    daysLeft != null ? Math.max(1, daysLeft - bufferDays) : 14;
   const totalNewRemaining = newIds.length;
   const autoDailyNew =
     totalNewRemaining > 0
@@ -1359,9 +1382,50 @@ function computeSrsScopeSummary() {
   const newRemainingToday = Math.max(0, Math.min(totalNewRemaining, dailyNewTarget - todayLog.newLearned));
   const todayNewIds = newIds.slice(0, newRemainingToday);
 
+  // Feasibility & realistic grade projection
   const totalPool = pool.length;
   const expectedExamPct = totalPool ? Math.round((expectedRecallSum / totalPool) * 100) : 0;
   const studiedExamPct = studiedCount ? Math.round((studiedRecallSum / studiedCount) * 100) : 0;
+
+  const daysAvailableBeforeExam = daysLeft != null ? Math.max(0, daysLeft) : 14;
+  const daysNeededForNew =
+    totalNewRemaining > 0 && dailyNewTarget > 0
+      ? Math.ceil(totalNewRemaining / dailyNewTarget)
+      : 0;
+  const finishDateObj = new Date();
+  finishDateObj.setDate(finishDateObj.getDate() + Math.max(0, daysNeededForNew));
+  const finishDateDE = formatIsoDateDE(getLocalDayKey(finishDateObj));
+  const realBufferDays =
+    daysLeft != null ? daysLeft - daysNeededForNew : null;
+
+  // How many new questions can still be covered before exam day at current daily limit?
+  const maxCoverableNew =
+    plan.newLimit === 'auto'
+      ? totalNewRemaining
+      : Math.min(totalNewRemaining, daysAvailableBeforeExam * dailyNewTarget);
+  const uncoveredNew = Math.max(0, totalNewRemaining - maxCoverableNew);
+
+  // Realism penalty if pace required is extreme (> 70 new/day) or exam is imminent
+  let effectiveRetention = gradeCfg.retention;
+  if (plan.newLimit === 'auto' && autoDailyNew > 75) {
+    effectiveRetention = Math.max(0.62, effectiveRetention - 0.12);
+  } else if (plan.newLimit === 'auto' && autoDailyNew > 55) {
+    effectiveRetention = Math.max(0.68, effectiveRetention - 0.06);
+  }
+  const projectedExamPct = totalPool
+    ? Math.round((((totalPool - uncoveredNew) * effectiveRetention + uncoveredNew * 0.2) / totalPool) * 100)
+    : 0;
+
+  // Determine highest realistic grade for the projected score / workload
+  let recommendedGrade = '4';
+  for (const g of ['1', '2', '3', '4']) {
+    const cfg = GRADE_CONFIGS[g];
+    if (projectedExamPct >= cfg.minPct) {
+      recommendedGrade = g;
+      break;
+    }
+  }
+  const needsGradeAdjustment = Number(recommendedGrade) > Number(plan.targetGrade);
 
   return {
     pool,
@@ -1369,13 +1433,22 @@ function computeSrsScopeSummary() {
     plan,
     gradeCfg,
     daysLeft,
+    bufferDays,
     effectiveStudyDays,
     todayLog,
     dueIds: sortedDueIds,
+    aheadIds: sortedAheadIds,
     newIds,
     todayNewIds,
     dailyNewTarget,
     autoDailyNew,
+    daysNeededForNew,
+    finishDateDE,
+    realBufferDays,
+    uncoveredNew,
+    projectedExamPct,
+    recommendedGrade,
+    needsGradeAdjustment,
     learningCount,
     reviewCount,
     examReadyCount,
@@ -1400,12 +1473,39 @@ function renderPlanView() {
   renderExamScopeLists();
   updateScopeLabels();
 
-  const s = computeSrsScopeSummary();
+  let s = computeSrsScopeSummary();
+
+  // Optional automatic grade adjustment when the current target is no longer realistically reachable
+  if (s.plan.autoAdjustGrade && s.needsGradeAdjustment) {
+    saveSrsPlanPatch({ targetGrade: s.recommendedGrade });
+    s = computeSrsScopeSummary();
+    showToast(`Wunschnote automatisch auf ${GRADE_CONFIGS[s.plan.targetGrade].label} angepasst.`);
+  }
+
   const { plan, gradeCfg, daysLeft } = s;
 
   if (els.planExamDate) els.planExamDate.value = plan.examDate || '';
   if (els.planExamDateText) els.planExamDateText.value = formatIsoDateDE(plan.examDate || '');
+  if (els.planBufferDays) els.planBufferDays.value = String(plan.bufferDays);
   if (els.planNewLimit) els.planNewLimit.value = plan.newLimit || 'auto';
+  if (els.planAutoGrade) els.planAutoGrade.checked = Boolean(plan.autoAdjustGrade);
+
+  if (els.planBufferHint) {
+    if (s.newIds.length === 0) {
+      els.planBufferHint.textContent = 'Alle Fragen wurden schon gesehen – du bist komplett in der Festigungsphase!';
+    } else if (daysLeft != null && daysLeft > 0) {
+      const buf = s.realBufferDays;
+      if (buf != null && buf >= plan.bufferDays) {
+        els.planBufferHint.textContent = `Alle neuen Fragen bis ${s.finishDateDE} durch (${buf} ${buf === 1 ? 'Tag' : 'Tage'} Puffer vor Klausur).`;
+      } else if (buf != null && buf >= 0) {
+        els.planBufferHint.textContent = `Aktuell ${buf} ${buf === 1 ? 'Tag' : 'Tage'} Puffer (Ziel: ${plan.bufferDays} Tage). Mache Extra-Fragen oder erhöhe das Tageslimit.`;
+      } else {
+        els.planBufferHint.textContent = `Bei aktuellem Limit bleiben ${s.uncoveredNew} Fragen bis zur Klausur ungesehen.`;
+      }
+    } else {
+      els.planBufferHint.textContent = `Gewählter Puffer: ${plan.bufferDays} Tage reine Wiederholung vor der Klausur.`;
+    }
+  }
 
   const defExam = DEFAULT_EXAM_DATES[getScopeKey()];
   if (els.planExamMeta) {
@@ -1448,12 +1548,11 @@ function renderPlanView() {
     if (plan.newLimit === 'auto') {
       els.planPacingHint.textContent =
         daysLeft != null && daysLeft > 0
-          ? `Auto-Pensum: ~${s.autoDailyNew} neue Fragen/Tag (inkl. ${gradeCfg.bufferDays} ${gradeCfg.bufferDays === 1 ? 'Tag' : 'Tagen'} Wiederholungs-Puffer vor der Klausur).`
+          ? `Auto-Pensum: ~${s.autoDailyNew} neue Fragen/Tag (${s.effectiveStudyDays} Lerntage + ${plan.bufferDays} ${plan.bufferDays === 1 ? 'Tag' : 'Tage'} Puffer).`
           : `Auto-Pensum: ~${s.autoDailyNew} neue Fragen/Tag.`;
     } else {
-      const daysNeeded = s.newIds.length ? Math.ceil(s.newIds.length / Math.max(1, s.dailyNewTarget)) : 0;
-      els.planPacingHint.textContent = daysNeeded
-        ? `Bei ${s.dailyNewTarget} neuen/Tag hast du alle ${s.newIds.length} offenen Fragen in ca. ${daysNeeded} Tagen gesehen.`
+      els.planPacingHint.textContent = s.daysNeededForNew
+        ? `Bei ${s.dailyNewTarget} neuen/Tag: alle ${s.newIds.length} offenen Fragen in ca. ${s.daysNeededForNew} Tagen durch (${s.finishDateDE}).`
         : 'Alle Fragen wurden bereits mindestens einmal gesehen!';
     }
   }
@@ -1507,10 +1606,103 @@ function renderPlanView() {
     els.btnSrsStartNew.textContent = `Nur Neue (${s.todayNewIds.length})`;
     els.btnSrsStartNew.disabled = s.todayNewIds.length === 0;
   }
-  if (els.btnSrsExtra) {
-    const extraAvailable = Math.min(10, s.newIds.length);
-    els.btnSrsExtra.textContent = extraAvailable > 0 ? `+${extraAvailable} Extra-Fragen` : 'Alle Fragen gesehen';
-    els.btnSrsExtra.disabled = extraAvailable === 0;
+  if (els.btnSrsExtra10) {
+    const c10 = Math.min(10, s.newIds.length);
+    els.btnSrsExtra10.textContent = c10 > 0 ? `+${c10} Extra` : '+10 Extra';
+    els.btnSrsExtra10.disabled = c10 === 0;
+  }
+  if (els.btnSrsExtra25) {
+    const c25 = Math.min(25, s.newIds.length);
+    els.btnSrsExtra25.textContent = c25 > 0 ? `+${c25} Extra` : '+25 Extra';
+    els.btnSrsExtra25.disabled = c25 === 0;
+  }
+  if (els.btnSrsAhead) {
+    const aheadCnt = s.aheadIds.length;
+    els.btnSrsAhead.textContent = `Vorauslernen (${aheadCnt})`;
+    els.btnSrsAhead.disabled = aheadCnt === 0;
+    els.btnSrsAhead.title = 'Wiederholungen der nächsten 3 Tage schon heute vorziehen, um Puffer aufzubauen';
+  }
+
+  // Realism & Grade-Adjustment Advisor
+  if (els.planAdvisor && els.planAdvisorText && els.planAdvisorActions) {
+    els.planAdvisorActions.innerHTML = '';
+    const hasTightBuffer = daysLeft != null && daysLeft > 0 && plan.bufferDays >= daysLeft && s.newIds.length > 0;
+    const hasShortfall = s.uncoveredNew > 0;
+    const hasHeavyPace = plan.newLimit === 'auto' && s.autoDailyNew > 55;
+
+    if (s.needsGradeAdjustment || hasShortfall || hasTightBuffer || hasHeavyPace) {
+      els.planAdvisor.hidden = false;
+      els.planAdvisor.className = 'plan-advisor is-warn';
+      const recCfg = GRADE_CONFIGS[s.recommendedGrade];
+      const msgs = [];
+      if (hasShortfall) {
+        msgs.push(
+          `Bei max. ${s.dailyNewTarget} neuen/Tag bleiben bis zur Klausur noch ${s.uncoveredNew} Fragen ungesehen (realistisch ca. ${s.projectedExamPct} %).`
+        );
+      } else if (hasTightBuffer) {
+        msgs.push(
+          `Es sind nur noch ${daysLeft} Tage bis zur Klausur – ein Puffer von ${plan.bufferDays} Tagen lässt keine Tage mehr für neue Fragen.`
+        );
+      } else if (hasHeavyPace) {
+        msgs.push(
+          `Straffes Pensum: ~${s.autoDailyNew} neue Fragen/Tag (+ Wiederholungen) für ${gradeCfg.label} mit ${plan.bufferDays} Tagen Puffer.`
+        );
+      }
+      if (s.needsGradeAdjustment) {
+        msgs.push(`Realistisch erreichbar: ${recCfg.label}.`);
+      }
+      els.planAdvisorText.textContent = `⚠️ ${msgs.join(' ')}`;
+
+      if (s.needsGradeAdjustment) {
+        const btnGrade = document.createElement('button');
+        btnGrade.type = 'button';
+        btnGrade.className = 'btn btn-sm btn-primary';
+        btnGrade.textContent = `Auf ${recCfg.label.split(' (')[0]} anpassen`;
+        btnGrade.addEventListener('click', () => {
+          saveSrsPlanPatch({ targetGrade: s.recommendedGrade });
+          renderPlanView();
+          showToast(`Wunschnote angepasst auf ${recCfg.label}.`);
+        });
+        els.planAdvisorActions.appendChild(btnGrade);
+      }
+      if (hasShortfall && plan.newLimit !== 'auto') {
+        const btnAuto = document.createElement('button');
+        btnAuto.type = 'button';
+        btnAuto.className = 'btn btn-sm';
+        btnAuto.textContent = `Auto-Pensum (${s.autoDailyNew}/Tag)`;
+        btnAuto.addEventListener('click', () => {
+          saveSrsPlanPatch({ newLimit: 'auto' });
+          renderPlanView();
+          showToast('Automatisches Tagespensum aktiviert.');
+        });
+        els.planAdvisorActions.appendChild(btnAuto);
+      }
+      if (hasTightBuffer) {
+        const safeBuf = Math.max(0, Math.min(2, daysLeft - 1));
+        const btnBuf = document.createElement('button');
+        btnBuf.type = 'button';
+        btnBuf.className = 'btn btn-sm';
+        btnBuf.textContent = `Puffer auf ${safeBuf} Tage`;
+        btnBuf.addEventListener('click', () => {
+          saveSrsPlanPatch({ bufferDays: safeBuf });
+          renderPlanView();
+          showToast(`Puffer auf ${safeBuf} Tage angepasst.`);
+        });
+        els.planAdvisorActions.appendChild(btnBuf);
+      }
+    } else if (daysLeft != null && daysLeft > 0) {
+      els.planAdvisor.hidden = false;
+      els.planAdvisor.className = 'plan-advisor is-ok';
+      els.planAdvisorText.textContent =
+        s.newIds.length === 0
+          ? `✓ Im Plan für ${gradeCfg.label} – alle Fragen sind bereits im Wiederholungszyklus (${daysLeft} Tage bis zur Klausur).`
+          : `✓ Im Plan für ${gradeCfg.label} · Mit ~${s.dailyNewTarget} neuen/Tag bist du am ${s.finishDateDE} durch (${Math.max(
+              0,
+              s.realBufferDays ?? 0
+            )} Tage Puffer vor der Klausur).`;
+    } else {
+      els.planAdvisor.hidden = true;
+    }
   }
 
   // KPI Breakdown
@@ -1591,9 +1783,15 @@ function startSrsSession(mode = 'all') {
   } else if (mode === 'new') {
     queue = [...s.todayNewIds];
     title = 'Neue Fragen heute';
-  } else if (mode === 'extra') {
+  } else if (mode === 'extra10') {
     queue = s.newIds.slice(0, 10);
     title = 'Extra-Runde (+10 neue Fragen)';
+  } else if (mode === 'extra25') {
+    queue = s.newIds.slice(0, 25);
+    title = 'Puffer-Runde (+25 neue Fragen)';
+  } else if (mode === 'ahead') {
+    queue = s.aheadIds.slice(0, 25);
+    title = 'Vorauslernen (nächste 3 Tage)';
   }
 
   if (queue.length === 0) {
@@ -5642,9 +5840,21 @@ function bindEvents() {
       }
     });
   }
+  if (els.planBufferDays) {
+    els.planBufferDays.addEventListener('change', () => {
+      saveSrsPlanPatch({ bufferDays: Number(els.planBufferDays.value) || 0 });
+      renderPlanView();
+    });
+  }
   if (els.planNewLimit) {
     els.planNewLimit.addEventListener('change', () => {
       saveSrsPlanPatch({ newLimit: els.planNewLimit.value });
+      renderPlanView();
+    });
+  }
+  if (els.planAutoGrade) {
+    els.planAutoGrade.addEventListener('change', () => {
+      saveSrsPlanPatch({ autoAdjustGrade: els.planAutoGrade.checked });
       renderPlanView();
     });
   }
@@ -5661,7 +5871,9 @@ function bindEvents() {
   if (els.btnSrsStartAll) els.btnSrsStartAll.addEventListener('click', () => startSrsSession('all'));
   if (els.btnSrsStartDue) els.btnSrsStartDue.addEventListener('click', () => startSrsSession('due'));
   if (els.btnSrsStartNew) els.btnSrsStartNew.addEventListener('click', () => startSrsSession('new'));
-  if (els.btnSrsExtra) els.btnSrsExtra.addEventListener('click', () => startSrsSession('extra'));
+  if (els.btnSrsExtra10) els.btnSrsExtra10.addEventListener('click', () => startSrsSession('extra10'));
+  if (els.btnSrsExtra25) els.btnSrsExtra25.addEventListener('click', () => startSrsSession('extra25'));
+  if (els.btnSrsAhead) els.btnSrsAhead.addEventListener('click', () => startSrsSession('ahead'));
   if (els.btnSrsExit) els.btnSrsExit.addEventListener('click', () => exitSrsSession({ goToPlan: true }));
   if (els.btnSrsNext) els.btnSrsNext.addEventListener('click', advanceSrsQueue);
   if (els.btnResetSrs) {
@@ -5990,8 +6202,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=55'),
-      fetch('/data/drugs.json?v=55'),
+      fetch('/data/questions.json?v=56'),
+      fetch('/data/drugs.json?v=56'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
