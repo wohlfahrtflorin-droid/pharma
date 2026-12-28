@@ -1,9 +1,15 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=34';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=35';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const DEFAULT_SIDEBAR_ORDER = ['secFilters', 'secDrugs', 'secHeatmap'];
+const SIDEBAR_MIN_BODY_HEIGHT = {
+  secFilters: 96,
+  secDrugs: 120,
+  secHeatmap: 88,
+};
+const SIDEBAR_MAX_BODY_HEIGHT = 1200;
 
 const EXAM_SCOPE_GROUPS = [
   { key: 'core', label: '5. Semester (Hauptklausur)' },
@@ -108,6 +114,7 @@ let state = {
   formulaHintOpen: false,
   calcNotesOpen: false,
   sidebarOrder: [...DEFAULT_SIDEBAR_ORDER],
+  sidebarHeights: {},   // cardId -> custom body height in px
   examScopes: ['allg'], // array of EXAM_SCOPES ids; empty [] = Alle Fragen (Gesamtkatalog)
   activeView: null,     // 'quiz' | 'stats' | 'exam'
   optionSeed: null,     // persisted seed for stable shuffled A–E order across reloads
@@ -141,6 +148,20 @@ function normalizeSidebarOrder(order) {
     if (!valid.includes(id)) valid.push(id);
   }
   return valid;
+}
+
+function normalizeSidebarHeights(raw) {
+  const out = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const id of DEFAULT_SIDEBAR_ORDER) {
+      const val = Number(raw[id]);
+      const minH = SIDEBAR_MIN_BODY_HEIGHT[id] || 88;
+      if (Number.isFinite(val) && val >= minH) {
+        out[id] = Math.min(Math.round(val), SIDEBAR_MAX_BODY_HEIGHT);
+      }
+    }
+  }
+  return out;
 }
 
 function normalizeDiagramOpen(raw) {
@@ -256,6 +277,7 @@ function loadState() {
             : null,
         examScopes: normalizeExamScopes(parsed),
         sidebarOrder: normalizeSidebarOrder(parsed.sidebarOrder),
+        sidebarHeights: normalizeSidebarHeights(parsed.sidebarHeights),
         filtersOpen: typeof parsed.filtersOpen === 'boolean' ? parsed.filtersOpen : true,
         drugsOpen: Boolean(parsed.drugsOpen),
         heatmapOpen: Boolean(parsed.heatmapOpen),
@@ -2819,6 +2841,10 @@ function importStateBackup(file) {
             : null,
         examScopes: normalizeExamScopes(incoming),
         sidebarOrder: normalizeSidebarOrder(incoming.sidebarOrder),
+        sidebarHeights:
+          incoming.sidebarHeights !== undefined
+            ? normalizeSidebarHeights(incoming.sidebarHeights)
+            : state.sidebarHeights,
         filtersOpen:
           typeof incoming.filtersOpen === 'boolean' ? incoming.filtersOpen : state.filtersOpen,
         drugsOpen:
@@ -2881,6 +2907,7 @@ function syncControlsFromState() {
   setDetailsOpen(els.secDrugs, Boolean(state.drugsOpen));
   setDetailsOpen(els.secHeatmap, Boolean(state.heatmapOpen));
   applySidebarOrder();
+  applySidebarHeights();
 }
 
 function applySidebarOrder() {
@@ -2893,6 +2920,225 @@ function applySidebarOrder() {
       els.sidebarSortable.appendChild(el);
     }
   }
+}
+
+function setCardBodyHeight(card, px) {
+  if (!card) return;
+  const id = card.id;
+  const minH = SIDEBAR_MIN_BODY_HEIGHT[id] || 88;
+  if (typeof px === 'number' && Number.isFinite(px)) {
+    const clamped = Math.max(minH, Math.min(Math.round(px), SIDEBAR_MAX_BODY_HEIGHT));
+    card.style.setProperty('--card-body-height', `${clamped}px`);
+    card.classList.add('has-custom-height');
+    if (!state.sidebarHeights || typeof state.sidebarHeights !== 'object') {
+      state.sidebarHeights = {};
+    }
+    state.sidebarHeights[id] = clamped;
+  } else {
+    card.style.removeProperty('--card-body-height');
+    card.classList.remove('has-custom-height');
+    if (state.sidebarHeights && id in state.sidebarHeights) {
+      delete state.sidebarHeights[id];
+    }
+  }
+}
+
+function applySidebarHeights() {
+  state.sidebarHeights = normalizeSidebarHeights(state.sidebarHeights);
+  for (const id of DEFAULT_SIDEBAR_ORDER) {
+    const card = document.getElementById(id);
+    if (!card) continue;
+    const h = state.sidebarHeights[id];
+    if (typeof h === 'number') {
+      card.style.setProperty('--card-body-height', `${h}px`);
+      card.classList.add('has-custom-height');
+    } else {
+      card.style.removeProperty('--card-body-height');
+      card.classList.remove('has-custom-height');
+    }
+  }
+}
+
+function initSidebarResize() {
+  const container = els.sidebarSortable;
+  if (!container) return;
+
+  let active = null;
+  let autoScrollRaf = null;
+
+  const stopAutoScroll = () => {
+    if (autoScrollRaf) {
+      cancelAnimationFrame(autoScrollRaf);
+      autoScrollRaf = null;
+    }
+  };
+
+  const applyHeightForClientY = (clientY) => {
+    if (!active) return;
+    active.lastY = clientY;
+    const sb = els.sidebarPanel;
+    const scrollDelta = sb ? sb.scrollTop - active.startScrollTop : 0;
+    const dy = clientY - active.startY + scrollDelta;
+    if (Math.abs(dy) >= 2) active.moved = true;
+    const minH = SIDEBAR_MIN_BODY_HEIGHT[active.card.id] || 88;
+    const nextH = Math.max(minH, Math.min(Math.round(active.startHeight + dy), SIDEBAR_MAX_BODY_HEIGHT));
+    active.currentHeight = nextH;
+    active.card.style.setProperty('--card-body-height', `${nextH}px`);
+    active.card.classList.add('has-custom-height');
+  };
+
+  const maybeAutoScroll = (clientY) => {
+    if (!active || !els.sidebarPanel) return;
+    const sb = els.sidebarPanel;
+    const sbRect = sb.getBoundingClientRect();
+    const edge = 36;
+    let speed = 0;
+    if (clientY > sbRect.bottom - edge) {
+      speed = Math.ceil(((clientY - (sbRect.bottom - edge)) / edge) * 8);
+    } else if (clientY < sbRect.top + edge) {
+      speed = -Math.ceil(((sbRect.top + edge - clientY) / edge) * 8);
+    }
+    active.scrollSpeed = speed;
+    if (speed === 0) {
+      stopAutoScroll();
+      return;
+    }
+    if (!autoScrollRaf) {
+      const step = () => {
+        if (!active || !active.scrollSpeed) {
+          autoScrollRaf = null;
+          return;
+        }
+        const prev = sb.scrollTop;
+        sb.scrollTop += active.scrollSpeed;
+        if (sb.scrollTop !== prev) {
+          applyHeightForClientY(active.lastY);
+          autoScrollRaf = requestAnimationFrame(step);
+        } else {
+          autoScrollRaf = null;
+        }
+      };
+      autoScrollRaf = requestAnimationFrame(step);
+    }
+  };
+
+  const finishResize = (commit) => {
+    if (!active) return;
+    const session = active;
+    active = null;
+    stopAutoScroll();
+
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp, true);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('selectstart', onSelectStart, true);
+    window.removeEventListener('blur', onBlur);
+
+    document.body.classList.remove('sidebar-resizing');
+    session.card.classList.remove('is-resizing');
+
+    if (commit && session.moved) {
+      setCardBodyHeight(session.card, session.currentHeight);
+      saveState();
+    } else if (!commit) {
+      setCardBodyHeight(session.card, session.hadCustomHeight ? session.prevSavedHeight : null);
+    }
+  };
+
+  const onPointerMove = (e) => {
+    if (!active) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      finishResize(true);
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    applyHeightForClientY(e.clientY);
+    maybeAutoScroll(e.clientY);
+  };
+
+  const onPointerUp = () => finishResize(true);
+  const onCancel = () => finishResize(false);
+  const onBlur = () => finishResize(Boolean(active?.moved));
+  const onSelectStart = (e) => {
+    if (active) e.preventDefault();
+  };
+  const onKeyDown = (e) => {
+    if (!active) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      finishResize(false);
+    }
+  };
+
+  const handles = container.querySelectorAll('.card-resize-handle');
+  handles.forEach((handle) => {
+    const card = handle.closest('.collapsible-card');
+    if (!card) return;
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !card.open) return;
+      const body = card.querySelector('.collapsible-body');
+      if (!body) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        window.getSelection?.()?.removeAllRanges?.();
+      } catch (_) {}
+
+      const startHeight = body.getBoundingClientRect().height;
+      active = {
+        card,
+        startY: e.clientY,
+        lastY: e.clientY,
+        startHeight,
+        currentHeight: Math.round(startHeight),
+        startScrollTop: els.sidebarPanel ? els.sidebarPanel.scrollTop : 0,
+        hadCustomHeight: card.classList.contains('has-custom-height'),
+        prevSavedHeight: state.sidebarHeights?.[card.id],
+        moved: false,
+        scrollSpeed: 0,
+      };
+
+      card.classList.add('is-resizing');
+      document.body.classList.add('sidebar-resizing');
+
+      window.addEventListener('pointermove', onPointerMove, { passive: false });
+      window.addEventListener('pointerup', onPointerUp, true);
+      window.addEventListener('pointercancel', onCancel);
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('selectstart', onSelectStart, true);
+      window.addEventListener('blur', onBlur);
+    });
+
+    handle.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!card.classList.contains('has-custom-height')) return;
+      setCardBodyHeight(card, null);
+      saveState();
+      showToast('Standardhöhe wiederhergestellt.');
+    });
+
+    handle.addEventListener('keydown', (e) => {
+      if (!card.open) return;
+      const body = card.querySelector('.collapsible-body');
+      if (!body) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const delta = e.key === 'ArrowDown' ? 24 : -24;
+        setCardBodyHeight(card, body.getBoundingClientRect().height + delta);
+        saveState();
+      } else if (e.key === 'Home' || e.key === 'Backspace' || e.key === 'Delete') {
+        if (!card.classList.contains('has-custom-height')) return;
+        e.preventDefault();
+        setCardBodyHeight(card, null);
+        saveState();
+        showToast('Standardhöhe wiederhergestellt.');
+      }
+    });
+  });
 }
 
 function initSidebarReorder() {
@@ -2923,7 +3169,7 @@ function initSidebarReorder() {
     const el = getTargetEl(target);
     if (!el || el === card) return false;
     const hit = el.closest(
-      'button, input, select, textarea, a, label, .multi-select, .hm-cell, .pill, .heatmap-grid, .drug-pills'
+      'button, input, select, textarea, a, label, .multi-select, .hm-cell, .pill, .heatmap-grid, .drug-pills, .card-resize-handle'
     );
     return Boolean(hit && card.contains(hit));
   };
@@ -3493,6 +3739,7 @@ function bindEvents() {
   });
 
   initSidebarReorder();
+  initSidebarResize();
 
   els.btnMode.addEventListener('click', () => {
     state.mode = state.mode === 'learn' ? 'exam' : 'learn';
@@ -3783,8 +4030,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=34'),
-      fetch('/data/drugs.json?v=34'),
+      fetch('/data/questions.json?v=35'),
+      fetch('/data/drugs.json?v=35'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
