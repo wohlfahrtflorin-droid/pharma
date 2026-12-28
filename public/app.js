@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=36';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml } from '/diagrams.js?v=37';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -1997,7 +1997,7 @@ function renderQuestion() {
 
         const sum = document.createElement('summary');
         sum.className = 'diag-head';
-        sum.innerHTML = `📊 ${formatPharmaHtml(d.title)}`;
+        sum.innerHTML = `<span class="diag-head-title">📊 ${formatPharmaHtml(d.title)}</span>`;
 
         const body = document.createElement('div');
         body.className = 'diag-body';
@@ -4030,8 +4030,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=36'),
-      fetch('/data/drugs.json?v=36'),
+      fetch('/data/questions.json?v=37'),
+      fetch('/data/drugs.json?v=37'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

@@ -1,6 +1,10 @@
 // Self-contained, Dark-Mode-aware SVG diagrams, HTML PK formula card, and scientific text formatter
 // (ES module shared by both the web app and the Anki .apkg generator)
 
+import { PHARMA_DRUGS, DRUG_MAP, getDrugInfo } from './drug-glossary.js';
+
+export { PHARMA_DRUGS, DRUG_MAP, getDrugInfo };
+
 export function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -440,15 +444,28 @@ export const PHARMA_ABBREVIATIONS = [
 
 const ABBR_MAP = new Map(PHARMA_ABBREVIATIONS);
 
-const ABBR_REGEX = (() => {
-  const keys = [...ABBR_MAP.keys()]
+const GLOSSARY_MAP = new Map();
+for (const [key, full] of PHARMA_ABBREVIATIONS) {
+  GLOSSARY_MAP.set(key, { full, kind: 'abbr' });
+}
+for (const [key, full] of PHARMA_DRUGS) {
+  if (!GLOSSARY_MAP.has(key)) {
+    GLOSSARY_MAP.set(key, { full, kind: 'drug' });
+  }
+}
+
+function buildGlossaryRegex(keys) {
+  const escaped = [...keys]
     .sort((a, b) => b.length - a.length)
     .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return new RegExp(
-    `(?<![A-Za-zÄÖÜäöüß0-9α-ωΑ-Ω])(${keys.join('|')})(?![A-Za-zÄÖÜäöüß0-9₂])`,
+    `(?<![A-Za-zÄÖÜäöüß0-9α-ωΑ-Ω])(${escaped.join('|')})(?![A-Za-zÄÖÜäöüß0-9₂])`,
     'g'
   );
-})();
+}
+
+const ABBR_REGEX = buildGlossaryRegex(ABBR_MAP.keys());
+const GLOSSARY_REGEX = buildGlossaryRegex(GLOSSARY_MAP.keys());
 
 function formatSciSupSub(s, isAbbrToken = false) {
   // 1. Explicit powers: 10^(pKa−pH), 10^1, (½)^n, and scientific notation like "0,3 x 10-8 M"
@@ -515,8 +532,9 @@ function formatSciSupSub(s, isAbbrToken = false) {
   return s;
 }
 
-// Safely renders pharmacological/chemical subscripts, superscripts & hoverable abbreviations (XSS-safe)
-export function formatPharmaHtml(raw) {
+// Safely renders pharmacological/chemical subscripts, superscripts & hoverable abbreviations + drugs (XSS-safe)
+export function formatPharmaHtml(raw, options = {}) {
+  const includeDrugs = options?.drugs !== false;
   let s = escapeHtml(raw);
 
   // Normalize PDF-spaced receptors & half-life (e.g. "H 1 -Rezeptor", "5-HT 3", "t 1/2")
@@ -524,23 +542,32 @@ export function formatPharmaHtml(raw) {
   s = s.replace(/\b5-HT\s+([1-4][A-D]?)\b/g, '5-HT$1');
   s = s.replace(/\b([tT])\s+1\/2\b/g, '$11/2');
 
+  const regex = includeDrugs ? GLOSSARY_REGEX : ABBR_REGEX;
   let out = '';
   let lastIndex = 0;
-  ABBR_REGEX.lastIndex = 0;
+  regex.lastIndex = 0;
   let m;
-  while ((m = ABBR_REGEX.exec(s)) !== null) {
+  while ((m = regex.exec(s)) !== null) {
     if (m.index > lastIndex) {
       out += formatSciSupSub(s.slice(lastIndex, m.index), false);
     }
     const token = m[1];
-    const full = ABBR_MAP.get(token);
-    if (full) {
-      const safeFull = escapeHtml(full);
-      out += `<abbr class="ph-abbr" data-full="${safeFull}" title="${safeFull}">${formatSciSupSub(token, true)}</abbr>`;
+    const entry = includeDrugs
+      ? GLOSSARY_MAP.get(token)
+      : ABBR_MAP.has(token)
+        ? { full: ABBR_MAP.get(token), kind: 'abbr' }
+        : null;
+    if (entry) {
+      const safeFull = escapeHtml(entry.full);
+      if (entry.kind === 'drug') {
+        out += `<abbr class="ph-abbr ph-drug" data-kind="drug" data-full="${safeFull}" title="${safeFull}">${token}</abbr>`;
+      } else {
+        out += `<abbr class="ph-abbr" data-full="${safeFull}" title="${safeFull}">${formatSciSupSub(token, true)}</abbr>`;
+      }
     } else {
       out += formatSciSupSub(token, false);
     }
-    lastIndex = ABBR_REGEX.lastIndex;
+    lastIndex = regex.lastIndex;
   }
   if (lastIndex < s.length) {
     out += formatSciSupSub(s.slice(lastIndex), false);
@@ -554,10 +581,16 @@ const abbrHtml = (innerHtml, full) => {
   return `<abbr class="ph-abbr" data-full="${safe}" title="${safe}">${innerHtml}</abbr>`;
 };
 
-// SVG helpers for baseline-safe subscripts, superscripts & hoverable abbreviations
+// SVG helpers for baseline-safe subscripts, superscripts & hoverable abbreviations/drugs
 const sSub = (t) => `<tspan class="svg-sub" dy="3">${t}</tspan><tspan dy="-3">&#8203;</tspan>`;
 const sSup = (t) => `<tspan class="svg-sup" dy="-4">${t}</tspan><tspan dy="4">&#8203;</tspan>`;
 const sAbbr = (inner, full) => `<tspan class="ph-abbr" data-full="${escapeHtml(full)}">${inner}</tspan>`;
+const sDrug = (name) => {
+  const info = getDrugInfo(name);
+  return info
+    ? `<tspan class="ph-abbr ph-drug" data-kind="drug" data-full="${escapeHtml(info)}">${escapeHtml(name)}</tspan>`
+    : escapeHtml(name);
+};
 
 const frac = (num, den) =>
   `<span class="pk-frac"><span class="pk-num">${num}</span><span class="pk-den">${den}</span></span>`;
@@ -953,14 +986,14 @@ export const DIAGRAMS = {
   <!-- Drug blockers (red callouts) -->
   <!-- Beta1-Blocker & Aliskiren -->
   <rect x="112" y="102" width="136" height="44" rx="7" class="svg-box-danger"/>
-  <text x="180" y="121" text-anchor="middle" class="svg-lbl-danger">⊖ β${sSub('1')}-Blocker / Aliskiren</text>
+  <text x="180" y="121" text-anchor="middle" class="svg-lbl-danger">⊖ β${sSub('1')}-Blocker / ${sDrug('Aliskiren')}</text>
   <text x="180" y="136" text-anchor="middle" class="svg-mini">Renin-Freisetzung / -Aktivität ↓</text>
   <line x1="180" y1="102" x2="180" y2="64" class="svg-curve-danger svg-dashed-thin"/>
 
   <!-- ACE-Hemmer + Bradykinin -->
   <rect x="260" y="102" width="108" height="44" rx="7" class="svg-box-danger"/>
   <text x="314" y="121" text-anchor="middle" class="svg-lbl-danger">⊖ ACE-Hemmer</text>
-  <text x="314" y="136" text-anchor="middle" class="svg-mini">-pril (Ramipril …)</text>
+  <text x="314" y="136" text-anchor="middle" class="svg-mini">-pril (${sDrug('Ramipril')} …)</text>
   <line x1="336" y1="102" x2="360" y2="64" class="svg-curve-danger svg-dashed-thin"/>
 
   <rect x="18" y="168" width="230" height="44" rx="7" class="svg-box-warn"/>
@@ -974,7 +1007,7 @@ export const DIAGRAMS = {
 
   <!-- MRA -->
   <rect x="18" y="218" width="286" height="32" rx="7" class="svg-box-danger"/>
-  <text x="161" y="238" text-anchor="middle" class="svg-lbl-danger">⊖ Spironolacton / Eplerenon (${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} → K${sSup('+')} ↑)</text>
+  <text x="161" y="238" text-anchor="middle" class="svg-lbl-danger">⊖ ${sDrug('Spironolacton')} / ${sDrug('Eplerenon')} (${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} → K${sSup('+')} ↑)</text>
   <line x1="304" y1="234" x2="364" y2="234" class="svg-curve-danger svg-dashed-thin"/>
 </svg>`,
   },
@@ -1017,21 +1050,21 @@ export const DIAGRAMS = {
   <!-- Drug blockers right column -->
   <rect x="430" y="16" width="196" height="44" rx="7" class="svg-box-warn"/>
   <text x="528" y="35" text-anchor="middle" class="svg-lbl-warn">Vit.-K-Antagonisten (INR)</text>
-  <text x="528" y="50" text-anchor="middle" class="svg-mini">Phenprocoumon, Warfarin → II, VII, IX, X ↓</text>
+  <text x="528" y="50" text-anchor="middle" class="svg-mini">${sDrug('Phenprocoumon')}, ${sDrug('Warfarin')} → II, VII, IX, X ↓</text>
 
   <rect x="330" y="84" width="296" height="46" rx="7" class="svg-box-danger"/>
   <text x="478" y="103" text-anchor="middle" class="svg-lbl-danger">⊖ Xa-Hemmer: direkt (-xaban) &amp; indirekt (AT III)</text>
-  <text x="478" y="119" text-anchor="middle" class="svg-mini">Rivaroxaban, Apixaban, Edoxaban · NMH · Fondaparinux · UFH</text>
+  <text x="478" y="119" text-anchor="middle" class="svg-mini">${sDrug('Rivaroxaban')}, ${sDrug('Apixaban')}, ${sDrug('Edoxaban')} · ${sAbbr('NMH', 'Niedermolekulares Heparin')} · ${sDrug('Fondaparinux')} · ${sAbbr('UFH', 'Unfraktioniertes Heparin')}</text>
   <line x1="280" y1="108" x2="330" y2="108" class="svg-curve-danger svg-dashed-thin"/>
 
   <rect x="330" y="154" width="296" height="46" rx="7" class="svg-box-danger"/>
   <text x="478" y="173" text-anchor="middle" class="svg-lbl-danger">⊖ Thrombin-Hemmer (IIa)</text>
-  <text x="478" y="189" text-anchor="middle" class="svg-mini">Dabigatran, Argatroban, Hirudin · UFH (+ AT III)</text>
+  <text x="478" y="189" text-anchor="middle" class="svg-mini">${sDrug('Dabigatran')}, ${sDrug('Argatroban')}, ${sDrug('Hirudin')} · ${sAbbr('UFH', 'Unfraktioniertes Heparin')} (+ AT III)</text>
   <line x1="280" y1="178" x2="330" y2="178" class="svg-curve-danger svg-dashed-thin"/>
 
   <rect x="352" y="222" width="274" height="38" rx="7" class="svg-box-success"/>
-  <text x="489" y="239" text-anchor="middle" class="svg-lbl-success">Fibrinolyse: Alteplase (rt-PA) → Plasmin</text>
-  <text x="489" y="253" text-anchor="middle" class="svg-mini">Antifibrinolytikum: Tranexamsäure ⊖</text>
+  <text x="489" y="239" text-anchor="middle" class="svg-lbl-success">Fibrinolyse: ${sDrug('Alteplase')} (${sAbbr('rt-PA', 'Rekombinanter Gewebe-Plasminogenaktivator')}) → Plasmin</text>
+  <text x="489" y="253" text-anchor="middle" class="svg-mini">Antifibrinolytikum: ${sDrug('Tranexamsäure')} ⊖</text>
   <line x1="312" y1="242" x2="352" y2="242" class="svg-curve-success svg-dashed-thin"/>
 </svg>`,
   },
@@ -1061,7 +1094,7 @@ export const DIAGRAMS = {
   <circle cx="142" cy="70" r="6" class="svg-dot-warn"/>
   <rect x="14" y="106" width="166" height="54" rx="7" class="svg-box-warn"/>
   <text x="24" y="124" class="svg-lbl-warn">1. Carboanhydrasehemmer</text>
-  <text x="24" y="139" class="svg-mini">Acetazolamid · HCO${sSub('3')}${sSup('−')} ↓</text>
+  <text x="24" y="139" class="svg-mini">${sDrug('Acetazolamid')} · HCO${sSub('3')}${sSup('−')} ↓</text>
   <text x="24" y="152" class="svg-mini">met. Azidose · Glaukom</text>
   <line x1="142" y1="76" x2="112" y2="106" class="svg-drop-muted"/>
 
@@ -1069,7 +1102,7 @@ export const DIAGRAMS = {
   <circle cx="270" cy="148" r="6" class="svg-dot-danger"/>
   <rect x="292" y="122" width="138" height="68" rx="7" class="svg-box-danger"/>
   <text x="301" y="140" class="svg-lbl-danger">2. Schleifendiuretika</text>
-  <text x="301" y="155" class="svg-mini">Furosemid, Torasemid</text>
+  <text x="301" y="155" class="svg-mini">${sDrug('Furosemid')}, ${sDrug('Torasemid')}</text>
   <text x="301" y="168" class="svg-mini">⊖ ${sAbbr('NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2')} · stärkste Diurese</text>
   <text x="301" y="182" class="svg-mini">K${sSup('+')} ↓ · Ca${sSup('2+')} ↓ · Ototoxizität</text>
   <line x1="276" y1="148" x2="292" y2="148" class="svg-drop-muted"/>
@@ -1077,21 +1110,21 @@ export const DIAGRAMS = {
   <!-- 3. Distal tubule: Thiazide -->
   <circle cx="358" cy="70" r="6" class="svg-dot-primary"/>
   <rect x="300" y="6" width="162" height="44" rx="7" class="svg-box-primary"/>
-  <text x="309" y="23" class="svg-lbl-primary">3. Thiazide (${sAbbr('HCT', 'Hydrochlorothiazid')}, Chlortalidon)</text>
+  <text x="309" y="23" class="svg-lbl-primary">3. Thiazide (${sAbbr('HCT', 'Hydrochlorothiazid')}, ${sDrug('Chlortalidon')})</text>
   <text x="309" y="38" class="svg-mini">⊖ ${sAbbr('NCC', 'Na⁺-Cl⁻-Cotransporter')} · K${sSup('+')} ↓ · Ca${sSup('2+')} ↑ · Harnsäure ↑</text>
 
   <!-- 4. Collecting duct: K+ sparing & Vaptans -->
   <circle cx="448" cy="130" r="6" class="svg-dot-success"/>
   <rect x="470" y="88" width="160" height="72" rx="7" class="svg-box-success"/>
   <text x="479" y="106" class="svg-lbl-success">4. K${sSup('+')}-Sparer (K${sSup('+')} ↑!)</text>
-  <text x="479" y="121" class="svg-mini">Amilorid, Triamteren (⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')})</text>
-  <text x="479" y="135" class="svg-mini">Spironolacton, Eplerenon</text>
+  <text x="479" y="121" class="svg-mini">${sDrug('Amilorid')}, ${sDrug('Triamteren')} (⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')})</text>
+  <text x="479" y="135" class="svg-mini">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
   <text x="479" y="149" class="svg-mini">(Aldosteron-Antagonisten)</text>
   <line x1="454" y1="130" x2="470" y2="130" class="svg-drop-muted"/>
 
   <circle cx="448" cy="198" r="5" class="svg-dot-primary"/>
   <rect x="470" y="176" width="160" height="46" rx="7" class="svg-box"/>
-  <text x="479" y="194" class="svg-lbl-bold">5. Vaptane (Tolvaptan)</text>
+  <text x="479" y="194" class="svg-lbl-bold">5. Vaptane (${sDrug('Tolvaptan')})</text>
   <text x="479" y="210" class="svg-mini">⊖ ${sAbbr(`V${sSub('2')}`, 'Vasopressin-V₂-Rezeptor')}-Rezeptor (${sAbbr('AQP2', 'Aquaporin 2')}) · ${sAbbr('SIADH', 'Syndrom der inadäquaten ADH-Sekretion')}</text>
   <line x1="453" y1="198" x2="470" y2="198" class="svg-drop-muted"/>
 </svg>`,
@@ -1126,6 +1159,7 @@ const V = {
 const Q600_FORMULA = {
   steps: [
     {
+      title: 'Erhaltungsdosis (Intervall τ)',
       formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
       plugged: `${V.DE} = ${frac('8 l/h · 5 mg/l · 8 h', '1')}`,
       result: `${V.DE} = 320 mg`,
@@ -1155,6 +1189,7 @@ export const SOLUTION_FORMULAS = {
   4: {
     steps: [
       {
+        title: 'Bioverfügbarkeit F',
         formula: `${V.F} = ${frac(V.AUCoral, V.AUCiv)}`,
         plugged: `${V.F}<sub>S</sub> = ${frac('100 mg·h/l', '120 mg·h/l')}`,
         result: `${V.F}<sub>S</sub> ≈ 0,83 = 83 % → Substanz S`,
@@ -1166,6 +1201,7 @@ export const SOLUTION_FORMULAS = {
   5: {
     steps: [
       {
+        title: 'Steady-State-Spiegel',
         formula: `${V.Css} = ${frac('Infusionsrate', V.CL)}`,
         plugged: `${V.Css} = ${frac('1,92 mg/min', '0,64 l/min')}`,
         result: `${V.Css} = 3,0 mg/l`,
@@ -1177,6 +1213,7 @@ export const SOLUTION_FORMULAS = {
   26: {
     steps: [
       {
+        title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
         plugged: `${V.DE} = ${frac('7 l/h · 1 µg/l · 24 h', '0,7')}`,
         result: `${V.DE} = 240 µg/Tag = 0,24 mg/Tag`,
@@ -1206,6 +1243,7 @@ export const SOLUTION_FORMULAS = {
   33: {
     steps: [
       {
+        title: 'Aufgenommene Dosis',
         formula: `D ≈ ${frac(`C · ${V.Vd}`, V.F)}`,
         plugged: `D ≈ ${frac('80 mg/l · 35 l', '1')}`,
         result: 'D ≈ 2800 mg = 2,8 g',
@@ -1252,6 +1290,7 @@ export const SOLUTION_FORMULAS = {
   258: {
     steps: [
       {
+        title: 'Dosisanpassung (Clearance)',
         formula: `D<sub>neu</sub> = D<sub>normal</sub> · ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)}`,
         plugged: 'D<sub>neu</sub> = 100 mg · 0,5',
         result: 'D<sub>neu</sub> = 50 mg',
@@ -1263,6 +1302,7 @@ export const SOLUTION_FORMULAS = {
   331: {
     steps: [
       {
+        title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
         plugged: `${V.DL} = 20 mg/l · 30 l`,
         result: `${V.DL} = 600 mg`,
@@ -1342,6 +1382,7 @@ export const SOLUTION_FORMULAS = {
   364: {
     steps: [
       {
+        title: 'Clearance (Steady State)',
         formula: `${V.CL} = ${frac('Dosisrate', V.Css)}`,
         plugged: `${V.CL} = ${frac('1000 mg/Tag', '1,5 mg/l')} = ${frac('667 l', '24 h')}`,
         result: `${V.CL} ≈ 27,8 l/h → am nächsten: 29,8 l/h`,
@@ -1370,6 +1411,7 @@ export const SOLUTION_FORMULAS = {
   505: {
     steps: [
       {
+        title: 'Dosisanpassung (i.v. & Clearance)',
         formula: `${frac(`${V.DE}<sub>,i.v.,neu</sub>`, `${V.DE}<sub>,oral</sub>`)} = ${frac(`${V.CL}<sub>neu</sub>`, `${V.CL}<sub>normal</sub>`)} · ${V.F}`,
         plugged: `${frac(`${V.DE}<sub>,i.v.,neu</sub>`, `${V.DE}<sub>,oral</sub>`)} = 0,5 · 0,5`,
         result: '= 0,25 = 25 % der oralen Normaldosis',
@@ -1381,6 +1423,7 @@ export const SOLUTION_FORMULAS = {
   565: {
     steps: [
       {
+        title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
         plugged: `${V.DE} = ${frac('3,6 l/h · 5 mg/l · 6 h', '1')}`,
         result: `${V.DE} = 108 mg`,
@@ -1392,6 +1435,7 @@ export const SOLUTION_FORMULAS = {
   566: {
     steps: [
       {
+        title: 'Halbwertszeit (1. Ordnung)',
         formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
         plugged: `${V.t12} = ${frac('0,693 · 35 l', '0,7 l/h')}`,
         result: `${V.t12} = 34,65 h ≈ 35 h`,
@@ -1421,6 +1465,7 @@ export const SOLUTION_FORMULAS = {
   771: {
     steps: [
       {
+        title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
         plugged: `${V.DL} = 4 mg/l · 20 l`,
         result: `${V.DL} = 80 mg`,
@@ -1431,6 +1476,7 @@ export const SOLUTION_FORMULAS = {
   772: {
     steps: [
       {
+        title: 'Erhaltungsdosis (Intervall τ)',
         formula: `${V.DE} = ${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}`,
         plugged: `${V.DE} = ${frac('4,8 l/h · 4 mg/l · 6 h', '1')}`,
         result: `${V.DE} = 115,2 mg ≈ 115 mg`,
@@ -1442,6 +1488,7 @@ export const SOLUTION_FORMULAS = {
   773: {
     steps: [
       {
+        title: 'Halbwertszeit (1. Ordnung)',
         formula: `${V.t12} = ${frac(`0,693 · ${V.Vd}`, V.CL)}`,
         plugged: `${V.t12} = ${frac('0,693 · 160 l', '138,6 l/h')}`,
         result: `${V.t12} = 0,80 h ≈ 0,81 h (Lösung A)`,
@@ -1453,6 +1500,7 @@ export const SOLUTION_FORMULAS = {
   833: {
     steps: [
       {
+        title: 'Konzentration (Prozentlösung)',
         formula: `c = ${frac('Masse', 'Volumen')}`,
         plugged: `c = ${frac('2 g', '100 mL')} = ${frac('2000 mg', '100 mL')}`,
         result: 'c = 20 mg/mL → 20 mg in 1 mL',
@@ -1518,6 +1566,7 @@ export const SOLUTION_FORMULAS = {
   990: {
     steps: [
       {
+        title: 'Initialdosis (Loading Dose)',
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
         plugged: `${V.DL} = 4 mg/l · 40 l`,
         result: `${V.DL} = 160 mg`,
@@ -1527,14 +1576,18 @@ export const SOLUTION_FORMULAS = {
 };
 
 export function renderSolutionFormula(def) {
+  const isSingle = def.steps.length === 1;
+  const noteInsideCard = isSingle && def.note;
   const stepsHtml = def.steps
     .map((s) => {
-      const titleHtml = s.title ? `<div class="sol-step-title">${formatPharmaHtml(s.title)}</div>` : '';
-      return `<div class="sol-step">${titleHtml}<div class="sol-rows"><span class="sol-lbl">Formel</span><div class="sol-eq">${s.formula}</div><span class="sol-lbl">Eingesetzt</span><div class="sol-eq">${s.plugged}</div><span class="sol-lbl">Lösung</span><div class="sol-eq sol-eq-result">${s.result}</div></div></div>`;
+      const titleHtml = s.title ? `<div class="pk-title pk-primary">${formatPharmaHtml(s.title)}</div>` : '';
+      const cardNoteHtml = noteInsideCard ? `<div class="pk-note">${formatPharmaHtml(def.note)}</div>` : '';
+      return `<div class="pk-card sol-step">${titleHtml}<div class="sol-lines"><div class="pk-eq sol-eq">${s.formula}</div><div class="pk-eq sol-eq">${s.plugged}</div><div class="pk-eq sol-eq sol-eq-result">${s.result}</div></div>${cardNoteHtml}</div>`;
     })
     .join('');
-  const noteHtml = def.note ? `<div class="sol-note">${formatPharmaHtml(def.note)}</div>` : '';
-  return `<div class="sol-calc">${stepsHtml}${noteHtml}</div>`;
+  const gridClass = isSingle ? 'sol-steps' : 'sol-steps sol-steps-multi';
+  const outerNoteHtml = !noteInsideCard && def.note ? `<div class="pk-note sol-note">${formatPharmaHtml(def.note)}</div>` : '';
+  return `<div class="sol-calc"><div class="${gridClass}">${stepsHtml}</div>${outerNoteHtml}</div>`;
 }
 
 export function formatExplanationHtml(q) {
