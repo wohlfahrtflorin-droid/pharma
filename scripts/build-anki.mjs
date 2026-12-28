@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import zlib from 'node:zlib';
-import { DIAGRAMS } from '../public/diagrams.js';
+import { DIAGRAMS, formatPharmaHtml } from '../public/diagrams.js';
 
 const ROOT = process.cwd();
 const QUESTIONS_PATH = path.join(ROOT, 'public', 'data', 'questions.json');
@@ -45,19 +45,19 @@ function makeGuid(seedStr) {
 }
 
 function formatQuestionHtml(q) {
-  let html = `<div class="q-stem">${escapeHtml(q.text).replace(/\n/g, '<br>')}</div>`;
+  let html = `<div class="q-stem">${formatPharmaHtml(q.text).replace(/\n/g, '<br>')}</div>`;
 
   if (Array.isArray(q.statements) && q.statements.length > 0) {
     const items = q.statements
-      .map((s, i) => `<li><span class="stmt-idx">${i + 1})</span> ${escapeHtml(s)}</li>`)
+      .map((s, i) => `<li><span class="stmt-idx">${i + 1})</span> ${formatPharmaHtml(s)}</li>`)
       .join('');
     html += `<ol class="q-statements">${items}</ol>`;
   }
 
   if (q.table && Array.isArray(q.table.headers) && Array.isArray(q.table.rows)) {
-    const ths = q.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('');
+    const ths = q.table.headers.map((h) => `<th>${formatPharmaHtml(h)}</th>`).join('');
     const trs = q.table.rows
-      .map((row) => `<tr>${row.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`)
+      .map((row) => `<tr>${row.map((c) => `<td>${formatPharmaHtml(c)}</td>`).join('')}</tr>`)
       .join('');
     html += `<div class="q-table-wrap"><table class="q-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
   }
@@ -393,6 +393,21 @@ const CARD_CSS = `
 .svg-mini { fill: var(--text-muted); font-size: 10.5px; }
 .svg-axis-title { fill: var(--text-muted); font-size: 11.5px; font-weight: 600; }
 .svg-formula { fill: var(--text); font-size: 14px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.svg-sub, .svg-sup { font-size: 72%; }
+sub, sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
+sup { top: -0.44em; }
+sub { bottom: -0.22em; }
+.pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pk-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; display: flex; flex-direction: column; gap: 5px; }
+.pk-title { font-size: 12px; font-weight: 700; line-height: 1.25; }
+.pk-primary { color: var(--primary); }
+.pk-success { color: var(--success); }
+.pk-warn { color: var(--warning); }
+.pk-eq { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-size: 14.5px; font-weight: 700; color: var(--text); min-height: 36px; line-height: 1.25; }
+.pk-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.15; }
+.pk-num { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; text-align: center; }
+.pk-den { padding: 2px 4px 0; text-align: center; }
+.pk-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
 `;
 
 const FRONT_TEMPLATE = `
@@ -828,7 +843,7 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
         const d = DIAGRAMS[did];
         if (!d) return '';
         const openAttr = d.defaultOpen ? ' open' : '';
-        return `<details class="ph-diag-card"${openAttr}><summary>📊 ${escapeHtml(d.title)}</summary><div class="ph-diag-body">${d.svg.trim()}<div class="ph-diag-cap">${escapeHtml(d.caption)}</div></div></details>`;
+        return `<details class="ph-diag-card"${openAttr}><summary>📊 ${formatPharmaHtml(d.title)}</summary><div class="ph-diag-body">${d.svg.trim()}<div class="ph-diag-cap">${formatPharmaHtml(d.caption)}</div></div></details>`;
       })
       .filter(Boolean)
       .join('');
@@ -839,15 +854,15 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
       escapeHtml(q.subtopic),
       escapeHtml(q.dellas || q.chapter),
       formatQuestionHtml(q),
-      escapeHtml(opts[0] || ''),
-      escapeHtml(opts[1] || ''),
-      escapeHtml(opts[2] || ''),
-      escapeHtml(opts[3] || ''),
-      escapeHtml(opts[4] || ''),
+      formatPharmaHtml(opts[0] || ''),
+      formatPharmaHtml(opts[1] || ''),
+      formatPharmaHtml(opts[2] || ''),
+      formatPharmaHtml(opts[3] || ''),
+      formatPharmaHtml(opts[4] || ''),
       String(q.correct),
       q.solutionLetter || LETTERS[q.correct] || '',
-      escapeHtml(correctText),
-      escapeHtml(q.explanation || '').replace(/\n/g, '<br>'),
+      formatPharmaHtml(correctText),
+      formatPharmaHtml(q.explanation || '').replace(/\n/g, '<br>'),
       escapeHtml(uncertainNote),
       escapeHtml((q.drugs || []).join(', ')),
       diagramHtml,

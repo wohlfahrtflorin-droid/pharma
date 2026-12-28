@@ -1,4 +1,4 @@
-import { getDiagram } from '/diagrams.js?v=14';
+import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=16';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -1020,7 +1020,7 @@ function renderQuestion() {
   els.qSubtopic.textContent = q.subtopic;
   els.qUncertain.hidden = !q.uncertain;
 
-  els.qText.textContent = q.text;
+  els.qText.innerHTML = formatPharmaHtml(q.text);
 
   // K-type statements (1..4)
   if (q.statements && q.statements.length > 0) {
@@ -1039,7 +1039,7 @@ function renderQuestion() {
       num.textContent = m === 1 ? `${idx + 1}) ✓` : m === 2 ? `${idx + 1}) ✗` : `${idx + 1})`;
 
       const body = document.createElement('span');
-      body.textContent = stmtText;
+      body.innerHTML = formatPharmaHtml(stmtText);
 
       const toggle = () => {
         const cur = (state.stmtMarks[q.id] && state.stmtMarks[q.id][idx]) || 0;
@@ -1075,7 +1075,7 @@ function renderQuestion() {
     const trH = document.createElement('tr');
     for (const h of q.table.headers) {
       const th = document.createElement('th');
-      th.textContent = h;
+      th.innerHTML = formatPharmaHtml(h);
       trH.appendChild(th);
     }
     thead.appendChild(trH);
@@ -1084,7 +1084,7 @@ function renderQuestion() {
       const tr = document.createElement('tr');
       for (const cell of row) {
         const td = document.createElement('td');
-        td.textContent = cell;
+        td.innerHTML = formatPharmaHtml(cell);
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
@@ -1120,7 +1120,7 @@ function renderQuestion() {
     if (fDiag) {
       els.formulaHintBox.hidden = false;
       els.formulaHintBox.open = false;
-      els.formulaHintBody.innerHTML = `${fDiag.svg}<div class="diag-caption">${fDiag.caption}</div>`;
+      els.formulaHintBody.innerHTML = `${fDiag.svg}<div class="diag-caption">${formatPharmaHtml(fDiag.caption)}</div>`;
     } else {
       els.formulaHintBox.hidden = true;
     }
@@ -1164,7 +1164,7 @@ function renderQuestion() {
 
     const textEl = document.createElement('span');
     textEl.className = 'opt-text';
-    textEl.textContent = optText; // Safe textContent (no XSS / < > glitches)
+    textEl.innerHTML = formatPharmaHtml(optText); // Escaped & formatted with sub/sup
 
     btn.append(letterEl, textEl);
     if (indicator) {
@@ -1207,7 +1207,7 @@ function renderQuestion() {
       els.expTitle.textContent = `✗ Falsch – Richtig wäre ${correctDisplayLetter}`;
     }
 
-    els.expBody.textContent = q.explanation || 'Keine Erklärung hinterlegt.';
+    els.expBody.innerHTML = formatPharmaHtml(q.explanation || 'Keine Erklärung hinterlegt.');
 
     if (q.uncertain) {
       els.expUncertain.hidden = false;
@@ -1245,7 +1245,7 @@ function renderQuestion() {
 
         const sum = document.createElement('summary');
         sum.className = 'diag-head';
-        sum.textContent = `📊 ${d.title}`;
+        sum.innerHTML = `📊 ${formatPharmaHtml(d.title)}`;
 
         const body = document.createElement('div');
         body.className = 'diag-body';
@@ -1253,7 +1253,7 @@ function renderQuestion() {
 
         const cap = document.createElement('div');
         cap.className = 'diag-caption';
-        cap.textContent = d.caption;
+        cap.innerHTML = formatPharmaHtml(d.caption);
         body.appendChild(cap);
 
         card.append(sum, body);
@@ -2254,8 +2254,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=14'),
-      fetch('/data/drugs.json?v=14'),
+      fetch('/data/questions.json?v=16'),
+      fetch('/data/drugs.json?v=16'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
