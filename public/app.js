@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=24';
+import { getDiagram, formatPharmaHtml } from '/diagrams.js?v=25';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -393,9 +393,6 @@ const els = {
   statsScopeHint: $('statsScopeHint'),
   statsKpiRow: $('statsKpiRow'),
   chapterStatsList: $('chapterStatsList'),
-  btnContinue: $('btnContinue'),
-  btnTrainWeak: $('btnTrainWeak'),
-  btnTrainWrong: $('btnTrainWrong'),
 
   // Exam setup view
   msExamSetup: $('msExamSetup'),
@@ -680,7 +677,7 @@ function updateScopeLabels() {
   if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${info.short}`;
   if (els.statsScopeSubtitle) {
     els.statsScopeSubtitle.textContent =
-      'Dein Fortschritt nach Dellas-Kapiteln. Klicke auf ein Kapitel oder auf „Fortsetzen“, um direkt zu trainieren.';
+      'Dein Fortschritt nach Dellas-Kapiteln. Klicke auf ein Kapitel, um direkt zu trainieren.';
   }
   if (els.statsScopeHint) {
     els.statsScopeHint.textContent = `${info.desc} · ${info.count} Fragen`;
@@ -3231,11 +3228,6 @@ function bindEvents() {
     if (e.key === 'Enter') doJump();
   });
 
-  // Stats quick actions
-  els.btnContinue.addEventListener('click', resumeLastSession);
-  els.btnTrainWeak.addEventListener('click', () => jumpToFilter('ALL', 'WEAK'));
-  els.btnTrainWrong.addEventListener('click', () => jumpToFilter('ALL', 'WRONG'));
-
   // Exam setup & controls
   els.examCount.addEventListener('change', () => {
     saveExamSetupState();
@@ -3380,8 +3372,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=24'),
-      fetch('/data/drugs.json?v=24'),
+      fetch('/data/questions.json?v=25'),
+      fetch('/data/drugs.json?v=25'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
