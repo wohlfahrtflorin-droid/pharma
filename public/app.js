@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=38';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=39';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -3047,15 +3047,16 @@ function initSidebarResize() {
   };
 
   const maybeAutoScroll = (clientY) => {
-    if (!active || !els.sidebarPanel) return;
+    if (!active || !active.moved || !els.sidebarPanel) return;
     const sb = els.sidebarPanel;
     const sbRect = sb.getBoundingClientRect();
-    const edge = 36;
+    const edge = 12;
+    const rawDy = clientY - active.startY;
     let speed = 0;
-    if (clientY > sbRect.bottom - edge) {
-      speed = Math.ceil(((clientY - (sbRect.bottom - edge)) / edge) * 8);
-    } else if (clientY < sbRect.top + edge) {
-      speed = -Math.ceil(((sbRect.top + edge - clientY) / edge) * 8);
+    if (rawDy > 6 && clientY > sbRect.bottom - edge) {
+      speed = Math.min(5, Math.max(2, Math.ceil((clientY - (sbRect.bottom - edge)) / 6)));
+    } else if (rawDy < -6 && clientY < sbRect.top + edge) {
+      speed = -Math.min(5, Math.max(2, Math.ceil((sbRect.top + edge - clientY) / 6)));
     }
     active.scrollSpeed = speed;
     if (speed === 0) {
@@ -3087,6 +3088,12 @@ function initSidebarResize() {
     active = null;
     stopAutoScroll();
 
+    try {
+      if (session.pointerId != null && session.handle.hasPointerCapture?.(session.pointerId)) {
+        session.handle.releasePointerCapture(session.pointerId);
+      }
+    } catch (_) {}
+
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp, true);
     window.removeEventListener('pointercancel', onCancel);
@@ -3107,6 +3114,7 @@ function initSidebarResize() {
 
   const onPointerMove = (e) => {
     if (!active) return;
+    if (active.pointerId != null && e.pointerId !== active.pointerId) return;
     if (e.pointerType === 'mouse' && e.buttons === 0) {
       finishResize(true);
       return;
@@ -3116,8 +3124,16 @@ function initSidebarResize() {
     maybeAutoScroll(e.clientY);
   };
 
-  const onPointerUp = () => finishResize(true);
-  const onCancel = () => finishResize(false);
+  const onPointerUp = (e) => {
+    if (!active) return;
+    if (active.pointerId != null && e.pointerId !== active.pointerId) return;
+    finishResize(true);
+  };
+  const onCancel = (e) => {
+    if (!active) return;
+    if (active.pointerId != null && e.pointerId !== active.pointerId) return;
+    finishResize(false);
+  };
   const onBlur = () => finishResize(Boolean(active?.moved));
   const onSelectStart = (e) => {
     if (active) e.preventDefault();
@@ -3136,8 +3152,19 @@ function initSidebarResize() {
     const card = handle.closest('.collapsible-card');
     if (!card) return;
 
-    handle.addEventListener('pointerdown', (e) => {
+    // Prevent Firefox native drag/text-selection before pointerdown settles
+    handle.addEventListener('mousedown', (e) => {
       if (e.button !== 0 || !card.open) return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    handle.addEventListener('dragstart', (e) => {
+      e.preventDefault();
+    });
+
+    handle.addEventListener('pointerdown', (e) => {
+      if ((e.pointerType === 'mouse' && e.button !== 0) || !card.open) return;
       const body = card.querySelector('.collapsible-body');
       if (!body) return;
       e.preventDefault();
@@ -3145,10 +3172,15 @@ function initSidebarResize() {
       try {
         window.getSelection?.()?.removeAllRanges?.();
       } catch (_) {}
+      try {
+        handle.setPointerCapture?.(e.pointerId);
+      } catch (_) {}
 
       const startHeight = body.getBoundingClientRect().height;
       active = {
         card,
+        handle,
+        pointerId: e.pointerId,
         startY: e.clientY,
         lastY: e.clientY,
         startHeight,
@@ -4096,8 +4128,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=38'),
-      fetch('/data/drugs.json?v=38'),
+      fetch('/data/questions.json?v=39'),
+      fetch('/data/drugs.json?v=39'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
