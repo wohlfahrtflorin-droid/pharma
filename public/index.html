@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=54">
+  <link rel="stylesheet" href="/styles.css?v=55">
 </head>
 <body>
 
@@ -361,30 +361,14 @@
           <div class="exp-drugs" id="expDrugs" hidden></div>
         </div>
 
-        <!-- Anki / FSRS Spaced Repetition Rating Bar (shown after answering in Lernplan mode) -->
-        <div class="srs-rating-bar" id="srsRatingBar" hidden>
-          <div class="srs-rating-head">
-            <span>Wie sicher wusstest du die Antwort? <span class="muted-sm">(Anki-Algorithmus · Tasten <kbd>1</kbd>–<kbd>4</kbd> oder <kbd>Enter</kbd>)</span></span>
+        <!-- Anki / FSRS Binary Feedback Bar (shown after answering in Lernplan mode) -->
+        <div class="srs-feedback-bar" id="srsRatingBar" hidden>
+          <div class="srs-feedback-info">
+            <span class="srs-feedback-badge" id="srsFeedbackBadge">✓ Richtig</span>
+            <span class="srs-feedback-text" id="srsFeedbackText">Nächste Wiederholung in 3 Tagen</span>
             <span class="srs-card-meta muted-sm" id="srsCardMeta"></span>
           </div>
-          <div class="srs-rating-grid" id="srsRatingGrid">
-            <button type="button" class="srs-rate-btn rate-again" data-rating="1">
-              <span class="srs-rate-label"><kbd>1</kbd> Nochmal</span>
-              <span class="srs-rate-int" id="srsInt1">10 Min</span>
-            </button>
-            <button type="button" class="srs-rate-btn rate-hard" data-rating="2">
-              <span class="srs-rate-label"><kbd>2</kbd> Schwer</span>
-              <span class="srs-rate-int" id="srsInt2">1 Tag</span>
-            </button>
-            <button type="button" class="srs-rate-btn rate-good" data-rating="3">
-              <span class="srs-rate-label"><kbd>3</kbd> Gut</span>
-              <span class="srs-rate-int" id="srsInt3">3 Tage</span>
-            </button>
-            <button type="button" class="srs-rate-btn rate-easy" data-rating="4">
-              <span class="srs-rate-label"><kbd>4</kbd> Leicht</span>
-              <span class="srs-rate-int" id="srsInt4">6 Tage</span>
-            </button>
-          </div>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSrsNext">Nächste Frage →</button>
         </div>
 
         <!-- Contextual SVG Diagrams & Schemas (shown after answering) -->
@@ -621,7 +605,7 @@
       </div>
       <div class="forecast-chart" id="planForecastChart" aria-label="7-Tage-Vorschau der fälligen Wiederholungen"></div>
       <p class="muted-sm" style="margin-top:0.65rem;" id="planAlgoInfo">
-        FSRS-Spaced-Repetition: Intervalle passen sich automatisch deiner Wunschnote an und werden vor dem Klausurtermin gestaucht, damit unsichere Fragen rechtzeitig wiederholt werden.
+        FSRS-Spaced-Repetition (Richtig/Falsch): Richtig beantwortete Fragen wandern automatisch weiter nach hinten (abgestimmt auf Wunschnote &amp; Klausurtermin); falsche Fragen kommen in derselben Runde noch einmal.
       </p>
     </section>
   </div>
@@ -777,6 +761,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=54"></script>
+<script type="module" src="/app.js?v=55"></script>
 </body>
 </html>

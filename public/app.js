@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=54';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=55';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -582,12 +582,10 @@ const els = {
   expUncertain: $('expUncertain'),
   expDrugs: $('expDrugs'),
   srsRatingBar: $('srsRatingBar'),
+  srsFeedbackBadge: $('srsFeedbackBadge'),
+  srsFeedbackText: $('srsFeedbackText'),
   srsCardMeta: $('srsCardMeta'),
-  srsRatingGrid: $('srsRatingGrid'),
-  srsInt1: $('srsInt1'),
-  srsInt2: $('srsInt2'),
-  srsInt3: $('srsInt3'),
-  srsInt4: $('srsInt4'),
+  btnSrsNext: $('btnSrsNext'),
   expDiagrams: $('expDiagrams'),
   btnPrev: $('btnPrev'),
   btnNext: $('btnNext'),
@@ -1185,28 +1183,16 @@ function seedSrsFromExistingAnswers() {
   if (changed) saveState();
 }
 
-function computeSrsNext(card, rating, plan = getSrsPlan(), now = Date.now()) {
+function computeSrsNext(card, isCorrect, plan = getSrsPlan(), now = Date.now()) {
   const gradeCfg = GRADE_CONFIGS[plan.targetGrade] || GRADE_CONFIGS['2'];
   const targetR = gradeCfg.retention;
   const daysUntilExam = getDaysUntilExam(plan.examDate);
-  const clampToExam = (intDays, isHard = false) => {
-    let d = Math.max(1, Math.round(intDays));
-    if (daysUntilExam != null && daysUntilExam >= 2) {
-      const maxBeforeExam = Math.max(1, daysUntilExam - 1);
-      if (isHard) {
-        d = Math.min(d, Math.max(1, Math.floor(daysUntilExam * 0.55)));
-      } else {
-        d = Math.min(d, maxBeforeExam);
-      }
-    }
-    return d;
-  };
 
-  if (rating === 1) {
+  if (!isCorrect) {
     const prevS = card ? card.stability || 0.4 : 0.4;
     const prevD = card ? card.difficulty || 5.5 : 5.5;
     const nextS = Math.max(0.4, Number((0.35 * Math.pow(prevS, 0.6)).toFixed(2)));
-    const nextD = Math.min(10, Math.max(1, Number((prevD + 1.4).toFixed(2))));
+    const nextD = Math.min(10, Math.max(1, Number((prevD + 1.2).toFixed(2))));
     const intDays = 10 / (24 * 60); // 10 minutes
     return {
       stability: nextS,
@@ -1220,45 +1206,27 @@ function computeSrsNext(card, rating, plan = getSrsPlan(), now = Date.now()) {
     };
   }
 
-  // First-time review (new card) or previously lapsed card
   let nextS;
   let nextD;
   if (!card || !card.reps) {
-    if (rating === 2) {
-      nextS = 1.2;
-      nextD = 6.2;
-    } else if (rating === 3) {
-      nextS = 2.8;
-      nextD = 4.8;
-    } else {
-      nextS = 5.6;
-      nextD = 3.2;
-    }
+    nextS = 2.8;
+    nextD = 4.8;
   } else {
     const prevS = Math.max(0.4, card.stability || 1);
     const prevD = Math.min(10, Math.max(1, card.difficulty || 5));
     const elapsed = Math.max(0.1, (now - (card.lastReview || now)) / MS_PER_DAY);
     const R = srsRetrievability(elapsed, prevS);
-    // FSRS difficulty update with mild mean reversion toward 5
-    const deltaD = (3 - rating) * 0.72;
-    nextD = Math.min(10, Math.max(1, Number((prevD + deltaD + 0.08 * (5 - prevD)).toFixed(2))));
-    // FSRS stability growth factor
-    const mult = rating === 2 ? 0.58 : rating === 3 ? 1.0 : 1.42;
+    nextD = Math.min(10, Math.max(1, Number((prevD - 0.25 + 0.08 * (5 - prevD)).toFixed(2))));
     const fsrsGain =
-      1 + Math.exp(0.92) * (11 - nextD) * Math.pow(prevS, -0.22) * (Math.exp(0.82 * (1 - R)) - 1) * mult;
-    const minFactor = rating === 2 ? 1.15 : rating === 3 ? 1.65 : 2.25;
-    nextS = Number(Math.max(prevS * minFactor, prevS * fsrsGain).toFixed(2));
+      1 + Math.exp(0.92) * (11 - nextD) * Math.pow(prevS, -0.22) * (Math.exp(0.82 * (1 - R)) - 1);
+    nextS = Number(Math.max(prevS * 1.65, prevS * fsrsGain).toFixed(2));
   }
 
-  let rawInterval = srsIntervalForRetention(nextS, targetR);
-  if (rating === 2) rawInterval = Math.max(1, rawInterval * 0.65);
-  if (rating === 4) rawInterval = Math.max(2, rawInterval * 1.35);
-
-  let intDays = Math.max(1, Math.round(rawInterval));
+  let intDays = Math.max(1, Math.round(srsIntervalForRetention(nextS, targetR)));
   if (daysUntilExam != null && daysUntilExam >= 2) {
     const rAtExam = srsRetrievability(daysUntilExam, nextS);
     if (rAtExam < targetR) {
-      intDays = clampToExam(intDays, rating === 2);
+      intDays = Math.min(intDays, Math.max(1, daysUntilExam - 1));
     }
   }
 
@@ -1272,26 +1240,6 @@ function computeSrsNext(card, rating, plan = getSrsPlan(), now = Date.now()) {
     lastReview: now,
     state: 'review',
   };
-}
-
-function previewAllSrsRatings(card, plan = getSrsPlan(), now = Date.now()) {
-  const r1 = computeSrsNext(card, 1, plan, now);
-  const r2 = computeSrsNext(card, 2, plan, now);
-  const r3 = computeSrsNext(card, 3, plan, now);
-  const r4 = computeSrsNext(card, 4, plan, now);
-
-  // Ensure monotonic display intervals (Hard <= Good < Easy) when exam date allows
-  const daysLeft = getDaysUntilExam(plan.examDate);
-  const maxCap = daysLeft != null && daysLeft >= 2 ? Math.max(1, daysLeft - 1) : Infinity;
-  if (r3.interval <= r2.interval && r2.interval + 1 <= maxCap) {
-    r3.interval = r2.interval + 1;
-    r3.due = now + r3.interval * MS_PER_DAY;
-  }
-  if (r4.interval <= r3.interval) {
-    r4.interval = r3.interval + Math.max(1, Math.round(r3.interval * 0.4));
-    r4.due = now + r4.interval * MS_PER_DAY;
-  }
-  return { 1: r1, 2: r2, 3: r3, 4: r4 };
 }
 
 function getTodaySrsLog() {
@@ -1321,11 +1269,11 @@ function syncSrsFromNormalAnswer(q, origIdx) {
   const isCorrect = origIdx === q.correct;
 
   if (!isCorrect) {
-    state.srs[q.id] = computeSrsNext(existing, 1, plan, now);
-    state.srs[q.id].due = now; // Due immediately in Lernplan
+    state.srs[q.id] = computeSrsNext(existing, false, plan, now);
+    state.srs[q.id].due = now;
     recordSrsDailyLog(!existing, false);
   } else if (!existing || existing.due <= getEndOfDayMs(0)) {
-    state.srs[q.id] = computeSrsNext(existing, 3, plan, now);
+    state.srs[q.id] = computeSrsNext(existing, true, plan, now);
     recordSrsDailyLog(!existing, true);
   }
 }
@@ -1670,6 +1618,7 @@ function startSrsSession(mode = 'all') {
     totalInitial: queue.length,
     currentAnswered: false,
     currentOrigIdx: null,
+    lastOutcome: null,
     struck: {},
     stmtMarks: {},
   };
@@ -1709,60 +1658,52 @@ function renderSrsBanner() {
   els.srsBannerStats.textContent = `Noch ${rem} offen (${dueRem} fällig · ${newRem} neu) · ${srsSession.doneCount} erledigt`;
 }
 
-function renderSrsRatingBar(q, userAns) {
+function renderSrsRatingBar(q) {
   if (!els.srsRatingBar) return;
-  if (!srsSession || examSession || !srsSession.currentAnswered || !q) {
+  if (!srsSession || examSession || !srsSession.currentAnswered || !srsSession.lastOutcome || !q) {
     els.srsRatingBar.hidden = true;
     return;
   }
-  const card = state.srs[q.id] || null;
-  const previews = previewAllSrsRatings(card, getSrsPlan());
-  els.srsInt1.textContent = formatSrsInterval(previews[1].interval);
-  els.srsInt2.textContent = formatSrsInterval(previews[2].interval);
-  els.srsInt3.textContent = formatSrsInterval(previews[3].interval);
-  els.srsInt4.textContent = formatSrsInterval(previews[4].interval);
-
-  if (els.srsCardMeta) {
-    els.srsCardMeta.textContent = card
-      ? `${card.reps}× gewusst · ${card.lapses}× vergessen · S = ${card.stability.toFixed(1)} d`
-      : 'Neue Frage';
+  const { isCorrect, nextCard } = srsSession.lastOutcome;
+  els.srsRatingBar.className = 'srs-feedback-bar ' + (isCorrect ? 'is-ok' : 'is-err');
+  if (els.srsFeedbackBadge) {
+    els.srsFeedbackBadge.textContent = isCorrect ? '✓ Richtig' : '✗ Falsch';
   }
-
-  const recRating = userAns === q.correct ? 3 : 1;
-  els.srsRatingGrid.querySelectorAll('.srs-rate-btn').forEach((btn) => {
-    btn.classList.toggle('is-recommended', Number(btn.dataset.rating) === recRating);
-  });
-
+  if (els.srsFeedbackText) {
+    els.srsFeedbackText.textContent = isCorrect
+      ? `Nächste Wiederholung in ${formatSrsInterval(nextCard.interval)}`
+      : 'Kommt in dieser Runde gleich nochmal';
+  }
+  if (els.srsCardMeta) {
+    els.srsCardMeta.textContent = `(${nextCard.reps}× richtig · ${nextCard.lapses}× falsch)`;
+  }
+  if (els.btnSrsNext) {
+    const isLast = isCorrect && srsSession.queue.length <= 1;
+    els.btnSrsNext.textContent = isLast ? 'Runde abschließen ✓' : 'Nächste Frage →';
+  }
   els.srsRatingBar.hidden = false;
 }
 
-function rateSrsCard(rating) {
+function advanceSrsQueue() {
   if (!srsSession || !srsSession.currentAnswered) return;
-  const qid = srsSession.queue[0];
-  const q = QUESTION_BY_ID.get(qid);
-  if (!q) return;
+  clearTimeout(autoNextTimer);
+  const qid = srsSession.queue.shift();
+  const isCorrect = Boolean(srsSession.lastOutcome && srsSession.lastOutcome.isCorrect);
 
-  const prevCard = state.srs[qid] || null;
-  const previews = previewAllSrsRatings(prevCard, getSrsPlan());
-  const nextCard = previews[rating] || previews[3];
-  state.srs[qid] = nextCard;
-  recordSrsDailyLog(!prevCard, rating >= 2 && srsSession.currentOrigIdx === q.correct);
-  saveState();
-
-  srsSession.queue.shift();
-  if (rating === 1) {
-    // Re-insert a few cards later in today's session just like Anki's learning step
+  if (!isCorrect && qid != null) {
     const insertPos = Math.min(srsSession.queue.length, 3);
     srsSession.queue.splice(insertPos, 0, qid);
-    showToast('Nochmal – Frage kommt in dieser Runde erneut.');
   } else {
     srsSession.doneCount++;
   }
 
   srsSession.currentAnswered = false;
   srsSession.currentOrigIdx = null;
-  delete srsSession.struck[qid];
-  delete srsSession.stmtMarks[qid];
+  srsSession.lastOutcome = null;
+  if (qid != null) {
+    delete srsSession.struck[qid];
+    delete srsSession.stmtMarks[qid];
+  }
   currentIdx = 0;
 
   updatePlanDueBadge();
@@ -1771,7 +1712,7 @@ function rateSrsCard(rating) {
     const done = srsSession.doneCount;
     srsSession = null;
     switchView('plan');
-    showToast(`🎉 Anki-Runde abgeschlossen! ${done} Fragen geplant.`);
+    showToast(`🎉 Anki-Runde abgeschlossen! ${done} Fragen gelernt.`);
     return;
   }
 
@@ -3662,10 +3603,10 @@ function renderQuestion() {
     els.expDiagrams.innerHTML = '';
   }
 
-  renderSrsRatingBar(q, userAns);
+  renderSrsRatingBar(q);
 
   els.btnPrev.disabled = Boolean(srsSession) || currentIdx === 0;
-  els.btnNext.disabled = Boolean(srsSession) || currentIdx === list.length - 1;
+  els.btnNext.disabled = srsSession ? !srsSession.currentAnswered : currentIdx === list.length - 1;
   els.jumpInput.max = String(list.length);
   els.jumpInput.value = '';
 }
@@ -3682,11 +3623,21 @@ function selectOption(q, origIdx) {
   if (srsSession) {
     if (srsSession.currentAnswered) return;
     clearTimeout(autoNextTimer);
+    const isCorrect = origIdx === q.correct;
+    const prevCard = state.srs[q.id] || null;
+    const nextCard = computeSrsNext(prevCard, isCorrect, getSrsPlan());
+    state.srs[q.id] = nextCard;
+    state.answers[q.id] = origIdx;
+    recordSrsDailyLog(!prevCard, isCorrect);
     srsSession.currentAnswered = true;
     srsSession.currentOrigIdx = origIdx;
-    state.answers[q.id] = origIdx;
+    srsSession.lastOutcome = { isCorrect, nextCard };
     saveState();
     renderQuestion();
+
+    if (state.autoNext && isCorrect) {
+      autoNextTimer = setTimeout(() => advanceSrsQueue(), 1200);
+    }
     return;
   }
 
@@ -4543,7 +4494,7 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
     cell.addEventListener('click', () => {
       if (srsSession) {
         if (srsSession.currentAnswered) {
-          showToast('Bitte bewerte erst die aktuelle Frage (1–4).');
+          advanceSrsQueue();
           return;
         }
         if (idx > 0 && idx < srsSession.queue.length) {
@@ -5712,13 +5663,7 @@ function bindEvents() {
   if (els.btnSrsStartNew) els.btnSrsStartNew.addEventListener('click', () => startSrsSession('new'));
   if (els.btnSrsExtra) els.btnSrsExtra.addEventListener('click', () => startSrsSession('extra'));
   if (els.btnSrsExit) els.btnSrsExit.addEventListener('click', () => exitSrsSession({ goToPlan: true }));
-  if (els.srsRatingGrid) {
-    els.srsRatingGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.srs-rate-btn');
-      if (!btn || !btn.dataset.rating) return;
-      rateSrsCard(Number(btn.dataset.rating));
-    });
-  }
+  if (els.btnSrsNext) els.btnSrsNext.addEventListener('click', advanceSrsQueue);
   if (els.btnResetSrs) {
     els.btnResetSrs.addEventListener('click', () => {
       if (!confirm('Alle Anki-Lernplan-Intervalle & Tageszähler zurücksetzen?\n(Deine beantworteten Fragen und Kreuz-Sitzungen bleiben erhalten.)')) {
@@ -5831,6 +5776,10 @@ function bindEvents() {
   });
 
   els.btnNext.addEventListener('click', () => {
+    if (srsSession) {
+      if (srsSession.currentAnswered) advanceSrsQueue();
+      return;
+    }
     const list = getActiveList();
     if (currentIdx < list.length - 1) {
       currentIdx++;
@@ -5993,15 +5942,9 @@ function bindEvents() {
     if (!q) return;
 
     if (srsSession && srsSession.currentAnswered) {
-      if (k === '1' || k === '2' || k === '3' || k === '4') {
+      if (k === 'enter' || k === ' ' || k === 'arrowright') {
         e.preventDefault();
-        rateSrsCard(Number(k));
-        return;
-      }
-      if (k === 'enter' || k === ' ') {
-        e.preventDefault();
-        const rec = srsSession.currentOrigIdx === q.correct ? 3 : 1;
-        rateSrsCard(rec);
+        advanceSrsQueue();
         return;
       }
     }
@@ -6047,8 +5990,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=54'),
-      fetch('/data/drugs.json?v=54'),
+      fetch('/data/questions.json?v=55'),
+      fetch('/data/drugs.json?v=55'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
