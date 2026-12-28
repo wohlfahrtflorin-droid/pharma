@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=67">
+  <link rel="stylesheet" href="/styles.css?v=68">
 </head>
 <body>
 
@@ -398,38 +398,30 @@
       <div class="scope-select-hint muted-sm" id="planScopeHint"></div>
     </div>
 
-    <!-- ANKI-LERNPLAN -->
+    <!-- ANKI-LERNPLAN (same card & row design as Fortschritt nach Dellas-Kapitel) -->
     <section class="card plan-today-card" style="margin-top:1rem;">
-      <div class="card-head session-card-head">
-        <div class="session-head-left">
-          <h2 class="section-title">Anki-Lernplan</h2>
-          <span class="badge badge-primary" id="planCountdownBadge">–</span>
-        </div>
-        <div class="session-head-cta">
-          <button type="button" class="btn btn-sm btn-primary" id="btnSrsStartAll">🧠 Heute lernen</button>
-        </div>
+      <div class="card-head">
+        <h2 class="section-title">Anki-Lernplan</h2>
+        <span class="muted-sm" id="planCountdownBadge">–</span>
       </div>
 
-      <div class="session-row" id="planTodayRow">
-        <div class="session-row-top">
-          <div class="session-title-wrap">
-            <span class="badge badge-primary" id="planStatusBadge">🧠 Tagesziel</span>
-            <span class="session-title" id="planTodayTitle">Heute 0 / 0</span>
+      <div class="chapter-list">
+        <div class="chapter-row" id="planTodayRow">
+          <div class="chapter-row-top">
+            <div class="chapter-name" id="planTodayTitle">Tagesziel</div>
+            <div class="chapter-meta" id="planTodayMeta">0/0 erledigt · 0 fällig · 0 neu</div>
           </div>
-          <span class="session-date" title="Geschätzte Trefferquote bis zum Klausurtermin">
-            Prognose: <strong class="plan-readiness-val-inline" id="planReadinessVal">–</strong>
-          </span>
-        </div>
 
-        <div class="session-meta" id="planTodayBreakdown">0 fällig · 0 neu</div>
+          <div class="dual-bar">
+            <div class="dual-bar-ok" id="planTodayFill" style="width:0%"></div>
+            <div class="dual-bar-err" id="planTodayFillErr" style="width:0%"></div>
+          </div>
 
-        <div class="dual-bar">
-          <div class="dual-bar-ok" id="planTodayFill" style="width:0%"></div>
-        </div>
-
-        <div class="session-actions" id="planSecondaryActions">
-          <button type="button" class="btn btn-sm" id="btnSrsExtra10">+10 Extra</button>
-          <button type="button" class="btn btn-sm" id="btnSrsAhead" hidden>Vorauslernen (0)</button>
+          <div class="chapter-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="btnSrsStartAll">Heute lernen</button>
+            <button type="button" class="btn btn-sm" id="btnSrsExtra10">+10 Extra</button>
+            <button type="button" class="btn btn-sm" id="btnSrsAhead" hidden>Vorauslernen (0)</button>
+          </div>
         </div>
       </div>
 
@@ -527,13 +519,10 @@
       </details>
     </section>
 
-    <!-- SITZUNGEN -->
+    <!-- SITZUNGEN (same card & row design as Fortschritt nach Dellas-Kapitel) -->
     <section class="card" id="sessionsCard" style="margin-top:1rem;">
       <div class="card-head session-card-head">
-        <div class="session-head-left">
-          <h2 class="section-title">Sitzungen</h2>
-          <span class="badge" id="sessionsCountBadge">0</span>
-        </div>
+        <h2 class="section-title">Sitzungen</h2>
         <div class="session-head-cta">
           <button type="button" class="btn btn-sm btn-primary" id="btnOpenExamModal">+ Neue Sitzung</button>
         </div>
@@ -548,7 +537,7 @@
         <button type="button" class="link-btn" id="btnClearSessions" hidden>Verlauf leeren</button>
       </div>
 
-      <div class="session-list" id="sessionList"></div>
+      <div class="chapter-list" id="sessionList"></div>
     </section>
   </div>
 </div>
@@ -765,6 +754,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=67"></script>
+<script type="module" src="/app.js?v=68"></script>
 </body>
 </html>

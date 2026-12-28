@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=67';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=68';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -605,7 +605,6 @@ const els = {
   statsScopeHint: $('statsScopeHint'),
   statsKpiRow: $('statsKpiRow'),
   sessionsCard: $('sessionsCard'),
-  sessionsCountBadge: $('sessionsCountBadge'),
   btnOpenExamModal: $('btnOpenExamModal'),
   sessionToolbar: $('sessionToolbar'),
   sessionFilterTabs: $('sessionFilterTabs'),
@@ -631,12 +630,10 @@ const els = {
   planAutoGrade: $('planAutoGrade'),
   planGradeGrid: $('planGradeGrid'),
   planTodayRow: $('planTodayRow'),
-  planStatusBadge: $('planStatusBadge'),
   planTodayTitle: $('planTodayTitle'),
-  planReadinessVal: $('planReadinessVal'),
+  planTodayMeta: $('planTodayMeta'),
   planTodayFill: $('planTodayFill'),
-  planTodayBreakdown: $('planTodayBreakdown'),
-  planSecondaryActions: $('planSecondaryActions'),
+  planTodayFillErr: $('planTodayFillErr'),
   planAdvisor: $('planAdvisor'),
   planAdvisorText: $('planAdvisorText'),
   planAdvisorActions: $('planAdvisorActions'),
@@ -1552,19 +1549,14 @@ function renderLearnView() {
   if (els.planCountdownBadge) {
     if (daysLeft == null) {
       els.planCountdownBadge.textContent = 'Kein Termin';
-      els.planCountdownBadge.className = 'badge';
     } else if (daysLeft > 1) {
       els.planCountdownBadge.textContent = `Noch ${daysLeft} Tage`;
-      els.planCountdownBadge.className = 'badge badge-primary';
     } else if (daysLeft === 1) {
-      els.planCountdownBadge.textContent = 'Morgen!';
-      els.planCountdownBadge.className = 'badge badge-warn';
+      els.planCountdownBadge.textContent = 'Morgen';
     } else if (daysLeft === 0) {
-      els.planCountdownBadge.textContent = 'Klausurtag';
-      els.planCountdownBadge.className = 'badge badge-success';
+      els.planCountdownBadge.textContent = 'Heute Klausur';
     } else {
       els.planCountdownBadge.textContent = `Vor ${Math.abs(daysLeft)} Tagen`;
-      els.planCountdownBadge.className = 'badge';
     }
   }
 
@@ -1574,12 +1566,14 @@ function renderLearnView() {
     });
   }
 
-  // Today's study row (consistent unique-question count across Übersicht, Fortschritt & Heatmap)
+  // Today's study row (identical .chapter-row design to Fortschritt nach Dellas-Kapitel)
   const todayRec = getOrBuildTodaySrsState(getScopeKey());
   const remainingSet = new Set([...s.dueIds, ...s.todayNewIds]);
   let doneTodayUnique = 0;
+  let errTodayUnique = 0;
   for (const id of todayRec.questionIds) {
     if (todayRec.results[id] === 'ok' && !remainingSet.has(id)) doneTodayUnique++;
+    else if (todayRec.results[id] === 'err') errTodayUnique++;
   }
   const hasRunningSrs = Boolean(
     srsSession &&
@@ -1588,62 +1582,43 @@ function renderLearnView() {
       Array.isArray(srsSession.queue) &&
       srsSession.queue.length > 0
   );
-  const totalTodayPlan = hasRunningSrs
-    ? srsSession.initialQueue.length
-    : doneTodayUnique + s.remainingTodayTotal;
-  const doneForDisplay = hasRunningSrs
-    ? (() => {
-        const qSet = new Set(srsSession.queue);
-        const res = srsSession.results || {};
-        let c = 0;
-        for (const id of srsSession.initialQueue) {
-          if (!qSet.has(id) || res[id] === 'ok') c++;
-        }
-        return c;
-      })()
-    : doneTodayUnique;
-  const todayPct = totalTodayPlan ? Math.min(100, Math.round((doneForDisplay / totalTodayPlan) * 100)) : 100;
+  let totalTodayPlan = doneTodayUnique + s.remainingTodayTotal;
+  let doneForDisplay = doneTodayUnique;
+  let errForDisplay = errTodayUnique;
+  if (hasRunningSrs) {
+    const qSet = new Set(srsSession.queue);
+    const res = srsSession.results || {};
+    totalTodayPlan = srsSession.initialQueue.length;
+    doneForDisplay = 0;
+    errForDisplay = 0;
+    for (const id of srsSession.initialQueue) {
+      if (!qSet.has(id) || res[id] === 'ok') doneForDisplay++;
+      else if (res[id] === 'err') errForDisplay++;
+    }
+  }
+  const okPct = totalTodayPlan ? (doneForDisplay / totalTodayPlan) * 100 : 100;
+  const errPct = totalTodayPlan ? (errForDisplay / totalTodayPlan) * 100 : 0;
 
   if (els.planTodayRow) {
     els.planTodayRow.classList.toggle('is-current', hasRunningSrs);
   }
-  if (els.planStatusBadge) {
-    if (hasRunningSrs) {
-      els.planStatusBadge.textContent = '● Aktiv';
-      els.planStatusBadge.className = 'badge badge-primary';
-    } else if (s.remainingTodayTotal === 0) {
-      els.planStatusBadge.textContent = '✓ Fertig';
-      els.planStatusBadge.className = 'badge badge-success';
-    } else {
-      els.planStatusBadge.textContent = '🧠 Tagesziel';
-      els.planStatusBadge.className = 'badge badge-primary';
-    }
-  }
   if (els.planTodayTitle) {
     els.planTodayTitle.textContent =
-      s.remainingTodayTotal > 0 || hasRunningSrs
-        ? `Heute ${doneForDisplay} / ${totalTodayPlan}`
-        : `Geschafft (${doneForDisplay} heute)`;
+      s.remainingTodayTotal === 0 && !hasRunningSrs ? 'Tagesziel geschafft' : 'Tagesziel heute';
   }
-  if (els.planReadinessVal) {
-    els.planReadinessVal.textContent = `~${s.expectedExamPct} %`;
-    els.planReadinessVal.className =
-      'plan-readiness-val-inline ' + (s.expectedExamPct >= gradeCfg.minPct ? 'is-on-track' : 'is-behind');
+  if (els.planTodayMeta) {
+    els.planTodayMeta.textContent = `${doneForDisplay}/${totalTodayPlan} erledigt · ${s.dueIds.length} fällig · ${s.todayNewIds.length} neu · Prognose ~${s.expectedExamPct}%`;
   }
-  if (els.planTodayFill) els.planTodayFill.style.width = `${todayPct}%`;
-  if (els.planTodayBreakdown) {
-    els.planTodayBreakdown.textContent = `${s.dueIds.length} fällig · ${s.todayNewIds.length} neu`;
-  }
+  if (els.planTodayFill) els.planTodayFill.style.width = `${okPct}%`;
+  if (els.planTodayFillErr) els.planTodayFillErr.style.width = `${errPct}%`;
 
   if (els.btnSrsStartAll) {
     if (hasRunningSrs) {
-      els.btnSrsStartAll.textContent = `🧠 Fortsetzen (${srsSession.queue.length})`;
+      els.btnSrsStartAll.textContent = `Fortsetzen (${srsSession.queue.length})`;
       els.btnSrsStartAll.disabled = false;
     } else {
       els.btnSrsStartAll.textContent =
-        s.remainingTodayTotal > 0
-          ? `🧠 Heute lernen (${s.remainingTodayTotal})`
-          : '✓ Erledigt';
+        s.remainingTodayTotal > 0 ? `Heute lernen (${s.remainingTodayTotal})` : 'Tagesziel erledigt';
       els.btnSrsStartAll.disabled = s.remainingTodayTotal === 0;
     }
   }
@@ -1658,10 +1633,6 @@ function renderLearnView() {
     els.btnSrsAhead.textContent = `Vorauslernen (${aheadCnt})`;
     els.btnSrsAhead.hidden = aheadCnt === 0;
     els.btnSrsAhead.disabled = aheadCnt === 0;
-  }
-  if (els.planSecondaryActions) {
-    const anyVisible = [els.btnSrsExtra10, els.btnSrsAhead].some((b) => b && !b.hidden);
-    els.planSecondaryActions.hidden = !anyVisible;
   }
 
   // Realism & Grade-Adjustment Advisor
@@ -2496,18 +2467,14 @@ function renderSessionBanner() {
 }
 
 function renderSessionsList() {
-  if (!els.sessionList || !els.sessionsCountBadge) return;
+  if (!els.sessionList) return;
   const allSessions = state.sessions || [];
   const allExamHistory = state.examHistory || [];
   const items = [];
-  let activeCnt = 0;
-  let doneCnt = 0;
 
   // 1. Currently running (or un-exited finished) examSimulation
   if (examSession && Array.isArray(examSession.questions) && examSession.questions.length > 0) {
     const isDone = Boolean(examSession.finished);
-    if (isDone) doneCnt++;
-    else activeCnt++;
     items.push({
       kind: 'activeExam',
       type: 'exam',
@@ -2536,7 +2503,6 @@ function renderSessionsList() {
     };
     const pendingStats = computeSessionStats(pendingSess);
     if (pendingStats.total > 0) {
-      activeCnt++;
       items.push({
         kind: 'study',
         type: 'study',
@@ -2554,8 +2520,6 @@ function renderSessionsList() {
   for (const s of allSessions) {
     const stats = computeSessionStats(s);
     if (stats.total === 0) continue;
-    if (stats.isDone) doneCnt++;
-    else activeCnt++;
     const isCurrent = state.activeSessionId === s.id && !examSession && !srsSession;
     const ts = Date.parse(s.updatedAt || s.createdAt || '') || 0;
     items.push({
@@ -2573,7 +2537,6 @@ function renderSessionsList() {
 
   // 4. Completed exam simulations (history)
   allExamHistory.forEach((h, idx) => {
-    doneCnt++;
     const ts = Date.parse(h.date || '') || 0;
     items.push({
       kind: 'examHistory',
@@ -2591,16 +2554,6 @@ function renderSessionsList() {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return b.sortTs - a.sortTs;
   });
-
-  if (items.length === 0) {
-    els.sessionsCountBadge.textContent = '0';
-  } else if (activeCnt && doneCnt) {
-    els.sessionsCountBadge.textContent = `${activeCnt} laufend · ${doneCnt} fertig`;
-  } else if (activeCnt) {
-    els.sessionsCountBadge.textContent = `${activeCnt} laufend`;
-  } else {
-    els.sessionsCountBadge.textContent = `${doneCnt} fertig`;
-  }
 
   const hasSavedHistory = allSessions.length > 0 || allExamHistory.length > 0;
   if (els.btnClearSessions) {
@@ -2646,36 +2599,23 @@ function renderSessionsList() {
       const total = examSession.questions.length;
       const answered = Object.keys(examSession.answers).length;
       const row = document.createElement('div');
-      row.className = 'session-row is-current';
+      row.className = 'chapter-row is-current';
 
       const top = document.createElement('div');
-      top.className = 'session-row-top';
-      const titleWrap = document.createElement('div');
-      titleWrap.className = 'session-title-wrap';
-
-      const badge = document.createElement('span');
-      badge.className = examSession.finished ? 'badge badge-success' : 'badge badge-warn';
-      badge.textContent = examSession.finished ? '🎓 Fertig' : '🎓 Aktiv';
-
-      const titleEl = document.createElement('span');
-      titleEl.className = 'session-title';
-      titleEl.textContent = `Klausur (${total} Fragen)`;
-
-      titleWrap.append(badge, titleEl);
-
-      const dateEl = document.createElement('span');
-      dateEl.className = 'session-date';
-      dateEl.textContent = `⏱ ${formatTime(examSession.elapsedSec)}`;
-      top.append(titleWrap, dateEl);
+      top.className = 'chapter-row-top';
+      const name = document.createElement('div');
+      name.className = 'chapter-name';
+      name.textContent = `Klausur (${total} Fragen)`;
 
       const meta = document.createElement('div');
-      meta.className = 'session-meta';
+      meta.className = 'chapter-meta';
       if (examSession.finished) {
         const st = computeExamStats(examSession);
-        meta.textContent = `${st.passed ? 'Bestanden' : 'Nicht bestanden'} · ${st.correct}/${st.total} (${st.pct} %)`;
+        meta.textContent = `${st.passed ? 'Bestanden' : 'Nicht bestanden'} · ${st.correct}/${st.total} richtig · ${st.pct}% Quote · ⏱ ${formatTime(examSession.elapsedSec)}`;
       } else {
-        meta.textContent = `${answered}/${total} beantwortet`;
+        meta.textContent = `${answered}/${total} beantwortet · ⏱ ${formatTime(examSession.elapsedSec)}`;
       }
+      top.append(name, meta);
 
       const bar = document.createElement('div');
       bar.className = 'dual-bar';
@@ -2696,11 +2636,11 @@ function renderSessionsList() {
       }
 
       const actions = document.createElement('div');
-      actions.className = 'session-actions';
+      actions.className = 'chapter-actions';
       const btnResume = document.createElement('button');
       btnResume.type = 'button';
       btnResume.className = 'btn btn-sm btn-primary';
-      btnResume.textContent = examSession.finished ? 'Auswertung' : 'Fortsetzen';
+      btnResume.textContent = examSession.finished ? 'Auswertung ansehen' : 'Fortsetzen';
       btnResume.addEventListener('click', () => switchView('quiz'));
 
       const btnStop = document.createElement('button');
@@ -2713,7 +2653,7 @@ function renderSessionsList() {
       });
 
       actions.append(btnResume, btnStop);
-      row.append(top, meta, bar, actions);
+      row.append(top, bar, actions);
       els.sessionList.appendChild(row);
       continue;
     }
@@ -2725,31 +2665,18 @@ function renderSessionsList() {
       const err = Math.max(0, total - ok);
 
       const row = document.createElement('div');
-      row.className = 'session-row';
+      row.className = 'chapter-row';
 
       const top = document.createElement('div');
-      top.className = 'session-row-top';
-      const titleWrap = document.createElement('div');
-      titleWrap.className = 'session-title-wrap';
-
-      const verdictBadge = document.createElement('span');
-      verdictBadge.className = h.passed ? 'badge badge-success' : 'badge badge-danger';
-      verdictBadge.textContent = h.passed ? '🎓 Bestanden' : '🎓 Nicht bestanden';
-
-      const titleEl = document.createElement('span');
-      titleEl.className = 'session-title';
-      titleEl.textContent = h.scopeLabel ? `${h.scopeLabel} (${total})` : `Klausur (${total})`;
-
-      titleWrap.append(verdictBadge, titleEl);
-
-      const dateEl = document.createElement('span');
-      dateEl.className = 'session-date';
-      dateEl.textContent = formatSessionDate(h.date);
-      top.append(titleWrap, dateEl);
+      top.className = 'chapter-row-top';
+      const name = document.createElement('div');
+      name.className = 'chapter-name';
+      name.textContent = h.scopeLabel ? `Klausur · ${h.scopeLabel}` : `Klausur (${total} Fragen)`;
 
       const meta = document.createElement('div');
-      meta.className = 'session-meta';
-      meta.textContent = `${ok}/${total} richtig (${h.pct} %) · ⏱ ${formatTime(h.elapsedSec || 0)}`;
+      meta.className = 'chapter-meta';
+      meta.textContent = `${h.passed ? 'Bestanden' : 'Nicht bestanden'} · ${ok}/${total} richtig · ${h.pct}% Quote · ⏱ ${formatTime(h.elapsedSec || 0)} · ${formatSessionDate(h.date)}`;
+      top.append(name, meta);
 
       const bar = document.createElement('div');
       bar.className = 'dual-bar';
@@ -2762,13 +2689,13 @@ function renderSessionsList() {
       bar.append(okBar, errBar);
 
       const actions = document.createElement('div');
-      actions.className = 'session-actions';
+      actions.className = 'chapter-actions';
 
       const btnDel = document.createElement('button');
       btnDel.type = 'button';
       btnDel.className = 'btn btn-sm';
       btnDel.title = 'Eintrag entfernen';
-      btnDel.textContent = '🗑';
+      btnDel.textContent = 'Löschen';
       btnDel.addEventListener('click', () => {
         state.examHistory.splice(item.historyIdx, 1);
         saveState();
@@ -2777,49 +2704,29 @@ function renderSessionsList() {
       });
 
       actions.append(btnDel);
-      row.append(top, meta, bar, actions);
+      row.append(top, bar, actions);
       els.sessionList.appendChild(row);
       continue;
     }
 
-    // Study session row (saved or pending freshRound)
+    // Study session row (identical .chapter-row design to Fortschritt nach Dellas-Kapitel)
     const { sess, stats, pending } = item;
     const row = document.createElement('div');
     const isCurrent = pending || Boolean(item.isCurrent);
-    row.className = 'session-row' + (isCurrent ? ' is-current' : '');
+    row.className = 'chapter-row' + (isCurrent ? ' is-current' : '');
 
     const top = document.createElement('div');
-    top.className = 'session-row-top';
+    top.className = 'chapter-row-top';
 
-    const titleWrap = document.createElement('div');
-    titleWrap.className = 'session-title-wrap';
-
-    const badge = document.createElement('span');
-    badge.className = stats.isDone ? 'badge badge-success' : isCurrent ? 'badge badge-primary' : 'badge badge-study';
-    badge.textContent = stats.isDone ? '✓ Fertig' : isCurrent ? '✏️ Aktiv' : '✏️ Laufend';
-
-    const titleEl = document.createElement('span');
-    titleEl.className = 'session-title';
-    titleEl.textContent = sess.title;
-
-    titleWrap.append(badge, titleEl);
-    if (sess.scopeLabel && !sess.title.includes(sess.scopeLabel)) {
-      const scopeBadge = document.createElement('span');
-      scopeBadge.className = 'badge';
-      scopeBadge.textContent = sess.scopeLabel;
-      titleWrap.appendChild(scopeBadge);
-    }
-
-    const dateEl = document.createElement('span');
-    dateEl.className = 'session-date';
-    dateEl.textContent = pending ? 'Aktuell' : formatSessionDate(sess.updatedAt || sess.createdAt);
-
-    top.append(titleWrap, dateEl);
+    const name = document.createElement('div');
+    name.className = 'chapter-name';
+    name.textContent = sess.title;
 
     const meta = document.createElement('div');
-    meta.className = 'session-meta';
-    const accTxt = stats.answered ? ` · ${stats.pct} %` : '';
-    meta.textContent = `${stats.answered}/${stats.total} · ${stats.ok} ✓ · ${stats.err} ✗${accTxt}`;
+    meta.className = 'chapter-meta';
+    const accTxt = stats.answered ? `${stats.pct}% Quote` : 'noch offen';
+    meta.textContent = `${stats.answered}/${stats.total} gekreuzt · ${stats.ok} richtig · ${stats.err} falsch · ${accTxt}`;
+    top.append(name, meta);
 
     const bar = document.createElement('div');
     bar.className = 'dual-bar';
@@ -2832,11 +2739,11 @@ function renderSessionsList() {
     bar.append(okBar, errBar);
 
     const actions = document.createElement('div');
-    actions.className = 'session-actions';
+    actions.className = 'chapter-actions';
 
     const btnOpen = document.createElement('button');
     btnOpen.type = 'button';
-    btnOpen.className = 'btn btn-sm ' + (!stats.isDone ? 'btn-primary' : '');
+    btnOpen.className = 'btn btn-sm btn-primary';
     btnOpen.textContent = stats.isDone ? 'Ansehen' : 'Fortsetzen';
     btnOpen.addEventListener('click', () => {
       if (pending) {
@@ -2850,14 +2757,12 @@ function renderSessionsList() {
     actions.appendChild(btnOpen);
 
     if (!pending) {
-      if (stats.err > 0) {
-        const btnErr = document.createElement('button');
-        btnErr.type = 'button';
-        btnErr.className = 'btn btn-sm ' + (stats.isDone ? 'btn-primary' : '');
-        btnErr.textContent = `Fehler (${stats.err})`;
-        btnErr.addEventListener('click', () => retryWrongFromSession(sess.id));
-        actions.appendChild(btnErr);
-      }
+      const btnErr = document.createElement('button');
+      btnErr.type = 'button';
+      btnErr.className = 'btn btn-sm';
+      btnErr.textContent = `Fehler kreuzen (${stats.err})`;
+      btnErr.disabled = stats.err === 0;
+      btnErr.addEventListener('click', () => retryWrongFromSession(sess.id));
 
       const btnRestart = document.createElement('button');
       btnRestart.type = 'button';
@@ -2880,10 +2785,10 @@ function renderSessionsList() {
       btnDel.textContent = '🗑';
       btnDel.addEventListener('click', () => deleteSession(sess.id));
 
-      actions.append(btnRestart, btnRename, btnDel);
+      actions.append(btnErr, btnRestart, btnRename, btnDel);
     }
 
-    row.append(top, meta, bar, actions);
+    row.append(top, bar, actions);
     els.sessionList.appendChild(row);
   }
 }
@@ -5065,7 +4970,7 @@ function renderStatsView() {
       const btnErr = document.createElement('button');
       btnErr.type = 'button';
       btnErr.className = 'btn btn-sm';
-      btnErr.textContent = `Fehler (${s.err})`;
+      btnErr.textContent = `Fehler kreuzen (${s.err})`;
       btnErr.disabled = s.err === 0;
       btnErr.addEventListener('click', () => jumpToFilter(ch, 'WRONG'));
 
@@ -5460,7 +5365,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=67');
+    const mod = await import('/anki-export.js?v=68');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6985,8 +6890,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=67'),
-      fetch('/data/drugs.json?v=67'),
+      fetch('/data/questions.json?v=68'),
+      fetch('/data/drugs.json?v=68'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
