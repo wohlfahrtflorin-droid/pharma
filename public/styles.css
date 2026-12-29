@@ -3160,6 +3160,76 @@ svg .ph-abbr {
   display: inline-block;
 }
 
+/* Clickable module chip bar (Übersicht & Statistik) */
+.scope-chip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.scope-chip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.scope-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.scope-chip {
+  padding: 0.34rem 0.72rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: 999px;
+}
+
+.scope-chip.btn-active {
+  font-weight: 600;
+}
+
+/* Compact 4-grade segmented pills inside Plan anpassen */
+.grade-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+}
+
+.grade-pills .grade-card {
+  padding: 0.42rem 0.35rem;
+  justify-content: center;
+  min-height: 36px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+
+.grade-pills .grade-card.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.plan-settings-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.plan-settings-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
 .anki-cum-area {
   fill: color-mix(in srgb, var(--text-muted) 10%, transparent);
 }

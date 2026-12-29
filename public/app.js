@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=100';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=101';
 
-const APP_VERSION = 'v100';
+const APP_VERSION = 'v101';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -20,7 +20,29 @@ const DEFAULT_EXAM_DATES = {
     date: '2027-01-19',
     meta: 'Zwischenklausur Pharmakologie · Di, 19.01.2027, 17:00–18:00 Uhr (HS-UKK 01–04)',
   },
+  modul_niere: {
+    date: '2027-02-16',
+    meta: 'Modul Niere · Di, 16.02.2027, 15:00–16:30 Uhr (HS-UKK 01–03)',
+  },
+  modul_lunge: {
+    date: '2027-02-18',
+    meta: 'Modul Lunge · Do, 18.02.2027, 11:00–12:00 Uhr (HS-UKK 01–03)',
+  },
 };
+
+function getDefaultExamForScope(scopeKey) {
+  if (!scopeKey || scopeKey === 'all') return null;
+  if (DEFAULT_EXAM_DATES[scopeKey]) return DEFAULT_EXAM_DATES[scopeKey];
+  const parts = String(scopeKey).split(',').filter(Boolean);
+  let earliest = null;
+  for (const part of parts) {
+    const def = DEFAULT_EXAM_DATES[part];
+    if (def && (!earliest || def.date < earliest.date)) {
+      earliest = def;
+    }
+  }
+  return earliest;
+}
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const DEFAULT_SIDEBAR_ORDER = ['secFilters', 'secDrugs', 'secHeatmap'];
 const SIDEBAR_MIN_BODY_HEIGHT = {
@@ -656,11 +678,7 @@ const els = {
   srsNavInfo: $('srsNavInfo'),
 
   // Stats view
-  msExamStats: $('msExamStats'),
-  msExamStatsLabel: $('msExamStatsLabel'),
-  msExamStats5Sem: $('msExamStats5Sem'),
-  msExamStatsAll: $('msExamStatsAll'),
-  msExamStatsList: $('msExamStatsList'),
+  statsScopeChips: $('statsScopeChips'),
   statsScopeHint: $('statsScopeHint'),
   statsOverallMeta: $('statsOverallMeta'),
   statsOverallOk: $('statsOverallOk'),
@@ -681,11 +699,7 @@ const els = {
   chapterStatsList: $('chapterStatsList'),
 
   // Learn / Plan (Anki / FSRS) hub
-  msExamPlan: $('msExamPlan'),
-  msExamPlanLabel: $('msExamPlanLabel'),
-  msExamPlan5Sem: $('msExamPlan5Sem'),
-  msExamPlanAll: $('msExamPlanAll'),
-  msExamPlanList: $('msExamPlanList'),
+  planScopeChips: $('planScopeChips'),
   planScopeHint: $('planScopeHint'),
   planSettingsBox: $('planSettingsBox'),
   planSettingsSummaryTxt: $('planSettingsSummaryTxt'),
@@ -694,7 +708,6 @@ const els = {
   planExamDate: $('planExamDate'),
   planCountdownBadge: $('planCountdownBadge'),
   planBufferDays: $('planBufferDays'),
-  planNewLimit: $('planNewLimit'),
   planAutoGrade: $('planAutoGrade'),
   planGradeGrid: $('planGradeGrid'),
   planTodayRow: $('planTodayRow'),
@@ -1001,8 +1014,6 @@ function getScopeSummary() {
 function renderExamScopeLists() {
   const containers = [
     els.msExamSidebarList,
-    els.msExamStatsList,
-    els.msExamPlanList,
     els.msExamSetupList,
   ].filter(Boolean);
   const selectedSet = new Set(state.examScopes || []);
@@ -1036,25 +1047,56 @@ function renderExamScopeLists() {
     }
     container.appendChild(frag);
   }
+
+  // Clickable module chips on Übersicht & Statistik
+  const chipContainers = [els.planScopeChips, els.statsScopeChips].filter(Boolean);
+  for (const chipBox of chipContainers) {
+    chipBox.innerHTML = '';
+    const frag = document.createDocumentFragment();
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'btn btn-sm scope-chip' + (selectedSet.size === 0 ? ' btn-active' : '');
+    allBtn.textContent = 'Alle';
+    allBtn.title = `Gesamtkatalog (${ALL_QUESTIONS.length} Fragen)`;
+    allBtn.setAttribute('aria-pressed', String(selectedSet.size === 0));
+    allBtn.addEventListener('click', () => applyExamScopesChange([]));
+    frag.appendChild(allBtn);
+
+    for (const sc of EXAM_SCOPES) {
+      const cnt = getQuestionsForScope(sc.id).length;
+      const isSelected = selectedSet.has(sc.id);
+      const def = DEFAULT_EXAM_DATES[sc.id];
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'btn btn-sm scope-chip' + (isSelected ? ' btn-active' : '');
+      chip.textContent = sc.id === 'allg' ? 'Allg. Pharma' : sc.pill;
+      chip.title = `${sc.desc} (${cnt} Fragen${def ? ` · Termin: ${formatIsoDateDE(def.date)}` : ''})`;
+      chip.setAttribute('aria-pressed', String(isSelected));
+      chip.addEventListener('click', () => toggleExamScope(sc.id, !isSelected));
+      frag.appendChild(chip);
+    }
+
+    chipBox.appendChild(frag);
+  }
 }
 
 function updateScopeLabels() {
   const info = getScopeSummary();
   if (els.brandSub) els.brandSub.textContent = `${info.label} · MLU Halle`;
   if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${info.short}`;
-  const fullScopeHint = `${info.desc} · ${info.count} Fragen`;
-  if (els.statsScopeHint) els.statsScopeHint.textContent = fullScopeHint;
-  if (els.planScopeHint) els.planScopeHint.textContent = fullScopeHint;
+  const plan = getSrsPlan();
+  const datePart = plan.examDate ? ` · Termin ${formatIsoDateDE(plan.examDate)}` : '';
+  const compactHint = `${info.count} Fragen${datePart}`;
+  if (els.statsScopeHint) els.statsScopeHint.textContent = compactHint;
+  if (els.planScopeHint) els.planScopeHint.textContent = compactHint;
 
   for (const lbl of [
     els.msExamSidebarLabel,
-    els.msExamStatsLabel,
-    els.msExamPlanLabel,
     els.msExamSetupLabel,
   ]) {
     if (!lbl) continue;
-    const hideInlineCount = lbl === els.msExamPlanLabel || lbl === els.msExamStatsLabel;
-    lbl.textContent = hideInlineCount ? info.label : info.trigger;
+    lbl.textContent = info.trigger;
     lbl.classList.toggle('has-selection', info.hasSelection);
   }
 }
@@ -1139,7 +1181,7 @@ function getStartOfDayMs(offsetDays = 0) {
 
 function getSrsPlan(scopeKey = getScopeKey()) {
   const saved = state.srsPlanByScope && state.srsPlanByScope[scopeKey];
-  const def = DEFAULT_EXAM_DATES[scopeKey] || null;
+  const def = getDefaultExamForScope(scopeKey);
   const examDate =
     saved && typeof saved.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.examDate)
       ? saved.examDate
@@ -1147,7 +1189,7 @@ function getSrsPlan(scopeKey = getScopeKey()) {
         ? def.date
         : '';
   const targetGrade = saved && GRADE_CONFIGS[saved.targetGrade] ? saved.targetGrade : '2';
-  const newLimit = saved && saved.newLimit !== undefined ? String(saved.newLimit) : 'auto';
+  const newLimit = 'auto';
   const daysLeft = getDaysUntilExam(examDate);
   const defaultBuffer = daysLeft != null && daysLeft >= 10 ? 7 : 2;
   const bufferDays =
@@ -1613,13 +1655,12 @@ function renderLearnView() {
     const datePart = plan.examDate ? `Klausur ${formatIsoDateDE(plan.examDate)}` : 'Kein Klausurtermin';
     const gradeShort = gradeCfg.label.split(' (')[0];
     const bufPart = `${plan.bufferDays} ${plan.bufferDays === 1 ? 'Tag' : 'Tage'} Puffer`;
-    els.planSettingsSummaryTxt.textContent = `⚙️ ${datePart} · Ziel ${gradeShort} (≥ ${gradeCfg.minPct} %) · ${bufPart}`;
+    els.planSettingsSummaryTxt.textContent = `${datePart} · Ziel ${gradeShort} (≥ ${gradeCfg.minPct} %) · ${bufPart}`;
   }
 
   if (els.planExamDate) els.planExamDate.value = plan.examDate || '';
   if (els.planExamDateText) els.planExamDateText.value = formatIsoDateDE(plan.examDate || '');
   if (els.planBufferDays) els.planBufferDays.value = String(plan.bufferDays);
-  if (els.planNewLimit) els.planNewLimit.value = plan.newLimit || 'auto';
   if (els.planAutoGrade) els.planAutoGrade.checked = Boolean(plan.autoAdjustGrade);
 
   if (els.planCountdownBadge) {
@@ -6054,7 +6095,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=100');
+    const mod = await import('/anki-export.js?v=101');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7020,13 +7061,13 @@ function bindEvents() {
     if (e.target === els.settingsModal) els.settingsModal.close();
   });
 
-  // Exam scope multi-select quick actions (synced across Sidebar, Statistik, Lernplan & Klausur)
-  [els.msExamSidebar5Sem, els.msExamStats5Sem, els.msExamPlan5Sem, els.msExamSetup5Sem]
+  // Exam scope multi-select quick actions (synced across Sidebar & Modal)
+  [els.msExamSidebar5Sem, els.msExamSetup5Sem]
     .filter(Boolean)
     .forEach((btn) => {
       btn.addEventListener('click', () => applyExamScopesChange(['allg']));
     });
-  [els.msExamSidebarAll, els.msExamStatsAll, els.msExamPlanAll, els.msExamSetupAll]
+  [els.msExamSidebarAll, els.msExamSetupAll]
     .filter(Boolean)
     .forEach((btn) => {
       btn.addEventListener('click', () => applyExamScopesChange([]));
@@ -7054,8 +7095,6 @@ function bindEvents() {
   // Only keep one multi-select dropdown open at a time, and close on outside click
   const multiSelects = [
     els.msExamSidebar,
-    els.msExamStats,
-    els.msExamPlan,
     els.msExamSetup,
     els.msChapter,
     els.msSubtopic,
@@ -7237,12 +7276,6 @@ function bindEvents() {
   if (els.planBufferDays) {
     els.planBufferDays.addEventListener('change', () => {
       saveSrsPlanPatch({ bufferDays: Number(els.planBufferDays.value) || 0 });
-      renderLearnView();
-    });
-  }
-  if (els.planNewLimit) {
-    els.planNewLimit.addEventListener('change', () => {
-      saveSrsPlanPatch({ newLimit: els.planNewLimit.value });
       renderLearnView();
     });
   }
@@ -7788,8 +7821,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=100'),
-      fetch('/data/drugs.json?v=100'),
+      fetch('/data/questions.json?v=101'),
+      fetch('/data/drugs.json?v=101'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
