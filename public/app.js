@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=111';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=112';
 
-const APP_VERSION = 'v111';
+const APP_VERSION = 'v112';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2578,7 +2578,7 @@ function renderPlanAnalytics(summaryArg = null) {
       let lbl;
       if (t === 0) lbl = 'Heute';
       else if (t === xTickCount && hasExam && sim.horizonDays === sim.examDays) {
-        lbl = `🎓 ${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.`;
+        lbl = `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.`;
       } else if (sim.horizonDays <= 45) {
         lbl = `+${dayOff} T.`;
       } else {
@@ -3080,7 +3080,7 @@ function advanceSrsQueue() {
     const done = srsSession.doneCount;
     clearActiveSrsState();
     switchView('learn');
-    showToast(`🎉 Anki-Runde abgeschlossen! ${done} Fragen gelernt.`);
+    showToast(`Anki-Runde abgeschlossen! ${done} Fragen gelernt.`);
     return;
   }
 
@@ -3454,7 +3454,7 @@ function renderSessionBanner() {
   const st = computeSessionStats(sess);
   els.sessionBanner.hidden = false;
   els.sessionBanner.classList.toggle('is-done', st.isDone);
-  els.sessionBannerBadge.textContent = st.isDone ? '✓ Fertig' : '✏️ Übung';
+  els.sessionBannerBadge.textContent = st.isDone ? '✓ Fertig' : 'Übung';
   els.sessionBannerBadge.className = st.isDone ? 'badge badge-success' : 'badge badge-study';
   els.sessionBannerTitle.textContent = sess.title;
 
@@ -5475,7 +5475,7 @@ function setNewSessionMode(mode, { persist = true } = {}) {
   if (els.examTimeField) els.examTimeField.hidden = !isExam;
   if (els.examSyncRow) els.examSyncRow.hidden = !isExam;
   if (els.btnStartExam) {
-    els.btnStartExam.textContent = isExam ? '🎓 Klausur starten' : '✏️ Übung starten';
+    els.btnStartExam.textContent = isExam ? 'Klausur starten' : 'Übung starten';
   }
   updateExamPoolInfo();
   if (persist) saveExamSetupState();
@@ -6405,7 +6405,7 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
             const done = srsSession.doneCount;
             clearActiveSrsState();
             switchView('learn');
-            showToast(`🎉 Anki-Runde abgeschlossen! ${done} Fragen gelernt.`);
+            showToast(`Anki-Runde abgeschlossen! ${done} Fragen gelernt.`);
             return;
           }
         }
@@ -6562,7 +6562,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=111');
+    const mod = await import('/anki-export.js?v=112');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8437,8 +8437,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=111'),
-      fetch('/data/drugs.json?v=111'),
+      fetch('/data/questions.json?v=112'),
+      fetch('/data/drugs.json?v=112'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

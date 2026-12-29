@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=111">
+  <link rel="stylesheet" href="/styles.css?v=112">
 </head>
 <body>
 
@@ -237,7 +237,7 @@
       <!-- Active exam banner -->
       <div class="exam-banner mode-banner mode-exam card" id="examBanner" hidden>
         <div class="exam-banner-info">
-          <span class="badge badge-warn">🎓 Klausur</span>
+          <span class="badge badge-warn">Klausur</span>
           <span class="exam-timer" id="examTimer">⏱ 00:00</span>
         </div>
         <div class="exam-banner-actions">
@@ -252,7 +252,7 @@
       <!-- Active Anki / SRS learning plan banner -->
       <div class="srs-banner mode-banner mode-srs card" id="srsBanner" hidden>
         <div class="session-banner-info">
-          <span class="badge badge-primary" id="srsBannerBadge">🧠 Anki</span>
+          <span class="badge badge-primary" id="srsBannerBadge">Anki</span>
           <strong class="session-banner-title" id="srsBannerTitle">Tagesziel</strong>
         </div>
         <div class="session-banner-actions">
@@ -263,7 +263,7 @@
       <!-- Active study session banner -->
       <div class="session-banner mode-banner mode-study card" id="sessionBanner" hidden>
         <div class="session-banner-info">
-          <span class="badge badge-study" id="sessionBannerBadge">✏️ Übung</span>
+          <span class="badge badge-study" id="sessionBannerBadge">Übung</span>
           <strong class="session-banner-title" id="sessionBannerTitle">–</strong>
         </div>
         <div class="session-banner-actions">
@@ -538,11 +538,11 @@
   <div class="modal-body">
     <div class="session-mode-grid" id="sessionModeGrid" role="radiogroup" aria-label="Sitzungsmodus auswählen">
       <button type="button" class="session-mode-card mode-study active" data-smode="study">
-        <span class="session-mode-title">✏️ Übung</span>
+        <span class="session-mode-title">Übung</span>
         <span class="session-mode-desc">Sofort-Feedback &amp; Erklärungen</span>
       </button>
       <button type="button" class="session-mode-card mode-exam" data-smode="exam">
-        <span class="session-mode-title">🎓 Klausur</span>
+        <span class="session-mode-title">Klausur</span>
         <span class="session-mode-desc">Timer · ohne Sofort-Feedback · 60 %</span>
       </button>
     </div>
@@ -630,7 +630,7 @@
 
     <div class="exam-start-bar">
       <span class="muted" id="examPoolInfo">–</span>
-      <button type="button" class="btn btn-primary" id="btnStartExam">✏️ Übung starten</button>
+      <button type="button" class="btn btn-primary" id="btnStartExam">Übung starten</button>
     </div>
   </div>
 </dialog>
@@ -785,6 +785,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=111"></script>
+<script type="module" src="/app.js?v=112"></script>
 </body>
 </html>
