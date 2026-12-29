@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=113';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=114';
 
-const APP_VERSION = 'v113';
+const APP_VERSION = 'v114';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -5132,11 +5132,16 @@ function renderQuestion() {
   const struckSet = new Set(getStruckFor(q.id));
   const order = getOptionOrder(q);
 
+  if (els.expBox.parentElement === els.optList) {
+    els.optList.after(els.expBox);
+  }
   els.optList.innerHTML = '';
+  let correctRow = null;
   order.forEach((origIdx, displayIdx) => {
     const optText = q.options[origIdx];
     const row = document.createElement('div');
     row.className = 'option-row';
+    if (origIdx === q.correct) correctRow = row;
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -5192,14 +5197,21 @@ function renderQuestion() {
     els.optList.appendChild(row);
   });
 
-  // Explanation box
+  // Explanation box (placed inline directly below the correct option, AMBOSS-style)
   if (showEval) {
     const correctDisplayPos = order.indexOf(q.correct);
     const correctDisplayLetter = LETTERS[correctDisplayPos] || q.solutionLetter;
     const isOk = userAns === q.correct;
     const isUnanswered = userAns === undefined;
 
-    els.expBox.className = 'explanation show ' + (isOk ? 'correct' : 'wrong');
+    if (correctRow) {
+      correctRow.classList.add('has-inline-exp');
+      correctRow.after(els.expBox);
+      els.expBox.className = 'explanation inline-exp show ' + (isOk ? 'correct' : 'wrong');
+    } else {
+      els.optList.after(els.expBox);
+      els.expBox.className = 'explanation show ' + (isOk ? 'correct' : 'wrong');
+    }
     if (isUnanswered) {
       els.expTitle.textContent = `○ Nicht beantwortet – Richtig wäre ${correctDisplayLetter}`;
     } else if (isOk) {
@@ -5317,6 +5329,9 @@ function renderQuestion() {
       els.expDiagrams.innerHTML = '';
     }
   } else {
+    if (els.expBox.parentElement === els.optList) {
+      els.optList.after(els.expBox);
+    }
     els.expBox.className = 'explanation';
     els.expDiagrams.hidden = true;
     els.expDiagrams.innerHTML = '';
@@ -5327,6 +5342,20 @@ function renderQuestion() {
   els.btnPrev.disabled = Boolean(srsSession) || currentIdx === 0;
   els.btnNext.disabled = srsSession ? !srsSession.currentAnswered : currentIdx === list.length - 1;
   scheduleHeatmapAutoHeight();
+}
+
+function ensureExplanationVisible() {
+  if (!els.expBox || !els.expBox.classList.contains('show')) return;
+  requestAnimationFrame(() => {
+    const rect = els.expBox.getBoundingClientRect();
+    const navBar = els.btnNext?.closest('.nav-bar');
+    const navH = navBar ? navBar.getBoundingClientRect().height : 56;
+    const availBottom = window.innerHeight - navH - 12;
+    if (rect.bottom > availBottom) {
+      const delta = Math.min(rect.bottom - availBottom, Math.max(0, rect.top - 72));
+      if (delta > 8) window.scrollBy({ top: delta, behavior: 'smooth' });
+    }
+  });
 }
 
 function selectOption(q, origIdx) {
@@ -5356,6 +5385,7 @@ function selectOption(q, origIdx) {
     recordTodaySrsOutcome(q.id, isCorrect, srsSession.scopeKey || getScopeKey());
     saveActiveSrsState();
     renderQuestion();
+    ensureExplanationVisible();
 
     if (state.autoNext && isCorrect) {
       autoNextTimer = setTimeout(() => advanceSrsQueue(), 1200);
@@ -5392,6 +5422,7 @@ function selectOption(q, origIdx) {
   saveState();
   if (state.drugSort === 'wrong_desc') renderDrugs();
   renderQuestion();
+  if (state.mode === 'learn') ensureExplanationVisible();
   if (justFinishedSession) {
     showToast(
       `✓ Sitzung abgeschlossen: ${justFinishedSession.ok}/${justFinishedSession.total} richtig (${justFinishedSession.pct} %)`
@@ -6560,7 +6591,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=113');
+    const mod = await import('/anki-export.js?v=114');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8420,8 +8451,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=113'),
-      fetch('/data/drugs.json?v=113'),
+      fetch('/data/questions.json?v=114'),
+      fetch('/data/drugs.json?v=114'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
