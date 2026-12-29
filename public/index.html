@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=105">
+  <link rel="stylesheet" href="/styles.css?v=106">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
 
     <div class="header-actions">
       <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel">
-        Filter <span class="badge-dot" id="filterDot" hidden></span>
+        Fortschritt <span class="badge-dot" id="filterDot" hidden></span>
       </button>
       <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">
         <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -60,7 +60,7 @@
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <aside class="sidebar" id="sidebarPanel" aria-label="Filter und Fortschritt">
       <div class="sidebar-mobile-header mobile-only">
-        <strong>Filter &amp; Fortschritt</strong>
+        <strong>Fortschritt &amp; Heatmap</strong>
         <button class="btn btn-sm" id="btnCloseFilters">Fertig</button>
       </div>
 
@@ -90,7 +90,7 @@
       </section>
 
       <div class="sidebar-sortable" id="sidebarSortable">
-      <details class="card collapsible-card" id="secFilters">
+      <details class="card collapsible-card" id="secFilters" hidden>
         <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Ziehen oder Doppelklick zum Verschieben">
           <span class="collapsible-title-wrap">
             <span class="drag-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/><circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/><circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg></span>
@@ -181,7 +181,7 @@
         <div class="card-resize-handle" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Höhe von Filter &amp; Kapitel anpassen" title="Unteren Rand ziehen zum Verlängern/Verkürzen · Doppelklick für Standardhöhe"></div>
       </details>
 
-      <details class="card collapsible-card drug-drawer" id="secDrugs">
+      <details class="card collapsible-card drug-drawer" id="secDrugs" hidden>
         <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Ziehen oder Doppelklick zum Verschieben">
           <span class="collapsible-title-wrap">
             <span class="drag-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/><circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/><circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg></span>
@@ -208,10 +208,9 @@
         <div class="card-resize-handle" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Höhe von Wirkstoff-Filter anpassen" title="Unteren Rand ziehen zum Verlängern/Verkürzen · Doppelklick für Standardhöhe"></div>
       </details>
 
-      <details class="card collapsible-card" id="secHeatmap">
-        <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen · Ziehen oder Doppelklick zum Verschieben">
+      <details class="card collapsible-card" id="secHeatmap" open>
+        <summary class="collapsible-head" title="Klicken zum Auf-/Zuklappen">
           <span class="collapsible-title-wrap">
-            <span class="drag-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/><circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/><circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg></span>
             <span class="section-title">Heatmap</span>
           </span>
           <span class="collapsible-right">
@@ -760,6 +759,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=105"></script>
+<script type="module" src="/app.js?v=106"></script>
 </body>
 </html>
