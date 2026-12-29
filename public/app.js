@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=80';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=81';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -570,10 +570,10 @@ const els = {
   qOrigId: $('qOrigId'),
   qDellas: $('qDellas'),
   qSubtopic: $('qSubtopic'),
+  qMarkedBadge: $('qMarkedBadge'),
   qUncertain: $('qUncertain'),
   btnClearHighlights: $('btnClearHighlights'),
   btnClearAnswer: $('btnClearAnswer'),
-  btnMark: $('btnMark'),
   qText: $('qText'),
   statementsBox: $('statementsBox'),
   statementsList: $('statementsList'),
@@ -4422,10 +4422,8 @@ function renderQuestion() {
     els.tableWrap.hidden = true;
   }
 
-  // Mark & clear answer buttons
-  const isMarked = !!state.marked[q.id];
-  els.btnMark.textContent = isMarked ? '★ Markiert' : '☆ Markieren';
-  els.btnMark.classList.toggle('btn-active', isMarked);
+  // Mark indicator & clear answer button
+  if (els.qMarkedBadge) els.qMarkedBadge.hidden = !state.marked[q.id];
 
   const hasQuestionData =
     userAns !== undefined ||
@@ -5856,7 +5854,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=80');
+    const mod = await import('/anki-export.js?v=81');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7099,15 +7097,6 @@ function bindEvents() {
   });
 
   // Question actions
-  els.btnMark.addEventListener('click', () => {
-    const q = getActiveList()[currentIdx];
-    if (!q) return;
-    if (state.marked[q.id]) delete state.marked[q.id];
-    else state.marked[q.id] = true;
-    saveState();
-    renderQuestion();
-  });
-
   els.btnClearHighlights.addEventListener('click', () => {
     const q = getActiveList()[currentIdx];
     if (!q) return;
@@ -7376,7 +7365,15 @@ function bindEvents() {
         renderQuestion();
       }
     } else if (k === 'm') {
-      els.btnMark.click();
+      if (state.marked[q.id]) {
+        delete state.marked[q.id];
+        showToast('Markierung entfernt');
+      } else {
+        state.marked[q.id] = true;
+        showToast('★ Frage markiert');
+      }
+      saveState();
+      renderQuestion();
     } else {
       const displayIdx = ['a', 'b', 'c', 'd', 'e'].indexOf(k);
       const numIdx = ['1', '2', '3', '4', '5'].indexOf(k);
@@ -7403,8 +7400,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=80'),
-      fetch('/data/drugs.json?v=80'),
+      fetch('/data/questions.json?v=81'),
+      fetch('/data/drugs.json?v=81'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
