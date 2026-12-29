@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=81';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=82';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -4632,6 +4632,26 @@ function renderQuestion() {
         body.className = 'diag-body';
         body.innerHTML = d.svg;
 
+        // Highlight drugs mentioned in the current question inside overview tiles
+        const drugNodes = body.querySelectorAll('.ov-drug[data-drug]');
+        if (drugNodes.length > 0) {
+          const hay = [
+            q.text || '',
+            ...(q.statements || []),
+            ...(q.options || []),
+            q.explanation || '',
+            ...(q.drugs || []),
+          ]
+            .join(' ')
+            .toLowerCase();
+          drugNodes.forEach((el) => {
+            const drugName = (el.getAttribute('data-drug') || '').toLowerCase();
+            if (drugName && hay.includes(drugName)) {
+              el.classList.add('is-match');
+            }
+          });
+        }
+
         const cap = document.createElement('div');
         cap.className = 'diag-caption';
         cap.innerHTML = formatPharmaHtml(d.caption);
@@ -5854,7 +5874,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=81');
+    const mod = await import('/anki-export.js?v=82');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7400,8 +7420,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=81'),
-      fetch('/data/drugs.json?v=81'),
+      fetch('/data/questions.json?v=82'),
+      fetch('/data/drugs.json?v=82'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

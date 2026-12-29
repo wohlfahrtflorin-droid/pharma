@@ -1179,6 +1179,54 @@ export const DIAGRAMS = {
   <line x1="453" y1="198" x2="470" y2="198" class="svg-drop-muted"/>
 </svg>`,
   },
+
+  'betablocker-schema': {
+    title: 'Kurzübersicht: Betablocker zum Einsortieren',
+    caption: 'β₁-Selektivität ist dosisabhängig (bei hoher Dosis auch β₂-Blockade!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Betablocker-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">β<sub>1</sub>-selektiv (kardioselektiv)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Metoprolol">Metoprolol</span> · <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span> (Standard, ${abbrHtml('HI', 'Herzinsuffizienz')})</li>
+      <li><span class="ov-drug" data-drug="Atenolol">Atenolol</span> (hydrophil · renal)</li>
+      <li><span class="ov-drug" data-drug="Nebivolol">Nebivolol</span> (+ ${abbrHtml('NO', 'Stickstoffmonoxid')} → Vasodilatation, ${abbrHtml('HI', 'Herzinsuffizienz')})</li>
+      <li><span class="ov-drug" data-drug="Esmolol">Esmolol</span> (ultrakurzwirksam · Esterasen)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Nicht-selektiv (β<sub>1</sub> + β<sub>2</sub>)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Propranolol">Propranolol</span> (lipophil · ${abbrHtml('ZNS', 'Zentralnervensystem')} · Migräne/Tremor)</li>
+      <li><span class="ov-drug" data-drug="Carvedilol">Carvedilol</span> (+ α<sub>1</sub>-Block → Vasodilatation, ${abbrHtml('HI', 'Herzinsuffizienz')})</li>
+      <li><span class="ov-drug" data-drug="Sotalol">Sotalol</span> (+ Kl. III / K<sup>+</sup>-Kanal → QT↑ · renal)</li>
+      <li><span class="ov-drug" data-drug="Timolol">Timolol</span> (Glaukom-AT · Kammerwasser↓)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Kinetik &amp; ${abbrHtml('ISA', 'Intrinsische sympathomimetische Aktivität (Partialagonismus)')}</div>
+    <ul class="ov-list">
+      <li><strong>Renal (hydrophil):</strong> <span class="ov-drug" data-drug="Atenolol">Atenolol</span>, <span class="ov-drug" data-drug="Sotalol">Sotalol</span></li>
+      <li><strong>Hepatisch (lipophil):</strong> <span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Metoprolol">Metoprolol</span></li>
+      <li><strong>50/50:</strong> <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span> · <strong>Esterasen:</strong> <span class="ov-drug" data-drug="Esmolol">Esmolol</span></li>
+      <li><strong>ISA:</strong> <span class="ov-drug" data-drug="Pindolol">Pindolol</span>, <span class="ov-drug" data-drug="Oxprenolol">Oxprenolol</span>, <span class="ov-drug" data-drug="Celiprolol">Celiprolol</span> (nicht bei ${abbrHtml('KHK', 'Koronare Herzkrankheit')}/${abbrHtml('HI', 'Herzinsuffizienz')})</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">${abbrHtml('HI', 'Herzinsuffizienz')}-Zulassung &amp; Kontraindikationen</div>
+    <ul class="ov-list">
+      <li><strong>HI („BiMeCaNe“):</strong> <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span>, <span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Carvedilol">Carvedilol</span>, <span class="ov-drug" data-drug="Nebivolol">Nebivolol</span></li>
+      <li><strong>KI:</strong> Asthma (β<sub>2</sub>-Spasmus), AV-Block II°/III°, Bradykardie</li>
+      <li><strong>UAW:</strong> Hypoglykämie-Maskierung (<em>Schwitzen bleibt!</em>)</li>
+      <li><strong>Absetzen:</strong> immer ausschleichen (Rebound-Tachykardie)</li>
+    </ul>
+  </div>
+</div>`,
+  },
 };
 
 export function getDiagram(id) {
