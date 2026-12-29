@@ -1,0 +1,56 @@
+name: Validate Data & Scripts
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check src/worker.js
+          node --check public/app.js
+          node --check public/diagrams.js
+          node --check public/drug-glossary.js
+          node --check public/term-glossary.js
+          node --check public/sw.js
+      - name: Validate JSON files & diagram references
+        run: |
+          node --input-type=module -e "
+            import fs from 'fs';
+            import { DIAGRAMS } from './public/diagrams.js';
+
+            const questions = JSON.parse(fs.readFileSync('public/data/questions.json', 'utf8'));
+            const drugs = JSON.parse(fs.readFileSync('public/data/drugs.json', 'utf8'));
+            JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+
+            if (!Array.isArray(questions) || questions.length === 0) {
+              throw new Error('questions.json must be a non-empty array');
+            }
+            const ids = new Set();
+            for (const q of questions) {
+              if (q.id == null) throw new Error('Question missing id');
+              if (ids.has(q.id)) throw new Error('Duplicate question id: ' + q.id);
+              ids.add(q.id);
+              if (!Array.isArray(q.options) || q.options.length < 2) {
+                throw new Error('Question #' + q.id + ' has invalid options');
+              }
+              if (typeof q.correct !== 'number' || q.correct < 0 || q.correct >= q.options.length) {
+                throw new Error('Question #' + q.id + ' has invalid correct index');
+              }
+              for (const did of (q.diagrams || [])) {
+                if (!DIAGRAMS[did]) {
+                  throw new Error('Question #' + q.id + ' references unknown diagram: ' + did);
+                }
+              }
+            }
+            console.log('Validated', questions.length, 'questions,', Object.keys(drugs).length, 'drugs,', Object.keys(DIAGRAMS).length, 'diagrams.');
+          "

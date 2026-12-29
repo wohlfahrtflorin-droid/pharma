@@ -1,32 +1,40 @@
-# Pharma Kreuztrainer – 5. Semester (MLU Halle / Dellas)
+# Pharma Kreuztrainer – MLU Halle (Dellas)
 
-Interaktive Lern- und Kreuzplattform für Pharmakologie (5. Semester, 697 Altfragen nach Dellas-Kapiteln), optimiert für Cloudflare Workers Static Assets unter `https://pharma.gartensklave.de`.
+Interaktive Lern- und Kreuzplattform für Pharmakologie (MLU Halle, 996 Altfragen nach Dellas-Kapiteln) mit FSRS-/Anki-Lernplan, Sitzungen, Klausursimulation, Wirkstoff-Kurzübersichten, Fachbegriff-Glossar und Offline-PWA.
+
+Live-URL: `https://pharma.wohlfahrt-florin.workers.dev`
 
 ## Features
 
-- **697 Altfragen** aus dem 5. Semester (bereinigt, ohne Dubletten) in `public/data/questions.json`
-- **35 unsichere Fragen** korrekt markiert (`* Lösung unsicher`) und im Filter auswählbar
-- **K-Typ-Aussagen (1–4)** als anklickbare Prüfliste (`✓` / `✗`) und **Datentabellen** (z. B. AUC-Bioverfügbarkeit) sauber formatiert
-- **Antwortoptionen A–E** optional mischbar & **Anki-Deck (`.apkg`)** direkt herunterladbar
-- **Klausursimulation** mit konfigurierbarer Fragenzahl, Kapitelauswahl, IMPP-Timer (1,5 Min./Frage), 60-%-Bestehensgrenze und Verlauf
-- **Kapitel-Statistik** nach Dellas-Themen inkl. 1-Klick-Schwachstellen- und Fehler-Training
-- **Fragenübersicht (Grid)** mit Farbstatus und Direktsprung (`G`)
-- **Interaktiver Wirkstoff-Sammler** (252 Wirkstoffe) mit Direktfilterung und TXT-Export
-- **Fortschritt-Backup** (JSON Export/Import), **Dark Mode** und **Offline-PWA**
+- **996 Altfragen** nach Klausuren & Dellas-Kapiteln in `public/data/questions.json`
+- **Anki-Lernplan (FSRS)** mit Klausurdatum, Wunschnote, Puffer, Endlos-Vorauslernen & Prognose-Diagramm inkl. automatischer Zeitschätzung
+- **Sitzungen & Klausursimulation** mit konfigurierbarer Fragenzahl, Kapitelauswahl, Timer und Heatmap
+- **Wirkstoff-Kurzübersichten & Diagramme** (Betablocker, Adrenozeptoren, Parasympathikus, Antibiotika, Antiarrhythmika, Asthma/COPD, Antidiabetika, Analgetika, RAAS, Gerinnung, Nephron, PK-Formeln)
+- **Wirkstoff- & Fachbegriff-Glossar** (Hover-/Klick-Tooltips in Lösungen und Übersichtskacheln)
+- **Anki-Export (`.apkg`)** inkl. aktuellem Website-Fortschritt, **JSON-Backup**, **Dark Mode** und **Offline-PWA**
 
-## Lokal starten / Daten neu extrahieren
+## Mitmachen & Forken
+
+### 1. Ohne GitHub-Account (für alle im Jahrgang)
+Direkt auf der Website unter jeder Lösung auf **„Erklärung verbessern“** oder **„Fehler in dieser Frage melden“** (bzw. oben auf **Feedback**) klicken — die Meldung wird automatisch mit der Fragen-ID als GitHub-Issue angelegt.
+
+### 2. Kleine Korrekturen direkt im Browser (Pull Request)
+1. Datei auf GitHub öffnen (z. B. `public/data/questions.json`, `public/diagrams.js` oder `public/term-glossary.js`).
+2. Oben rechts auf das **Stift-Symbol (Edit)** klicken — GitHub erstellt automatisch einen Fork.
+3. Änderung vornehmen und **Propose changes → Create pull request** klicken.
+4. Der automatische GitHub-Action-Check (`.github/workflows/validate.yml`) prüft sofort, ob JSON-Syntax, JS-Dateien und Diagramm-IDs fehlerfrei sind.
+
+### 3. Eigenen Fork für ein anderes Fach erstellen
+1. Repo oben rechts über **Fork** in deinen eigenen GitHub-Account kopieren.
+2. Fragenkatalog in `public/data/questions.json` anpassen.
+3. Kostenlos im eigenen **Cloudflare Dashboard → Workers & Pages → Create → Connect to Git** verbinden (Deploy-Befehl: `npx wrangler deploy`).
+
+## Lokal starten
 
 ```bash
-# Optional: JSON-Daten neu aus der ursprünglichen HTML-Datei extrahieren
-node scripts/extract-data.mjs
+# Lokal testen (inkl. /api/feedback Worker)
+npx wrangler dev
 
 # Optional: Anki-Deck (.apkg) aus public/data/questions.json neu bauen
 node scripts/build-anki.mjs
-
-# Lokal testen (z. B. mit npx serve oder npx wrangler dev)
-npx wrangler dev
 ```
-
-## Deployment auf Cloudflare
-
-Das Repository ist für Cloudflare Workers Builds (`npx wrangler deploy`) mit `wrangler.jsonc` vorkonfiguriert (`public/` als Static Assets + Custom Domain `pharma.gartensklave.de`).

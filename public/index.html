@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=99">
+  <link rel="stylesheet" href="/styles.css?v=100">
 </head>
 <body>
 
@@ -355,6 +355,7 @@
           <div class="exp-uncertain" id="expUncertain" hidden></div>
           <div class="exp-drugs" id="expDrugs" hidden></div>
           <div class="exp-footer">
+            <button type="button" class="link-btn exp-report-btn" id="btnImproveExplanation">✎ Erklärung verbessern</button>
             <button type="button" class="link-btn exp-report-btn" id="btnReportQuestion">⚑ Fehler in dieser Frage melden</button>
           </div>
         </div>
@@ -792,6 +793,14 @@
       </div>
     </div>
 
+    <div class="settings-section">
+      <div class="section-title">Mitmachen &amp; Forken (GitHub)</div>
+      <p class="muted-sm">Du möchtest Fragen korrigieren, neue Kacheln ergänzen oder das Tool für ein anderes Fach forken? Der gesamte Quellcode liegt offen auf GitHub.</p>
+      <div class="btn-row">
+        <a class="btn btn-sm" href="https://github.com/wohlfahrtflorin-droid/pharma" target="_blank" rel="noopener noreferrer">GitHub-Repository öffnen ↗</a>
+      </div>
+    </div>
+
     <div class="settings-section danger-zone">
       <div class="section-title">Zurücksetzen</div>
       <p class="muted-sm">Löscht gespeicherte Antworten, Markierungen, Durchstreichungen, Textmarkierungen und Rechennotizen in diesem Browser.</p>
@@ -854,6 +863,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=99"></script>
+<script type="module" src="/app.js?v=100"></script>
 </body>
 </html>

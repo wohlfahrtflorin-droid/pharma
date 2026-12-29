@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=99';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=100';
 
-const APP_VERSION = 'v99';
+const APP_VERSION = 'v100';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -748,6 +748,7 @@ const els = {
   // Feedback modal
   btnFeedback: $('btnFeedback'),
   btnReportQuestion: $('btnReportQuestion'),
+  btnImproveExplanation: $('btnImproveExplanation'),
   feedbackModal: $('feedbackModal'),
   btnCloseFeedback: $('btnCloseFeedback'),
   feedbackForm: $('feedbackForm'),
@@ -6053,7 +6054,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=99');
+    const mod = await import('/anki-export.js?v=100');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7565,10 +7566,11 @@ function bindEvents() {
     els.feedbackStatus.hidden = false;
   };
 
-  const openFeedbackModal = ({ category = 'bug', includeQuestion = false } = {}) => {
+  const openFeedbackModal = ({ category = 'bug', includeQuestion = false, prefillExplanation = false } = {}) => {
     if (!els.feedbackModal) return;
     setFeedbackCategory(category);
     feedbackQuestionContext = null;
+    let initialMessage = '';
     if (includeQuestion) {
       const list = getActiveList();
       const q = list[currentIdx];
@@ -7583,18 +7585,31 @@ function bindEvents() {
           correctLetter: typeof q.correct === 'number' ? LETTERS[q.correct] || '' : '',
           textSnippet: (q.text || '').slice(0, 260),
         };
+        if (prefillExplanation) {
+          const curExp = (q.explanation || '').trim();
+          initialMessage = curExp
+            ? `Vorschlag für eine verbesserte Erklärung:\n\n${curExp}`
+            : 'Vorschlag für eine verbesserte Erklärung:\n\n';
+        }
       }
     }
     renderFeedbackCtx();
     setFeedbackStatus('', '');
-    if (els.feedbackMessage) els.feedbackMessage.value = '';
+    if (els.feedbackMessage) els.feedbackMessage.value = initialMessage;
     if (els.feedbackWebsite) els.feedbackWebsite.value = '';
     if (els.btnSubmitFeedback) {
       els.btnSubmitFeedback.disabled = false;
       els.btnSubmitFeedback.textContent = 'Absenden';
     }
     if (!els.feedbackModal.open) els.feedbackModal.showModal();
-    setTimeout(() => els.feedbackMessage?.focus(), 30);
+    setTimeout(() => {
+      if (els.feedbackMessage) {
+        els.feedbackMessage.focus();
+        if (initialMessage) {
+          els.feedbackMessage.setSelectionRange(initialMessage.length, initialMessage.length);
+        }
+      }
+    }, 30);
   };
 
   if (els.btnFeedback) {
@@ -7606,6 +7621,11 @@ function bindEvents() {
   if (els.btnReportQuestion) {
     els.btnReportQuestion.addEventListener('click', () => {
       openFeedbackModal({ category: 'content', includeQuestion: true });
+    });
+  }
+  if (els.btnImproveExplanation) {
+    els.btnImproveExplanation.addEventListener('click', () => {
+      openFeedbackModal({ category: 'content', includeQuestion: true, prefillExplanation: true });
     });
   }
   const closeFeedbackModal = () => {
@@ -7768,8 +7788,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=99'),
-      fetch('/data/drugs.json?v=99'),
+      fetch('/data/questions.json?v=100'),
+      fetch('/data/drugs.json?v=100'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

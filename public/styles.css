@@ -3064,6 +3064,8 @@ svg .ph-abbr {
 .exp-footer {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.9rem;
   margin-top: 0.65rem;
   padding-top: 0.45rem;
   border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
