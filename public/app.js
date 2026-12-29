@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=104';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=105';
 
-const APP_VERSION = 'v104';
+const APP_VERSION = 'v105';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -1837,7 +1837,10 @@ function renderLearnView() {
               : daysLeft === 0
                 ? ' · heute'
                 : ` · vor ${Math.abs(daysLeft)} Tagen`;
-      nameEl.innerHTML = `${escapeHtml(sc.label)} <span class="plan-exam-date-pill">· ${escapeHtml(dateLbl + daysLbl)}</span>`;
+      const datePill = document.createElement('span');
+      datePill.className = 'plan-exam-date-pill';
+      datePill.textContent = `· ${dateLbl}${daysLbl}`;
+      nameEl.append(document.createTextNode(`${sc.label} `), datePill);
 
       const metaEl = document.createElement('div');
       metaEl.className = 'chapter-meta';
@@ -2096,7 +2099,12 @@ function renderLearnView() {
         btnGrade.className = 'btn btn-sm btn-primary';
         btnGrade.textContent = `Auf ${recCfg.label.split(' (')[0]} anpassen`;
         btnGrade.addEventListener('click', () => {
-          saveSrsPlanPatch({ targetGrade: s.recommendedGrade });
+          if (summaries[0]?.item) {
+            summaries[0].item.targetGrade = s.recommendedGrade;
+            syncMyExamsToGlobalState();
+          } else {
+            saveSrsPlanPatch({ targetGrade: s.recommendedGrade });
+          }
           renderLearnView();
           showToast(`Wunschnote angepasst auf ${recCfg.label}.`);
         });
@@ -2121,7 +2129,12 @@ function renderLearnView() {
         btnBuf.className = 'btn btn-sm';
         btnBuf.textContent = `Puffer auf ${safeBuf} Tage`;
         btnBuf.addEventListener('click', () => {
-          saveSrsPlanPatch({ bufferDays: safeBuf });
+          if (summaries[0]?.item) {
+            summaries[0].item.bufferDays = safeBuf;
+            syncMyExamsToGlobalState();
+          } else {
+            saveSrsPlanPatch({ bufferDays: safeBuf });
+          }
           renderLearnView();
           showToast(`Puffer auf ${safeBuf} Tage angepasst.`);
         });
@@ -6426,7 +6439,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=104');
+    const mod = await import('/anki-export.js?v=105');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7592,6 +7605,8 @@ function bindEvents() {
       ];
       syncMyExamsToGlobalState();
       renderLearnView();
+      const addedScope = EXAM_SCOPE_MAP.get(nextId);
+      if (addedScope) showToast(`Klausur hinzugefügt: ${addedScope.label}`);
     });
   }
   if (els.planAutoGrade) {
@@ -8128,8 +8143,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=104'),
-      fetch('/data/drugs.json?v=104'),
+      fetch('/data/questions.json?v=105'),
+      fetch('/data/drugs.json?v=105'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
