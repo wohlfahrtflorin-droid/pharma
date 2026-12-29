@@ -3273,6 +3273,19 @@ svg .ph-abbr {
   font-weight: 500;
 }
 
+.autopilot-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.autopilot-next {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 @media (max-width: 680px) {
   .my-exams-head {
     display: none;
