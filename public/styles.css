@@ -3143,6 +3143,19 @@ svg .ph-abbr {
   color: var(--err);
 }
 
+.btn-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+@media (max-width: 720px) {
+  .header-actions .btn-lbl {
+    display: none;
+  }
+}
+
 .anki-cum-area {
   fill: color-mix(in srgb, var(--text-muted) 10%, transparent);
 }

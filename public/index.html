@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=94">
+  <link rel="stylesheet" href="/styles.css?v=95">
 </head>
 <body>
 
@@ -35,10 +35,22 @@
       <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel">
         Filter <span class="badge-dot" id="filterDot" hidden></span>
       </button>
-      <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">⬇ Anki</button>
-      <button type="button" class="btn btn-sm" id="btnFeedback" title="Fehler melden, Kritik oder Wunsch senden">💬 Feedback</button>
-      <button class="btn btn-sm" id="btnSettings" title="Einstellungen & Backup">⚙️</button>
-      <button class="btn btn-sm" id="btnTheme" title="Farbschema umschalten">🌙</button>
+      <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="btn-lbl">Anki</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnFeedback" title="Fehler melden, Kritik oder Wunsch senden">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="btn-lbl">Feedback</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnSettings" title="Einstellungen &amp; Backup">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="btn-lbl">Einstellungen</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnTheme" title="Dunkelmodus aktivieren">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span class="btn-lbl">Dunkel</span>
+      </button>
     </div>
   </div>
 </header>
@@ -835,6 +847,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=94"></script>
+<script type="module" src="/app.js?v=95"></script>
 </body>
 </html>
