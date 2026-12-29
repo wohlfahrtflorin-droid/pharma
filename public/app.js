@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=84';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=85';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -4247,10 +4247,10 @@ function saveQuizSessionSnapshot(questionId = null, questionIndex = 0) {
   saveState();
 }
 
-// Context-sensitive sidebar: hide Filter & Wirkstoff drawers during focused Anki/Klausur runs
+// Context-sensitive sidebar: hide Filter & Wirkstoff drawers during focused Anki/Klausur/Sitzung runs
 let wasInFocusMode = false;
 function updateSidebarContext() {
-  const isFocusMode = Boolean(examSession || srsSession);
+  const isFocusMode = Boolean(examSession || srsSession || getActiveSession());
   if (els.secFilters) els.secFilters.hidden = isFocusMode;
   if (els.secDrugs) els.secDrugs.hidden = isFocusMode;
   if (isFocusMode && !wasInFocusMode) {
@@ -5870,7 +5870,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=84');
+    const mod = await import('/anki-export.js?v=85');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6921,7 +6921,7 @@ function bindEvents() {
     scheduleHeatmapAutoHeight();
   });
   bindPersistentDetails(els.secHeatmap, (open) => {
-    if (!examSession && !srsSession) {
+    if (!examSession && !srsSession && !getActiveSession()) {
       state.heatmapOpen = open;
       saveState();
     }
@@ -7295,7 +7295,7 @@ function bindEvents() {
 
   const flushBeforeUnload = () => {
     let uiChanged = false;
-    const isFocus = Boolean(examSession || srsSession);
+    const isFocus = Boolean(examSession || srsSession || getActiveSession());
     if (!isFocus && els.secFilters && state.filtersOpen !== els.secFilters.open) {
       state.filtersOpen = els.secFilters.open;
       uiChanged = true;
@@ -7409,8 +7409,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=84'),
-      fetch('/data/drugs.json?v=84'),
+      fetch('/data/questions.json?v=85'),
+      fetch('/data/drugs.json?v=85'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
