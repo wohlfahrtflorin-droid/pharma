@@ -2201,6 +2201,7 @@ kbd {
 }
 
 .dual-bar-ok { background: var(--success); height: 100%; }
+.dual-bar-ok.is-neutral { background: var(--primary); }
 .dual-bar-err { background: var(--danger); height: 100%; }
 
 .chapter-actions {

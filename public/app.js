@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=110';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=111';
 
-const APP_VERSION = 'v110';
+const APP_VERSION = 'v111';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -590,6 +590,7 @@ const els = {
   progText: $('progText'),
   progPct: $('progPct'),
   progFill: $('progFill'),
+  progFillErr: $('progFillErr'),
   progBar: $('progBar'),
   statCorrect: $('statCorrect'),
   statWrong: $('statWrong'),
@@ -1920,7 +1921,9 @@ function renderLearnView() {
     metaEl.className = 'chapter-meta';
     const estPart = remainingTotal > 0 ? ` · ${formatEstTimeShort(remainingTotal)}` : '';
     const gradeShort = gradeCfg.label.split(' (')[0];
-    metaEl.textContent = `${doneForDisplay}/${totalTodayPlan} erledigt · ${totalDueIds.length} fällig · ${s.todayNewIds.length} neu${estPart} · Ziel ${gradeShort} · Prognose ~${s.expectedExamPct}%`;
+    const isAheadOrDone = (remainingTotal === 0 && !hasRunningSrs) || Boolean(hasRunningSrs && srsSession?.endless);
+    const donePart = isAheadOrDone ? `${doneForDisplay} heute erledigt` : `${doneForDisplay}/${totalTodayPlan} erledigt`;
+    metaEl.textContent = `${donePart} · ${totalDueIds.length} fällig · ${s.todayNewIds.length} neu${estPart} · Ziel ${gradeShort} · Prognose ~${s.expectedExamPct}%`;
 
     top.append(nameEl, metaEl);
 
@@ -4747,6 +4750,21 @@ function renderDrugs() {
 
 // Progress stats
 function updateStats() {
+  const setProgBar = (okPct, errPct = 0, { neutral = false } = {}) => {
+    const okW = Math.max(0, Math.min(100, okPct));
+    const errW = Math.max(0, Math.min(100 - okW, errPct));
+    if (els.progFill) {
+      els.progFill.classList.toggle('is-neutral', neutral);
+      els.progFill.style.width = `${okW}%`;
+    }
+    if (els.progFillErr) {
+      els.progFillErr.style.width = `${errW}%`;
+    }
+    if (els.progBar) {
+      els.progBar.setAttribute('aria-valuenow', String(Math.round(okW + errW)));
+    }
+  };
+
   if (examSession) {
     const total = examSession.questions.length;
     const answered = Object.keys(examSession.answers).length;
@@ -4754,14 +4772,14 @@ function updateStats() {
     if (els.progScopeTitle) els.progScopeTitle.textContent = 'Fortschritt · Klausur';
     els.progText.textContent = `${answered} / ${total} beantwortet`;
     els.progPct.textContent = `${pct}%`;
-    els.progFill.style.width = `${pct}%`;
-    els.progBar.setAttribute('aria-valuenow', String(pct));
     if (examSession.finished) {
       const st = computeExamStats(examSession);
+      setProgBar(total ? (st.correct / total) * 100 : 0, total ? (st.wrong / total) * 100 : 0);
       els.statCorrect.textContent = String(st.correct);
       els.statWrong.textContent = String(st.wrong);
       els.statAcc.textContent = `${st.pct}%`;
     } else {
+      setProgBar(pct, 0, { neutral: true });
       els.statCorrect.textContent = '–';
       els.statWrong.textContent = '–';
       els.statAcc.textContent = '–';
@@ -4785,26 +4803,34 @@ function updateStats() {
       else if (res === 'err') wrong++;
     }
     const answered = correct + wrong;
-    const baseTarget = Number(srsSession.baseTarget) || 0;
     const isEndless = Boolean(srsSession.endless);
-    const pct = isEndless ? 100 : total ? Math.round((correct / total) * 100) : 0;
     if (els.progScopeTitle) {
       els.progScopeTitle.textContent = isEndless ? 'Fortschritt · Vorauslernen' : 'Fortschritt · Tagesziel';
     }
-    if (isEndless && baseTarget > 0 && correct >= baseTarget) {
-      const extraDone = correct - baseTarget;
-      els.progText.textContent =
-        extraDone > 0 ? `${baseTarget} / ${baseTarget} · +${extraDone} voraus` : `${baseTarget} / ${baseTarget} erledigt`;
-    } else if (isEndless) {
-      els.progText.textContent = `${correct} erledigt`;
+    if (isEndless) {
+      const scopePool = getPoolForScopeKey(srsSession.scopeKey || getScopeKey());
+      const poolTotal = scopePool.length;
+      let poolOk = 0;
+      let poolErr = 0;
+      for (const q of scopePool) {
+        const card = state.srs && state.srs[q.id];
+        if (!card) continue;
+        if (card.state === 'relearning' || card.state === 'learning') poolErr++;
+        else poolOk++;
+      }
+      const poolStudied = poolOk + poolErr;
+      const pct = poolTotal ? Math.round((poolStudied / poolTotal) * 100) : 0;
+      els.progText.textContent = `${correct} heute · ${poolStudied} / ${poolTotal} gelernt`;
+      els.progPct.textContent = `${pct}%`;
+      setProgBar(poolTotal ? (poolOk / poolTotal) * 100 : 0, poolTotal ? (poolErr / poolTotal) * 100 : 0);
     } else {
+      const pct = total ? Math.round((correct / total) * 100) : 0;
       const rem = Math.max(0, total - correct);
       els.progText.textContent =
         rem > 0 ? `${correct} / ${total} erledigt · noch ${formatEstTimeShort(rem)}` : `${correct} / ${total} erledigt`;
+      els.progPct.textContent = `${pct}%`;
+      setProgBar(total ? (correct / total) * 100 : 0, total ? (wrong / total) * 100 : 0);
     }
-    els.progPct.textContent = `${pct}%`;
-    els.progFill.style.width = `${pct}%`;
-    els.progBar.setAttribute('aria-valuenow', String(pct));
     els.statCorrect.textContent = String(correct);
     els.statWrong.textContent = String(wrong);
     els.statAcc.textContent = answered ? `${Math.round((correct / answered) * 100)}%` : '–';
@@ -4820,8 +4846,7 @@ function updateStats() {
     els.progText.textContent =
       rem > 0 ? `${st.answered} / ${st.total} beantwortet · noch ${formatEstTimeShort(rem)}` : `${st.answered} / ${st.total} beantwortet`;
     els.progPct.textContent = `${pct}%`;
-    els.progFill.style.width = `${pct}%`;
-    els.progBar.setAttribute('aria-valuenow', String(pct));
+    setProgBar(st.total ? (st.ok / st.total) * 100 : 0, st.total ? (st.err / st.total) * 100 : 0);
     els.statCorrect.textContent = String(st.ok);
     els.statWrong.textContent = String(st.err);
     els.statAcc.textContent = st.answered ? `${st.pct}%` : '–';
@@ -4845,8 +4870,7 @@ function updateStats() {
   if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${getScopeSummary().short}`;
   els.progText.textContent = `${answered} / ${total} beantwortet`;
   els.progPct.textContent = `${pct}%`;
-  els.progFill.style.width = `${pct}%`;
-  els.progBar.setAttribute('aria-valuenow', String(pct));
+  setProgBar(total ? (correct / total) * 100 : 0, total ? (wrong / total) * 100 : 0);
   els.statCorrect.textContent = String(correct);
   els.statWrong.textContent = String(wrong);
   els.statAcc.textContent = answered ? `${Math.round((correct / answered) * 100)}%` : '–';
@@ -6538,7 +6562,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=110');
+    const mod = await import('/anki-export.js?v=111');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8413,8 +8437,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=110'),
-      fetch('/data/drugs.json?v=110'),
+      fetch('/data/questions.json?v=111'),
+      fetch('/data/drugs.json?v=111'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
