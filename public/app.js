@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=89';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=90';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2167,6 +2167,8 @@ function saveActiveSrsState() {
     date: srsSession.date || getLocalDayKey(),
     scopeKey: srsSession.scopeKey || getScopeKey(),
     mode: srsSession.mode || 'all',
+    endless: Boolean(srsSession.endless),
+    baseTarget: Number(srsSession.baseTarget) || 0,
     title: srsSession.title || 'Tagespensum',
     initialQueue: Array.isArray(srsSession.initialQueue) ? [...srsSession.initialQueue] : [...srsSession.queue],
     queue: [...srsSession.queue],
@@ -2241,6 +2243,8 @@ function restoreActiveSrs() {
     date: todayKey,
     scopeKey,
     mode: typeof saved.mode === 'string' ? saved.mode : 'all',
+    endless: Boolean(saved.endless),
+    baseTarget: Number(saved.baseTarget) || 0,
     title: typeof saved.title === 'string' && saved.title ? saved.title : 'Tagespensum',
     initialQueue: rawInitial,
     queue: validQueue,
@@ -2258,6 +2262,48 @@ function restoreActiveSrs() {
   currentIdx = 0;
   clearFreshRound();
   renderActiveChips();
+  return true;
+}
+
+function pickNextEndlessSrsId(scopeKey, excludeSet = new Set()) {
+  const s = computeSrsScopeSummary();
+  for (const id of s.newIds) {
+    if (!excludeSet.has(id)) return id;
+  }
+  const todayRec = getOrBuildTodaySrsState(scopeKey);
+  const pool = getScopedQuestions();
+  const notOkToday = pool
+    .filter((q) => state.srs[q.id] && !excludeSet.has(q.id) && todayRec.results[q.id] !== 'ok')
+    .sort((a, b) => (state.srs[a.id].due || 0) - (state.srs[b.id].due || 0));
+  if (notOkToday.length > 0) return notOkToday[0].id;
+
+  const soonestAny = pool
+    .filter((q) => state.srs[q.id] && !excludeSet.has(q.id))
+    .sort((a, b) => (state.srs[a.id].due || 0) - (state.srs[b.id].due || 0));
+  return soonestAny.length > 0 ? soonestAny[0].id : null;
+}
+
+function enqueueEndlessSrsCard({ prepend = false, extraExclude = [] } = {}) {
+  if (!srsSession || !srsSession.endless) return false;
+  const scopeKey = srsSession.scopeKey || getScopeKey();
+  const exclude = new Set([...srsSession.queue, ...extraExclude]);
+  const nextId = pickNextEndlessSrsId(scopeKey, exclude);
+  if (nextId == null) return false;
+
+  if (prepend) {
+    srsSession.queue.unshift(nextId);
+  } else {
+    srsSession.queue.push(nextId);
+  }
+
+  const todayRec = getOrBuildTodaySrsState(scopeKey);
+  if (!todayRec.questionIds.includes(nextId)) {
+    todayRec.questionIds.push(nextId);
+  }
+  if (!srsSession.initialQueue.includes(nextId)) {
+    srsSession.initialQueue.push(nextId);
+    srsSession.totalInitial = srsSession.initialQueue.length;
+  }
   return true;
 }
 
@@ -2292,24 +2338,18 @@ function startSrsSession(mode = 'all') {
 
   let addQueue = [];
   let title = `Tagespensum (${s.gradeCfg.label.split(' ')[0]} ${s.gradeCfg.label.split(' ')[1]})`;
+  let endless = false;
+  let baseTarget = todayRec.questionIds.length;
   if (mode === 'all') {
     if (remainingToday.length > 0) {
       addQueue = remainingToday;
-    } else if (s.newIds.length > 0) {
-      addQueue = s.newIds.slice(0, 10);
-      title = 'Vorauslernen';
-    } else if (s.aheadIds.length > 0) {
-      addQueue = s.aheadIds.slice(0, 10);
-      title = 'Vorauslernen';
     } else {
-      // Fallback: next 10 soonest-due cards in scope
-      const soonest = getScopedQuestions()
-        .filter((q) => state.srs[q.id] && todayRec.results[q.id] !== 'ok')
-        .sort((a, b) => (state.srs[a.id].due || 0) - (state.srs[b.id].due || 0))
-        .slice(0, 10)
-        .map((q) => q.id);
-      addQueue = soonest;
-      title = 'Vorauslernen';
+      const firstAhead = pickNextEndlessSrsId(scopeKey);
+      if (firstAhead != null) {
+        addQueue = [firstAhead];
+        endless = true;
+        title = 'Vorauslernen';
+      }
     }
   } else if (mode === 'extra10') {
     addQueue = s.newIds.slice(0, 10);
@@ -2373,6 +2413,8 @@ function startSrsSession(mode = 'all') {
     date: todayKey,
     scopeKey,
     mode: 'all',
+    endless,
+    baseTarget,
     title,
     initialQueue,
     queue: nextQueue,
@@ -2438,7 +2480,7 @@ function renderSrsRatingBar(q) {
   els.srsNavInfo.textContent = `${mainTxt} (${nextCard.reps}× richtig · ${nextCard.lapses}× falsch)`;
   els.srsNavInfo.hidden = false;
 
-  const isLast = isCorrect && srsSession.queue.length <= 1;
+  const isLast = !srsSession.endless && isCorrect && srsSession.queue.length <= 1;
   els.btnNext.textContent = isLast ? 'Runde abschließen ✓' : 'Weiter →';
 }
 
@@ -2451,6 +2493,10 @@ function commitCurrentSrsAnswer() {
   if (!isCorrect && qid != null) {
     const insertPos = Math.min(srsSession.queue.length, 3);
     srsSession.queue.splice(insertPos, 0, qid);
+    // In endless mode, pull 1 fresh card ahead of a missed card so it doesn't repeat back-to-back
+    if (srsSession.endless && srsSession.queue.length === 1 && srsSession.queue[0] === qid) {
+      enqueueEndlessSrsCard({ prepend: true, extraExclude: [qid] });
+    }
   } else {
     srsSession.doneCount++;
   }
@@ -2470,6 +2516,10 @@ function commitCurrentSrsAnswer() {
 function advanceSrsQueue() {
   if (!srsSession || !srsSession.currentAnswered) return;
   commitCurrentSrsAnswer();
+
+  if (srsSession.endless && srsSession.queue.length === 0) {
+    enqueueEndlessSrsCard();
+  }
 
   updatePlanDueBadge();
 
@@ -4180,9 +4230,21 @@ function updateStats() {
       else if (res === 'err') wrong++;
     }
     const answered = correct + wrong;
-    const pct = total ? Math.round((correct / total) * 100) : 0;
-    if (els.progScopeTitle) els.progScopeTitle.textContent = 'Fortschritt · Tagesziel';
-    els.progText.textContent = `${correct} / ${total} erledigt`;
+    const baseTarget = Number(srsSession.baseTarget) || 0;
+    const isEndless = Boolean(srsSession.endless);
+    const pct = isEndless ? 100 : total ? Math.round((correct / total) * 100) : 0;
+    if (els.progScopeTitle) {
+      els.progScopeTitle.textContent = isEndless ? 'Fortschritt · Vorauslernen' : 'Fortschritt · Tagesziel';
+    }
+    if (isEndless && baseTarget > 0 && correct >= baseTarget) {
+      const extraDone = correct - baseTarget;
+      els.progText.textContent =
+        extraDone > 0 ? `${baseTarget} / ${baseTarget} · +${extraDone} voraus` : `${baseTarget} / ${baseTarget} erledigt`;
+    } else if (isEndless) {
+      els.progText.textContent = `${correct} erledigt`;
+    } else {
+      els.progText.textContent = `${correct} / ${total} erledigt`;
+    }
     els.progPct.textContent = `${pct}%`;
     els.progFill.style.width = `${pct}%`;
     els.progBar.setAttribute('aria-valuenow', String(pct));
@@ -4319,7 +4381,9 @@ function renderQuestion() {
       ? srsSession.initialQueue
       : srsSession.queue;
     const srsPos = srsAll.indexOf(q.id);
-    els.qCounter.textContent = `Frage ${srsPos >= 0 ? srsPos + 1 : 1} / ${srsAll.length}`;
+    els.qCounter.textContent = srsSession.endless
+      ? `Frage ${srsPos >= 0 ? srsPos + 1 : 1} · Vorauslernen`
+      : `Frage ${srsPos >= 0 ? srsPos + 1 : 1} / ${srsAll.length}`;
   } else {
     els.qCounter.textContent = `Frage ${currentIdx + 1} / ${list.length}`;
   }
@@ -5747,6 +5811,9 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
         }
         if (srsSession.currentAnswered) {
           commitCurrentSrsAnswer();
+          if (srsSession.endless && srsSession.queue.length === 0) {
+            enqueueEndlessSrsCard();
+          }
           updatePlanDueBadge();
           if (srsSession.queue.length === 0) {
             const done = srsSession.doneCount;
@@ -5881,7 +5948,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=89');
+    const mod = await import('/anki-export.js?v=90');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7420,8 +7487,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=89'),
-      fetch('/data/drugs.json?v=89'),
+      fetch('/data/questions.json?v=90'),
+      fetch('/data/drugs.json?v=90'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
