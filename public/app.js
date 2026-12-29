@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=93';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=94';
 
-const APP_VERSION = 'v93';
+const APP_VERSION = 'v94';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -4737,19 +4737,18 @@ function renderQuestion() {
       els.expDrugs.hidden = false;
       els.expDrugs.innerHTML = '<span>Wirkstoffe:</span>';
       for (const d of q.drugs) {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'pill' + (activeDrugFilter === d ? ' active' : '');
+        const pill = document.createElement('span');
+        pill.className = 'pill';
         pill.textContent = d;
         const drugInfo = getDrugInfo(d);
         if (drugInfo) {
           pill.setAttribute('data-glossary-tip', '1');
           pill.setAttribute('data-kind', 'drug');
           pill.setAttribute('data-full', drugInfo);
+          pill.style.cursor = 'help';
         } else {
-          pill.title = `Alle Fragen zu ${d} anzeigen`;
+          pill.style.cursor = 'default';
         }
-        pill.addEventListener('click', () => toggleDrugFilter(d));
         els.expDrugs.appendChild(pill);
       }
     } else {
@@ -6049,7 +6048,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=93');
+    const mod = await import('/anki-export.js?v=94');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7764,8 +7763,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=93'),
-      fetch('/data/drugs.json?v=93'),
+      fetch('/data/questions.json?v=94'),
+      fetch('/data/drugs.json?v=94'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
