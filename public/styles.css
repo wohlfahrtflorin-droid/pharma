@@ -3158,12 +3158,6 @@ svg .ph-abbr {
   display: inline-block;
 }
 
-@media (max-width: 720px) {
-  .header-actions .btn-lbl {
-    display: none;
-  }
-}
-
 .anki-cum-area {
   fill: color-mix(in srgb, var(--text-muted) 10%, transparent);
 }
