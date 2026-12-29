@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=86';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=87';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -5640,6 +5640,7 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
         .filter(Boolean)
     : listArg || getActiveList();
 
+  const activeSess = !examSession && !isSrs ? getActiveSession() : null;
   const activeSrsQid = isSrs ? srsSession.queue[0] : null;
   if (isSrs) {
     const queueSet = new Set(srsSession.queue);
@@ -5649,6 +5650,12 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
       if (!queueSet.has(q.id) || resMap[q.id] === 'ok') doneNow++;
     }
     els.heatmapCount.textContent = list.length ? `${doneNow} / ${list.length}` : '0 / 0';
+  } else if (activeSess) {
+    let answeredNow = 0;
+    for (const q of list) {
+      if (getAnswerFor(q.id) !== undefined) answeredNow++;
+    }
+    els.heatmapCount.textContent = list.length ? `${answeredNow} / ${list.length}` : '0 / 0';
   } else {
     els.heatmapCount.textContent = list.length ? `${currentIdx + 1} / ${list.length}` : '0 / 0';
   }
@@ -5664,7 +5671,7 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
     return;
   }
 
-  const groupByChapter = !examSession && !isSrs && listShuffleSeed == null && !getActiveSession()?.shuffled;
+  const groupByChapter = !examSession && !isSrs && !activeSess && listShuffleSeed == null;
   const srsQueueSet = isSrs ? new Set(srsSession.queue) : null;
   const srsResults = isSrs && srsSession.results ? srsSession.results : null;
   const frag = document.createDocumentFragment();
@@ -5870,7 +5877,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=86');
+    const mod = await import('/anki-export.js?v=87');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7409,8 +7416,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=86'),
-      fetch('/data/drugs.json?v=86'),
+      fetch('/data/questions.json?v=87'),
+      fetch('/data/drugs.json?v=87'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
