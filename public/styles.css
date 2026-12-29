@@ -1066,6 +1066,60 @@ body.sidebar-resizing * {
 }
 
 /* Unified Mode Banners (Klausur / Anki-Lernplan / Übungs-Sitzung) */
+.mode-banner-slot {
+  display: contents;
+}
+
+.btn-icon-only {
+  padding: 0.34rem 0.48rem;
+  min-width: 30px;
+  min-height: 30px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar .mode-banner {
+  padding: 0.62rem 0.78rem;
+  gap: 0.5rem;
+}
+
+.sidebar .srs-banner {
+  flex-wrap: nowrap;
+}
+
+.sidebar .session-banner {
+  flex-wrap: wrap;
+}
+
+.sidebar .session-banner-info {
+  flex: 1 1 140px;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  overflow: hidden;
+}
+
+.sidebar .session-banner-title {
+  font-size: 0.84rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar .exam-banner {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+
+.sidebar .exam-banner-info {
+  justify-content: space-between;
+}
+
+.sidebar .exam-banner-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
 .exam-banner {
   display: flex;
   align-items: center;
@@ -2574,6 +2628,45 @@ kbd {
   gap: 0.5rem;
   flex-wrap: wrap;
   align-items: center;
+}
+
+/* Sync settings */
+.sync-join-row {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+
+.sync-code-input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sync-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.sync-code-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+}
+
+.sync-status-error {
+  color: var(--danger);
 }
 
 /* Abbreviation & drug glossary hover tooltips */

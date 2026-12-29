@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=114">
+  <link rel="stylesheet" href="/styles.css?v=115">
 </head>
 <body>
 
@@ -62,6 +62,47 @@
       <div class="sidebar-mobile-header mobile-only">
         <strong>Fortschritt &amp; Heatmap</strong>
         <button class="btn btn-sm" id="btnCloseFilters">Fertig</button>
+      </div>
+
+      <div class="mode-banner-slot" id="modeBannerSlot">
+        <!-- Active exam banner -->
+        <div class="exam-banner mode-banner mode-exam card" id="examBanner" hidden>
+          <div class="exam-banner-info">
+            <span class="badge badge-warn">Klausur</span>
+            <span class="exam-timer" id="examTimer">⏱ 00:00</span>
+          </div>
+          <div class="exam-banner-actions">
+            <button class="btn btn-sm btn-primary" id="btnFinishExam">Auswerten</button>
+            <button class="btn btn-sm btn-danger-outline" id="btnExitExam">Beenden</button>
+          </div>
+        </div>
+
+        <!-- Active Anki / SRS learning plan banner -->
+        <div class="srs-banner mode-banner mode-srs card" id="srsBanner" hidden>
+          <div class="session-banner-info">
+            <span class="badge badge-primary" id="srsBannerBadge">Anki</span>
+            <strong class="session-banner-title" id="srsBannerTitle">Tagesziel</strong>
+          </div>
+          <div class="session-banner-actions">
+            <button type="button" class="btn btn-sm btn-danger-outline btn-icon-only" id="btnSrsExit" title="Pausieren" aria-label="Pausieren">
+              <svg class="btn-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active study session banner -->
+        <div class="session-banner mode-banner mode-study card" id="sessionBanner" hidden>
+          <div class="session-banner-info">
+            <span class="badge badge-study" id="sessionBannerBadge">Übung</span>
+            <strong class="session-banner-title" id="sessionBannerTitle">–</strong>
+          </div>
+          <div class="session-banner-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="btnSessionRetryWrong" hidden>Fehler kreuzen</button>
+            <button type="button" class="btn btn-sm btn-danger-outline btn-icon-only" id="btnSessionExit" title="Pausieren" aria-label="Pausieren">
+              <svg class="btn-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
 
       <section class="card">
@@ -233,44 +274,9 @@
       </div>
     </aside>
 
-    <main class="main-area">
-      <!-- Active exam banner -->
-      <div class="exam-banner mode-banner mode-exam card" id="examBanner" hidden>
-        <div class="exam-banner-info">
-          <span class="badge badge-warn">Klausur</span>
-          <span class="exam-timer" id="examTimer">⏱ 00:00</span>
-        </div>
-        <div class="exam-banner-actions">
-          <button class="btn btn-sm btn-primary" id="btnFinishExam">Auswerten</button>
-          <button class="btn btn-sm btn-danger-outline" id="btnExitExam">Beenden</button>
-        </div>
-      </div>
-
+    <main class="main-area" id="quizMainArea">
       <!-- Active exam result summary -->
       <section class="card exam-result" id="examResultCard" hidden></section>
-
-      <!-- Active Anki / SRS learning plan banner -->
-      <div class="srs-banner mode-banner mode-srs card" id="srsBanner" hidden>
-        <div class="session-banner-info">
-          <span class="badge badge-primary" id="srsBannerBadge">Anki</span>
-          <strong class="session-banner-title" id="srsBannerTitle">Tagesziel</strong>
-        </div>
-        <div class="session-banner-actions">
-          <button type="button" class="btn btn-sm btn-danger-outline" id="btnSrsExit">Pausieren</button>
-        </div>
-      </div>
-
-      <!-- Active study session banner -->
-      <div class="session-banner mode-banner mode-study card" id="sessionBanner" hidden>
-        <div class="session-banner-info">
-          <span class="badge badge-study" id="sessionBannerBadge">Übung</span>
-          <strong class="session-banner-title" id="sessionBannerTitle">–</strong>
-        </div>
-        <div class="session-banner-actions">
-          <button type="button" class="btn btn-sm btn-primary" id="btnSessionRetryWrong" hidden>Fehler kreuzen</button>
-          <button type="button" class="btn btn-sm btn-danger-outline" id="btnSessionExit">Pausieren</button>
-        </div>
-      </div>
 
       <!-- Active filter chips -->
       <div class="active-chips" id="activeChips" hidden></div>
@@ -674,6 +680,32 @@
       <p class="muted-sm">Hinweis: Im Anki-Import „Lernplanung einbeziehen“ aktivieren. Wenn das Deck schon in Anki liegt und du den Website-Stand komplett übernehmen willst, das alte Deck in Anki vorher löschen.</p>
     </div>
 
+    <div class="settings-section" id="secSync">
+      <div class="section-title">Geräte-Sync (Handy &amp; Laptop)</div>
+      <div id="syncOff">
+        <p class="muted-sm">Synchronisiere deinen Lernstand automatisch zwischen Handy und Laptop – ohne Konto, nur mit einem geheimen Sync-Code.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSyncCreate">Neuen Sync-Code erstellen</button>
+        </div>
+        <div class="sync-join-row">
+          <input type="text" id="syncCodeInput" class="modal-text-input sync-code-input" placeholder="Vorhandenen Code eingeben (z. B. ABCD-EFGH-…)" autocomplete="off" spellcheck="false" maxlength="32">
+          <button type="button" class="btn btn-sm" id="btnSyncJoin">Verbinden</button>
+        </div>
+      </div>
+      <div id="syncOn" hidden>
+        <p class="muted-sm">Gib diesen Code auf deinem anderen Gerät unter „Einstellungen“ ein:</p>
+        <div class="sync-code-box">
+          <code id="syncCodeDisplay"></code>
+          <button type="button" class="btn btn-sm" id="btnSyncCopy">Kopieren</button>
+        </div>
+        <p class="muted-sm" id="syncStatusTxt"></p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="btnSyncNow">Jetzt synchronisieren</button>
+          <button type="button" class="btn btn-sm btn-danger-outline" id="btnSyncDisconnect">Sync trennen</button>
+        </div>
+      </div>
+    </div>
+
     <div class="settings-section">
       <div class="section-title">Fortschritt sichern / übertragen</div>
       <p class="muted-sm">Exportiere deinen Lernstand als JSON-Datei (z. B. zum Wechsel zwischen Laptop und Handy).</p>
@@ -769,6 +801,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=114"></script>
+<script type="module" src="/app.js?v=115"></script>
 </body>
 </html>

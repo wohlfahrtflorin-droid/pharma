@@ -225,11 +225,164 @@ async function handleFeedback(request, env) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Geräte-Sync: Lernstand pro Sync-Code in D1 (gzip-komprimiert) speichern.
+// Optimistic Concurrency über eine fortlaufende Revision (rev).
+// ---------------------------------------------------------------------------
+
+const SYNC_RATE_WINDOW_MS = 10 * 60 * 1000;
+const SYNC_RATE_MAX_REQUESTS = 400;
+const SYNC_MAX_RAW_BYTES = 8 * 1024 * 1024;
+const SYNC_MAX_STORED_BYTES = 1900 * 1000;
+const syncRateBuckets = new Map();
+let syncTableReady = false;
+
+function checkSyncRateLimit(ip) {
+  const now = Date.now();
+  const key = ip || 'unknown';
+  const prev = (syncRateBuckets.get(key) || []).filter((ts) => now - ts < SYNC_RATE_WINDOW_MS);
+  if (prev.length >= SYNC_RATE_MAX_REQUESTS) {
+    syncRateBuckets.set(key, prev);
+    return false;
+  }
+  prev.push(now);
+  syncRateBuckets.set(key, prev);
+  if (syncRateBuckets.size > 1000) {
+    for (const [k, list] of syncRateBuckets.entries()) {
+      if (!list.some((ts) => now - ts < SYNC_RATE_WINDOW_MS)) syncRateBuckets.delete(k);
+    }
+  }
+  return true;
+}
+
+function isAllowedOrigin(origin) {
+  return (
+    !origin ||
+    /^https:\/\/pharma\.gartensklave\.de$/i.test(origin) ||
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) ||
+    /\.workers\.dev$/i.test(origin)
+  );
+}
+
+function normalizeSyncCode(raw) {
+  const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return code.length >= 12 && code.length <= 64 ? code : '';
+}
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function gzipText(text) {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function gunzipText(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
+
+async function ensureSyncTable(db) {
+  if (syncTableReady) return;
+  await db
+    .prepare(
+      'CREATE TABLE IF NOT EXISTS sync_state (id TEXT PRIMARY KEY, data BLOB NOT NULL, rev INTEGER NOT NULL, updated_at INTEGER NOT NULL)'
+    )
+    .run();
+  syncTableReady = true;
+}
+
+async function readSyncRow(db, id) {
+  const row = await db.prepare('SELECT data, rev, updated_at FROM sync_state WHERE id = ?').bind(id).first();
+  if (!row) return { exists: false, rev: 0, updatedAt: 0, state: null };
+  const bytes = row.data instanceof ArrayBuffer ? new Uint8Array(row.data) : new Uint8Array(row.data || []);
+  const state = JSON.parse(await gunzipText(bytes));
+  return { exists: true, rev: Number(row.rev) || 0, updatedAt: Number(row.updated_at) || 0, state };
+}
+
+async function handleSync(request, env) {
+  if (request.method !== 'GET' && request.method !== 'PUT') {
+    return jsonResponse({ ok: false, error: 'Methode nicht erlaubt.' }, 405);
+  }
+  if (!isAllowedOrigin(request.headers.get('Origin') || '')) {
+    return jsonResponse({ ok: false, error: 'Ungültige Anfragequelle.' }, 403);
+  }
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: 'Sync ist serverseitig noch nicht aktiviert (D1-Datenbank fehlt).' }, 503);
+  }
+  const code = normalizeSyncCode(request.headers.get('X-Sync-Code'));
+  if (!code) {
+    return jsonResponse({ ok: false, error: 'Ungültiger Sync-Code.' }, 400);
+  }
+  if (!checkSyncRateLimit(request.headers.get('CF-Connecting-IP') || '')) {
+    return jsonResponse({ ok: false, error: 'Zu viele Sync-Anfragen. Bitte kurz warten.' }, 429);
+  }
+
+  const id = await sha256Hex(`pharma-sync:${code}`);
+  try {
+    await ensureSyncTable(env.DB);
+
+    if (request.method === 'GET') {
+      const current = await readSyncRow(env.DB, id);
+      return jsonResponse({ ok: true, ...current });
+    }
+
+    const contentLen = Number(request.headers.get('Content-Length') || 0);
+    if (contentLen > SYNC_MAX_RAW_BYTES) {
+      return jsonResponse({ ok: false, error: 'Lernstand ist zu groß für den Sync.' }, 413);
+    }
+    const raw = await request.text();
+    if (raw.length > SYNC_MAX_RAW_BYTES) {
+      return jsonResponse({ ok: false, error: 'Lernstand ist zu groß für den Sync.' }, 413);
+    }
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return jsonResponse({ ok: false, error: 'Ungültiges JSON-Format.' }, 400);
+    }
+    if (!body || typeof body !== 'object' || !body.state || typeof body.state !== 'object' || Array.isArray(body.state)) {
+      return jsonResponse({ ok: false, error: 'Ungültiger Lernstand.' }, 400);
+    }
+    const baseRev = Math.max(0, Math.floor(Number(body.baseRev) || 0));
+    const data = await gzipText(JSON.stringify(body.state));
+    if (data.byteLength > SYNC_MAX_STORED_BYTES) {
+      return jsonResponse({ ok: false, error: 'Lernstand ist zu groß für den Sync.' }, 413);
+    }
+    const now = Date.now();
+    let result;
+    if (baseRev === 0) {
+      result = await env.DB
+        .prepare('INSERT INTO sync_state (id, data, rev, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(id) DO NOTHING')
+        .bind(id, data, now)
+        .run();
+    } else {
+      result = await env.DB
+        .prepare('UPDATE sync_state SET data = ?, rev = rev + 1, updated_at = ? WHERE id = ? AND rev = ?')
+        .bind(data, now, id, baseRev)
+        .run();
+    }
+    if (!result.meta || result.meta.changes !== 1) {
+      const current = await readSyncRow(env.DB, id);
+      return jsonResponse({ ok: false, conflict: true, ...current }, 409);
+    }
+    return jsonResponse({ ok: true, rev: baseRev + 1, updatedAt: now });
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'sync_exception', message: String(err?.message || err) }));
+    return jsonResponse({ ok: false, error: 'Serverfehler beim Synchronisieren.' }, 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/feedback') {
       return handleFeedback(request, env);
+    }
+    if (url.pathname === '/api/sync') {
+      return handleSync(request, env);
     }
     return env.ASSETS.fetch(request);
   },
