@@ -51,6 +51,7 @@ function buildIssuePayload(payload) {
   const message = cleanText(payload.message, 2500);
   const contact = cleanText(payload.contact, 120);
   const q = payload.question && typeof payload.question === 'object' ? payload.question : null;
+  const sel = payload.selection && typeof payload.selection === 'object' ? payload.selection : null;
   const meta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
 
   const firstLine = message.split('\n')[0].replace(/\s+/g, ' ').trim();
@@ -67,6 +68,22 @@ function buildIssuePayload(payload) {
 
   if (contact) {
     lines.push(`**Kontakt / Name:** ${contact}`, '');
+  }
+
+  if (sel) {
+    lines.push('---', '### Markierter Bereich', '');
+    if (Array.isArray(sel.elements) && sel.elements.length > 0) {
+      const cleanEls = sel.elements.slice(0, 8).map((e) => `\`${cleanText(String(e), 60)}\``).join(', ');
+      lines.push(`- **UI-Elemente:** ${cleanEls}`);
+    }
+    if (sel.rect && typeof sel.rect === 'object') {
+      const { x = 0, y = 0, w = 0, h = 0 } = sel.rect;
+      lines.push(`- **Auswahl-Box:** \`${Math.round(Number(w) || 0)}×${Math.round(Number(h) || 0)} px\` bei \`(${Math.round(Number(x) || 0)}, ${Math.round(Number(y) || 0)})\``);
+    }
+    if (sel.textExcerpt) {
+      lines.push(`- **Markierter Text:** > ${cleanText(sel.textExcerpt, 420).replace(/\n/g, ' ')}`);
+    }
+    lines.push('');
   }
 
   if (q && q.id != null) {

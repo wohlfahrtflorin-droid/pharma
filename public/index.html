@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=109">
+  <link rel="stylesheet" href="/styles.css?v=110">
 </head>
 <body>
 
@@ -707,16 +707,41 @@
   </div>
 </dialog>
 
+<div class="fb-select-overlay" id="fbSelectOverlay" hidden>
+  <div class="fb-select-bar" id="fbSelectBar">
+    <span>Betroffenen Bereich mit gedrückter Maustaste markieren</span>
+    <div class="fb-select-bar-actions">
+      <button type="button" class="btn btn-sm" id="btnFbSkipArea">Ohne Bereich</button>
+      <button type="button" class="btn btn-sm btn-danger-outline" id="btnFbCancelArea">Abbrechen</button>
+    </div>
+  </div>
+  <div class="fb-select-box" id="fbSelectBox" hidden></div>
+</div>
+
 <dialog class="modal" id="feedbackModal" aria-labelledby="feedbackModalTitle">
   <div class="modal-head">
     <h2 id="feedbackModalTitle">Feedback &amp; Fehler melden</h2>
     <button type="button" class="btn btn-sm" id="btnCloseFeedback" aria-label="Schließen">✕</button>
   </div>
   <form class="modal-body" id="feedbackForm" novalidate>
-    <div class="fb-cat-grid" id="feedbackCategoryGrid" role="radiogroup" aria-label="Kategorie">
-      <button type="button" class="btn btn-sm fb-cat-btn btn-active" data-fbcat="content">Inhaltlicher Fehler</button>
-      <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="bug">Technischer Bug</button>
-      <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="idea">Kritik / Wunsch</button>
+    <div>
+      <span class="field-label" style="margin-bottom:0.35rem;">Art der Meldung auswählen *</span>
+      <div class="fb-cat-grid" id="feedbackCategoryGrid" role="radiogroup" aria-label="Kategorie">
+        <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="content">Inhaltlicher Fehler</button>
+        <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="bug">Technischer Bug</button>
+        <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="idea">Kritik / Wunsch</button>
+      </div>
+    </div>
+
+    <div class="fb-ctx-chip" id="feedbackSelectionCtx" hidden>
+      <div class="fb-ctx-body">
+        <div class="fb-ctx-title" id="feedbackSelectionTitle">Markierter Bereich</div>
+        <div class="fb-ctx-excerpt" id="feedbackSelectionExcerpt"></div>
+      </div>
+      <div class="fb-ctx-actions">
+        <button type="button" class="link-btn" id="btnReselectArea" title="Neuen Bereich auf der Seite markieren">Neu markieren</button>
+        <button type="button" class="link-btn" id="btnClearSelectionCtx" title="Bereich entfernen">✕</button>
+      </div>
     </div>
 
     <div class="fb-ctx-chip" id="feedbackQuestionCtx" hidden>
@@ -759,6 +784,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=109"></script>
+<script type="module" src="/app.js?v=110"></script>
 </body>
 </html>

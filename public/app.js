@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=109';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=110';
 
-const APP_VERSION = 'v109';
+const APP_VERSION = 'v110';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -749,14 +749,24 @@ const els = {
   importStateFile: $('importStateFile'),
   btnReset: $('btnReset'),
 
-  // Feedback modal
+  // Feedback modal & visual area selector
   btnFeedback: $('btnFeedback'),
   btnReportQuestion: $('btnReportQuestion'),
   btnImproveExplanation: $('btnImproveExplanation'),
+  fbSelectOverlay: $('fbSelectOverlay'),
+  fbSelectBar: $('fbSelectBar'),
+  fbSelectBox: $('fbSelectBox'),
+  btnFbSkipArea: $('btnFbSkipArea'),
+  btnFbCancelArea: $('btnFbCancelArea'),
   feedbackModal: $('feedbackModal'),
   btnCloseFeedback: $('btnCloseFeedback'),
   feedbackForm: $('feedbackForm'),
   feedbackCategoryGrid: $('feedbackCategoryGrid'),
+  feedbackSelectionCtx: $('feedbackSelectionCtx'),
+  feedbackSelectionTitle: $('feedbackSelectionTitle'),
+  feedbackSelectionExcerpt: $('feedbackSelectionExcerpt'),
+  btnReselectArea: $('btnReselectArea'),
+  btnClearSelectionCtx: $('btnClearSelectionCtx'),
   feedbackQuestionCtx: $('feedbackQuestionCtx'),
   feedbackQuestionCtxText: $('feedbackQuestionCtxText'),
   btnClearFeedbackCtx: $('btnClearFeedbackCtx'),
@@ -2392,8 +2402,8 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
     void dayPlan;
   }
 
-  // Group into Anki-style sleek bins (1d / 3d / 7d)
-  const binSize = horizonDays <= 40 ? 1 : horizonDays <= 115 ? 3 : 7;
+  // True daily bars up to 120 days; only for > 4 months group by week using daily average (never inflated multi-day sums)
+  const binSize = horizonDays <= 120 ? 1 : 7;
   const bins = [];
   let cumulative = 0;
   let totalDays = horizonDays + 1;
@@ -2408,18 +2418,24 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
 
   for (let startD = 0; startD <= horizonDays; startD += binSize) {
     const endD = Math.min(horizonDays, startD + binSize - 1);
-    let mature = 0;
-    let young = 0;
-    let relearn = 0;
-    let newCards = 0;
+    const spanDays = Math.max(1, endD - startD + 1);
+    let matureSum = 0;
+    let youngSum = 0;
+    let relearnSum = 0;
+    let newCardsSum = 0;
     for (let d = startD; d <= endD; d++) {
-      mature += daily[d].mature;
-      young += daily[d].young;
-      relearn += daily[d].relearn;
-      newCards += daily[d].newCards;
+      matureSum += daily[d].mature;
+      youngSum += daily[d].young;
+      relearnSum += daily[d].relearn;
+      newCardsSum += daily[d].newCards;
     }
-    const total = mature + young + relearn + newCards;
-    cumulative += total;
+    const sumTotal = matureSum + youngSum + relearnSum + newCardsSum;
+    cumulative += sumTotal;
+    const mature = binSize === 1 ? matureSum : matureSum / spanDays;
+    const young = binSize === 1 ? youngSum : youngSum / spanDays;
+    const relearn = binSize === 1 ? relearnSum : relearnSum / spanDays;
+    const newCards = binSize === 1 ? newCardsSum : newCardsSum / spanDays;
+    const total = binSize === 1 ? sumTotal : sumTotal / spanDays;
     const dtStart = new Date(startToday + startD * MS_PER_DAY);
     const dtEnd = new Date(startToday + endD * MS_PER_DAY);
     const fmt = (dt) =>
@@ -2433,7 +2449,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
       newCards,
       total,
       cumulative,
-      dateLabel: startD === endD ? fmt(dtStart) : `${fmt(dtStart)} – ${fmt(dtEnd)}`,
+      dateLabel: startD === endD ? fmt(dtStart) : `${fmt(dtStart)} – ${fmt(dtEnd)} (Ø/Tag)`,
     });
   }
 
@@ -2477,7 +2493,7 @@ function renderPlanAnalytics(summaryArg = null) {
     els.statsForecastTitle.textContent = 'Prognostizierte Wiederholungen';
   }
   if (els.statsForecastMeta) {
-    const binLbl = sim.binSize === 1 ? 'pro Tag' : sim.binSize === 3 ? 'je 3 Tage' : 'pro Woche';
+    const binLbl = sim.binSize === 1 ? 'pro Tag' : 'Ø pro Tag';
     els.statsForecastMeta.textContent = hasExam
       ? `Anzahl der prognostizierten ${forecastTimeMode ? 'Lernminuten' : 'Wiederholungen'} bis ${formatIsoDateDE(plan.examDate)} (${binLbl})`
       : `Anzahl der prognostizierten ${forecastTimeMode ? 'Lernminuten' : 'Wiederholungen'} (${binLbl})`;
@@ -2541,8 +2557,7 @@ function renderPlanAnalytics(summaryArg = null) {
 
     const midY = padT + plotH / 2;
     const leftUnit = forecastTimeMode ? 'Minuten' : 'Fragen';
-    const leftPeriod = sim.binSize === 1 ? 'Tag' : sim.binSize === 3 ? '3 Tage' : 'Woche';
-    const leftAxisLabel = `${leftUnit} / ${leftPeriod}`;
+    const leftAxisLabel = sim.binSize === 1 ? `${leftUnit} / Tag` : `Ø ${leftUnit} / Tag`;
     const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (Min.)' : 'Aufsummiert (Fragen)';
     axesSvg += `<text class="anki-axis-label" x="14" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(-90 14 ${midY.toFixed(1)})">${leftAxisLabel}</text>`;
     axesSvg += `<text class="anki-axis-label" x="${W - 14}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(90 ${W - 14} ${midY.toFixed(1)})">${rightAxisLabel}</text>`;
@@ -2624,10 +2639,10 @@ function renderPlanAnalytics(summaryArg = null) {
         if (!b) return;
         const showTip = () => {
           const unit = forecastTimeMode ? ' Min.' : '';
-          const fmtV = (c) => (forecastTimeMode ? Math.round(toVal(c)) : c).toLocaleString('de-DE') + unit;
+          const fmtV = (c) => Math.round(forecastTimeMode ? toVal(c) : c).toLocaleString('de-DE') + unit;
           const totalTxt = forecastTimeMode
             ? formatDurationMinutesDE(toVal(b.total))
-            : `${b.total.toLocaleString('de-DE')} Wh.`;
+            : `${Math.round(b.total).toLocaleString('de-DE')} Wh.`;
           const cumTxt = forecastTimeMode
             ? formatDurationMinutesDE(toVal(b.cumulative))
             : b.cumulative.toLocaleString('de-DE');
@@ -6523,7 +6538,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=109');
+    const mod = await import('/anki-export.js?v=110');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7967,20 +7982,34 @@ function bindEvents() {
     }
   });
 
-  // Feedback modal (in-app -> /api/feedback -> GitHub Issues)
-  let feedbackCategory = 'content';
+  // Feedback modal + visual area-selection overlay (in-app -> /api/feedback -> GitHub Issues)
+  let feedbackCategory = '';
   let feedbackQuestionContext = null;
+  let feedbackSelectionContext = null;
   let feedbackSubmitting = false;
+  let fbAreaSelecting = false;
+  let fbDragStart = null;
 
   const setFeedbackCategory = (cat) => {
-    feedbackCategory = cat || 'content';
+    feedbackCategory = cat || '';
     if (!els.feedbackCategoryGrid) return;
     els.feedbackCategoryGrid.querySelectorAll('.fb-cat-btn').forEach((btn) => {
-      btn.classList.toggle('btn-active', btn.dataset.fbcat === feedbackCategory);
+      btn.classList.toggle('btn-active', Boolean(feedbackCategory) && btn.dataset.fbcat === feedbackCategory);
     });
   };
 
   const renderFeedbackCtx = () => {
+    if (els.feedbackSelectionCtx && els.feedbackSelectionTitle && els.feedbackSelectionExcerpt) {
+      if (!feedbackSelectionContext) {
+        els.feedbackSelectionCtx.hidden = true;
+      } else {
+        const sel = feedbackSelectionContext;
+        const areaName = sel.elements && sel.elements.length ? sel.elements.slice(0, 2).join(', ') : 'Bereich';
+        els.feedbackSelectionTitle.textContent = `Markierter Bereich (${areaName} · ${sel.rect.w}×${sel.rect.h} px)`;
+        els.feedbackSelectionExcerpt.textContent = sel.textExcerpt ? `„${sel.textExcerpt}“` : 'Visueller Bereich erfasst';
+        els.feedbackSelectionCtx.hidden = false;
+      }
+    }
     if (!els.feedbackQuestionCtx || !els.feedbackQuestionCtxText) return;
     if (!feedbackQuestionContext) {
       els.feedbackQuestionCtx.hidden = true;
@@ -8005,9 +8034,80 @@ function bindEvents() {
     els.feedbackStatus.hidden = false;
   };
 
-  const openFeedbackModal = ({ category = 'bug', includeQuestion = false, prefillExplanation = false } = {}) => {
+  const stopFeedbackAreaSelect = () => {
+    fbAreaSelecting = false;
+    fbDragStart = null;
+    if (els.fbSelectBox) els.fbSelectBox.hidden = true;
+    if (els.fbSelectOverlay) els.fbSelectOverlay.hidden = true;
+  };
+
+  const captureSelectionFromRect = (left, top, width, height) => {
+    const right = left + width;
+    const bottom = top + height;
+    const labels = new Set();
+    const describeEl = (el) => {
+      if (!el || el === document.body || el === document.documentElement) return null;
+      const landmark = el.closest(
+        '#quizCard, #expBox, #expDiagrams, #secHeatmap, #planForecastChart, #planExamRows, #planSettingsBox, #sessionsCard, #chapterStatsList, #statsKpiRow, .ov-card, .option-btn, .topbar, .card'
+      );
+      if (!landmark) return null;
+      if (landmark.id) return `#${landmark.id}`;
+      const cls = [...landmark.classList].find((c) => !['card', 'btn', 'btn-sm'].includes(c));
+      return cls ? `.${cls}` : landmark.tagName.toLowerCase();
+    };
+
+    const stepsX = Math.max(2, Math.min(6, Math.ceil(width / 80)));
+    const stepsY = Math.max(2, Math.min(6, Math.ceil(height / 60)));
+    for (let ix = 0; ix <= stepsX; ix++) {
+      for (let iy = 0; iy <= stepsY; iy++) {
+        const px = Math.min(window.innerWidth - 1, Math.max(0, left + (width * ix) / stepsX));
+        const py = Math.min(window.innerHeight - 1, Math.max(0, top + (height * iy) / stepsY));
+        const hit = document.elementFromPoint(px, py);
+        const desc = describeEl(hit);
+        if (desc) labels.add(desc);
+      }
+    }
+
+    // Extract visible text snippets inside the selected rectangle
+    const snippets = [];
+    const seenSnippets = new Set();
+    const root = document.querySelector('.view-shell:not([hidden])') || document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const txt = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
+      if (!txt || txt.length < 2) continue;
+      const parent = node.parentElement;
+      if (!parent || parent.closest('[hidden], script, style, .fb-select-overlay')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const intersects = r.right >= left && r.left <= right && r.bottom >= top && r.top <= bottom;
+      if (intersects && !seenSnippets.has(txt)) {
+        seenSnippets.add(txt);
+        snippets.push(txt);
+        if (snippets.join(' · ').length > 420) break;
+      }
+    }
+
+    return {
+      rect: {
+        x: Math.round(left),
+        y: Math.round(top),
+        w: Math.round(width),
+        h: Math.round(height),
+      },
+      elements: [...labels].slice(0, 8),
+      textExcerpt: snippets.join(' · ').slice(0, 420),
+    };
+  };
+
+  const openFeedbackModal = ({ category = '', includeQuestion = false, prefillExplanation = false, selection = null } = {}) => {
     if (!els.feedbackModal) return;
+    stopFeedbackAreaSelect();
     setFeedbackCategory(category);
+    feedbackSelectionContext = selection;
     feedbackQuestionContext = null;
     let initialMessage = '';
     if (includeQuestion) {
@@ -8042,7 +8142,7 @@ function bindEvents() {
     }
     if (!els.feedbackModal.open) els.feedbackModal.showModal();
     setTimeout(() => {
-      if (els.feedbackMessage) {
+      if (els.feedbackMessage && category) {
         els.feedbackMessage.focus();
         if (initialMessage) {
           els.feedbackMessage.setSelectionRange(initialMessage.length, initialMessage.length);
@@ -8051,11 +8151,84 @@ function bindEvents() {
     }, 30);
   };
 
-  if (els.btnFeedback) {
-    els.btnFeedback.addEventListener('click', () => {
+  const startFeedbackAreaSelect = () => {
+    if (!els.fbSelectOverlay) {
       const onQuestion = activeView === 'quiz' && els.quizCard && !els.quizCard.hidden;
-      openFeedbackModal({ category: onQuestion ? 'content' : 'idea', includeQuestion: onQuestion });
+      openFeedbackModal({ category: '', includeQuestion: onQuestion });
+      return;
+    }
+    if (els.feedbackModal && els.feedbackModal.open) els.feedbackModal.close();
+    fbAreaSelecting = true;
+    fbDragStart = null;
+    if (els.fbSelectBox) els.fbSelectBox.hidden = true;
+    els.fbSelectOverlay.hidden = false;
+  };
+
+  if (els.fbSelectOverlay) {
+    els.fbSelectOverlay.addEventListener('pointerdown', (e) => {
+      if (!fbAreaSelecting) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (els.fbSelectBar && els.fbSelectBar.contains(e.target)) return;
+      e.preventDefault();
+      fbDragStart = { x: e.clientX, y: e.clientY };
+      if (els.fbSelectBox) {
+        els.fbSelectBox.style.left = `${e.clientX}px`;
+        els.fbSelectBox.style.top = `${e.clientY}px`;
+        els.fbSelectBox.style.width = '0px';
+        els.fbSelectBox.style.height = '0px';
+        els.fbSelectBox.hidden = false;
+      }
+      if (els.fbSelectOverlay.setPointerCapture) {
+        try { els.fbSelectOverlay.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     });
+
+    els.fbSelectOverlay.addEventListener('pointermove', (e) => {
+      if (!fbAreaSelecting || !fbDragStart || !els.fbSelectBox) return;
+      const left = Math.min(fbDragStart.x, e.clientX);
+      const top = Math.min(fbDragStart.y, e.clientY);
+      const width = Math.abs(e.clientX - fbDragStart.x);
+      const height = Math.abs(e.clientY - fbDragStart.y);
+      els.fbSelectBox.style.left = `${left}px`;
+      els.fbSelectBox.style.top = `${top}px`;
+      els.fbSelectBox.style.width = `${width}px`;
+      els.fbSelectBox.style.height = `${height}px`;
+    });
+
+    els.fbSelectOverlay.addEventListener('pointerup', (e) => {
+      if (!fbAreaSelecting || !fbDragStart) return;
+      const left = Math.min(fbDragStart.x, e.clientX);
+      const top = Math.min(fbDragStart.y, e.clientY);
+      const width = Math.max(8, Math.abs(e.clientX - fbDragStart.x));
+      const height = Math.max(8, Math.abs(e.clientY - fbDragStart.y));
+      stopFeedbackAreaSelect();
+      const selection = captureSelectionFromRect(left, top, width, height);
+      const onQuestion = activeView === 'quiz' && els.quizCard && !els.quizCard.hidden;
+      openFeedbackModal({ category: '', includeQuestion: onQuestion, selection });
+    });
+  }
+
+  if (els.btnFbSkipArea) {
+    els.btnFbSkipArea.addEventListener('click', () => {
+      const onQuestion = activeView === 'quiz' && els.quizCard && !els.quizCard.hidden;
+      openFeedbackModal({ category: '', includeQuestion: onQuestion, selection: null });
+    });
+  }
+  if (els.btnFbCancelArea) {
+    els.btnFbCancelArea.addEventListener('click', stopFeedbackAreaSelect);
+  }
+  if (els.btnReselectArea) {
+    els.btnReselectArea.addEventListener('click', startFeedbackAreaSelect);
+  }
+  if (els.btnClearSelectionCtx) {
+    els.btnClearSelectionCtx.addEventListener('click', () => {
+      feedbackSelectionContext = null;
+      renderFeedbackCtx();
+    });
+  }
+
+  if (els.btnFeedback) {
+    els.btnFeedback.addEventListener('click', startFeedbackAreaSelect);
   }
   if (els.btnReportQuestion) {
     els.btnReportQuestion.addEventListener('click', () => {
@@ -8082,6 +8255,7 @@ function bindEvents() {
       const btn = e.target.closest('.fb-cat-btn');
       if (!btn || !btn.dataset.fbcat) return;
       setFeedbackCategory(btn.dataset.fbcat);
+      setFeedbackStatus('', '');
     });
   }
   if (els.btnClearFeedbackCtx) {
@@ -8094,6 +8268,10 @@ function bindEvents() {
     els.feedbackForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (feedbackSubmitting) return;
+      if (!feedbackCategory) {
+        setFeedbackStatus('err', 'Bitte wähle zuerst eine der drei Feedback-Arten aus.');
+        return;
+      }
       const message = (els.feedbackMessage?.value || '').trim();
       if (message.length < 5) {
         setFeedbackStatus('err', 'Bitte gib mindestens 5 Zeichen als Beschreibung ein.');
@@ -8123,6 +8301,7 @@ function bindEvents() {
             contact: (els.feedbackContact?.value || '').trim(),
             website: els.feedbackWebsite?.value || '',
             question: feedbackQuestionContext,
+            selection: feedbackSelectionContext,
             meta: {
               appVersion: APP_VERSION,
               view: activeView,
@@ -8154,6 +8333,13 @@ function bindEvents() {
 
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
+    if (fbAreaSelecting) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        stopFeedbackAreaSelect();
+      }
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
@@ -8227,8 +8413,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=109'),
-      fetch('/data/drugs.json?v=109'),
+      fetch('/data/questions.json?v=110'),
+      fetch('/data/drugs.json?v=110'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
