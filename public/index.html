@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=98">
+  <link rel="stylesheet" href="/styles.css?v=99">
 </head>
 <body>
 
@@ -35,7 +35,10 @@
       <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel">
         Filter <span class="badge-dot" id="filterDot" hidden></span>
       </button>
-      <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">Anki Deck</button>
+      <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Anki Deck</span>
+      </button>
       <button type="button" class="btn btn-sm" id="btnFeedback" title="Fehler melden, Kritik oder Wunsch senden">Feedback</button>
       <button type="button" class="btn btn-sm" id="btnSettings" title="Einstellungen &amp; Backup">Einstellungen</button>
       <button type="button" class="btn btn-sm" id="btnTheme" title="Dunkelmodus aktivieren" aria-label="Farbschema umschalten">
@@ -851,6 +854,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=98"></script>
+<script type="module" src="/app.js?v=99"></script>
 </body>
 </html>
