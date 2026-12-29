@@ -379,16 +379,8 @@ sub { bottom: -0.22em; }
   align-self: start;
   position: sticky;
   top: 4.35rem;
-  max-height: calc(100vh - 5.1rem);
-  overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
   padding: 2px 3px 6px;
   margin: -2px -3px -6px;
-}
-
-.sidebar::-webkit-scrollbar {
-  display: none;
 }
 
 .prog-caption {
@@ -969,9 +961,15 @@ body.sidebar-resizing * {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(13px, 1fr));
   gap: 3px;
-  max-height: 270px;
+  max-height: none;
   overflow-y: auto;
   padding: 3px 4px 3px 3px;
+}
+
+@media (max-width: 960px) {
+  .heatmap-grid {
+    max-height: 270px;
+  }
 }
 
 .hm-chapter-break {

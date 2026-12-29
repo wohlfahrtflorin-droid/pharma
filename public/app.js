@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=106';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=107';
 
-const APP_VERSION = 'v106';
+const APP_VERSION = 'v107';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -6396,7 +6396,7 @@ function renderSidebarHeatmap(listArg = null, scrollToCurrent = false) {
 
   els.sidebarHeatmap.appendChild(frag);
   scheduleHeatmapAutoHeight();
-  if (scrollToCurrent && currentCell) {
+  if (currentCell && (scrollToCurrent || els.sidebarHeatmap.scrollHeight > els.sidebarHeatmap.clientHeight + 2)) {
     currentCell.scrollIntoView({ block: 'nearest' });
   }
 }
@@ -6418,7 +6418,6 @@ function syncHeatmapAutoHeight() {
   if (!layout) return;
   const layoutRect = layout.getBoundingClientRect();
   const sbRect = els.sidebarPanel.getBoundingClientRect();
-  const cardRect = els.secHeatmap.getBoundingClientRect();
   const gridRect = els.sidebarHeatmap.getBoundingClientRect();
   const quizRect = els.quizCard.getBoundingClientRect();
   if (quizRect.height <= 0 || gridRect.width <= 0) return;
@@ -6428,16 +6427,23 @@ function syncHeatmapAutoHeight() {
   const quizBottomDoc = quizRect.bottom + window.scrollY;
   const gridOffsetInSidebar = (gridRect.top - sbRect.top) + els.sidebarPanel.scrollTop;
   const gridTopDocAtRest = layoutTopDoc + gridOffsetInSidebar;
-  const bottomChrome = Math.max(16, Math.round(cardRect.bottom - gridRect.bottom));
+  // Constant bottom chrome: collapsible-body bottom padding (~9px) + resize handle (~10px) + border (~1px)
+  const bottomChrome = 20;
 
   const maxGridH = Math.max(88, Math.floor(quizBottomDoc - gridTopDocAtRest - bottomChrome));
+  const naturalGridH = els.sidebarHeatmap.scrollHeight;
 
-  // If user had a smaller manual height saved and new squares now overflow it while room remains
-  // up to the quiz card bottom, release the stale fixed height so the heatmap grows automatically.
+  // Keep manual height ONLY when the heatmap actually overflows the quiz card AND the user
+  // pulled the handle past the auto-capped height. Otherwise always auto-fit tightly to rows
+  // (and grow automatically as new cells are added, e.g. during Vorauslernen).
   if (els.secHeatmap.classList.contains('has-custom-height')) {
-    const contentOverflows = els.sidebarHeatmap.scrollHeight > gridRect.height + 2;
-    const roomBelowToQuizBottom = gridRect.height < maxGridH - 2;
-    if (contentOverflows && roomBelowToQuizBottom) {
+    const bodyEl = els.secHeatmap.querySelector(':scope > .collapsible-body');
+    const bodyRect = bodyEl ? bodyEl.getBoundingClientRect() : null;
+    const legendOffset = bodyRect ? Math.max(0, gridRect.top - bodyRect.top) : 24;
+    const maxAutoBodyH = maxGridH + legendOffset + 10;
+    const allCellsFitAuto = naturalGridH <= maxGridH + 2;
+    const notPulledPastQuiz = !bodyRect || bodyRect.height <= maxAutoBodyH + 4;
+    if (allCellsFitAuto || notPulledPastQuiz) {
       setSidebarCardHeight(els.secHeatmap, null, { persist: true });
     } else {
       els.sidebarHeatmap.style.maxHeight = '';
@@ -6448,6 +6454,10 @@ function syncHeatmapAutoHeight() {
   const nextMaxH = `${maxGridH}px`;
   if (els.sidebarHeatmap.style.maxHeight !== nextMaxH) {
     els.sidebarHeatmap.style.maxHeight = nextMaxH;
+  }
+  const activeCell = els.sidebarHeatmap.querySelector('.hm-cell.current');
+  if (activeCell && els.sidebarHeatmap.scrollHeight > els.sidebarHeatmap.clientHeight + 2) {
+    activeCell.scrollIntoView({ block: 'nearest' });
   }
 }
 
@@ -6513,7 +6523,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=106');
+    const mod = await import('/anki-export.js?v=107');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8217,8 +8227,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=106'),
-      fetch('/data/drugs.json?v=106'),
+      fetch('/data/questions.json?v=107'),
+      fetch('/data/drugs.json?v=107'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
