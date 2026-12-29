@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=102';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=103';
 
-const APP_VERSION = 'v102';
+const APP_VERSION = 'v103';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -5998,7 +5998,6 @@ let heatmapAutoHeightRaf = null;
 function syncHeatmapAutoHeight() {
   if (!els.secHeatmap || !els.sidebarHeatmap || !els.quizCard || !els.sidebarPanel) return;
   if (
-    els.secHeatmap.classList.contains('has-custom-height') ||
     !els.secHeatmap.open ||
     activeView !== 'quiz' ||
     els.quizCard.hidden ||
@@ -6025,6 +6024,20 @@ function syncHeatmapAutoHeight() {
   const bottomChrome = Math.max(16, Math.round(cardRect.bottom - gridRect.bottom));
 
   const maxGridH = Math.max(88, Math.floor(quizBottomDoc - gridTopDocAtRest - bottomChrome));
+
+  // If user had a smaller manual height saved and new squares now overflow it while room remains
+  // up to the quiz card bottom, release the stale fixed height so the heatmap grows automatically.
+  if (els.secHeatmap.classList.contains('has-custom-height')) {
+    const contentOverflows = els.sidebarHeatmap.scrollHeight > gridRect.height + 2;
+    const roomBelowToQuizBottom = gridRect.height < maxGridH - 2;
+    if (contentOverflows && roomBelowToQuizBottom) {
+      setSidebarCardHeight(els.secHeatmap, null, { persist: true });
+    } else {
+      els.sidebarHeatmap.style.maxHeight = '';
+      return;
+    }
+  }
+
   const nextMaxH = `${maxGridH}px`;
   if (els.sidebarHeatmap.style.maxHeight !== nextMaxH) {
     els.sidebarHeatmap.style.maxHeight = nextMaxH;
@@ -6044,6 +6057,11 @@ function initHeatmapAutoHeight() {
     const ro = new ResizeObserver(() => scheduleHeatmapAutoHeight());
     if (els.quizCard) ro.observe(els.quizCard);
     if (els.sidebarSortable) ro.observe(els.sidebarSortable);
+    if (els.sidebarHeatmap) ro.observe(els.sidebarHeatmap);
+  }
+  if (typeof MutationObserver === 'function' && els.sidebarHeatmap) {
+    const mo = new MutationObserver(() => scheduleHeatmapAutoHeight());
+    mo.observe(els.sidebarHeatmap, { childList: true });
   }
   window.addEventListener('resize', scheduleHeatmapAutoHeight);
 }
@@ -6088,7 +6106,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=102');
+    const mod = await import('/anki-export.js?v=103');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7814,8 +7832,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=102'),
-      fetch('/data/drugs.json?v=102'),
+      fetch('/data/questions.json?v=103'),
+      fetch('/data/drugs.json?v=103'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
