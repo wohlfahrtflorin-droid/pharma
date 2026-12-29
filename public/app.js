@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=83';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=84';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -572,7 +572,6 @@ const els = {
   qSubtopic: $('qSubtopic'),
   qMarkedBadge: $('qMarkedBadge'),
   qUncertain: $('qUncertain'),
-  btnClearHighlights: $('btnClearHighlights'),
   btnClearAnswer: $('btnClearAnswer'),
   qText: $('qText'),
   statementsBox: $('statementsBox'),
@@ -3484,9 +3483,6 @@ function renderQuestionText(q) {
   const fullText = els.qText.textContent || '';
   const ranges = normalizeHighlightRanges(getHighlightsFor(q.id), fullText.length);
   applyQuestionHighlights(els.qText, ranges);
-  if (els.btnClearHighlights) {
-    els.btnClearHighlights.hidden = ranges.length === 0;
-  }
 }
 
 let hlTouchBtn = null;
@@ -5874,7 +5870,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=83');
+    const mod = await import('/anki-export.js?v=84');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7117,13 +7113,6 @@ function bindEvents() {
   });
 
   // Question actions
-  els.btnClearHighlights.addEventListener('click', () => {
-    const q = getActiveList()[currentIdx];
-    if (!q) return;
-    setHighlightsFor(q.id, []);
-    renderQuestionText(q);
-  });
-
   els.btnClearAnswer.addEventListener('click', () => {
     const q = getActiveList()[currentIdx];
     if (!q) return;
@@ -7420,8 +7409,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=83'),
-      fetch('/data/drugs.json?v=83'),
+      fetch('/data/questions.json?v=84'),
+      fetch('/data/drugs.json?v=84'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
