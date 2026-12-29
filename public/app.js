@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=107';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=108';
 
-const APP_VERSION = 'v107';
+const APP_VERSION = 'v108';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -1925,7 +1925,7 @@ function renderLearnView() {
     bar.append(fillOk, fillErr);
 
     const actions = document.createElement('div');
-    actions.className = 'chapter-actions autopilot-actions';
+    actions.className = 'chapter-actions';
 
     const btnStart = document.createElement('button');
     btnStart.type = 'button';
@@ -1948,20 +1948,6 @@ function renderLearnView() {
       startSrsSession('all');
     });
     actions.appendChild(btnStart);
-
-    if (followingExams.length > 0) {
-      const nextEl = document.createElement('span');
-      nextEl.className = 'autopilot-next';
-      const nextTxt = followingExams
-        .map((e) => {
-          const sc = EXAM_SCOPE_MAP.get(e.scopeId);
-          const nm = sc ? (sc.id === 'allg' ? 'Allg. Pharma' : sc.pill) : e.scopeId;
-          return e.examDate ? `${nm} (${formatIsoDateDE(e.examDate).slice(0, 6)})` : nm;
-        })
-        .join(', ');
-      nextEl.textContent = `Danach automatisch: ${nextTxt}`;
-      actions.appendChild(nextEl);
-    }
 
     row.append(top, bar, actions);
     els.planExamRows.appendChild(row);
@@ -6523,7 +6509,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=107');
+    const mod = await import('/anki-export.js?v=108');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8227,8 +8213,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=107'),
-      fetch('/data/drugs.json?v=107'),
+      fetch('/data/questions.json?v=108'),
+      fetch('/data/drugs.json?v=108'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
