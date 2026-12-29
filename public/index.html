@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=95">
+  <link rel="stylesheet" href="/styles.css?v=96">
 </head>
 <body>
 
@@ -771,8 +771,14 @@
       <div class="section-title">Anki-Deck (Spaced Repetition)</div>
       <p class="muted-sm">Alle 996 bereinigten Fragen in Unterdecks nach Klausuren (5. Sem., Modulklausuren, ZNS/Weitere) und Dellas-Kapiteln – inkl. deinem aktuellen Website-Lernstand (richtig/falsch, FSRS-Intervalle &amp; ★-Markierungen).</p>
       <div class="btn-row">
-        <button type="button" class="btn btn-primary" id="btnSettingsAnkiProgress">⬇ Anki-Deck mit meinem Stand</button>
-        <a class="btn" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg">⬇ Neutrales Deck</a>
+        <button type="button" class="btn btn-sm btn-primary" id="btnSettingsAnkiProgress">
+          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Anki-Deck mit meinem Stand</span>
+        </button>
+        <a class="btn btn-sm" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg">
+          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Neutrales Deck</span>
+        </a>
       </div>
       <p class="muted-sm">Hinweis: Im Anki-Import „Lernplanung einbeziehen“ aktivieren. Wenn das Deck schon in Anki liegt und du den Website-Stand komplett übernehmen willst, das alte Deck in Anki vorher löschen.</p>
     </div>
@@ -781,8 +787,14 @@
       <div class="section-title">Fortschritt sichern / übertragen</div>
       <p class="muted-sm">Exportiere deinen Lernstand als JSON-Datei (z. B. zum Wechsel zwischen Laptop und Handy).</p>
       <div class="btn-row">
-        <button class="btn" id="btnExportState">⬇ Backup exportieren</button>
-        <label class="btn" for="importStateFile" style="cursor:pointer;">⬆ Backup importieren</label>
+        <button type="button" class="btn btn-sm" id="btnExportState">
+          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Backup exportieren</span>
+        </button>
+        <label class="btn btn-sm" for="importStateFile">
+          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Backup importieren</span>
+        </label>
         <input type="file" id="importStateFile" accept="application/json,.json" hidden>
       </div>
     </div>
@@ -790,7 +802,9 @@
     <div class="settings-section danger-zone">
       <div class="section-title">Zurücksetzen</div>
       <p class="muted-sm">Löscht gespeicherte Antworten, Markierungen, Durchstreichungen, Textmarkierungen und Rechennotizen in diesem Browser.</p>
-      <button class="btn btn-danger" id="btnReset">Alle Fortschritte zurücksetzen</button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm btn-danger" id="btnReset">Alle Fortschritte zurücksetzen</button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -839,14 +853,14 @@
     <div class="fb-status" id="feedbackStatus" role="status" aria-live="polite" hidden></div>
 
     <div class="btn-row" style="justify-content:flex-end; margin-top:0.85rem;">
-      <button type="button" class="btn" id="btnCancelFeedback">Abbrechen</button>
-      <button type="submit" class="btn btn-primary" id="btnSubmitFeedback">Absenden</button>
+      <button type="button" class="btn btn-sm" id="btnCancelFeedback">Abbrechen</button>
+      <button type="submit" class="btn btn-sm btn-primary" id="btnSubmitFeedback">Absenden</button>
     </div>
   </form>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=95"></script>
+<script type="module" src="/app.js?v=96"></script>
 </body>
 </html>
