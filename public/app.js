@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=90';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=91';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -149,7 +149,63 @@ let state = {
   srsDailyLog: {},      // { 'YYYY-MM-DD': { reviewed, newLearned, correct } }
   srsTodayByScope: {},  // { [scopeKey]: { date: 'YYYY-MM-DD', questionIds: number[], results: { [qid]: 'ok'|'err' } } }
   srsSeeded: false,
+  paceSamples: [],      // recent question durations in seconds (pause-filtered, rolling window)
 };
+
+const DEFAULT_SEC_PER_QUESTION = 35;
+const PACE_MIN_SEC = 2;
+const PACE_MAX_SEC = 120;
+const PACE_MAX_SAMPLES = 80;
+const PACE_MIN_SAMPLES = 5;
+
+let activePaceKey = null;
+let activePaceStartedAt = 0;
+let activePaceAnswered = false;
+
+function normalizePaceSamples(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((v) => Math.round(Number(v)))
+    .filter((v) => Number.isFinite(v) && v >= PACE_MIN_SEC && v <= PACE_MAX_SEC)
+    .slice(-PACE_MAX_SAMPLES);
+}
+
+function getAvgSecPerQuestion() {
+  const samples = Array.isArray(state.paceSamples) ? state.paceSamples : [];
+  if (samples.length < PACE_MIN_SAMPLES) return DEFAULT_SEC_PER_QUESTION;
+  const sum = samples.reduce((acc, v) => acc + v, 0);
+  return Math.max(5, Math.min(PACE_MAX_SEC, Math.round(sum / samples.length)));
+}
+
+function hasMeasuredPace() {
+  return Array.isArray(state.paceSamples) && state.paceSamples.length >= PACE_MIN_SAMPLES;
+}
+
+function formatEstTimeShort(questionCount) {
+  const n = Math.max(0, Number(questionCount) || 0);
+  if (n <= 0) return '0 Min.';
+  const totalSec = n * getAvgSecPerQuestion();
+  if (totalSec < 45) return '< 1 Min.';
+  const totalMin = Math.round(totalSec / 60);
+  if (totalMin < 60) return `~${totalMin} Min.`;
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return m > 0 ? `~${h} h ${m} Min.` : `~${h} h`;
+}
+
+function recordQuestionPace() {
+  if (!activePaceKey || !activePaceAnswered || !activePaceStartedAt) return;
+  const elapsedSec = (Date.now() - activePaceStartedAt) / 1000;
+  activePaceStartedAt = 0;
+  activePaceAnswered = false;
+  if (!Number.isFinite(elapsedSec) || elapsedSec < PACE_MIN_SEC || elapsedSec > PACE_MAX_SEC) return;
+  if (!Array.isArray(state.paceSamples)) state.paceSamples = [];
+  state.paceSamples.push(Math.round(elapsedSec));
+  if (state.paceSamples.length > PACE_MAX_SAMPLES) {
+    state.paceSamples = state.paceSamples.slice(-PACE_MAX_SAMPLES);
+  }
+  saveState();
+}
 
 function normalizeActiveView(view) {
   if (view === 'plan' || view === 'sessions' || view === 'exam') return 'learn';
@@ -371,6 +427,7 @@ function loadState() {
             ? parsed.srsTodayByScope
             : {},
         srsSeeded: Boolean(parsed.srsSeeded),
+        paceSamples: normalizePaceSamples(parsed.paceSamples),
       };
       if (state.activeSessionId && !state.sessions.some((s) => s.id === state.activeSessionId)) {
         state.activeSessionId = null;
@@ -1606,7 +1663,8 @@ function renderLearnView() {
       s.remainingTodayTotal === 0 && !hasRunningSrs ? 'Tagesziel geschafft' : 'Tagesziel heute';
   }
   if (els.planTodayMeta) {
-    els.planTodayMeta.textContent = `${doneForDisplay}/${totalTodayPlan} erledigt · ${s.dueIds.length} fällig · ${s.todayNewIds.length} neu · Prognose ~${s.expectedExamPct}%`;
+    const estPart = s.remainingTodayTotal > 0 ? ` · ${formatEstTimeShort(s.remainingTodayTotal)}` : '';
+    els.planTodayMeta.textContent = `${doneForDisplay}/${totalTodayPlan} erledigt · ${s.dueIds.length} fällig · ${s.todayNewIds.length} neu${estPart} · Prognose ~${s.expectedExamPct}%`;
   }
   if (els.planTodayFill) els.planTodayFill.style.width = `${okPct}%`;
   if (els.planTodayFillErr) els.planTodayFillErr.style.width = `${errPct}%`;
@@ -1952,7 +2010,7 @@ function renderPlanAnalytics(summaryArg = null) {
   }
 
   const sim = simulateSrsForecast(s, forecastRange);
-  const secPerCard = 22;
+  const secPerCard = getAvgSecPerQuestion();
   const toVal = (count) => (forecastTimeMode ? (count * secPerCard) / 60 : count);
 
   if (els.statsForecastTitle) {
@@ -2143,11 +2201,13 @@ function renderPlanAnalytics(summaryArg = null) {
       ? `${Math.max(1, Math.round(toVal(avgActiveVal)))} Min./Tag`
       : `${Math.round(avgActiveVal).toLocaleString('de-DE')} Wiederholungen/Tag`;
 
+    const paceNote = hasMeasuredPace() ? `~${secPerCard} s/Frage` : `~${secPerCard} s/Frage (Standard)`;
     const rows = [
       ['Lerntage:', `${sim.activeDays} von ${sim.totalDays} (${activePct}%)`],
       ['Aufsummiert:', totalStr],
       ['Durchschnitt (jeder Tag):', avgAllStr],
       ['Durchschnitt an Lerntagen:', avgActStr],
+      ['Dein Tempo:', paceNote],
     ];
     els.statsForecastSummary.innerHTML = rows
       .map(([lbl, val]) => `<span class="anki-sum-lbl">${lbl}</span><span class="anki-sum-val">${val}</span>`)
@@ -2486,6 +2546,7 @@ function renderSrsRatingBar(q) {
 
 function commitCurrentSrsAnswer() {
   if (!srsSession || !srsSession.currentAnswered) return;
+  recordQuestionPace();
   clearTimeout(autoNextTimer);
   const qid = srsSession.queue.shift();
   const isCorrect = Boolean(srsSession.lastOutcome && srsSession.lastOutcome.isCorrect);
@@ -4243,7 +4304,9 @@ function updateStats() {
     } else if (isEndless) {
       els.progText.textContent = `${correct} erledigt`;
     } else {
-      els.progText.textContent = `${correct} / ${total} erledigt`;
+      const rem = Math.max(0, total - correct);
+      els.progText.textContent =
+        rem > 0 ? `${correct} / ${total} erledigt · noch ${formatEstTimeShort(rem)}` : `${correct} / ${total} erledigt`;
     }
     els.progPct.textContent = `${pct}%`;
     els.progFill.style.width = `${pct}%`;
@@ -4258,8 +4321,10 @@ function updateStats() {
   if (activeSess) {
     const st = computeSessionStats(activeSess);
     const pct = st.total ? Math.round((st.answered / st.total) * 100) : 0;
+    const rem = Math.max(0, st.total - st.answered);
     if (els.progScopeTitle) els.progScopeTitle.textContent = 'Fortschritt · Sitzung';
-    els.progText.textContent = `${st.answered} / ${st.total} beantwortet`;
+    els.progText.textContent =
+      rem > 0 ? `${st.answered} / ${st.total} beantwortet · noch ${formatEstTimeShort(rem)}` : `${st.answered} / ${st.total} beantwortet`;
     els.progPct.textContent = `${pct}%`;
     els.progFill.style.width = `${pct}%`;
     els.progBar.setAttribute('aria-valuenow', String(pct));
@@ -4356,6 +4421,13 @@ function renderQuestion() {
 
   const q = list[currentIdx];
   const activeSess = getActiveSession();
+  const nextPaceKey = `${examSession ? 'exam' : srsSession ? `srs:${srsSession.doneCount}` : activeSess ? `sess:${activeSess.id}` : 'free'}:${q.id}`;
+  if (activePaceKey !== nextPaceKey) {
+    recordQuestionPace();
+    activePaceKey = nextPaceKey;
+    activePaceStartedAt = document.visibilityState === 'visible' ? Date.now() : 0;
+    activePaceAnswered = false;
+  }
   if (examSession) {
     saveActiveExamState();
   } else if (srsSession) {
@@ -4748,6 +4820,7 @@ function renderQuestion() {
 }
 
 function selectOption(q, origIdx) {
+  activePaceAnswered = true;
   if (examSession) {
     if (examSession.finished) return;
     clearTimeout(autoNextTimer);
@@ -4957,7 +5030,8 @@ function updateExamPoolInfo() {
   const reqCount = els.examCount.value === 'ALL' ? eligible.length : parseInt(els.examCount.value, 10);
   const actual = Math.min(eligible.length, reqCount);
   const label = newSessionMode === 'exam' ? 'Klausur' : 'Übung';
-  els.examPoolInfo.textContent = `Verfügbar: ${eligible.length} Fragen · ${label}: ${actual} Fragen`;
+  const estStr = actual > 0 ? ` (${formatEstTimeShort(actual)})` : '';
+  els.examPoolInfo.textContent = `Verfügbar: ${eligible.length} Fragen · ${label}: ${actual} Fragen${estStr}`;
   els.btnStartExam.disabled = actual === 0;
 }
 
@@ -5948,7 +6022,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=90');
+    const mod = await import('/anki-export.js?v=91');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6010,6 +6084,9 @@ function importStateBackup(file) {
         highlights: normalizeHighlightsMap(incoming.highlights),
         drugs: Array.isArray(incoming.drugs) ? incoming.drugs : state.drugs,
         examHistory: Array.isArray(incoming.examHistory) ? incoming.examHistory : state.examHistory,
+        paceSamples: Array.isArray(incoming.paceSamples)
+          ? normalizePaceSamples(incoming.paceSamples)
+          : state.paceSamples,
         activeView: normalizeActiveView(incoming.activeView),
         optionSeed:
           typeof incoming.optionSeed === 'number' && Number.isFinite(incoming.optionSeed)
@@ -7413,7 +7490,10 @@ function bindEvents() {
   };
   window.addEventListener('pagehide', flushBeforeUnload);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushBeforeUnload();
+    if (document.visibilityState === 'hidden') {
+      activePaceStartedAt = 0;
+      flushBeforeUnload();
+    }
   });
 
   // Keyboard shortcuts
@@ -7487,8 +7567,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=90'),
-      fetch('/data/drugs.json?v=90'),
+      fetch('/data/questions.json?v=91'),
+      fetch('/data/drugs.json?v=91'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
