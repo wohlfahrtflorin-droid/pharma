@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=103';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=104';
 
-const APP_VERSION = 'v103';
+const APP_VERSION = 'v104';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -173,6 +173,7 @@ let state = {
   srsDailyLog: {},      // { 'YYYY-MM-DD': { reviewed, newLearned, correct } }
   srsTodayByScope: {},  // { [scopeKey]: { date: 'YYYY-MM-DD', questionIds: number[], results: { [qid]: 'ok'|'err' } } }
   srsSeeded: false,
+  myExams: [],          // [{ scopeId, examDate, bufferDays, targetGrade }] — global chronological exam list
   paceSamples: [],      // recent question durations in seconds (pause-filtered, rolling window)
 };
 
@@ -451,6 +452,7 @@ function loadState() {
             ? parsed.srsTodayByScope
             : {},
         srsSeeded: Boolean(parsed.srsSeeded),
+        myExams: Array.isArray(parsed.myExams) ? parsed.myExams : [],
         paceSamples: normalizePaceSamples(parsed.paceSamples),
       };
       if (state.activeSessionId && !state.sessions.some((s) => s.id === state.activeSessionId)) {
@@ -698,26 +700,16 @@ const els = {
   chapterStatsList: $('chapterStatsList'),
 
   // Learn / Plan (Anki / FSRS) hub
-  planScopeChips: $('planScopeChips'),
-  planScopeHint: $('planScopeHint'),
   planSettingsBox: $('planSettingsBox'),
   planSettingsSummaryTxt: $('planSettingsSummaryTxt'),
-  planExamDateText: $('planExamDateText'),
-  btnPlanDatePicker: $('btnPlanDatePicker'),
-  planExamDate: $('planExamDate'),
   planCountdownBadge: $('planCountdownBadge'),
-  planBufferDays: $('planBufferDays'),
+  planExamRows: $('planExamRows'),
+  myExamsEditor: $('myExamsEditor'),
+  btnAddMyExam: $('btnAddMyExam'),
   planAutoGrade: $('planAutoGrade'),
-  planGradeGrid: $('planGradeGrid'),
-  planTodayRow: $('planTodayRow'),
-  planTodayTitle: $('planTodayTitle'),
-  planTodayMeta: $('planTodayMeta'),
-  planTodayFill: $('planTodayFill'),
-  planTodayFillErr: $('planTodayFillErr'),
   planAdvisor: $('planAdvisor'),
   planAdvisorText: $('planAdvisorText'),
   planAdvisorActions: $('planAdvisorActions'),
-  btnSrsStartAll: $('btnSrsStartAll'),
   planForecastChart: $('planForecastChart'),
   btnResetSrs: $('btnResetSrs'),
 
@@ -1047,36 +1039,42 @@ function renderExamScopeLists() {
     container.appendChild(frag);
   }
 
-  // Clickable module chips on Übersicht & Statistik
-  const chipContainers = [els.planScopeChips, els.statsScopeChips].filter(Boolean);
-  for (const chipBox of chipContainers) {
-    chipBox.innerHTML = '';
+  // Clickable chips on Statistik — strictly synced to the user's global chronological exam list
+  if (els.statsScopeChips) {
+    const myExams = getMyExamsSorted();
+    els.statsScopeChips.innerHTML = '';
     const frag = document.createDocumentFragment();
 
-    const allBtn = document.createElement('button');
-    allBtn.type = 'button';
-    allBtn.className = 'btn btn-sm scope-chip' + (selectedSet.size === 0 ? ' btn-active' : '');
-    allBtn.textContent = 'Alle';
-    allBtn.title = `Gesamtkatalog (${ALL_QUESTIONS.length} Fragen)`;
-    allBtn.setAttribute('aria-pressed', String(selectedSet.size === 0));
-    allBtn.addEventListener('click', () => applyExamScopesChange([]));
-    frag.appendChild(allBtn);
+    if (myExams.length > 1) {
+      const allMyIds = myExams.map((e) => e.scopeId);
+      const isAllMy =
+        selectedSet.size === allMyIds.length && allMyIds.every((id) => selectedSet.has(id));
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'btn btn-sm scope-chip' + (isAllMy ? ' btn-active' : '');
+      allBtn.textContent = 'Alle meine Klausuren';
+      allBtn.setAttribute('aria-pressed', String(isAllMy));
+      allBtn.addEventListener('click', () => applyExamScopesChange(allMyIds));
+      frag.appendChild(allBtn);
+    }
 
-    for (const sc of EXAM_SCOPES) {
+    for (const item of myExams) {
+      const sc = EXAM_SCOPE_MAP.get(item.scopeId);
+      if (!sc) continue;
       const cnt = getQuestionsForScope(sc.id).length;
-      const isSelected = selectedSet.has(sc.id);
-      const def = DEFAULT_EXAM_DATES[sc.id];
+      const isSelected = selectedSet.size === 1 && selectedSet.has(sc.id);
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'btn btn-sm scope-chip' + (isSelected ? ' btn-active' : '');
-      chip.textContent = sc.id === 'allg' ? 'Allg. Pharma' : sc.pill;
-      chip.title = `${sc.desc} (${cnt} Fragen${def ? ` · Termin: ${formatIsoDateDE(def.date)}` : ''})`;
+      const shortName = sc.id === 'allg' ? 'Allg. Pharma' : sc.pill;
+      chip.textContent = item.examDate ? `${shortName} (${formatIsoDateDE(item.examDate).slice(0, 6)})` : shortName;
+      chip.title = `${sc.desc} (${cnt} Fragen${item.examDate ? ` · Termin: ${formatIsoDateDE(item.examDate)}` : ''})`;
       chip.setAttribute('aria-pressed', String(isSelected));
-      chip.addEventListener('click', () => toggleExamScope(sc.id, !isSelected));
+      chip.addEventListener('click', () => applyExamScopesChange([sc.id]));
       frag.appendChild(chip);
     }
 
-    chipBox.appendChild(frag);
+    els.statsScopeChips.appendChild(frag);
   }
 }
 
@@ -1088,7 +1086,6 @@ function updateScopeLabels() {
   const datePart = plan.examDate ? ` · Termin ${formatIsoDateDE(plan.examDate)}` : '';
   const compactHint = `${info.count} Fragen${datePart}`;
   if (els.statsScopeHint) els.statsScopeHint.textContent = compactHint;
-  if (els.planScopeHint) els.planScopeHint.textContent = compactHint;
 
   for (const lbl of [
     els.msExamSidebarLabel,
@@ -1176,6 +1173,100 @@ function getStartOfDayMs(offsetDays = 0) {
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() + offsetDays);
   return d.getTime();
+}
+
+function normalizeMyExams(raw) {
+  const seen = new Set();
+  const out = [];
+  const src = Array.isArray(raw) ? raw : [];
+  for (const item of src) {
+    if (!item || typeof item !== 'object' || !EXAM_SCOPE_MAP.has(item.scopeId)) continue;
+    if (seen.has(item.scopeId)) continue;
+    seen.add(item.scopeId);
+    const def = DEFAULT_EXAM_DATES[item.scopeId] || null;
+    const examDate =
+      typeof item.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.examDate)
+        ? item.examDate
+        : item.examDate === ''
+          ? ''
+          : def
+            ? def.date
+            : '';
+    const bufferDays =
+      typeof item.bufferDays === 'number' && Number.isFinite(item.bufferDays) && item.bufferDays >= 0
+        ? Math.round(item.bufferDays)
+        : 7;
+    const targetGrade = GRADE_CONFIGS[item.targetGrade] ? item.targetGrade : '2';
+    out.push({ scopeId: item.scopeId, examDate, bufferDays, targetGrade });
+  }
+  if (out.length === 0) {
+    const seedScopes =
+      Array.isArray(state.examScopes) && state.examScopes.length > 0
+        ? state.examScopes.filter((id) => EXAM_SCOPE_MAP.has(id))
+        : ['allg'];
+    for (const sid of seedScopes) {
+      if (seen.has(sid)) continue;
+      seen.add(sid);
+      const existing = state.srsPlanByScope && state.srsPlanByScope[sid];
+      const def = DEFAULT_EXAM_DATES[sid] || null;
+      out.push({
+        scopeId: sid,
+        examDate:
+          existing && typeof existing.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(existing.examDate)
+            ? existing.examDate
+            : def
+              ? def.date
+              : '',
+        bufferDays:
+          existing && typeof existing.bufferDays === 'number' && Number.isFinite(existing.bufferDays)
+            ? Math.round(existing.bufferDays)
+            : 7,
+        targetGrade: existing && GRADE_CONFIGS[existing.targetGrade] ? existing.targetGrade : '2',
+      });
+    }
+  }
+  return out;
+}
+
+function getMyExamsSorted() {
+  state.myExams = normalizeMyExams(state.myExams);
+  const scopeIdx = new Map(EXAM_SCOPES.map((s, i) => [s.id, i]));
+  return [...state.myExams].sort((a, b) => {
+    const da = a.examDate || '9999-99-99';
+    const db = b.examDate || '9999-99-99';
+    if (da !== db) return da.localeCompare(db);
+    return (scopeIdx.get(a.scopeId) ?? 99) - (scopeIdx.get(b.scopeId) ?? 99);
+  });
+}
+
+function syncMyExamsToGlobalState({ persist = true } = {}) {
+  const sorted = getMyExamsSorted();
+  state.myExams = sorted;
+  if (!state.srsPlanByScope || typeof state.srsPlanByScope !== 'object') {
+    state.srsPlanByScope = {};
+  }
+  const autoAdjust = Boolean(
+    Object.values(state.srsPlanByScope).some((p) => p && p.autoAdjustGrade)
+  );
+  for (const item of sorted) {
+    const prev = state.srsPlanByScope[item.scopeId] || {};
+    state.srsPlanByScope[item.scopeId] = {
+      ...prev,
+      examDate: item.examDate,
+      bufferDays: item.bufferDays,
+      targetGrade: item.targetGrade,
+      newLimit: 'auto',
+      autoAdjustGrade: prev.autoAdjustGrade !== undefined ? Boolean(prev.autoAdjustGrade) : autoAdjust,
+    };
+  }
+  const validIds = new Set(sorted.map((e) => e.scopeId));
+  const curValid = (state.examScopes || []).filter((id) => validIds.has(id));
+  if (curValid.length === 0 && sorted.length > 0) {
+    state.examScopes = [sorted[0].scopeId];
+  } else if (curValid.length !== (state.examScopes || []).length) {
+    state.examScopes = curValid;
+  }
+  if (persist) saveState();
 }
 
 function getSrsPlan(scopeKey = getScopeKey()) {
@@ -1402,7 +1493,7 @@ function getOrBuildTodaySrsState(scopeKey = getScopeKey()) {
 
   if (!rec || rec.date !== todayKey || !Array.isArray(rec.questionIds)) {
     rec = { date: todayKey, questionIds: [], results: {} };
-    const pool = getScopedQuestions();
+    const pool = getPoolForScopeKey(scopeKey);
     const doneToday = [];
     for (const q of pool) {
       const c = state.srs && state.srs[q.id];
@@ -1459,10 +1550,20 @@ function syncSrsFromNormalAnswer(q, origIdx) {
   }
 }
 
-function computeSrsScopeSummary() {
+function getPoolForScopeKey(scopeKey) {
+  if (!scopeKey || scopeKey === 'all') return ALL_QUESTIONS;
+  const parts = String(scopeKey).split(',').filter((id) => EXAM_SCOPE_MAP.has(id));
+  if (parts.length === 0) return getScopedQuestions();
+  if (parts.length === 1) return getQuestionsForScope(parts[0]);
+  const set = new Set(parts);
+  return ALL_QUESTIONS.filter((q) => (q.exams || []).some((e) => set.has(e)));
+}
+
+function computeSrsScopeSummary(scopeKeyOverride = null) {
   seedSrsFromExistingAnswers();
-  const pool = getScopedQuestions();
-  const plan = getSrsPlan();
+  const effectiveKey = scopeKeyOverride || getScopeKey();
+  const pool = scopeKeyOverride ? getPoolForScopeKey(scopeKeyOverride) : getScopedQuestions();
+  const plan = getSrsPlan(effectiveKey);
   const gradeCfg = GRADE_CONFIGS[plan.targetGrade] || GRADE_CONFIGS['2'];
   const daysLeft = getDaysUntilExam(plan.examDate);
   const endToday = getEndOfDayMs(0);
@@ -1630,117 +1731,336 @@ function updatePlanDueBadge() {}
 
 function renderLearnView() {
   if (!els.viewLearn) return;
+  syncMyExamsToGlobalState({ persist: false });
   renderExamScopeLists();
   updateScopeLabels();
+  const myExams = getMyExamsSorted();
 
-  let s = computeSrsScopeSummary();
-
-  // Optional automatic grade adjustment when the current target is no longer realistically reachable
-  if (s.plan.autoAdjustGrade && s.needsGradeAdjustment) {
-    saveSrsPlanPatch({ targetGrade: s.recommendedGrade });
-    s = computeSrsScopeSummary();
-    showToast(`Wunschnote automatisch auf ${GRADE_CONFIGS[s.plan.targetGrade].label} angepasst.`);
-  }
-
-  const { plan, gradeCfg, daysLeft } = s;
-
-  if (els.planSettingsSummaryTxt) {
-    const datePart = plan.examDate ? `Klausur ${formatIsoDateDE(plan.examDate)}` : 'Kein Klausurtermin';
-    const gradeShort = gradeCfg.label.split(' (')[0];
-    const bufPart = `${plan.bufferDays} ${plan.bufferDays === 1 ? 'Tag' : 'Tage'} Puffer`;
-    els.planSettingsSummaryTxt.textContent = `${datePart} · Ziel ${gradeShort} (≥ ${gradeCfg.minPct} %) · ${bufPart}`;
-  }
-
-  if (els.planExamDate) els.planExamDate.value = plan.examDate || '';
-  if (els.planExamDateText) els.planExamDateText.value = formatIsoDateDE(plan.examDate || '');
-  if (els.planBufferDays) els.planBufferDays.value = String(plan.bufferDays);
-  if (els.planAutoGrade) els.planAutoGrade.checked = Boolean(plan.autoAdjustGrade);
-
+  // Header badge: next upcoming exam countdown
   if (els.planCountdownBadge) {
-    if (daysLeft == null) {
-      els.planCountdownBadge.textContent = 'Kein Termin';
-    } else if (daysLeft > 1) {
-      els.planCountdownBadge.textContent = `Noch ${daysLeft} Tage`;
-    } else if (daysLeft === 1) {
-      els.planCountdownBadge.textContent = 'Morgen';
-    } else if (daysLeft === 0) {
+    const nextWithDate = myExams.find((e) => e.examDate);
+    const nextDays = nextWithDate ? getDaysUntilExam(nextWithDate.examDate) : null;
+    if (nextDays == null) {
+      els.planCountdownBadge.textContent = `${myExams.length} ${myExams.length === 1 ? 'Klausur' : 'Klausuren'}`;
+    } else if (nextDays > 1) {
+      els.planCountdownBadge.textContent = `Nächste Klausur in ${nextDays} Tagen`;
+    } else if (nextDays === 1) {
+      els.planCountdownBadge.textContent = 'Nächste Klausur morgen';
+    } else if (nextDays === 0) {
       els.planCountdownBadge.textContent = 'Heute Klausur';
     } else {
-      els.planCountdownBadge.textContent = `Vor ${Math.abs(daysLeft)} Tagen`;
+      els.planCountdownBadge.textContent = `${myExams.length} ${myExams.length === 1 ? 'Klausur' : 'Klausuren'}`;
     }
   }
 
-  if (els.planGradeGrid) {
-    els.planGradeGrid.querySelectorAll('.grade-card').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.grade === plan.targetGrade);
+  // Summary text on collapsible editor
+  if (els.planSettingsSummaryTxt) {
+    const names = myExams
+      .map((e) => {
+        const sc = EXAM_SCOPE_MAP.get(e.scopeId);
+        const nm = sc ? (sc.id === 'allg' ? 'Allg. Pharma' : sc.pill) : e.scopeId;
+        return e.examDate ? `${nm} (${formatIsoDateDE(e.examDate).slice(0, 6)})` : nm;
+      })
+      .join(' · ');
+    els.planSettingsSummaryTxt.textContent = `Klausuren anpassen: ${names}`;
+  }
+
+  const anyAutoGrade = myExams.some((e) => Boolean(state.srsPlanByScope?.[e.scopeId]?.autoAdjustGrade));
+  if (els.planAutoGrade) els.planAutoGrade.checked = anyAutoGrade;
+
+  // Render chronological exam rows
+  const summaries = [];
+  if (els.planExamRows) {
+    els.planExamRows.innerHTML = '';
+    const frag = document.createDocumentFragment();
+
+    for (const item of myExams) {
+      const sc = EXAM_SCOPE_MAP.get(item.scopeId);
+      if (!sc) continue;
+      let s = computeSrsScopeSummary(item.scopeId);
+      if (s.plan.autoAdjustGrade && s.needsGradeAdjustment) {
+        item.targetGrade = s.recommendedGrade;
+        syncMyExamsToGlobalState();
+        s = computeSrsScopeSummary(item.scopeId);
+      }
+      summaries.push({ item, sc, s });
+      const { plan, gradeCfg, daysLeft } = s;
+
+      const todayRec = getOrBuildTodaySrsState(item.scopeId);
+      const remainingSet = new Set([...s.dueIds, ...s.todayNewIds]);
+      let doneTodayUnique = 0;
+      let errTodayUnique = 0;
+      for (const id of todayRec.questionIds) {
+        if (todayRec.results[id] === 'ok' && !remainingSet.has(id)) doneTodayUnique++;
+        else if (todayRec.results[id] === 'err') errTodayUnique++;
+      }
+      const hasRunningSrs = Boolean(
+        srsSession &&
+          srsSession.date === getLocalDayKey() &&
+          srsSession.scopeKey === item.scopeId &&
+          Array.isArray(srsSession.queue) &&
+          srsSession.queue.length > 0
+      );
+      let totalTodayPlan = doneTodayUnique + s.remainingTodayTotal;
+      let doneForDisplay = doneTodayUnique;
+      let errForDisplay = errTodayUnique;
+      if (hasRunningSrs) {
+        const qSet = new Set(srsSession.queue);
+        const res = srsSession.results || {};
+        totalTodayPlan = srsSession.initialQueue.length;
+        doneForDisplay = 0;
+        errForDisplay = 0;
+        for (const id of srsSession.initialQueue) {
+          if (!qSet.has(id) || res[id] === 'ok') doneForDisplay++;
+          else if (res[id] === 'err') errForDisplay++;
+        }
+      }
+      const okPct = totalTodayPlan ? (doneForDisplay / totalTodayPlan) * 100 : 100;
+      const errPct = totalTodayPlan ? (errForDisplay / totalTodayPlan) * 100 : 0;
+
+      const row = document.createElement('div');
+      row.className = 'chapter-row' + (hasRunningSrs ? ' is-current' : '');
+
+      const top = document.createElement('div');
+      top.className = 'chapter-row-top';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'chapter-name';
+      const dateLbl = plan.examDate ? formatIsoDateDE(plan.examDate) : 'Kein Termin';
+      const daysLbl =
+        daysLeft == null
+          ? ''
+          : daysLeft > 1
+            ? ` · noch ${daysLeft} Tage`
+            : daysLeft === 1
+              ? ' · morgen'
+              : daysLeft === 0
+                ? ' · heute'
+                : ` · vor ${Math.abs(daysLeft)} Tagen`;
+      nameEl.innerHTML = `${escapeHtml(sc.label)} <span class="plan-exam-date-pill">· ${escapeHtml(dateLbl + daysLbl)}</span>`;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'chapter-meta';
+      const estPart = s.remainingTodayTotal > 0 ? ` · ${formatEstTimeShort(s.remainingTodayTotal)}` : '';
+      const gradeShort = gradeCfg.label.split(' (')[0];
+      metaEl.textContent = `${doneForDisplay}/${totalTodayPlan} erledigt · ${s.dueIds.length} fällig · ${s.todayNewIds.length} neu${estPart} · Ziel ${gradeShort} · Prognose ~${s.expectedExamPct}%`;
+
+      top.append(nameEl, metaEl);
+
+      const bar = document.createElement('div');
+      bar.className = 'dual-bar';
+      const fillOk = document.createElement('div');
+      fillOk.className = 'dual-bar-ok';
+      fillOk.style.width = `${okPct}%`;
+      const fillErr = document.createElement('div');
+      fillErr.className = 'dual-bar-err';
+      fillErr.style.width = `${errPct}%`;
+      bar.append(fillOk, fillErr);
+
+      const actions = document.createElement('div');
+      actions.className = 'chapter-actions';
+
+      const btnStart = document.createElement('button');
+      btnStart.type = 'button';
+      if (hasRunningSrs) {
+        btnStart.textContent = 'Fortsetzen';
+        btnStart.className = 'btn btn-sm btn-primary';
+      } else if (s.remainingTodayTotal > 0) {
+        btnStart.textContent = doneForDisplay > 0 ? 'Fortsetzen' : 'Heute lernen';
+        btnStart.className = 'btn btn-sm btn-primary';
+      } else {
+        const hasAheadPool = s.newIds.length > 0 || s.aheadIds.length > 0 || s.totalPool > 0;
+        btnStart.textContent = 'Vorauslernen';
+        btnStart.className = 'btn btn-sm';
+        btnStart.disabled = !hasAheadPool;
+      }
+      btnStart.addEventListener('click', () => {
+        if (getScopeKey() !== item.scopeId) {
+          applyExamScopesChange([item.scopeId], true);
+        }
+        startSrsSession('all');
+      });
+
+      actions.appendChild(btnStart);
+      row.append(top, bar, actions);
+      frag.appendChild(row);
+    }
+
+    els.planExamRows.appendChild(frag);
+  }
+
+  // Render chronological editor rows inside #myExamsEditor
+  if (els.myExamsEditor) {
+    els.myExamsEditor.innerHTML = '';
+    const usedIds = new Set(myExams.map((e) => e.scopeId));
+    const frag = document.createDocumentFragment();
+    const calSvg = '<svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+
+    myExams.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'my-exam-row';
+
+      // 1. Exam selector
+      const selExam = document.createElement('select');
+      selExam.className = 'plan-select';
+      selExam.setAttribute('aria-label', 'Klausur auswählen');
+      for (const sc of EXAM_SCOPES) {
+        if (usedIds.has(sc.id) && sc.id !== item.scopeId) continue;
+        const opt = document.createElement('option');
+        opt.value = sc.id;
+        opt.textContent = sc.label;
+        if (sc.id === item.scopeId) opt.selected = true;
+        selExam.appendChild(opt);
+      }
+      selExam.addEventListener('change', () => {
+        const nextId = selExam.value;
+        const def = DEFAULT_EXAM_DATES[nextId] || null;
+        const savedForNext = state.srsPlanByScope?.[nextId];
+        item.scopeId = nextId;
+        item.examDate =
+          savedForNext && typeof savedForNext.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(savedForNext.examDate)
+            ? savedForNext.examDate
+            : def
+              ? def.date
+              : '';
+        syncMyExamsToGlobalState();
+        renderLearnView();
+      });
+
+      // 2. Date input (TT.MM.JJJJ + native picker)
+      const dateWrap = document.createElement('div');
+      dateWrap.className = 'plan-date-wrap';
+      const inpText = document.createElement('input');
+      inpText.type = 'text';
+      inpText.className = 'plan-date-input';
+      inpText.placeholder = 'TT.MM.JJJJ';
+      inpText.inputMode = 'numeric';
+      inpText.maxLength = 10;
+      inpText.autocomplete = 'off';
+      inpText.value = formatIsoDateDE(item.examDate || '');
+      inpText.setAttribute('aria-label', 'Klausurtermin');
+
+      const btnCal = document.createElement('button');
+      btnCal.type = 'button';
+      btnCal.className = 'plan-date-picker-btn';
+      btnCal.title = 'Kalender öffnen';
+      btnCal.setAttribute('aria-label', 'Kalender öffnen');
+      btnCal.innerHTML = calSvg;
+
+      const inpNative = document.createElement('input');
+      inpNative.type = 'date';
+      inpNative.className = 'plan-date-native';
+      inpNative.tabIndex = -1;
+      inpNative.setAttribute('aria-hidden', 'true');
+      inpNative.value = item.examDate || '';
+
+      btnCal.addEventListener('click', () => {
+        if (typeof inpNative.showPicker === 'function') {
+          try {
+            inpNative.showPicker();
+            return;
+          } catch (_) {}
+        }
+        inpNative.focus();
+        inpNative.click();
+      });
+      inpNative.addEventListener('change', () => {
+        item.examDate = inpNative.value || '';
+        syncMyExamsToGlobalState();
+        renderLearnView();
+      });
+      const commitDate = () => {
+        const parsed = parseDateDEtoIso(inpText.value);
+        if (parsed === null) {
+          showToast('Bitte Datum als TT.MM.JJJJ eingeben (z. B. 19.01.2027).');
+          inpText.value = formatIsoDateDE(item.examDate || '');
+          return;
+        }
+        item.examDate = parsed;
+        syncMyExamsToGlobalState();
+        renderLearnView();
+      };
+      inpText.addEventListener('change', commitDate);
+      inpText.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitDate();
+          inpText.blur();
+        }
+      });
+      dateWrap.append(inpText, btnCal, inpNative);
+
+      // 3. Buffer selector
+      const selBuf = document.createElement('select');
+      selBuf.className = 'plan-select';
+      selBuf.setAttribute('aria-label', 'Puffer vor Klausur');
+      for (const [val, lbl] of [
+        [0, '0 Tage'],
+        [2, '2 Tage'],
+        [4, '4 Tage'],
+        [7, '7 Tage'],
+        [10, '10 Tage'],
+        [14, '14 Tage'],
+      ]) {
+        const opt = document.createElement('option');
+        opt.value = String(val);
+        opt.textContent = lbl;
+        if (Number(item.bufferDays) === val) opt.selected = true;
+        selBuf.appendChild(opt);
+      }
+      selBuf.addEventListener('change', () => {
+        item.bufferDays = Number(selBuf.value) || 0;
+        syncMyExamsToGlobalState();
+        renderLearnView();
+      });
+
+      // 4. Target grade selector
+      const selGrade = document.createElement('select');
+      selGrade.className = 'plan-select';
+      selGrade.setAttribute('aria-label', 'Wunschnote');
+      for (const g of ['1', '2', '3', '4']) {
+        const cfg = GRADE_CONFIGS[g];
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = `Note ${g} (≥${cfg.minPct}%)`;
+        if (item.targetGrade === g) opt.selected = true;
+        selGrade.appendChild(opt);
+      }
+      selGrade.addEventListener('change', () => {
+        item.targetGrade = selGrade.value;
+        syncMyExamsToGlobalState();
+        renderLearnView();
+      });
+
+      // 5. Remove button
+      const btnRem = document.createElement('button');
+      btnRem.type = 'button';
+      btnRem.className = 'btn btn-sm btn-danger-outline my-exam-remove';
+      btnRem.textContent = '✕';
+      btnRem.title = 'Klausur entfernen';
+      btnRem.setAttribute('aria-label', 'Klausur entfernen');
+      btnRem.disabled = myExams.length <= 1;
+      btnRem.addEventListener('click', () => {
+        if (state.myExams.length <= 1) return;
+        state.myExams = state.myExams.filter((e) => e.scopeId !== item.scopeId);
+        syncMyExamsToGlobalState();
+        renderLearnView();
+      });
+
+      row.append(selExam, dateWrap, selBuf, selGrade, btnRem);
+      frag.appendChild(row);
     });
-  }
 
-  // Today's study row (identical .chapter-row design to Fortschritt nach Dellas-Kapitel)
-  const todayRec = getOrBuildTodaySrsState(getScopeKey());
-  const remainingSet = new Set([...s.dueIds, ...s.todayNewIds]);
-  let doneTodayUnique = 0;
-  let errTodayUnique = 0;
-  for (const id of todayRec.questionIds) {
-    if (todayRec.results[id] === 'ok' && !remainingSet.has(id)) doneTodayUnique++;
-    else if (todayRec.results[id] === 'err') errTodayUnique++;
-  }
-  const hasRunningSrs = Boolean(
-    srsSession &&
-      srsSession.date === getLocalDayKey() &&
-      srsSession.scopeKey === getScopeKey() &&
-      Array.isArray(srsSession.queue) &&
-      srsSession.queue.length > 0
-  );
-  let totalTodayPlan = doneTodayUnique + s.remainingTodayTotal;
-  let doneForDisplay = doneTodayUnique;
-  let errForDisplay = errTodayUnique;
-  if (hasRunningSrs) {
-    const qSet = new Set(srsSession.queue);
-    const res = srsSession.results || {};
-    totalTodayPlan = srsSession.initialQueue.length;
-    doneForDisplay = 0;
-    errForDisplay = 0;
-    for (const id of srsSession.initialQueue) {
-      if (!qSet.has(id) || res[id] === 'ok') doneForDisplay++;
-      else if (res[id] === 'err') errForDisplay++;
-    }
-  }
-  const okPct = totalTodayPlan ? (doneForDisplay / totalTodayPlan) * 100 : 100;
-  const errPct = totalTodayPlan ? (errForDisplay / totalTodayPlan) * 100 : 0;
-
-  if (els.planTodayRow) {
-    els.planTodayRow.classList.toggle('is-current', hasRunningSrs);
-  }
-  if (els.planTodayTitle) {
-    els.planTodayTitle.textContent =
-      s.remainingTodayTotal === 0 && !hasRunningSrs ? 'Tagesziel geschafft' : 'Tagesziel heute';
-  }
-  if (els.planTodayMeta) {
-    const estPart = s.remainingTodayTotal > 0 ? ` · ${formatEstTimeShort(s.remainingTodayTotal)}` : '';
-    els.planTodayMeta.textContent = `${doneForDisplay}/${totalTodayPlan} erledigt · ${s.dueIds.length} fällig · ${s.todayNewIds.length} neu${estPart} · Prognose ~${s.expectedExamPct}%`;
-  }
-  if (els.planTodayFill) els.planTodayFill.style.width = `${okPct}%`;
-  if (els.planTodayFillErr) els.planTodayFillErr.style.width = `${errPct}%`;
-
-  if (els.btnSrsStartAll) {
-    if (hasRunningSrs) {
-      els.btnSrsStartAll.textContent = 'Fortsetzen';
-      els.btnSrsStartAll.className = 'btn btn-sm btn-primary';
-      els.btnSrsStartAll.disabled = false;
-    } else if (s.remainingTodayTotal > 0) {
-      els.btnSrsStartAll.textContent = doneForDisplay > 0 ? 'Fortsetzen' : 'Heute lernen';
-      els.btnSrsStartAll.className = 'btn btn-sm btn-primary';
-      els.btnSrsStartAll.disabled = false;
-    } else {
-      const hasAheadPool = s.newIds.length > 0 || s.aheadIds.length > 0 || s.totalPool > 0;
-      els.btnSrsStartAll.textContent = 'Vorauslernen';
-      els.btnSrsStartAll.className = 'btn btn-sm';
-      els.btnSrsStartAll.disabled = !hasAheadPool;
+    els.myExamsEditor.appendChild(frag);
+    if (els.btnAddMyExam) {
+      els.btnAddMyExam.disabled = myExams.length >= EXAM_SCOPES.length;
     }
   }
 
-  // Realism & Grade-Adjustment Advisor
+  // Realism & Grade-Adjustment Advisor (for earliest exam that needs attention)
+  const primarySummary = summaries[0] ? summaries[0].s : computeSrsScopeSummary();
+  const { plan, gradeCfg, daysLeft } = primarySummary;
+  const s = primarySummary;
   if (els.planAdvisor && els.planAdvisorText && els.planAdvisorActions) {
     els.planAdvisorActions.innerHTML = '';
     const hasTightBuffer = daysLeft != null && daysLeft > 0 && plan.bufferDays >= daysLeft && s.newIds.length > 0;
@@ -6106,7 +6426,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=103');
+    const mod = await import('/anki-export.js?v=104');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6230,6 +6550,7 @@ function importStateBackup(file) {
             ? incoming.srsTodayByScope
             : {},
         srsSeeded: Boolean(incoming.srsSeeded),
+        myExams: Array.isArray(incoming.myExams) ? incoming.myExams : [],
         activeSrs:
           incoming.activeSrs && typeof incoming.activeSrs === 'object' ? incoming.activeSrs : null,
       };
@@ -7242,71 +7563,46 @@ function bindEvents() {
     });
   }
 
-  // Anki / FSRS Learning Plan controls
-  if (els.planExamDate) {
-    els.planExamDate.addEventListener('change', () => {
-      const iso = els.planExamDate.value || '';
-      saveSrsPlanPatch({ examDate: iso });
-      renderLearnView();
-      showToast(iso ? `Klausurtermin: ${formatIsoDateDE(iso)}` : 'Klausurtermin entfernt.');
-    });
-  }
-  if (els.btnPlanDatePicker && els.planExamDate) {
-    els.btnPlanDatePicker.addEventListener('click', () => {
-      if (typeof els.planExamDate.showPicker === 'function') {
-        try {
-          els.planExamDate.showPicker();
-          return;
-        } catch (_) {}
-      }
-      els.planExamDate.focus();
-      els.planExamDate.click();
-    });
-  }
-  if (els.planExamDateText) {
-    const commitGermanDate = () => {
-      const parsed = parseDateDEtoIso(els.planExamDateText.value);
-      if (parsed === null) {
-        showToast('Bitte Datum als TT.MM.JJJJ eingeben (z. B. 19.01.2027).');
-        els.planExamDateText.value = formatIsoDateDE(getSrsPlan().examDate);
-        return;
-      }
-      saveSrsPlanPatch({ examDate: parsed });
-      renderLearnView();
-      showToast(parsed ? `Klausurtermin: ${formatIsoDateDE(parsed)}` : 'Klausurtermin entfernt.');
-    };
-    els.planExamDateText.addEventListener('change', commitGermanDate);
-    els.planExamDateText.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        commitGermanDate();
-        els.planExamDateText.blur();
-      }
-    });
-  }
-  if (els.planBufferDays) {
-    els.planBufferDays.addEventListener('change', () => {
-      saveSrsPlanPatch({ bufferDays: Number(els.planBufferDays.value) || 0 });
+  // Anki / FSRS Global Exam Plan controls
+  if (els.btnAddMyExam) {
+    els.btnAddMyExam.addEventListener('click', () => {
+      const cur = getMyExamsSorted();
+      const used = new Set(cur.map((e) => e.scopeId));
+      const preferredOrder = ['allg', 'modul_niere', 'modul_lunge', 'modul_herz', 'modul_gastro', 'modul_msk', 'modul_system', 'zns_tox'];
+      const nextId = preferredOrder.find((id) => !used.has(id) && EXAM_SCOPE_MAP.has(id));
+      if (!nextId) return;
+      const def = DEFAULT_EXAM_DATES[nextId] || null;
+      const saved = state.srsPlanByScope?.[nextId];
+      state.myExams = [
+        ...cur,
+        {
+          scopeId: nextId,
+          examDate:
+            saved && typeof saved.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.examDate)
+              ? saved.examDate
+              : def
+                ? def.date
+                : '',
+          bufferDays:
+            saved && typeof saved.bufferDays === 'number' && Number.isFinite(saved.bufferDays)
+              ? Math.round(saved.bufferDays)
+              : 7,
+          targetGrade: saved && GRADE_CONFIGS[saved.targetGrade] ? saved.targetGrade : '2',
+        },
+      ];
+      syncMyExamsToGlobalState();
       renderLearnView();
     });
   }
   if (els.planAutoGrade) {
     els.planAutoGrade.addEventListener('change', () => {
-      saveSrsPlanPatch({ autoAdjustGrade: els.planAutoGrade.checked });
+      const checked = els.planAutoGrade.checked;
+      for (const item of getMyExamsSorted()) {
+        saveSrsPlanPatch({ autoAdjustGrade: checked }, item.scopeId);
+      }
       renderLearnView();
     });
   }
-  if (els.planGradeGrid) {
-    els.planGradeGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.grade-card');
-      if (!btn || !btn.dataset.grade) return;
-      saveSrsPlanPatch({ targetGrade: btn.dataset.grade });
-      renderLearnView();
-      const cfg = GRADE_CONFIGS[btn.dataset.grade];
-      if (cfg) showToast(`Wunschnote: ${cfg.label} (${Math.round(cfg.retention * 100)} % Retention)`);
-    });
-  }
-  if (els.btnSrsStartAll) els.btnSrsStartAll.addEventListener('click', () => startSrsSession('all'));
   if (els.btnSrsExit) els.btnSrsExit.addEventListener('click', () => exitSrsSession({ goToPlan: true }));
   if (els.forecastControls) {
     els.forecastControls.addEventListener('change', (e) => {
@@ -7832,8 +8128,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=103'),
-      fetch('/data/drugs.json?v=103'),
+      fetch('/data/questions.json?v=104'),
+      fetch('/data/drugs.json?v=104'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

@@ -3230,6 +3230,70 @@ svg .ph-abbr {
   gap: 0.25rem;
 }
 
+/* Global chronological exam plan editor rows */
+.my-exams-head {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.35fr) minmax(132px, 1fr) minmax(112px, 0.85fr) minmax(105px, 0.75fr) 32px;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  padding: 0 0.1rem 0.25rem;
+}
+
+.my-exams-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.my-exam-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.35fr) minmax(132px, 1fr) minmax(112px, 0.85fr) minmax(105px, 0.75fr) 32px;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.my-exam-row .plan-select,
+.my-exam-row .plan-date-input {
+  height: 36px;
+  font-size: 0.84rem;
+}
+
+.my-exam-remove {
+  width: 32px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.plan-exam-date-pill {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 680px) {
+  .my-exams-head {
+    display: none;
+  }
+  .my-exam-row {
+    grid-template-columns: 1fr 1fr;
+    padding: 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+  }
+  .my-exam-row > :first-child {
+    grid-column: 1 / -1;
+  }
+  .my-exam-remove {
+    justify-self: end;
+  }
+}
+
 .anki-cum-area {
   fill: color-mix(in srgb, var(--text-muted) 10%, transparent);
 }
