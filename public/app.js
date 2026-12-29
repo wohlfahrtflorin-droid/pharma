@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=115';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=116';
 
-const APP_VERSION = 'v115';
+const APP_VERSION = 'v116';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2474,13 +2474,16 @@ function renderPlanAnalytics(summaryArg = null) {
   const hasExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
 
   if (els.fcExamRangeLabel) {
-    els.fcExamRangeLabel.textContent = hasExam
-      ? `Bis Klausur (${formatIsoDateDE(plan.examDate)})`
-      : '3 Monate';
+    const examRadioWrap = els.fcExamRangeLabel.closest('label');
+    if (examRadioWrap) examRadioWrap.hidden = !hasExam;
+    if (hasExam) {
+      els.fcExamRangeLabel.textContent = `Bis Klausur (${formatIsoDateDE(plan.examDate)})`;
+    }
   }
+  const activeRange = !hasExam && forecastRange === 'exam' ? '90' : forecastRange;
   if (els.forecastControls) {
     els.forecastControls.querySelectorAll('input[name="fcRange"]').forEach((inp) => {
-      inp.checked = inp.value === forecastRange;
+      inp.checked = inp.value === activeRange;
     });
   }
   if (els.fcTimeMode) {
@@ -2569,20 +2572,27 @@ function renderPlanAnalytics(summaryArg = null) {
     const startToday = getStartOfDayMs(0);
     const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     let xTicksSvg = '';
+    let prevLbl = '';
     for (let t = 0; t <= xTickCount; t++) {
       const frac = t / xTickCount;
       const dayOff = Math.round(frac * sim.horizonDays);
       const x = padL + frac * plotW;
       const dt = new Date(startToday + dayOff * MS_PER_DAY);
+      const ddMm = `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.`;
       let lbl;
-      if (t === 0) lbl = 'Heute';
-      else if (t === xTickCount && hasExam && sim.horizonDays === sim.examDays) {
-        lbl = `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.`;
+      if (t === 0) {
+        lbl = 'Heute';
+      } else if (t === xTickCount && hasExam && sim.horizonDays === sim.examDays) {
+        lbl = ddMm;
       } else if (sim.horizonDays <= 45) {
         lbl = `+${dayOff} T.`;
+      } else if (sim.horizonDays <= 150) {
+        lbl = ddMm;
       } else {
-        lbl = `${monthNames[dt.getMonth()]} ${String(dt.getFullYear()).slice(-2)}`;
+        const monLbl = `${monthNames[dt.getMonth()]} ${String(dt.getFullYear()).slice(-2)}`;
+        lbl = monLbl === prevLbl ? ddMm : monLbl;
       }
+      prevLbl = lbl;
       xTicksSvg += `<line class="anki-axis-line" x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" />`;
       xTicksSvg += `<text class="anki-axis-tick" x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="${t === 0 ? 'start' : t === xTickCount ? 'end' : 'middle'}">${lbl}</text>`;
     }
@@ -6602,7 +6612,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=115');
+    const mod = await import('/anki-export.js?v=116');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8963,8 +8973,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=115'),
-      fetch('/data/drugs.json?v=115'),
+      fetch('/data/questions.json?v=116'),
+      fetch('/data/drugs.json?v=116'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
