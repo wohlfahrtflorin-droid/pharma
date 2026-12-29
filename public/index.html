@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=112">
+  <link rel="stylesheet" href="/styles.css?v=113">
 </head>
 <body>
 
@@ -712,7 +712,6 @@
   <div class="fb-select-bar" id="fbSelectBar">
     <span>Betroffenen Bereich mit gedrückter Maustaste markieren</span>
     <div class="fb-select-bar-actions">
-      <button type="button" class="btn btn-sm" id="btnFbSkipArea">Ohne Bereich</button>
       <button type="button" class="btn btn-sm btn-danger-outline" id="btnFbCancelArea">Abbrechen</button>
     </div>
   </div>
@@ -721,19 +720,10 @@
 
 <dialog class="modal" id="feedbackModal" aria-labelledby="feedbackModalTitle">
   <div class="modal-head">
-    <h2 id="feedbackModalTitle">Feedback &amp; Fehler melden</h2>
+    <h2 id="feedbackModalTitle">Feedback</h2>
     <button type="button" class="btn btn-sm" id="btnCloseFeedback" aria-label="Schließen">✕</button>
   </div>
   <form class="modal-body" id="feedbackForm" novalidate>
-    <div>
-      <span class="field-label" style="margin-bottom:0.35rem;">Art der Meldung auswählen *</span>
-      <div class="fb-cat-grid" id="feedbackCategoryGrid" role="radiogroup" aria-label="Kategorie">
-        <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="content">Inhaltlicher Fehler</button>
-        <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="bug">Technischer Bug</button>
-        <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="idea">Kritik / Wunsch</button>
-      </div>
-    </div>
-
     <div class="fb-ctx-chip" id="feedbackSelectionCtx" hidden>
       <div class="fb-ctx-body">
         <div class="fb-ctx-title" id="feedbackSelectionTitle">Markierter Bereich</div>
@@ -750,24 +740,15 @@
       <button type="button" class="link-btn" id="btnClearFeedbackCtx" title="Fragenbezug entfernen">✕</button>
     </div>
 
-    <label class="field-label" for="feedbackMessage" style="margin-top:0.75rem;">Beschreibung</label>
     <textarea
       id="feedbackMessage"
       class="fb-textarea"
       rows="4"
       maxlength="2500"
       required
-      placeholder="Was ist aufgefallen? (z. B. falsche Lösung, Tippfehler, Bug oder Verbesserungsvorschlag…)"
+      aria-label="Feedback-Nachricht"
+      placeholder="Was ist dir aufgefallen oder was wünschst du dir? (Optional: Name/E-Mail für Rückfragen)"
     ></textarea>
-
-    <label class="field-label" for="feedbackContact" style="margin-top:0.65rem;">Name / Kontakt <span class="muted-sm">(optional – sonst komplett anonym)</span></label>
-    <input
-      type="text"
-      id="feedbackContact"
-      class="mini-search"
-      maxlength="120"
-      placeholder="z. B. Vorname oder E-Mail für Rückfragen"
-    >
 
     <div class="fb-hp" aria-hidden="true">
       <label for="feedbackWebsite">Website</label>
@@ -776,15 +757,18 @@
 
     <div class="fb-status" id="feedbackStatus" role="status" aria-live="polite" hidden></div>
 
-    <div class="btn-row" style="justify-content:flex-end; margin-top:0.85rem;">
-      <button type="button" class="btn btn-sm" id="btnCancelFeedback">Abbrechen</button>
-      <button type="submit" class="btn btn-sm btn-primary" id="btnSubmitFeedback">Absenden</button>
+    <div class="fb-footer-row">
+      <button type="button" class="btn btn-sm" id="btnSelectArea" title="Optional einen Bereich auf der Seite markieren">Bereich markieren</button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm" id="btnCancelFeedback">Abbrechen</button>
+        <button type="submit" class="btn btn-sm btn-primary" id="btnSubmitFeedback">Absenden</button>
+      </div>
     </div>
   </form>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=112"></script>
+<script type="module" src="/app.js?v=113"></script>
 </body>
 </html>

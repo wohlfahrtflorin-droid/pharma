@@ -6,6 +6,7 @@ const rateBuckets = new Map();
 
 const CATEGORY_META = {
   content: { tag: 'Inhalt', label: 'inhalt-fehler', heading: 'Inhaltlicher Fehler (Frage / Lösung)' },
+  feedback: { tag: 'Feedback', label: 'feedback', heading: 'Feedback' },
   bug: { tag: 'Bug', label: 'bug', heading: 'Technischer Bug' },
   idea: { tag: 'Wunsch', label: 'feedback', heading: 'Kritik / Wunsch' },
 };
@@ -46,11 +47,12 @@ function cleanText(val, maxLen) {
 }
 
 function buildIssuePayload(payload) {
-  const catKey = CATEGORY_META[payload.category] ? payload.category : 'bug';
+  const q = payload.question && typeof payload.question === 'object' ? payload.question : null;
+  const fallbackCat = q && q.id != null ? 'content' : 'feedback';
+  const catKey = CATEGORY_META[payload.category] ? payload.category : fallbackCat;
   const cat = CATEGORY_META[catKey];
   const message = cleanText(payload.message, 2500);
   const contact = cleanText(payload.contact, 120);
-  const q = payload.question && typeof payload.question === 'object' ? payload.question : null;
   const sel = payload.selection && typeof payload.selection === 'object' ? payload.selection : null;
   const meta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
 

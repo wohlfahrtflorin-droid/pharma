@@ -3081,28 +3081,27 @@ svg .ph-abbr {
   opacity: 1;
 }
 
-.fb-cat-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.fb-cat-btn {
-  flex: 1 1 auto;
-}
-
 .fb-ctx-chip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.7rem;
+  margin-bottom: 0.65rem;
   padding: 0.42rem 0.65rem;
   border-radius: 8px;
   background: color-mix(in srgb, var(--primary) 9%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
   font-size: 0.82rem;
   color: var(--text);
+}
+
+.fb-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
 }
 
 .fb-textarea {

@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=112';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=113';
 
-const APP_VERSION = 'v112';
+const APP_VERSION = 'v113';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -757,22 +757,20 @@ const els = {
   fbSelectOverlay: $('fbSelectOverlay'),
   fbSelectBar: $('fbSelectBar'),
   fbSelectBox: $('fbSelectBox'),
-  btnFbSkipArea: $('btnFbSkipArea'),
   btnFbCancelArea: $('btnFbCancelArea'),
   feedbackModal: $('feedbackModal'),
   btnCloseFeedback: $('btnCloseFeedback'),
   feedbackForm: $('feedbackForm'),
-  feedbackCategoryGrid: $('feedbackCategoryGrid'),
   feedbackSelectionCtx: $('feedbackSelectionCtx'),
   feedbackSelectionTitle: $('feedbackSelectionTitle'),
   feedbackSelectionExcerpt: $('feedbackSelectionExcerpt'),
+  btnSelectArea: $('btnSelectArea'),
   btnReselectArea: $('btnReselectArea'),
   btnClearSelectionCtx: $('btnClearSelectionCtx'),
   feedbackQuestionCtx: $('feedbackQuestionCtx'),
   feedbackQuestionCtxText: $('feedbackQuestionCtxText'),
   btnClearFeedbackCtx: $('btnClearFeedbackCtx'),
   feedbackMessage: $('feedbackMessage'),
-  feedbackContact: $('feedbackContact'),
   feedbackWebsite: $('feedbackWebsite'),
   feedbackStatus: $('feedbackStatus'),
   btnCancelFeedback: $('btnCancelFeedback'),
@@ -6562,7 +6560,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=112');
+    const mod = await import('/anki-export.js?v=113');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8006,21 +8004,13 @@ function bindEvents() {
     }
   });
 
-  // Feedback modal + visual area-selection overlay (in-app -> /api/feedback -> GitHub Issues)
-  let feedbackCategory = '';
+  // Feedback modal + optional visual area-selection overlay (in-app -> /api/feedback -> GitHub Issues)
+  let feedbackCategory = 'feedback';
   let feedbackQuestionContext = null;
   let feedbackSelectionContext = null;
   let feedbackSubmitting = false;
   let fbAreaSelecting = false;
   let fbDragStart = null;
-
-  const setFeedbackCategory = (cat) => {
-    feedbackCategory = cat || '';
-    if (!els.feedbackCategoryGrid) return;
-    els.feedbackCategoryGrid.querySelectorAll('.fb-cat-btn').forEach((btn) => {
-      btn.classList.toggle('btn-active', Boolean(feedbackCategory) && btn.dataset.fbcat === feedbackCategory);
-    });
-  };
 
   const renderFeedbackCtx = () => {
     if (els.feedbackSelectionCtx && els.feedbackSelectionTitle && els.feedbackSelectionExcerpt) {
@@ -8033,6 +8023,9 @@ function bindEvents() {
         els.feedbackSelectionExcerpt.textContent = sel.textExcerpt ? `„${sel.textExcerpt}“` : 'Visueller Bereich erfasst';
         els.feedbackSelectionCtx.hidden = false;
       }
+    }
+    if (els.btnSelectArea) {
+      els.btnSelectArea.hidden = Boolean(feedbackSelectionContext);
     }
     if (!els.feedbackQuestionCtx || !els.feedbackQuestionCtxText) return;
     if (!feedbackQuestionContext) {
@@ -8127,38 +8120,42 @@ function bindEvents() {
     };
   };
 
-  const openFeedbackModal = ({ category = '', includeQuestion = false, prefillExplanation = false, selection = null } = {}) => {
+  const openFeedbackModal = ({ category = 'feedback', includeQuestion = false, prefillExplanation = false, selection = null, preserveDraft = false } = {}) => {
     if (!els.feedbackModal) return;
     stopFeedbackAreaSelect();
-    setFeedbackCategory(category);
-    feedbackSelectionContext = selection;
-    feedbackQuestionContext = null;
-    let initialMessage = '';
-    if (includeQuestion) {
-      const list = getActiveList();
-      const q = list[currentIdx];
-      if (q) {
-        const userAns = getAnswerFor(q.id);
-        feedbackQuestionContext = {
-          id: q.id,
-          dellas: q.dellas || '',
-          chapter: q.chapter || '',
-          subtopic: q.subtopic || '',
-          selectedLetter: typeof userAns === 'number' ? LETTERS[userAns] || '' : '',
-          correctLetter: typeof q.correct === 'number' ? LETTERS[q.correct] || '' : '',
-          textSnippet: (q.text || '').slice(0, 260),
-        };
-        if (prefillExplanation) {
-          const curExp = (q.explanation || '').trim();
-          initialMessage = curExp
-            ? `Vorschlag für eine verbesserte Erklärung:\n\n${curExp}`
-            : 'Vorschlag für eine verbesserte Erklärung:\n\n';
+    if (!preserveDraft) {
+      feedbackCategory = category || 'feedback';
+      feedbackSelectionContext = selection;
+      feedbackQuestionContext = null;
+      let initialMessage = '';
+      if (includeQuestion) {
+        const list = getActiveList();
+        const q = list[currentIdx];
+        if (q) {
+          const userAns = getAnswerFor(q.id);
+          feedbackQuestionContext = {
+            id: q.id,
+            dellas: q.dellas || '',
+            chapter: q.chapter || '',
+            subtopic: q.subtopic || '',
+            selectedLetter: typeof userAns === 'number' ? LETTERS[userAns] || '' : '',
+            correctLetter: typeof q.correct === 'number' ? LETTERS[q.correct] || '' : '',
+            textSnippet: (q.text || '').slice(0, 260),
+          };
+          if (prefillExplanation) {
+            const curExp = (q.explanation || '').trim();
+            initialMessage = curExp
+              ? `Vorschlag für eine verbesserte Erklärung:\n\n${curExp}`
+              : 'Vorschlag für eine verbesserte Erklärung:\n\n';
+          }
         }
       }
+      if (els.feedbackMessage) els.feedbackMessage.value = initialMessage;
+    } else if (selection !== undefined) {
+      feedbackSelectionContext = selection;
     }
     renderFeedbackCtx();
     setFeedbackStatus('', '');
-    if (els.feedbackMessage) els.feedbackMessage.value = initialMessage;
     if (els.feedbackWebsite) els.feedbackWebsite.value = '';
     if (els.btnSubmitFeedback) {
       els.btnSubmitFeedback.disabled = false;
@@ -8166,26 +8163,26 @@ function bindEvents() {
     }
     if (!els.feedbackModal.open) els.feedbackModal.showModal();
     setTimeout(() => {
-      if (els.feedbackMessage && category) {
+      if (els.feedbackMessage) {
         els.feedbackMessage.focus();
-        if (initialMessage) {
-          els.feedbackMessage.setSelectionRange(initialMessage.length, initialMessage.length);
-        }
+        const len = els.feedbackMessage.value.length;
+        if (len) els.feedbackMessage.setSelectionRange(len, len);
       }
     }, 30);
   };
 
   const startFeedbackAreaSelect = () => {
-    if (!els.fbSelectOverlay) {
-      const onQuestion = activeView === 'quiz' && els.quizCard && !els.quizCard.hidden;
-      openFeedbackModal({ category: '', includeQuestion: onQuestion });
-      return;
-    }
+    if (!els.fbSelectOverlay) return;
     if (els.feedbackModal && els.feedbackModal.open) els.feedbackModal.close();
     fbAreaSelecting = true;
     fbDragStart = null;
     if (els.fbSelectBox) els.fbSelectBox.hidden = true;
     els.fbSelectOverlay.hidden = false;
+  };
+
+  const cancelFeedbackAreaSelect = () => {
+    stopFeedbackAreaSelect();
+    openFeedbackModal({ preserveDraft: true, selection: feedbackSelectionContext });
   };
 
   if (els.fbSelectOverlay) {
@@ -8227,19 +8224,15 @@ function bindEvents() {
       const height = Math.max(8, Math.abs(e.clientY - fbDragStart.y));
       stopFeedbackAreaSelect();
       const selection = captureSelectionFromRect(left, top, width, height);
-      const onQuestion = activeView === 'quiz' && els.quizCard && !els.quizCard.hidden;
-      openFeedbackModal({ category: '', includeQuestion: onQuestion, selection });
+      openFeedbackModal({ preserveDraft: true, selection });
     });
   }
 
-  if (els.btnFbSkipArea) {
-    els.btnFbSkipArea.addEventListener('click', () => {
-      const onQuestion = activeView === 'quiz' && els.quizCard && !els.quizCard.hidden;
-      openFeedbackModal({ category: '', includeQuestion: onQuestion, selection: null });
-    });
-  }
   if (els.btnFbCancelArea) {
-    els.btnFbCancelArea.addEventListener('click', stopFeedbackAreaSelect);
+    els.btnFbCancelArea.addEventListener('click', cancelFeedbackAreaSelect);
+  }
+  if (els.btnSelectArea) {
+    els.btnSelectArea.addEventListener('click', startFeedbackAreaSelect);
   }
   if (els.btnReselectArea) {
     els.btnReselectArea.addEventListener('click', startFeedbackAreaSelect);
@@ -8252,7 +8245,10 @@ function bindEvents() {
   }
 
   if (els.btnFeedback) {
-    els.btnFeedback.addEventListener('click', startFeedbackAreaSelect);
+    els.btnFeedback.addEventListener('click', () => {
+      const onQuestion = activeView === 'quiz' && els.quizCard && !els.quizCard.hidden;
+      openFeedbackModal({ category: 'feedback', includeQuestion: onQuestion });
+    });
   }
   if (els.btnReportQuestion) {
     els.btnReportQuestion.addEventListener('click', () => {
@@ -8274,14 +8270,6 @@ function bindEvents() {
       if (e.target === els.feedbackModal) closeFeedbackModal();
     });
   }
-  if (els.feedbackCategoryGrid) {
-    els.feedbackCategoryGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.fb-cat-btn');
-      if (!btn || !btn.dataset.fbcat) return;
-      setFeedbackCategory(btn.dataset.fbcat);
-      setFeedbackStatus('', '');
-    });
-  }
   if (els.btnClearFeedbackCtx) {
     els.btnClearFeedbackCtx.addEventListener('click', () => {
       feedbackQuestionContext = null;
@@ -8292,13 +8280,9 @@ function bindEvents() {
     els.feedbackForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (feedbackSubmitting) return;
-      if (!feedbackCategory) {
-        setFeedbackStatus('err', 'Bitte wähle zuerst eine der drei Feedback-Arten aus.');
-        return;
-      }
       const message = (els.feedbackMessage?.value || '').trim();
       if (message.length < 5) {
-        setFeedbackStatus('err', 'Bitte gib mindestens 5 Zeichen als Beschreibung ein.');
+        setFeedbackStatus('err', 'Bitte gib mindestens 5 Zeichen ein.');
         els.feedbackMessage?.focus();
         return;
       }
@@ -8320,9 +8304,8 @@ function bindEvents() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            category: feedbackCategory,
+            category: feedbackCategory || (feedbackQuestionContext ? 'content' : 'feedback'),
             message,
-            contact: (els.feedbackContact?.value || '').trim(),
             website: els.feedbackWebsite?.value || '',
             question: feedbackQuestionContext,
             selection: feedbackSelectionContext,
@@ -8360,7 +8343,7 @@ function bindEvents() {
     if (fbAreaSelecting) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        stopFeedbackAreaSelect();
+        cancelFeedbackAreaSelect();
       }
       return;
     }
@@ -8437,8 +8420,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=112'),
-      fetch('/data/drugs.json?v=112'),
+      fetch('/data/questions.json?v=113'),
+      fetch('/data/drugs.json?v=113'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
