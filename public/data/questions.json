@@ -19,7 +19,10 @@
     "solutionLetter": "B",
     "uncertain": false,
     "explanation": "β1-Rezeptoren sind Gs-gekoppelt: Adenylatcyclase ↑ → cAMP als second messenger. M1 (Gq), 5-HT3, GABA-A und NMDA (Ionenkanäle) nutzen kein cAMP.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "adrenozeptor-schema"
+    ]
   },
   {
     "id": 141,
@@ -43,6 +46,10 @@
     "explanation": "cAMP ist ein intrazellulärer second messenger, kein Neurotransmitter. ACh, Dopamin, Glycin und Substanz P sind Transmitter.",
     "drugs": [
       "Dopamin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -75,7 +82,9 @@
     ],
     "diagrams": [
       "dosis-wirkung",
-      "betablocker-schema"
+      "betablocker-schema",
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -185,6 +194,10 @@
       "Captopril",
       "Theophyllin",
       "Allopurinol"
+    ],
+    "diagrams": [
+      "asthma-copd-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -217,6 +230,10 @@
       "Adrenalin",
       "herzwirksame Glykoside",
       "Verapamil"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -245,6 +262,10 @@
       "Phenytoin",
       "Procainamid",
       "Atracurium"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -411,7 +432,8 @@
     "diagrams": [
       "steady-state",
       "kinetik-ordnung",
-      "pk-formeln"
+      "pk-formeln",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -440,7 +462,8 @@
     "diagrams": [
       "steady-state",
       "auc-bioverfuegbarkeit",
-      "pk-formeln"
+      "pk-formeln",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -492,6 +515,9 @@
     "drugs": [
       "Erythromycin",
       "Loratadin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -519,7 +545,8 @@
     ],
     "diagrams": [
       "auc-bioverfuegbarkeit",
-      "pk-formeln"
+      "pk-formeln",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -549,6 +576,11 @@
       "Lovastatin",
       "Methotrexat",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "asthma-copd-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -607,6 +639,10 @@
       "Ritonavir",
       "Theophyllin",
       "Tranylcypromin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -635,6 +671,11 @@
       "Morphin",
       "Succinylcholin",
       "Selegilin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -660,6 +701,9 @@
     "drugs": [
       "Codein",
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -739,7 +783,8 @@
       "Gentamicin"
     ],
     "diagrams": [
-      "pk-formeln"
+      "pk-formeln",
+      "antibiotika-schema"
     ]
   },
   {
@@ -768,7 +813,8 @@
       "Rifampicin"
     ],
     "diagrams": [
-      "kinetik-ordnung"
+      "kinetik-ordnung",
+      "antibiotika-schema"
     ]
   },
   {
@@ -796,7 +842,8 @@
     ],
     "diagrams": [
       "kinetik-ordnung",
-      "pk-formeln"
+      "pk-formeln",
+      "antibiotika-schema"
     ]
   },
   {
@@ -846,7 +893,8 @@
       "Gentamicin"
     ],
     "diagrams": [
-      "pk-formeln"
+      "pk-formeln",
+      "antibiotika-schema"
     ]
   },
   {
@@ -900,7 +948,8 @@
       "Theophyllin"
     ],
     "diagrams": [
-      "pk-formeln"
+      "pk-formeln",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -928,7 +977,8 @@
     ],
     "uncertainNote": "Rechenfehler in Altfrage: 1000 mg/Tag ÷ 1,5 mg/L ≈ 27,8 L/h (bei F ≈ 55 % noch weniger); 29,8 L/h liegt nur am nächsten.",
     "diagrams": [
-      "pk-formeln"
+      "pk-formeln",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -956,7 +1006,8 @@
     ],
     "diagrams": [
       "kinetik-ordnung",
-      "pk-formeln"
+      "pk-formeln",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -1015,7 +1066,8 @@
     ],
     "diagrams": [
       "auc-bioverfuegbarkeit",
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -1045,6 +1097,10 @@
       "Phenytoin",
       "Theophyllin",
       "Warfarin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -1073,6 +1129,10 @@
       "Theophyllin",
       "Famotidin",
       "Phenobarbital"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -1127,6 +1187,10 @@
       "Furosemid",
       "Glyceroltrinitrat",
       "Metamizol"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -1156,6 +1220,10 @@
       "Ritonavir",
       "Theophyllin",
       "Phenobarbital"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -1183,7 +1251,8 @@
     ],
     "diagrams": [
       "steady-state",
-      "pk-formeln"
+      "pk-formeln",
+      "antibiotika-schema"
     ]
   },
   {
@@ -1238,6 +1307,11 @@
       "Lithium",
       "Metformin",
       "Streptomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "antiarrhythmika-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -1267,6 +1341,10 @@
       "Penicillin",
       "Allopurinol",
       "Hydroxychloroquin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -1295,7 +1373,8 @@
     "diagrams": [
       "steady-state",
       "kinetik-ordnung",
-      "pk-formeln"
+      "pk-formeln",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -1427,6 +1506,10 @@
       "Nitroglycerin",
       "Scopolamin",
       "Estradiol"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -1453,7 +1536,8 @@
       "Gentamicin"
     ],
     "diagrams": [
-      "pk-formeln"
+      "pk-formeln",
+      "antibiotika-schema"
     ]
   },
   {
@@ -1481,7 +1565,8 @@
     ],
     "diagrams": [
       "steady-state",
-      "pk-formeln"
+      "pk-formeln",
+      "antibiotika-schema"
     ]
   },
   {
@@ -1536,6 +1621,9 @@
       "Cyclophosphamid",
       "Methyldopa",
       "Levodopa"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -1565,6 +1653,10 @@
       "Pravastatin",
       "Rifampicin",
       "Simvastatin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -1593,7 +1685,8 @@
     "diagrams": [
       "steady-state",
       "auc-bioverfuegbarkeit",
-      "pk-formeln"
+      "pk-formeln",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -1622,7 +1715,8 @@
     "diagrams": [
       "kinetik-ordnung",
       "auc-bioverfuegbarkeit",
-      "pk-formeln"
+      "pk-formeln",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -1653,6 +1747,11 @@
       "Rifampicin",
       "Succinylcholin",
       "Suxamethonium"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "antibiotika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -1680,7 +1779,8 @@
     ],
     "diagrams": [
       "auc-bioverfuegbarkeit",
-      "pk-formeln"
+      "pk-formeln",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -1707,6 +1807,9 @@
       "Cimetidin",
       "Rifampicin",
       "Phenobarbital"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -1733,7 +1836,8 @@
       "Tobramycin"
     ],
     "diagrams": [
-      "pk-formeln"
+      "pk-formeln",
+      "antibiotika-schema"
     ]
   },
   {
@@ -1833,7 +1937,8 @@
       "Moxonidin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -1863,7 +1968,10 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema",
+      "antidiabetika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -1891,7 +1999,8 @@
     ],
     "diagrams": [
       "kinetik-ordnung",
-      "pk-formeln"
+      "pk-formeln",
+      "analgetika-schema"
     ]
   },
   {
@@ -1920,6 +2029,10 @@
       "Probenecid",
       "Allopurinol",
       "Hydroxychloroquin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -1997,7 +2110,8 @@
       "Lidocain"
     ],
     "diagrams": [
-      "pk-formeln"
+      "pk-formeln",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -2026,6 +2140,11 @@
       "Ibuprofen",
       "Theophyllin",
       "Sertralin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema",
+      "asthma-copd-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -2051,6 +2170,9 @@
     "drugs": [
       "Carbamazepin",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -2100,6 +2222,10 @@
       "Isoniazid",
       "Procainamid",
       "Rifampicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -2180,6 +2306,9 @@
     "explanation": "Positive Inotropie über β1 → Gs → Adenylatcyclase → cAMP → PKA → mehr Ca²⁺-Einstrom (L-Typ) und SR-Freisetzung.",
     "drugs": [
       "Adrenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -2208,6 +2337,10 @@
       "Dobutamin",
       "Furosemid",
       "Losartan"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -2230,7 +2363,10 @@
     "solutionLetter": "C",
     "uncertain": false,
     "explanation": "M2-Rezeptor → Gi/βγ-Untereinheiten öffnen GIRK-Kaliumkanäle (IK,ACh) → Hyperpolarisation, Frequenz ↓.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "parasympathikus-schema"
+    ]
   },
   {
     "id": 1008,
@@ -2265,7 +2401,10 @@
       "Die positiv inotrope Wirkung von Dobutamin wird verstärkt."
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -2290,6 +2429,9 @@
     "explanation": "Niedrig dosiertes Dopamin aktiviert D1-Rezeptoren an Nierengefäßen → renale Vasodilatation, Natriurese/Diurese. Herzfrequenz und Schlagvolumen steigen über β1.",
     "drugs": [
       "Dopamin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -2314,6 +2456,10 @@
     "explanation": "Glykogenolyse (Leber/Muskel) ist β2-vermittelt. Hemmung der Insulinfreisetzung (α2), Mydriasis und Blasensphinkter (α1) sind α-vermittelt; Hautgefäße werden über α1 enggestellt.",
     "drugs": [
       "Adrenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -2343,7 +2489,9 @@
       "Propranolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2397,6 +2545,9 @@
       "Carbachol",
       "Neostigmin",
       "Physostigmin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2422,6 +2573,9 @@
     "drugs": [
       "Adrenalin",
       "Dopamin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -2446,6 +2600,10 @@
     "explanation": "β1-Rezeptoren an juxtaglomerulären Zellen steigern die Reninsekretion. Bronchodilatation und Uterusrelaxation sind β2, Schwitzen ist sympathisch-cholinerg.",
     "drugs": [
       "Noradrenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -2471,6 +2629,10 @@
     "drugs": [
       "Adrenalin",
       "Lidocain"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -2499,7 +2661,9 @@
       "Timolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2527,6 +2691,10 @@
       "Fenoterol",
       "Noradrenalin",
       "Salmeterol"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -2553,6 +2721,10 @@
       "Noradrenalin",
       "Orciprenalin",
       "Salbutamol"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -2578,6 +2750,10 @@
     "drugs": [
       "Insulin",
       "Isoprenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -2602,6 +2778,9 @@
     "explanation": "α1-Blocker verursachen typischerweise eine First-Dose-Orthostase → einschleichend, abends dosieren.",
     "drugs": [
       "Prazosin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -2654,7 +2833,9 @@
       "Salbutamol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -2679,6 +2860,10 @@
     "explanation": "Neostigmin erhöht ACh an Ganglien (N) und an der glatten Darmmuskulatur (M3) → Peristaltik ↑.",
     "drugs": [
       "Neostigmin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2703,6 +2888,9 @@
     "explanation": "Scopolamin (Antimuskarinikum) führt zu Tachykardie und Rhythmusstörungen. Salivation, Inkontinenz und Koliken wären cholinerg.",
     "drugs": [
       "Scopolamin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2730,6 +2918,10 @@
       "Methyldopa",
       "Noradrenalin",
       "Salmeterol"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -2758,6 +2950,10 @@
       "Isoprenalin",
       "Methyldopa",
       "Salmeterol"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -2786,6 +2982,9 @@
       "Neostigmin",
       "Botulinumtoxin",
       "Pralidoxim"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2812,6 +3011,10 @@
       "Isoprenalin",
       "Noradrenalin",
       "Pilocarpin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2838,6 +3041,11 @@
       "Carbachol",
       "Isoprenalin",
       "Noradrenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -2866,7 +3074,8 @@
     ],
     "uncertainNote": "Unscharf / strittig: Atenolol senkt Renin (C), Prazosin aber nicht klassisch (lässt es nur kaum ansteigen); umgekehrt können beide Orthostase (E) auslösen.",
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -2891,6 +3100,9 @@
     "explanation": "Neostigmin → ACh ↑ → Kontraktion des Ziliarmuskels → Trabekelwerk geöffnet → Kammerwasserabfluss ↑.",
     "drugs": [
       "Neostigmin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2921,7 +3133,8 @@
       "Levodopa"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -2944,7 +3157,11 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "β-Blocker senken Herzzeitvolumen und Renin → auch der diastolische Druck sinkt. Sie erhöhen den Bronchialwiderstand, hemmen die Insulinfreisetzung und verlängern die AV-Überleitung.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antidiabetika-schema"
+    ]
   },
   {
     "id": 294,
@@ -2970,6 +3187,9 @@
       "Atropin",
       "Scopolamin",
       "Cisplatin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -2994,6 +3214,9 @@
     "explanation": "Neostigmin steigert eher die Magensäuresekretion (ACh ↑) statt sie zu hemmen.",
     "drugs": [
       "Neostigmin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -3018,6 +3241,9 @@
     "explanation": "Isoprenalin wirkt über β2 bronchodilatierend; die übrigen Effekte (Tachykardie, diastolischer Druck ↓, Glykogenolyse, Lipolyse) treten auf.",
     "drugs": [
       "Isoprenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3045,6 +3271,10 @@
       "Isoprenalin",
       "Neostigmin",
       "Imipramin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -3072,7 +3302,8 @@
       "Propranolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3097,6 +3328,10 @@
     "explanation": "Carbachol (direktes M/N-Agonist) kontrahiert die Bronchien → bei Asthma kontraindiziert. Es senkt den Augeninnendruck und wirkt spastisch, nicht spasmolytisch.",
     "drugs": [
       "Carbachol"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3122,6 +3357,9 @@
     "drugs": [
       "Carbachol",
       "Neostigmin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -3149,6 +3387,9 @@
       "Neostigmin",
       "Physostigmin",
       "Pilocarpin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -3176,6 +3417,9 @@
       "Dobutamin",
       "Isoprenalin",
       "Noradrenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3205,7 +3449,8 @@
       "Timolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3230,6 +3475,10 @@
     "explanation": "Carbachol (M-Agonist) → Miosis. Es bewirkt Bronchokonstriktion, GI-Motilität ↑ und Schwitzen ↑.",
     "drugs": [
       "Carbachol"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3254,6 +3503,9 @@
     "explanation": "Atropin → Tachykardie, Mydriasis, trockene Haut, Harnverhalt, Hemmung der GI-Motilität.",
     "drugs": [
       "Atropin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -3281,7 +3533,8 @@
       "Metoprolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3306,6 +3559,10 @@
     "explanation": "Inhalative Antimuskarinika (Ipratropium, Tiotropium) sind Standard bei COPD. Glaukom und Harnverhalt würden sich verschlechtern.",
     "drugs": [
       "Ipratropium"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3337,7 +3594,10 @@
       "Pyridostigmin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3364,7 +3624,8 @@
       "Timolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3394,7 +3655,8 @@
       "Noradrenalin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3424,7 +3686,8 @@
       "Noradrenalin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3454,7 +3717,8 @@
       "Noradrenalin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3483,6 +3747,10 @@
       "Scopolamin",
       "Promethazin",
       "Biperiden"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3516,7 +3784,8 @@
       "Propranolol reduziert die Maximalwirkung von Isoprenalin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3541,6 +3810,9 @@
     "explanation": "Falsch: α1 kontrahiert den M. dilatator pupillae (Mydriasis); der Sphinkter wird nicht gelähmt.",
     "drugs": [
       "Noradrenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3596,6 +3868,10 @@
       "Salbutamol",
       "Sildenafil",
       "Terbutalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3620,6 +3896,9 @@
     "explanation": "Isoprenalin ist ein unselektiver β-Adrenozeptor-Agonist.",
     "drugs": [
       "Isoprenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3646,7 +3925,8 @@
       "Metoprolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3671,6 +3951,9 @@
     "explanation": "Bronchokonstriktion und Schleimsekretion laufen über M3 (Gq).",
     "drugs": [
       "Pilocarpin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -3695,6 +3978,9 @@
     "explanation": "Adrenalin steigert über β2/α1 die hepatische Glykogenolyse und Gluconeogenese → Blutzucker ↑.",
     "drugs": [
       "Adrenalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3717,7 +4003,11 @@
     "solutionLetter": "A",
     "uncertain": false,
     "explanation": "β2 → Gs → cAMP ↑ → PKA → Relaxation der Bronchialmuskulatur.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
+    ]
   },
   {
     "id": 981,
@@ -3745,7 +4035,8 @@
       "Prazosin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3770,6 +4061,9 @@
     "explanation": "Hohe Dopamin-Dosen aktivieren α1 → Vasokonstriktion, Widerstand ↑. Niedrig wirkt es D1 (renal), mittel β1.",
     "drugs": [
       "Dopamin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3794,6 +4088,9 @@
     "explanation": "Atropin hemmt das Schwitzen → bei Kindern gefährliche Hyperthermie („rot wie eine Tomate, heiß wie ein Ofen“).",
     "drugs": [
       "Atropin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -3822,7 +4119,8 @@
       "Salbutamol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3852,7 +4150,9 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -3880,6 +4180,9 @@
       "Dihydralazin",
       "Moxonidin",
       "Prazosin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3905,6 +4208,9 @@
     "drugs": [
       "Clonidin",
       "Torasemid"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -3935,7 +4241,9 @@
       "Propranolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -3966,7 +4274,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -3993,7 +4302,8 @@
       "Ramipril"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4131,7 +4441,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4191,7 +4502,8 @@
       "Ramipril"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -4223,7 +4535,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4308,7 +4621,8 @@
       "Losartan"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -4339,7 +4653,8 @@
       "Moxonidin"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4384,7 +4699,10 @@
     "solutionLetter": "C",
     "uncertain": false,
     "explanation": "NO-Synthase bildet aus L-Arginin NO und Citrullin (Citrullin ist Produkt, nicht Substrat).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "parasympathikus-schema"
+    ]
   },
   {
     "id": 28,
@@ -4413,6 +4731,9 @@
       "Diazoxid",
       "Enalapril",
       "Minoxidil"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4442,7 +4763,8 @@
       "Propranolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4550,6 +4872,9 @@
       "Losartan",
       "Minoxidil",
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -4580,7 +4905,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -4607,6 +4933,9 @@
       "Isoprenalin",
       "Nitroglycerin",
       "Nitroprussid"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4636,6 +4965,9 @@
       "Nifedipin",
       "Phenytoin",
       "Ramipril"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4665,7 +4997,8 @@
       "Nifedipin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -4695,6 +5028,9 @@
       "Nitroglycerin",
       "Sildenafil",
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -4720,6 +5056,9 @@
     "drugs": [
       "Amlodipin",
       "Nifedipin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -4776,7 +5115,9 @@
       "Nifedipin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -4804,7 +5145,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -4858,6 +5200,10 @@
       "Felodipin",
       "Gallopamil",
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -4930,6 +5276,9 @@
     "explanation": "Verapamil blockiert spannungsabhängige L-Typ-Ca²⁺-Kanäle in der Plasmamembran (Herz und Gefäße).",
     "drugs": [
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5014,6 +5363,10 @@
       "Nitroglyzerin",
       "Prazosin",
       "Verapamil"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5066,6 +5419,9 @@
       "Enalapril",
       "Hydrochlorothiazid",
       "Sildenafil"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -5171,7 +5527,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5196,6 +5553,9 @@
     "explanation": "Verapamil ist bei systolischer Herzinsuffizienz kontraindiziert (negativ inotrop).",
     "drugs": [
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5397,6 +5757,9 @@
     "explanation": "Gemeint ist Adenosin: A1-Rezeptor (Gi) → Öffnung von K⁺-Kanälen (IK,Ado), Hemmung des AV-Knotens. Streng genommen ist es ein K⁺-Ausstrom.",
     "drugs": [
       "Adenosin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5424,7 +5787,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5450,6 +5814,9 @@
     "drugs": [
       "Ivabradin",
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5558,7 +5925,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5587,6 +5955,9 @@
       "Diltiazem",
       "Flecainid",
       "Lidocain"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5613,6 +5984,9 @@
       "Chinidin",
       "Lidocain",
       "Procainamid"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5635,7 +6009,10 @@
     "solutionLetter": "E",
     "uncertain": false,
     "explanation": "Falsch: Dihydropyridine hemmen den Ca²⁺-Einstrom (nicht -Ausstrom) über L-Typ-Kanäle (und wirken vor allem vaskulär).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antiarrhythmika-schema"
+    ]
   },
   {
     "id": 347,
@@ -5665,7 +6042,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5696,7 +6074,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5721,6 +6100,9 @@
     "explanation": "Lidocain (Ib) unterdrückt die abnorme Automatie in depolarisiertem, ischämischem Gewebe und verkürzt eher das AP.",
     "drugs": [
       "Lidocain"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5751,7 +6133,8 @@
       "Flecainid"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5782,7 +6165,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5811,6 +6195,9 @@
       "Flecainid",
       "Lidocain",
       "Propafenon"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5841,7 +6228,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5870,6 +6258,9 @@
       "Amiodaron",
       "Lidocain",
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5894,6 +6285,9 @@
     "explanation": "Amiodaron kann eine lebensbedrohliche Lungenfibrose (Pneumonitis) verursachen.",
     "drugs": [
       "Amiodaron"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5919,6 +6313,9 @@
     "drugs": [
       "Amiodaron",
       "Dronedaron"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5944,6 +6341,9 @@
     "drugs": [
       "Amiodaron",
       "Lidocain"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5971,6 +6371,9 @@
       "Flecainid",
       "Lidocain",
       "Propafenon"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -5995,6 +6398,9 @@
     "explanation": "Nicht zutreffend: Chinidin ist negativ inotrop und bei Herzinsuffizienz NYHA III ungeeignet. (Es ist ein Stereoisomer von Chinin.)",
     "drugs": [
       "Chinidin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6022,7 +6428,8 @@
       "Sotalol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6053,7 +6460,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6084,7 +6492,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6115,7 +6524,8 @@
       "Sotalol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6144,6 +6554,9 @@
       "Flecainid",
       "Lidocain",
       "Vernakalant"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6172,6 +6585,9 @@
       "Dronedaron",
       "Lidocain",
       "Propafenon"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6202,7 +6618,8 @@
       "Sotalol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6227,6 +6644,9 @@
     "explanation": "Bronchospasmus ist keine typische Amiodaron-Nebenwirkung. Typisch sind Schilddrüsenstörungen, Lungenfibrose, Corneaablagerungen, Photosensibilität und Leberschäden.",
     "drugs": [
       "Amiodaron"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6278,7 +6698,8 @@
       "Metoprolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6303,6 +6724,10 @@
     "explanation": "Bei Vorhofflimmern wirkt Digoxin über einen erhöhten Vagotonus (ACh an M2) → AV-Überleitung ↓ → Frequenzkontrolle.",
     "drugs": [
       "Digoxin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6331,6 +6756,10 @@
       "Dobutamin",
       "Furosemid",
       "Losartan"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6353,7 +6782,11 @@
     "solutionLetter": "C",
     "uncertain": false,
     "explanation": "Herzglykoside sind sinnvoll bei tachykardem Vorhofflimmern/SVT mit Herzinsuffizienz. K⁺ (nicht Na⁺) verdrängt sie; die AV-Wirkung ist indirekt vagal; Na⁺ intrazellulär steigt; cAMP bleibt unverändert.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "parasympathikus-schema",
+      "antiarrhythmika-schema"
+    ]
   },
   {
     "id": 345,
@@ -6378,6 +6811,10 @@
     "drugs": [
       "Atropin",
       "Digoxin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6402,6 +6839,10 @@
     "explanation": "Digoxin hemmt die Na⁺/K⁺-ATPase → über NCX mehr intrazelluläres Ca²⁺ → Inotropie.",
     "drugs": [
       "Digoxin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6426,6 +6867,9 @@
     "explanation": "Digitalis-Toxizität: Ca²⁺-Überladung → verzögerte Nachdepolarisationen (DADs) → Extrasystolen, Tachyarrhythmien.",
     "drugs": [
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6456,7 +6900,10 @@
       "Metoprolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "parasympathikus-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -6481,6 +6928,9 @@
     "explanation": "Lebensbedrohlich sind Herzrhythmusstörungen (ventrikuläre Tachykardie, Kammerflimmern, AV-Block).",
     "drugs": [
       "Digitoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6505,6 +6955,10 @@
     "explanation": "Na⁺/K⁺-ATPase-Hemmung → mehr systolisches Ca²⁺ → Kontraktilität ↑.",
     "drugs": [
       "Digoxin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6533,6 +6987,10 @@
       "Dopamin",
       "Levosimendan",
       "Milrinon"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6561,6 +7019,10 @@
       "Furosemid",
       "Lisinopril",
       "Milrinon"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6585,6 +7047,9 @@
     "explanation": "Digoxin kann praktisch jede Rhythmusstörung auslösen (AV-Block bis Kammerflimmern, typisch: Vorhoftachykardie mit Block). Es verkürzt das AP und wirkt zentral (Übelkeit, Sehstörungen).",
     "drugs": [
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6610,6 +7075,9 @@
     "drugs": [
       "Digitoxin",
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6662,6 +7130,9 @@
     "drugs": [
       "Amiodaron",
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6693,6 +7164,9 @@
       "größere therapeutische Breite",
       "längere Eliminationshalbwertszeit",
       "erheblich niedrigere orale Bioverfügbarkeit"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6717,6 +7191,9 @@
     "explanation": "Digoxin verursacht Sehstörungen, gastrointestinale Beschwerden (Erbrechen) und Arrhythmien.",
     "drugs": [
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6743,6 +7220,9 @@
       "Chinidin",
       "Digoxin",
       "Hydrochlorothiazid"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6768,6 +7248,9 @@
     "drugs": [
       "Chinidin",
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6792,6 +7275,9 @@
     "explanation": "Digoxin erhöht über die Na⁺/K⁺-ATPase-Hemmung das verfügbare Ca²⁺.",
     "drugs": [
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6821,7 +7307,9 @@
       "Propafenon"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "parasympathikus-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -6852,7 +7340,10 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "parasympathikus-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -6883,7 +7374,8 @@
       "Ticagrelor"
     ],
     "diagrams": [
-      "gerinnung-schema"
+      "gerinnung-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -7086,7 +7578,8 @@
       "Trimethoprim"
     ],
     "diagrams": [
-      "gerinnung-schema"
+      "gerinnung-schema",
+      "antibiotika-schema"
     ]
   },
   {
@@ -7116,7 +7609,8 @@
       "Protamin"
     ],
     "diagrams": [
-      "gerinnung-schema"
+      "gerinnung-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -7400,7 +7894,8 @@
     ],
     "uncertainNote": "Mehrdeutig: Neben der hohen oralen Bioverfügbarkeit (E) stimmt auch D (GI-Blutungen waren in ROCKET-AF unter Rivaroxaban häufiger als unter VKA).",
     "diagrams": [
-      "gerinnung-schema"
+      "gerinnung-schema",
+      "antibiotika-schema"
     ]
   },
   {
@@ -8164,7 +8659,8 @@
     ],
     "diagrams": [
       "nephron-diuretika",
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -8479,7 +8975,8 @@
       "Ramipril"
     ],
     "diagrams": [
-      "nephron-diuretika"
+      "nephron-diuretika",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -8533,6 +9030,9 @@
       "Dopamin",
       "Sumatriptan",
       "Ergotamin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -8753,6 +9253,9 @@
     "drugs": [
       "Insulin",
       "Prednison"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9025,7 +9528,10 @@
     "solutionLetter": "C",
     "uncertain": false,
     "explanation": "Glucocorticoide hemmen die Transkription von COX-2 (und Phospholipase A2 über Lipocortin). Psychische Nebenwirkungen und Osteoporose kommen vor.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "analgetika-schema"
+    ]
   },
   {
     "id": 1023,
@@ -9080,6 +9586,9 @@
     "drugs": [
       "Methylprednisolon",
       "Salbutamol"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -9108,6 +9617,9 @@
       "Salbutamol",
       "Theophyllin",
       "Ethinylestradiol"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -9139,7 +9651,8 @@
       "Propranolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9187,7 +9700,10 @@
     "solutionLetter": "B",
     "uncertain": false,
     "explanation": "Entzündungsprostaglandine entstehen vor allem über die induzierbare COX-2. COX-1 ist konstitutiv; PLA2 setzt Arachidonsäure frei, bildet aber keine PG.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "analgetika-schema"
+    ]
   },
   {
     "id": 13,
@@ -9213,7 +9729,11 @@
       "Adrenalin",
       "Penicillin"
     ],
-    "uncertainNote": "Druckfehler in Altfrage: Penicillin-Anaphylaxie ist eine Typ-I-Allergie (IgE); abgedruckt ist fälschlich „Typ2“."
+    "uncertainNote": "Druckfehler in Altfrage: Penicillin-Anaphylaxie ist eine Typ-I-Allergie (IgE); abgedruckt ist fälschlich „Typ2“.",
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 114,
@@ -9240,6 +9760,10 @@
       "Dexamethason",
       "Isoprenalin",
       "Diphenhydramin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -9315,6 +9839,9 @@
       "Cetirizin",
       "Ranitidin",
       "Sumatriptan"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -9363,6 +9890,9 @@
     "explanation": "Nur C ist ein H1-Effekt (Bronchokonstriktion durch Histamin). Miktionsstörung, Mundtrockenheit, Mydriasis und Tachykardie sind anticholinerg.",
     "drugs": [
       "Diphenhydramin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -9391,6 +9921,11 @@
       "Lidocain",
       "Prednisolon",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -9419,6 +9954,9 @@
       "Mundtrockenheit",
       "Aufhebung der Histamin-vermittelten Kontraktion der Bronchialmuskulatur",
       "Mydriasis"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -9472,6 +10010,9 @@
       "Glibenclamid",
       "Miglitol",
       "Pioglitazon"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9496,6 +10037,9 @@
     "explanation": "Insulin steigert die Glucoseaufnahme in Muskel- und Fettzellen (GLUT4-Translokation), hemmt Gluconeogenese und Glykogenolyse und aktiviert die Lipoproteinlipase.",
     "drugs": [
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9525,6 +10069,9 @@
       "Insulin",
       "Metformin",
       "Pioglitazon"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9551,6 +10098,9 @@
       "Glucagon",
       "Insulin",
       "Metformin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9573,7 +10123,10 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "Sulfonylharnstoffe hemmen KATP-Kanäle der β-Zellen; sie wirken nur bei Restfunktion (Typ 2).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antidiabetika-schema"
+    ]
   },
   {
     "id": 389,
@@ -9597,6 +10150,9 @@
     "explanation": "Pioglitazon aktiviert PPAR-γ (Kernrezeptor) → Transkription insulinsensitivierender Gene.",
     "drugs": [
       "Pioglitazon"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9625,6 +10181,9 @@
       "Insulin",
       "Metformin",
       "Pioglitazon"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9651,6 +10210,9 @@
       "Acarbose",
       "Glibenclamid",
       "Pioglitazon"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9676,6 +10238,9 @@
     "drugs": [
       "Glibenclamid",
       "Metformin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9700,6 +10265,9 @@
     "explanation": "Insulin kann an Injektionsstellen Lipodystrophien (Lipohypertrophie) verursachen. i.v.-HWZ ca. 5–10 min; Abbau in Leber und Niere.",
     "drugs": [
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9724,6 +10292,9 @@
     "explanation": "Typisch und gefährlich ist die Laktatazidose (selten); häufig sind GI-Beschwerden. Metformin ist gewichtsneutral und macht keine Hypoglykämie.",
     "drugs": [
       "Metformin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9755,7 +10326,9 @@
       "Salmeterol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "asthma-copd-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9781,6 +10354,9 @@
     "drugs": [
       "Altinsulin",
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9805,6 +10381,9 @@
     "explanation": "Hauptnebenwirkung von Glibenclamid ist die Hypoglykämie (außerdem Gewichtszunahme).",
     "drugs": [
       "Glibenclamid"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9829,6 +10408,9 @@
     "explanation": "Lipodystrophie an Injektionsstellen ist typisch. Beim Coma diabeticum gibt man Normalinsulin i.v., kein Detemir.",
     "drugs": [
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9857,6 +10439,9 @@
       "Hydrochlorothiazid",
       "Metformin",
       "Prednison"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9882,6 +10467,9 @@
     "drugs": [
       "Glibenclamid",
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9904,7 +10492,10 @@
     "solutionLetter": "B",
     "uncertain": false,
     "explanation": "α-Glucosidasehemmer → Blähungen, Flatulenz, Diarrhö (Kohlenhydratvergärung im Kolon).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antidiabetika-schema"
+    ]
   },
   {
     "id": 926,
@@ -9932,6 +10523,9 @@
       "Metformin",
       "Rosiglitazon",
       "Sitagliptin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9960,6 +10554,9 @@
       "Insulin",
       "Metformin",
       "Pioglitazon"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -9987,6 +10584,9 @@
       "Glibenclamid",
       "Metformin",
       "Nateglinid"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -10015,6 +10615,9 @@
       "Insulin",
       "Metformin",
       "Sitagliptin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -10043,6 +10646,9 @@
       "Metformin",
       "Nateglinid",
       "Sitagliptin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -10069,6 +10675,9 @@
       "Acarbose",
       "Insulin",
       "Metformin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -10270,7 +10879,11 @@
       "Methimazol",
       "Rifampicin"
     ],
-    "uncertainNote": "Mehrdeutig: Neben Rifampicin (B) stimmen auch A (Amiodaron kann über Wolff-Chaikoff-Effekt die Synthese hemmen) und D (Steroide hemmen TSH)."
+    "uncertainNote": "Mehrdeutig: Neben Rifampicin (B) stimmen auch A (Amiodaron kann über Wolff-Chaikoff-Effekt die Synthese hemmen) und D (Steroide hemmen TSH).",
+    "diagrams": [
+      "antibiotika-schema",
+      "antiarrhythmika-schema"
+    ]
   },
   {
     "id": 692,
@@ -10606,7 +11219,8 @@
       "Sotalol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -10684,6 +11298,10 @@
       "Probenecid",
       "Allopurinol",
       "Diphenhydramin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -10711,6 +11329,9 @@
       "Indometacin",
       "Prednison",
       "Allopurinol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -10762,6 +11383,9 @@
       "Indometacin",
       "Probenecid",
       "Allopurinol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -10813,6 +11437,9 @@
       "Methotrexat",
       "Allopurinol",
       "Selegilin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -10895,7 +11522,9 @@
       "Salmeterol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -10922,6 +11551,9 @@
       "Montelukast",
       "Salbutamol",
       "Zileuton"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -10946,6 +11578,10 @@
     "explanation": "Ipratropium im Auge → Mydriasis und Akkommodationsstörung (Zykloplegie), Glaukomgefahr.",
     "drugs": [
       "Ipratropium"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -10973,6 +11609,10 @@
       "Nitroglycerin",
       "Nitroglyzerin",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -10999,6 +11639,9 @@
       "Montelukast",
       "Salmeterol",
       "Zileuton"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11026,6 +11669,10 @@
       "Cromoglicinsäure",
       "Salmeterol",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11053,6 +11700,10 @@
       "Prednison",
       "Salbutamol",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11083,7 +11734,9 @@
       "Terbutalin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11108,6 +11761,9 @@
     "explanation": "Falsch: Theophyllin wird hepatisch über CYP1A2 metabolisiert.",
     "drugs": [
       "Theophyllin"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11132,6 +11788,10 @@
     "explanation": "Falsch: Salbutamol wirkt eher blutdrucksenkend (β2-Vasodilatation) mit Reflextachykardie.",
     "drugs": [
       "Salbutamol"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11158,6 +11818,10 @@
       "Carbamazepin",
       "Erythromycin",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11182,6 +11846,9 @@
     "explanation": "β2-Agonisten → Skelettmuskeltremor (häufigste Nebenwirkung), außerdem Tachykardie und Hypokaliämie.",
     "drugs": [
       "Salmeterol"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11210,7 +11877,9 @@
       "Theophyllin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11235,6 +11904,9 @@
     "explanation": "Montelukast blockiert den CysLT1-Rezeptor.",
     "drugs": [
       "Montelukast"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11259,6 +11931,10 @@
     "explanation": "Mundtrockenheit ist keine typische Theophyllin-Nebenwirkung (eher bei Anticholinergika). Kopfschmerz, Tachykardie, Übelkeit und Schlafstörungen sind typisch.",
     "drugs": [
       "Theophyllin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11285,6 +11961,10 @@
       "Atropin",
       "Beclometason",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11315,7 +11995,10 @@
       "Theophyllin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antibiotika-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11340,6 +12023,9 @@
     "explanation": "Orale Steroide → Osteoporose → (Rippen-)Frakturen. ICS können das Wachstum leicht hemmen und Heiserkeit oder Soor verursachen; Budesonid hat einen hohen First-Pass.",
     "drugs": [
       "Budesonid"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11368,7 +12054,13 @@
       "Ipratropium",
       "Theophyllin"
     ],
-    "uncertainNote": "Mehrdeutig: Sowohl Ipratropium als Bronchodilatator (B) als auch Theophyllin als Adenosin-Rezeptor-Antagonist (C) sind eindeutig richtig."
+    "uncertainNote": "Mehrdeutig: Sowohl Ipratropium als Bronchodilatator (B) als auch Theophyllin als Adenosin-Rezeptor-Antagonist (C) sind eindeutig richtig.",
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
+    ]
   },
   {
     "id": 628,
@@ -11397,6 +12089,10 @@
       "Salmeterol",
       "Terbutalin",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11421,6 +12117,9 @@
     "explanation": "Fenoterol → Tachykardie (β1-Mitwirkung plus Reflex), Arrhythmien.",
     "drugs": [
       "Fenoterol"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11445,6 +12144,10 @@
     "explanation": "Alle genannten Effekte treten auf (Tremor, Tachykardie, Hypokaliämie durch Na/K-ATPase ↑, Bronchodilatation).",
     "drugs": [
       "Terbutalin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11470,6 +12173,10 @@
     "drugs": [
       "Adenosin",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11497,6 +12204,9 @@
       "Cromoglicinsäure",
       "Terbutalin",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11521,6 +12231,9 @@
     "explanation": "5-Lipoxygenase ist der Angriffspunkt von Zileuton.",
     "drugs": [
       "Zileuton"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11546,6 +12259,9 @@
     "drugs": [
       "Salmeterol",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11576,6 +12292,9 @@
       "Gastrointestinale Beschwerden (z. B. Bauchschmerzen, Übelkeit, Diarrhö).",
       "Hauterscheinungen (z. B. Exantheme, Hämatome, Juckreiz).",
       "Irritationen der oberen Atemwege (z. B. Heiserkeit)"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11602,6 +12321,11 @@
       "Erythromycin",
       "Rifampicin",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antibiotika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11630,6 +12354,10 @@
       "Formoterol",
       "Ipratropium",
       "Prednisolon"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -11655,6 +12383,9 @@
     "drugs": [
       "Codein",
       "Loperamid"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -11679,6 +12410,9 @@
     "explanation": "NSAR → PG ↓ → Schutzfaktoren (Mukus, Hydrogencarbonat) ↓ und Säuresekretion relativ ↑ → Ulkus. Von den genannten „verstärkt sezernierten“ Faktoren ist HCl schädlich.",
     "drugs": [
       "Ibuprofen"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -11776,6 +12510,9 @@
     "drugs": [
       "Loperamid",
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -11804,6 +12541,9 @@
       "Metronidazol",
       "Omeprazol",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -11937,6 +12677,9 @@
     "explanation": "Omeprazol hemmt die H⁺/K⁺-ATPase (Protonenpumpe) und wird mit Antibiotika kombiniert.",
     "drugs": [
       "Omeprazol"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -11964,6 +12707,10 @@
       "Erythromycin",
       "Neostigmin",
       "Butylscopolamin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "antibiotika-schema"
     ]
   },
   {
@@ -12071,6 +12818,9 @@
       "Erythromycin",
       "Metoclopramid",
       "Domperidon"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -12098,6 +12848,9 @@
       "Ondansetron",
       "Scopolamin",
       "Doxylamin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -12125,6 +12878,9 @@
       "Scopolamin",
       "Diphenhydramin",
       "Chlorpromazin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -12153,6 +12909,9 @@
       "Fluphenazin",
       "Ergotamin",
       "Cisplatin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -12181,6 +12940,10 @@
       "Metoclopramid",
       "Neostigmin",
       "Physostigmin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -12207,6 +12970,9 @@
       "Metoclopramid",
       "Verapamil",
       "Ranitidin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -12259,6 +13025,9 @@
       "Loperamid",
       "Metoclopramid",
       "Pethidin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12337,6 +13106,9 @@
       "Loperamid",
       "Metoclopramid",
       "Lactulose"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -12362,6 +13134,9 @@
     "explanation": "Gegen Miosis (und Obstipation) entwickelt sich unter Opioiden kaum Toleranz, gegen Sedation, Emesis und Atemdepression dagegen schon.",
     "drugs": [
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12392,6 +13167,9 @@
       "Ezetimib",
       "Hydrochlorothiazid",
       "Tramadol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12417,6 +13195,9 @@
     "explanation": "Alkohol induziert CYP2E1 → mehr toxisches NAPQI; außerdem sind die Glutathion-Speicher ↓.",
     "drugs": [
       "Paracetamol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12442,6 +13223,9 @@
     "explanation": "Coxibe erhöhen das kardiovaskuläre Risiko (Infarkt, Schlaganfall) → kontraindiziert bei KHK oder nach Infarkt.",
     "drugs": [
       "Celecoxib"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12471,6 +13255,9 @@
       "Ibuprofen",
       "Indometacin",
       "Zileuton"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12499,6 +13286,9 @@
       "Indometacin",
       "Paracetamol",
       "Probenecid"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12528,6 +13318,9 @@
       "Diclofenac",
       "Ibuprofen",
       "Naproxen"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12562,6 +13355,9 @@
       "Indometacin",
       "Phenylbutazon",
       "Paracetamol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12587,6 +13383,9 @@
     "explanation": "Falsch: ASS hat eine sehr kurze HWZ (ca. 15–20 min); Salicylat 2–3 h, nur bei hohen Dosen deutlich länger (sättigbare Kinetik).",
     "drugs": [
       "Acetylsalicylsäure"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12614,6 +13413,9 @@
       "Acetylsalicylsäure",
       "Diclofenac",
       "Ibuprofen"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12637,7 +13439,11 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "Coxibe → Infarkt- und Schlaganfallrisiko ↑ (PGI2 ↓ bei erhaltenem TXA2).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "asthma-copd-schema",
+      "analgetika-schema"
+    ]
   },
   {
     "id": 875,
@@ -12666,6 +13472,10 @@
       "Rifampicin",
       "Etoricoxib",
       "Benserazid"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -12691,6 +13501,9 @@
     "explanation": "Coxibe sind nach (rezidivierendem) Myokardinfarkt kontraindiziert.",
     "drugs": [
       "Celecoxib"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12720,6 +13533,9 @@
       "Morphin",
       "Naloxon",
       "Tramadol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12745,6 +13561,9 @@
     "explanation": "Miosis entsteht über Stimulation des Edinger-Westphal-Kerns (parasympathisch, N. III).",
     "drugs": [
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12775,6 +13594,9 @@
       "Methadon",
       "Morphin",
       "Tramadol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12798,7 +13620,10 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "Opioidentzug: Mydriasis, Erbrechen, Hyperventilation, Unruhe, Hyperthermie (Gegenteil der Opioidwirkung).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "analgetika-schema"
+    ]
   },
   {
     "id": 211,
@@ -12828,6 +13653,9 @@
       "Morphin",
       "Tramadol",
       "Naltrexon"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12854,6 +13682,9 @@
     "drugs": [
       "Morphin",
       "Tramadol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12879,6 +13710,9 @@
     "explanation": "Falsch: Morphin hemmt das Atemzentrum (CO₂-Empfindlichkeit ↓).",
     "drugs": [
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12905,6 +13739,9 @@
     "drugs": [
       "Buprenorphin",
       "Pethidin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12930,6 +13767,9 @@
     "explanation": "Nicht richtig: Morphin erhöht den Sphinktertonus (Obstipation, Harnverhalt, Sphincter Oddi).",
     "drugs": [
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12961,6 +13801,9 @@
       "Morphin",
       "Naloxon",
       "Tramadol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -12990,6 +13833,9 @@
       "Methadon",
       "Thiopental",
       "Sevofluran"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -13015,6 +13861,9 @@
     "explanation": "Keine Toleranz gegen Obstipation und Miosis → Laxans dauerhaft mitgeben.",
     "drugs": [
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -13040,6 +13889,9 @@
     "explanation": "µ-Rezeptoren (Gi/o): präsynaptisch Ca²⁺-Kanäle ↓ (Transmitterfreisetzung ↓), postsynaptisch K⁺-Kanäle ↑ → Hyperpolarisation.",
     "drugs": [
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -13071,6 +13923,9 @@
       "im Ureter",
       "in den Bronchien",
       "an den Widerstandsgefäßen"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -13103,6 +13958,9 @@
       "Die analgetische Potenz von Fentanyl ist erheblich größer als die von Morphin.",
       "Es ist für die Neuroleptanalgesie geeignet.",
       "Die Wirkung von Fentanyl ist durch Naloxon nicht antagonisierbar."
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -13133,7 +13991,10 @@
       "Naloxon",
       "Pethidin"
     ],
-    "uncertainNote": "Mehrdeutig („trifft nicht zu“): Gleich drei Aussagen sind falsch – D (Fentanylpflaster machen Atemdepression), C (Morphin-HWZ ca. 2–3 h) und E (Buprenorphin schwer antagonisierbar)."
+    "uncertainNote": "Mehrdeutig („trifft nicht zu“): Gleich drei Aussagen sind falsch – D (Fentanylpflaster machen Atemdepression), C (Morphin-HWZ ca. 2–3 h) und E (Buprenorphin schwer antagonisierbar).",
+    "diagrams": [
+      "analgetika-schema"
+    ]
   },
   {
     "id": 200,
@@ -13157,6 +14018,9 @@
     "explanation": "Base: ionisiert/nichtionisiert = 10^(pKa−pH) = 10^1 = 10 → nichtionisiert 1/11 ≈ 9 % ≈ 10 % (deshalb wirken LA schlecht im entzündeten Gewebe).",
     "drugs": [
       "Lidocain"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -13207,6 +14071,9 @@
     "explanation": "Lidocain-Toxizität (schnelle i.v.-Gabe) → ZNS: Krampfanfälle, außerdem Bradykardie bzw. Kardiodepression.",
     "drugs": [
       "Lidocain"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -13255,6 +14122,9 @@
     "explanation": "Dünne, marklose C-Fasern werden schon bei niedrigeren LA-Konzentrationen blockiert (Schmerz vor Motorik). LA blockieren Na⁺-Kanäle von innen, wirken vasodilatierend (außer Kokain) und schlechter im entzündeten Gewebe.",
     "drugs": [
       "Lidocain"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -13282,6 +14152,9 @@
       "Lidocain",
       "Procain",
       "Lipidemulsion"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -13309,6 +14182,9 @@
       "Morphin",
       "Propofol",
       "Remifentanil"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -13337,6 +14213,9 @@
       "Succinylcholin",
       "Vecuronium",
       "Dantrolen"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -13368,7 +14247,9 @@
       "Vecuronium"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "parasympathikus-schema",
+      "antibiotika-schema"
     ]
   },
   {
@@ -13394,6 +14275,9 @@
     "drugs": [
       "Succinylcholin",
       "Suxamethonium"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -13416,7 +14300,10 @@
     "solutionLetter": "E",
     "uncertain": false,
     "explanation": "Aminoglykoside verstärken die neuromuskuläre Blockade.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 902,
@@ -13447,6 +14334,10 @@
       "Pancuronium",
       "Sugammadex",
       "Biperiden"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -13726,6 +14617,10 @@
     "explanation": "Clozapin wirkt stark anticholinerg (M3 und M-Rezeptoren) → Mundtrockenheit, Obstipation, Akkommodationsstörung.",
     "drugs": [
       "Clozapin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -13754,7 +14649,10 @@
       "Lithium",
       "Buspiron"
     ],
-    "uncertainNote": "Klinisch strittig: Sowohl Clozapin (B) als auch Amitriptylin (A) hemmen stark anticholinerg das Schwitzen; nur „lang anhaltende psychiatrische Erkrankung“ deutet auf Clozapin."
+    "uncertainNote": "Klinisch strittig: Sowohl Clozapin (B) als auch Amitriptylin (A) hemmen stark anticholinerg das Schwitzen; nur „lang anhaltende psychiatrische Erkrankung“ deutet auf Clozapin.",
+    "diagrams": [
+      "parasympathikus-schema"
+    ]
   },
   {
     "id": 458,
@@ -13839,7 +14737,10 @@
       "Amitriptylin",
       "Buspiron"
     ],
-    "uncertainNote": "Klinisch strittig: Sowohl Clozapin (B) als auch Amitriptylin (A) hemmen stark anticholinerg das Schwitzen; nur „chronische psychiatrische Erkrankung“ deutet auf Clozapin."
+    "uncertainNote": "Klinisch strittig: Sowohl Clozapin (B) als auch Amitriptylin (A) hemmen stark anticholinerg das Schwitzen; nur „chronische psychiatrische Erkrankung“ deutet auf Clozapin.",
+    "diagrams": [
+      "parasympathikus-schema"
+    ]
   },
   {
     "id": 130,
@@ -13867,6 +14768,9 @@
       "Fluphenazin",
       "Risperidon",
       "Biperiden"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -13965,6 +14869,9 @@
       "Haloperidol",
       "Olanzapin",
       "Biperiden"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -13990,6 +14897,9 @@
     "drugs": [
       "Dopamin",
       "Fluphenazin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -14066,6 +14976,9 @@
       "Quetiapin",
       "Clonazepam",
       "Biperiden"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -14119,6 +15032,9 @@
     "drugs": [
       "Dopamin",
       "Risperidon"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -14222,6 +15138,9 @@
       "Levodopa",
       "Selegilin",
       "Biperiden"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -14272,7 +15191,11 @@
     "solutionLetter": "A",
     "uncertain": false,
     "explanation": "Falsch: TCA sind α1-Antagonisten (→ Orthostase), keine Agonisten.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
+    ]
   },
   {
     "id": 276,
@@ -14299,7 +15222,10 @@
       "Bupropion",
       "Selegilin"
     ],
-    "uncertainNote": "Mehrdeutig: Neben der Adrenozeptor-Downregulation durch TCA (B) stimmt auch A (Bupropion hemmt die Noradrenalin- und Dopamin-Wiederaufnahme)."
+    "uncertainNote": "Mehrdeutig: Neben der Adrenozeptor-Downregulation durch TCA (B) stimmt auch A (Bupropion hemmt die Noradrenalin- und Dopamin-Wiederaufnahme).",
+    "diagrams": [
+      "adrenozeptor-schema"
+    ]
   },
   {
     "id": 677,
@@ -14321,7 +15247,11 @@
     "solutionLetter": "A",
     "uncertain": false,
     "explanation": "Falsch: TCA sind α1-Antagonisten, keine Agonisten.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
+    ]
   },
   {
     "id": 679,
@@ -14346,6 +15276,9 @@
     "drugs": [
       "Fluoxetin",
       "Moclobemid"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -14397,6 +15330,9 @@
       "Imipramin",
       "Clonazepam",
       "Phenobarbital"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -14446,6 +15382,9 @@
     "drugs": [
       "Tranylcypromin",
       "Amitriptylin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -14498,6 +15437,10 @@
       "Omeprazol",
       "Cetirizin",
       "Amitriptylin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -14986,6 +15929,9 @@
       "Carbidopa",
       "Dopamin",
       "Bromocriptin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -15040,6 +15986,9 @@
       "Levodopa",
       "Ropinirol",
       "Selegilin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -15113,6 +16062,9 @@
       "Ropinirol",
       "Amantadin",
       "Biperiden"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -15139,6 +16091,9 @@
       "Dopamin",
       "Levodopa",
       "Tolcapon"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -15165,6 +16120,9 @@
     "drugs": [
       "Penicillin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15188,7 +16146,10 @@
     "solutionLetter": "C",
     "uncertain": false,
     "explanation": "Aminoglykoside binden die 30S-Untereinheit → Misreading → bakterizid.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 16,
@@ -15219,6 +16180,9 @@
       "Penicillin",
       "Piperacillin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15248,6 +16212,9 @@
       "Cloxacillin",
       "Piperacillin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15275,6 +16242,9 @@
       "Amoxicillin",
       "Doxycyclin",
       "Metronidazol"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15304,6 +16274,9 @@
       "Meropenem",
       "Oxacillin",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15333,6 +16306,9 @@
       "Erythromycin",
       "Ketoconazol",
       "Rifampicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15364,6 +16340,10 @@
       "Gentamicin",
       "Imipenem",
       "Piperacillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -15390,6 +16370,9 @@
     "drugs": [
       "Sulfamethoxazol",
       "Trimethoprim"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15419,6 +16402,9 @@
       "Sulfadiazin",
       "Sulfamethoxazol",
       "Trimethoprim"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15449,7 +16435,10 @@
       "Sulfamethoxazol",
       "Trimethoprim"
     ],
-    "uncertainNote": "Verdrehter Fragetext: Gemeint ist der Wirkmechanismus (Hemmung der DNA-Gyrase); Resistenz entsteht durch Gyrase-Mutation."
+    "uncertainNote": "Verdrehter Fragetext: Gemeint ist der Wirkmechanismus (Hemmung der DNA-Gyrase); Resistenz entsteht durch Gyrase-Mutation.",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 107,
@@ -15472,7 +16461,10 @@
     "solutionLetter": "E",
     "uncertain": false,
     "explanation": "Tetracycline bilden Chelate mit Ca²⁺ (Milch), Mg, Al, Fe → orale Bioverfügbarkeit ↓.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 108,
@@ -15501,6 +16493,9 @@
       "Sulfadiazin",
       "Sulfamethoxazol",
       "Trimethoprim"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15533,7 +16528,10 @@
       "Trimethoprim",
       "Vancomycin"
     ],
-    "uncertainNote": "Klinisch strittig: Cotrimoxazol (C) ist klassischer Exanthem-Auslöser, aber auch Piperacillin (B) löst häufig makulopapulöse Arzneimittelexantheme aus."
+    "uncertainNote": "Klinisch strittig: Cotrimoxazol (C) ist klassischer Exanthem-Auslöser, aber auch Piperacillin (B) löst häufig makulopapulöse Arzneimittelexantheme aus.",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 110,
@@ -15562,6 +16560,9 @@
       "Ciprofloxacin",
       "Doxycyclin",
       "Erythromycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15588,6 +16589,9 @@
     "drugs": [
       "Clarithromycin",
       "Erythromycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15617,6 +16621,9 @@
       "Fosfomycin",
       "Gentamicin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15642,6 +16649,9 @@
     "explanation": "Aminoglykoside zeigen einen postantibiotischen Effekt, eine konzentrationsabhängige Abtötung und Synergie mit β-Lactamen → einmal tägliche Gabe.",
     "drugs": [
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15668,6 +16678,9 @@
     "drugs": [
       "Furosemid",
       "Tobramycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15696,6 +16709,9 @@
       "Isoniazid",
       "Pyrazinamid",
       "Rifampicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15726,6 +16742,9 @@
       "Sulfadiazin",
       "Trimethoprim",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15755,6 +16774,10 @@
       "Erythromycin",
       "Theophyllin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -15786,7 +16809,10 @@
       "Doxycyclin",
       "Penicillin"
     ],
-    "uncertainNote": "Leitlinien-Wandel: Bei Penicillin-Anaphylaxie war Azithromycin (A) klassische Antwort, hat aber heute hohe Gonokokken-Resistenzen (Ceftriaxon wird bei geringer Kreuzallergie teils dennoch diskutiert)."
+    "uncertainNote": "Leitlinien-Wandel: Bei Penicillin-Anaphylaxie war Azithromycin (A) klassische Antwort, hat aber heute hohe Gonokokken-Resistenzen (Ceftriaxon wird bei geringer Kreuzallergie teils dennoch diskutiert).",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 198,
@@ -15817,6 +16843,9 @@
       "Penicillin",
       "Vancomycin",
       "Procain"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15844,7 +16873,10 @@
       "Erythromycin",
       "Loratadin"
     ],
-    "uncertainNote": "Veraltet / Substanztausch: Das klassische CYP3A4-/QT-Risiko mit Erythromycin bestand bei Terfenadin/Astemizol; Loratadin (E) gilt heute als weitgehend unproblematisch."
+    "uncertainNote": "Veraltet / Substanztausch: Das klassische CYP3A4-/QT-Risiko mit Erythromycin bestand bei Terfenadin/Astemizol; Loratadin (E) gilt heute als weitgehend unproblematisch.",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 213,
@@ -15869,6 +16901,10 @@
     "explanation": "Falsch: Ostasiaten sind überwiegend schnelle Acetylierer → brauchen eher höhere INH-Dosen. Die übrigen Aussagen treffen zu (INH hemmt schwach MAO bzw. Histaminase → Tyramin- bzw. Histaminreaktionen).",
     "drugs": [
       "Isoniazid"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antibiotika-schema"
     ]
   },
   {
@@ -15897,6 +16933,9 @@
       "Isoniazid",
       "Pyrazinamid",
       "Rifampicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15926,7 +16965,10 @@
       "Erythromycin",
       "Tetracyclin"
     ],
-    "uncertainNote": "Mehrdeutig: Neben Erythromycin (D) ist auch Azithromycin (B) ein in der Schwangerschaft gut einsetzbares Makrolid."
+    "uncertainNote": "Mehrdeutig: Neben Erythromycin (D) ist auch Azithromycin (B) ein in der Schwangerschaft gut einsetzbares Makrolid.",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 222,
@@ -15955,6 +16997,9 @@
       "Clindamycin",
       "Erythromycin",
       "Metronidazol"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -15984,6 +17029,9 @@
       "Erythromycin",
       "Vancomycin",
       "Amitriptylin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16009,6 +17057,9 @@
     "explanation": "Ethambutol → Optikusneuritis (Visus ↓, Rot-Grün-Schwäche) → dosisbegrenzend.",
     "drugs": [
       "Ethambutol"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16032,7 +17083,10 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "Cephalosporine sind β-Lactame → hemmen die Zellwand- bzw. Mureinsynthese (Transpeptidase/PBP).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 306,
@@ -16058,6 +17112,9 @@
     "drugs": [
       "Amoxicillin",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16084,6 +17141,9 @@
     "drugs": [
       "Gentamicin",
       "Tetracyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16113,6 +17173,9 @@
       "Isoniazid",
       "Rifampicin",
       "Streptomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16142,6 +17205,9 @@
       "Levofloxacin",
       "Trimethoprim",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16170,6 +17236,9 @@
       "Ampicillin",
       "Flucloxacillin",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16225,7 +17294,10 @@
       "Sulfamethoxazol",
       "Trimethoprim"
     ],
-    "uncertainNote": "Mehrdeutig („trifft nicht zu“): Sowohl A (MHK muss überschritten werden) als auch E (Ampicillin + Gentamicin wirken synergistisch, nicht antagonistisch) sind falsch."
+    "uncertainNote": "Mehrdeutig („trifft nicht zu“): Sowohl A (MHK muss überschritten werden) als auch E (Ampicillin + Gentamicin wirken synergistisch, nicht antagonistisch) sind falsch.",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 349,
@@ -16248,7 +17320,10 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "Penicilline hemmen die Transpeptidase (PBP) → Quervernetzung des Peptidoglykans ↓. Gemeint ist die Hemmung der Kreuzvernetzung.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 350,
@@ -16276,6 +17351,9 @@
       "Clindamycin",
       "Erythromycin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16301,6 +17379,9 @@
     "explanation": "Pneumokokken-Resistenz entsteht über veränderte PBP (Mosaikgene), nicht über β-Lactamase.",
     "drugs": [
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16328,6 +17409,9 @@
       "Cotrimoxazol",
       "Sulfamethoxazol",
       "Trimethoprim"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16355,6 +17439,9 @@
       "Ethambutol",
       "Isoniazid",
       "Pyrazinamid"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16384,6 +17471,9 @@
       "Levofloxacin",
       "Metronidazol",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16409,6 +17499,9 @@
     "explanation": "Tetracycline binden die 30S-Untereinheit und verhindern die Anlagerung der Aminoacyl-tRNA.",
     "drugs": [
       "Doxycyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16434,6 +17527,9 @@
     "explanation": "Makrolid-Resistenz: Methylierung der 23S-rRNA (erm-Gene, MLSB) → Bindungsstelle an 50S verändert; außerdem Efflux (mef).",
     "drugs": [
       "Erythromycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16466,6 +17562,9 @@
       "Nystatin",
       "Penicillin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16493,6 +17592,9 @@
       "Clindamycin",
       "Cotrimoxazol",
       "Tobramycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16522,6 +17624,9 @@
       "Nystatin",
       "Penicillin",
       "Rifampicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16551,6 +17656,9 @@
       "Gentamicin",
       "Rifampicin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16576,6 +17684,9 @@
     "explanation": "Vancomycin → Red-Man-Syndrom (Histaminfreisetzung bei schneller Infusion). Es ist nephro- und ototoxisch und wirkt gegen Grampositive.",
     "drugs": [
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16599,7 +17710,10 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "Cephalosporine hemmen die Mureinsynthese.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 492,
@@ -16622,7 +17736,10 @@
     "solutionLetter": "B",
     "uncertain": false,
     "explanation": "Makrolide hemmen die Proteinbiosynthese (50S, Translokation).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 507,
@@ -16645,7 +17762,10 @@
     "solutionLetter": "C",
     "uncertain": false,
     "explanation": "Hepatotoxizität ist nicht typisch für Aminoglykoside.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 509,
@@ -16674,6 +17794,9 @@
       "Doxycyclin",
       "Gentamicin",
       "Imipenem"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16703,6 +17826,9 @@
       "Clindamycin",
       "Fosfomycin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16730,6 +17856,9 @@
       "Cotrimoxazol",
       "Sulfamethoxazol",
       "Trimethoprim"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16757,6 +17886,9 @@
       "Amoxicillin",
       "Ampicillin",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16786,6 +17918,9 @@
       "Penicillin",
       "Streptomycin",
       "Sulfamethoxazol"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16811,6 +17946,9 @@
     "explanation": "Penicillinresistenz der Pneumokokken über veränderte PBP.",
     "drugs": [
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16843,6 +17981,9 @@
       "Sulfamethoxazol",
       "Trimethoprim",
       "Sulfasalazin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16869,6 +18010,9 @@
     "drugs": [
       "Erythromycin",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16898,6 +18042,9 @@
       "Doxycyclin",
       "Levofloxacin",
       "Trimethoprim"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -16924,7 +18071,10 @@
     "drugs": [
       "Gentamicin"
     ],
-    "uncertainNote": "Klinisch strittig: Proteinurie (C) steht für Gentamicin-Nephrotoxizität, aber tubuläre Hypokaliämie (B) kann unter Aminoglykosiden ebenfalls auftreten."
+    "uncertainNote": "Klinisch strittig: Proteinurie (C) steht für Gentamicin-Nephrotoxizität, aber tubuläre Hypokaliämie (B) kann unter Aminoglykosiden ebenfalls auftreten.",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 604,
@@ -16947,7 +18097,10 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "Fluorchinolone hemmen die Topoisomerase II (Gyrase) und IV → Tendinopathie.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 630,
@@ -16975,6 +18128,9 @@
       "Isoniazid",
       "Pyrazinamid",
       "Rifampicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17000,6 +18156,9 @@
     "explanation": "Moxifloxacin → QT-Verlängerung.",
     "drugs": [
       "Moxifloxacin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17025,6 +18184,9 @@
     "explanation": "Metronidazol → reduktive Aktivierung → DNA-Strangbrüche.",
     "drugs": [
       "Metronidazol"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17050,6 +18212,9 @@
     "explanation": "Penicillin G hemmt die Zellwandsynthese.",
     "drugs": [
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17075,6 +18240,9 @@
     "explanation": "Fluorchinolone (Ofloxacin) → Knorpelschäden → nicht bei Kindern bzw. in der Schwangerschaft (relative Kontraindikation).",
     "drugs": [
       "Ofloxacin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17100,6 +18268,9 @@
     "explanation": "Doxycyclin wirkt gegen Rickettsien (Mittel der Wahl), außerdem gegen Chlamydien, Mykoplasmen, Borrelien. Nicht mit Antazida, nicht in der Schwangerschaft, nicht bei Kindern unter 8 J.",
     "drugs": [
       "Doxycyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17125,6 +18296,9 @@
     "explanation": "INH → Hepatitis (plus periphere Neuropathie → Pyridoxin).",
     "drugs": [
       "Isoniazid"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17150,6 +18324,9 @@
     "explanation": "β-Lactame hemmen die Mureinsynthese (Transpeptidase).",
     "drugs": [
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17178,6 +18355,9 @@
       "Ciprofloxacin",
       "Clarithromycin",
       "Doxycyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17207,6 +18387,9 @@
       "Erythromycin",
       "Rifampicin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17236,6 +18419,9 @@
       "Pyrazinamid",
       "Rifampicin",
       "Streptomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17261,6 +18447,9 @@
     "explanation": "Penicillin V hemmt die Zellwandsynthese.",
     "drugs": [
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17286,6 +18475,9 @@
     "explanation": "Doxycyclin wirkt gegen Rickettsien. Nicht in der Schwangerschaft, bei Kleinkindern oder mit Milch bzw. Antazida.",
     "drugs": [
       "Doxycyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17312,6 +18504,9 @@
     "drugs": [
       "Pyrazinamid",
       "Rifampicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17340,6 +18535,9 @@
       "Oxacillin",
       "Penicillin",
       "Piperacillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17368,6 +18566,10 @@
       "Ibuprofen",
       "Loperamid",
       "Paracetamol"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -17396,6 +18598,9 @@
       "Isoniazid",
       "Pyrazinamid",
       "Rifampicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17426,6 +18631,9 @@
       "Pentamidin",
       "Primaquin",
       "Trimethoprim"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17455,6 +18663,9 @@
       "Pyrazinamid",
       "Rifampicin",
       "Streptomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17483,6 +18694,9 @@
       "Azithromycin",
       "Gentamicin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17508,6 +18722,9 @@
     "explanation": "Gentamicin (Aminoglykosid, vestibulotoxisch: Nystagmus, Vertigo) stört die Bildung des Initiationskomplexes an 30S plus Misreading.",
     "drugs": [
       "Gentamicin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17538,7 +18755,10 @@
       "Gentamicin",
       "Vancomycin"
     ],
-    "uncertainNote": "Veraltete Leitlinie: Ciprofloxacin als Einmalgabe bei Gonorrhö war früher Lehrbuchstandard, ist heute wegen hoher Resistenzraten obsolet."
+    "uncertainNote": "Veraltete Leitlinie: Ciprofloxacin als Einmalgabe bei Gonorrhö war früher Lehrbuchstandard, ist heute wegen hoher Resistenzraten obsolet.",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 973,
@@ -17567,7 +18787,10 @@
       "Ceftriaxon",
       "Penicillin"
     ],
-    "uncertainNote": "Widerspruch in Altfrage: Gefragt ist bei β-Lactam-Allergie, aber alle 5 Optionen sind β-Lactame (Ceftriaxon hat nur das geringste Kreuzallergierisiko)."
+    "uncertainNote": "Widerspruch in Altfrage: Gefragt ist bei β-Lactam-Allergie, aber alle 5 Optionen sind β-Lactame (Ceftriaxon hat nur das geringste Kreuzallergierisiko).",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 993,
@@ -17592,6 +18815,9 @@
     "explanation": "Falsch: Penicillin G wird überwiegend unverändert renal (tubuläre Sekretion) ausgeschieden, nicht als aktive Metaboliten.",
     "drugs": [
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17618,6 +18844,9 @@
     "drugs": [
       "Chloramphenicol",
       "Imipenem"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17643,6 +18872,9 @@
     "explanation": "Doxycyclin wirkt nicht gegen Pseudomonas aeruginosa.",
     "drugs": [
       "Doxycyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17672,6 +18904,9 @@
       "Kontraindiziert in der Schwangerschaft",
       "Phototoxizität",
       "Wirksamkeit gegen Clamydien und Mycoplasmen"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17702,6 +18937,9 @@
       "Ciprofloxacin",
       "Doxycyclin",
       "Erythromycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17731,6 +18969,9 @@
       "Ceftriaxon",
       "Cefuroxim",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -17838,6 +19079,9 @@
       "Aztreonam",
       "Fluconazol",
       "Tetracyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -18146,6 +19390,9 @@
       "Metronidazol",
       "Praziquantel",
       "Pyrantel"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -18437,6 +19684,9 @@
       "Flucytosin",
       "Griseofulvin",
       "Tobramycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -18571,6 +19821,9 @@
       "Ritonavir",
       "Verapamil",
       "Zidovudin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -18676,6 +19929,9 @@
       "Furosemid",
       "Hydrocortison",
       "Ibuprofen"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -18704,6 +19960,9 @@
       "Hydrocortison",
       "Ibuprofen",
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -18868,6 +20127,9 @@
       "Didanosin",
       "Saquinavir",
       "Amantadin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -19369,6 +20631,9 @@
       "Bleomycin",
       "Vincristin",
       "Vinblastin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -19677,6 +20942,10 @@
       "Methotrexat",
       "5-FU",
       "Vincristin"
+    ],
+    "diagrams": [
+      "antibiotika-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -19807,6 +21076,9 @@
       "Dexamethason",
       "Lidocain",
       "Allopurinol"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -19858,6 +21130,9 @@
     "explanation": "Vincristin ist ein Vinca-Alkaloid.",
     "drugs": [
       "Vincristin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -20072,6 +21347,9 @@
     "explanation": "Bleomycin ist ein Glykopeptid-Antibiotikum (zytostatisches Antibiotikum).",
     "drugs": [
       "Bleomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -20787,6 +22065,9 @@
     "drugs": [
       "Erythromycin",
       "Tacrolimus"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -20849,7 +22130,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -20881,7 +22163,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -20913,7 +22196,8 @@
     ],
     "uncertainNote": "Keine Option erfüllt alle Kriterien (Original: Fenoldopam): Clonidin wirkt über GPCR, ist aber nicht kurzwirksam; Nitroprussid wirkt nicht über GPCR.",
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -20945,7 +22229,9 @@
       "Pioglitazon"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "antidiabetika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -21002,6 +22288,9 @@
     "drugs": [
       "Nitroglyzerin",
       "Prazosin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21033,7 +22322,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21096,7 +22386,8 @@
       "Ramipril"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21127,7 +22418,10 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -21157,7 +22451,8 @@
       "Furosemid"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21188,7 +22483,8 @@
       "Nifedipin"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21245,6 +22541,9 @@
       "Clonidin",
       "Nifedipin",
       "Nitroglycerin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21275,7 +22574,8 @@
       "Ramipril"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21341,7 +22641,9 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21437,7 +22739,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21468,7 +22771,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21496,6 +22800,10 @@
       "Dobutamin",
       "Levosimendan",
       "Milrinon"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21526,7 +22834,8 @@
       "Losartan"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21558,7 +22867,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21589,7 +22899,9 @@
       "Spironolacton"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21652,7 +22964,9 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21764,7 +23078,8 @@
       "Spironolacton"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21800,6 +23115,9 @@
       "Glyceroltrinitrat",
       "Nitroprussidnatrium",
       "Furosemid"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -21857,7 +23175,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21893,7 +23212,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21925,7 +23245,8 @@
       "Ranitidin"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -21954,6 +23275,10 @@
       "Glyceroltrinitrat",
       "Mannit",
       "Morphin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -21983,7 +23308,8 @@
       "Noradrenalin"
     ],
     "diagrams": [
-      "raas-schema"
+      "raas-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -22011,7 +23337,8 @@
     ],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22068,7 +23395,9 @@
     "drugs": [],
     "diagrams": [
       "raas-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -22091,7 +23420,11 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "β-Blocker beginnt man bei stabiler Herzinsuffizienz sehr niedrig dosiert und steigert langsam („start low, go slow“).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
+    ]
   },
   {
     "id": 756,
@@ -22149,7 +23482,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22179,7 +23513,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22205,7 +23540,10 @@
     "drugs": [
       "Verapamil"
     ],
-    "uncertainNote": "Unscharf formuliert: Additive negative Inotropie mit β-Blockern (D) gilt nur für Verapamil/Diltiazem (nicht Dihydropyridine) und ist klinisch unerwünscht."
+    "uncertainNote": "Unscharf formuliert: Additive negative Inotropie mit β-Blockern (D) gilt nur für Verapamil/Diltiazem (nicht Dihydropyridine) und ist klinisch unerwünscht.",
+    "diagrams": [
+      "antiarrhythmika-schema"
+    ]
   },
   {
     "id": 111,
@@ -22260,6 +23598,9 @@
       "Morphin",
       "Nitroglycerin",
       "Paracetamol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -22289,7 +23630,8 @@
       "Nifedipin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22346,7 +23688,8 @@
       "Prazosin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -22404,7 +23747,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22434,7 +23778,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22462,6 +23807,9 @@
       "Ivabradin",
       "Molsidomin",
       "Ramipril"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22497,7 +23845,8 @@
       "Glyceroltrinitrat"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22557,7 +23906,8 @@
     ],
     "diagrams": [
       "gerinnung-schema",
-      "betablocker-schema"
+      "betablocker-schema",
+      "antibiotika-schema"
     ]
   },
   {
@@ -22732,7 +24082,8 @@
       "Streptokinase"
     ],
     "diagrams": [
-      "gerinnung-schema"
+      "gerinnung-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -22763,7 +24114,8 @@
       "Heparin"
     ],
     "diagrams": [
-      "gerinnung-schema"
+      "gerinnung-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -22910,7 +24262,8 @@
       "Urokinase"
     ],
     "diagrams": [
-      "gerinnung-schema"
+      "gerinnung-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -22941,7 +24294,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -22972,7 +24326,9 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -23002,6 +24358,9 @@
       "Digoxin",
       "Lidocain",
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23030,6 +24389,9 @@
       "Flecainid",
       "Lidocain",
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23058,6 +24420,9 @@
       "Flecainid",
       "Procainamid",
       "Verapamil"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23089,7 +24454,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23122,7 +24488,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23151,6 +24518,9 @@
       "Ranolazin",
       "Verapamil",
       "Vernakalant"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23178,6 +24548,9 @@
       "Amiodaron",
       "Digitoxin",
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23206,6 +24579,11 @@
       "Isoprenalin",
       "Lidocain",
       "Nifedipin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23237,7 +24615,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23268,7 +24647,8 @@
       "Sotalol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -23301,7 +24681,10 @@
       "Procainamid",
       "Verapamil"
     ],
-    "uncertainNote": "Klinisch strittig: Bei WPW + Breitkomplextachykardie ist heute eher Ajmalin/Procainamid 1. Wahl (fehlt in den Optionen), daher bleibt Amiodaron (E)."
+    "uncertainNote": "Klinisch strittig: Bei WPW + Breitkomplextachykardie ist heute eher Ajmalin/Procainamid 1. Wahl (fehlt in den Optionen), daher bleibt Amiodaron (E).",
+    "diagrams": [
+      "antiarrhythmika-schema"
+    ]
   },
   {
     "id": 121,
@@ -23487,6 +24870,9 @@
       "Prednison",
       "Salbutamol",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "asthma-copd-schema"
     ]
   },
   {
@@ -23509,7 +24895,10 @@
     "solutionLetter": "B",
     "uncertain": false,
     "explanation": "H1-Blocker sind in der Asthma-Prophylaxe unwirksam. Allergenkarenz, LTRA, Omalizumab und Steroide (PLA2-Hemmung) sind sinnvoll.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "asthma-copd-schema"
+    ]
   },
   {
     "id": 430,
@@ -23537,6 +24926,11 @@
       "Salbutamol",
       "Salmeterol",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -23563,6 +24957,10 @@
       "Adrenalin",
       "Prednison",
       "Theophyllin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -23587,6 +24985,10 @@
     "explanation": "Inhalative Glucocorticoide sind die wichtigste Langzeittherapie bei Asthma.",
     "drugs": [
       "Theophyllin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -23617,7 +25019,11 @@
       "Sotalol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "parasympathikus-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -23643,6 +25049,10 @@
     "drugs": [
       "Isoprenalin",
       "Montelukast"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -23672,6 +25082,9 @@
       "Clindamycin",
       "Metronidazol",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -23696,6 +25109,9 @@
     "explanation": "Reizdarm vom Diarrhö-Typ → Opioid-Agonist (Loperamid).",
     "drugs": [
       "Loperamid"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -23723,6 +25139,9 @@
       "Zileuton",
       "Famotidin",
       "Misoprostol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -23780,6 +25199,9 @@
       "Metronidazol",
       "Omeprazol",
       "Tetracyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -23810,6 +25232,10 @@
       "Dimenhydrinat",
       "Fluphenazin",
       "Cisplatin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -23838,6 +25264,9 @@
       "Ondansetron",
       "Sumatriptan",
       "Ergotamin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -23894,6 +25323,9 @@
       "Ondansetron",
       "Prednisolon",
       "Mesalazin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -23921,6 +25353,9 @@
       "Loperamid",
       "Metoclopramid",
       "Sucralfat"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24008,6 +25443,9 @@
       "Scopolamin",
       "Diphenhydramin",
       "Cisplatin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -24036,7 +25474,9 @@
       "Salbutamol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -24067,7 +25507,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -24093,6 +25534,9 @@
     "drugs": [
       "Metamizol",
       "Propylthiouracil"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -24123,7 +25567,9 @@
       "Propranolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -24183,7 +25629,8 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -24234,6 +25681,9 @@
     "drugs": [
       "Furosemid",
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24259,6 +25709,9 @@
     "drugs": [
       "Altinsulin",
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24281,7 +25734,10 @@
     "solutionLetter": "D",
     "uncertain": false,
     "explanation": "Intensivierte Insulintherapie reduziert mikrovaskuläre Komplikationen, erhöht aber das Hypoglykämierisiko (DCCT).",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "antidiabetika-schema"
+    ]
   },
   {
     "id": 159,
@@ -24307,6 +25763,9 @@
       "Altinsulin",
       "Glibenclamid",
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24333,6 +25792,9 @@
       "Glucagon",
       "Metformin",
       "Aktivkohle"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24357,6 +25819,9 @@
     "explanation": "Basis-Bolus-Prinzip: langwirksames Basalinsulin (Glargin) plus kurzwirksames Insulin zu den Mahlzeiten (Lispro).",
     "drugs": [
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24383,6 +25848,9 @@
       "Insulin",
       "Metformin",
       "Sitagliptin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24408,6 +25876,9 @@
     "drugs": [
       "Metformin",
       "Ethanol"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24435,6 +25906,9 @@
       "Glibenclamid",
       "Insulin",
       "Metformin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24461,6 +25935,9 @@
       "Acarbose",
       "Glibenclamid",
       "Metformin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24489,7 +25966,10 @@
       "Pioglitazon",
       "Sitagliptin"
     ],
-    "uncertainNote": "Leitlinien-Wandel: Heute ist Metformin bis eGFR 30 mL/min (dosisreduziert) erlaubt; ältere Klausuren werteten CrCl < 60 mL/min als Kontraindikation (vgl. #1040)."
+    "uncertainNote": "Leitlinien-Wandel: Heute ist Metformin bis eGFR 30 mL/min (dosisreduziert) erlaubt; ältere Klausuren werteten CrCl < 60 mL/min als Kontraindikation (vgl. #1040).",
+    "diagrams": [
+      "antidiabetika-schema"
+    ]
   },
   {
     "id": 835,
@@ -24515,6 +25995,9 @@
       "Acarbose",
       "Glibenclamid",
       "Insulin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24541,6 +26024,9 @@
       "Glibenclamid",
       "Pioglitazon",
       "Sitagliptin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24569,6 +26055,9 @@
       "Insulin",
       "Metformin",
       "Rosiglitazon"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24595,6 +26084,10 @@
       "Adrenalin",
       "Glibenclamid",
       "Insulin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24621,6 +26114,9 @@
       "Glibenclamid",
       "Metformin",
       "Sitagliptin"
+    ],
+    "diagrams": [
+      "antidiabetika-schema"
     ]
   },
   {
@@ -24650,7 +26146,10 @@
       "Metformin",
       "Nateglinid"
     ],
-    "uncertainNote": "Leitlinien-Wandel: Altfrage wertet Metformin bei CrCl 30 mL/min als kontraindiziert (→ Nateglinid C); nach aktueller Zulassung ist Metformin bis eGFR 30 mL/min noch möglich (vgl. #758)."
+    "uncertainNote": "Leitlinien-Wandel: Altfrage wertet Metformin bei CrCl 30 mL/min als kontraindiziert (→ Nateglinid C); nach aktueller Zulassung ist Metformin bis eGFR 30 mL/min noch möglich (vgl. #758).",
+    "diagrams": [
+      "antidiabetika-schema"
+    ]
   },
   {
     "id": 465,
@@ -24785,6 +26284,9 @@
       "Allopurinol",
       "Benzbromaron",
       "Rasburicase"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -24847,7 +26349,8 @@
       "Zur initialen symptomatischen Therapie eines akuten Migräneanfalls ist Flunarizin geeignet."
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -24874,7 +26377,10 @@
       "Morphin",
       "Oxycodon"
     ],
-    "uncertainNote": "Klinisch strittig: Bei Tumorpatienten ist Progression/Schmerzzunahme (B) meist Hauptursache, pharmakologisch ist Toleranzentwicklung (C/D) aber ebenfalls real."
+    "uncertainNote": "Klinisch strittig: Bei Tumorpatienten ist Progression/Schmerzzunahme (B) meist Hauptursache, pharmakologisch ist Toleranzentwicklung (C/D) aber ebenfalls real.",
+    "diagrams": [
+      "analgetika-schema"
+    ]
   },
   {
     "id": 519,
@@ -24902,6 +26408,9 @@
       "Morphin",
       "Prednison",
       "Amitriptylin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -24926,6 +26435,9 @@
     "explanation": "Falsch: Bei Tumorschmerz gibt man nach festem Zeitschema („by the clock“) plus Bedarfsmedikation für Durchbruchschmerzen.",
     "drugs": [
       "Dexamethason"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -24950,6 +26462,9 @@
     "explanation": "Zunehmende Schmerzen ohne Nebenwirkungsprobleme → zuerst die Dosis von Morphin retard erhöhen (kein Ceiling-Effekt).",
     "drugs": [
       "Morphin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -24981,7 +26496,11 @@
       "Piperacillin",
       "Etanercept"
     ],
-    "uncertainNote": "Klinisch heikel: Bei Hepatitis B ist MTX (A) hepatotoxisch, aber auch Etanercept (C) birgt ein HBV-Reaktivierungsrisiko (nur unter laufender Lamivudin-Therapie vertretbar)."
+    "uncertainNote": "Klinisch heikel: Bei Hepatitis B ist MTX (A) hepatotoxisch, aber auch Etanercept (C) birgt ein HBV-Reaktivierungsrisiko (nur unter laufender Lamivudin-Therapie vertretbar).",
+    "diagrams": [
+      "antibiotika-schema",
+      "analgetika-schema"
+    ]
   },
   {
     "id": 499,
@@ -25062,6 +26581,9 @@
       "Infliximab",
       "Methotrexat",
       "Hydroxychloroquin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -25119,6 +26641,9 @@
       "Prednisolon",
       "Leflunomid",
       "Sulfasalazin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -25148,6 +26673,9 @@
       "Levofloxacin",
       "Piperacillin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25176,6 +26704,9 @@
       "Erythromycin",
       "Metronidazol",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25205,6 +26736,9 @@
       "Penicillin",
       "Tetracyclin",
       "Tobramycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25234,6 +26768,9 @@
       "Gentamicin",
       "Penicillin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25263,6 +26800,9 @@
       "Penicillin",
       "Vancomycin",
       "Procain"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25291,7 +26831,10 @@
       "Metronidazol",
       "Piperacillin"
     ],
-    "uncertainNote": "Veraltete Leitlinie: Bei reiner Mitralstenose ohne Klappenprothese wird nach aktuellen ESC-Leitlinien keine Endokarditisprophylaxe mehr durchgeführt."
+    "uncertainNote": "Veraltete Leitlinie: Bei reiner Mitralstenose ohne Klappenprothese wird nach aktuellen ESC-Leitlinien keine Endokarditisprophylaxe mehr durchgeführt.",
+    "diagrams": [
+      "antibiotika-schema"
+    ]
   },
   {
     "id": 571,
@@ -25320,6 +26863,9 @@
       "Metronidazol",
       "Sulfamethoxazol",
       "Tetracyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25349,6 +26895,9 @@
       "Metronidazol",
       "Penicillin",
       "Tetracyclin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25380,6 +26929,9 @@
       "Fosfomycin",
       "Gentamicin",
       "Vancomycin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25407,6 +26959,9 @@
       "Penicillin",
       "Piperacillin",
       "Tazobactam"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25463,6 +27018,9 @@
       "Clarithromycin",
       "Doxycyclin",
       "Levofloxacin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25493,6 +27051,9 @@
       "Doxycyclin",
       "Fosfomycin",
       "Penicillin"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25524,6 +27085,9 @@
       "Wegen des zu erwartenden breiten Keimspektrums sollte grundsätzlich ein Reservepenicillin benutzt werden.",
       "Die alleinige Gabe eines Cephalosporins der 2. Generation ist ausreichend.",
       "Eine anschließende, wenige Tage dauernde postoperative Prophylaxe ist bei Legen einer Drainage sinnvoll."
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25558,6 +27122,9 @@
       "Ampicillin",
       "Gentamicin",
       "Meropenem"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25586,7 +27153,9 @@
       "Valproat"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "asthma-copd-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -25619,7 +27188,8 @@
     ],
     "uncertainNote": "Klinisch strittig: Valproinsäure (E) ist bei Migräne Off-Label; Amitriptylin (C) ist primär wegen des AV-Blocks II° (nicht wegen Offenwinkelglaukoms) kontraindiziert.",
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -25670,6 +27240,9 @@
       "Ibuprofen",
       "Paracetamol",
       "Sumatriptan"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -25698,6 +27271,9 @@
       "Tramadol",
       "Sumatriptan",
       "Ergotamin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -25847,6 +27423,9 @@
       "Apomorphin",
       "Selegilin",
       "Tolcapon"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -25904,6 +27483,9 @@
       "Quetiapin",
       "Carbidopa",
       "Domperidon"
+    ],
+    "diagrams": [
+      "antibiotika-schema"
     ]
   },
   {
@@ -25985,6 +27567,9 @@
     "explanation": "SSRI brauchen ca. 2–4 Wochen bis zur Wirkung. Übelkeit ist häufig; Erkältungsmittel (Sympathomimetika, Dextromethorphan) sind problematisch.",
     "drugs": [
       "Sertralin"
+    ],
+    "diagrams": [
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -26132,6 +27717,9 @@
       "Paroxetin",
       "Venlafaxin",
       "Buspiron"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -26162,7 +27750,10 @@
       "Timolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "parasympathikus-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -26196,7 +27787,9 @@
       "Timolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -26224,6 +27817,9 @@
       "Lidocain",
       "Ethinylestradiol",
       "Levonorgestrel"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -26253,7 +27849,8 @@
       "Timolol"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema"
     ]
   },
   {
@@ -26282,6 +27879,11 @@
       "Metamizol",
       "Physostigmin",
       "Verapamil"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "antiarrhythmika-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -26307,6 +27909,9 @@
     "drugs": [
       "Digoxin",
       "Phenytoin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -26331,6 +27936,9 @@
     "explanation": "Digoxin-Fab-Fragmente sind die effektivste Therapie der schweren Vergiftung. Hämoperfusion und forcierte Diurese helfen wegen des großen Vd kaum.",
     "drugs": [
       "Digoxin"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -26356,6 +27964,10 @@
     "drugs": [
       "Atropin",
       "Digoxin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -26382,6 +27994,9 @@
       "Digitoxin",
       "Digoxin",
       "Aktivkohle"
+    ],
+    "diagrams": [
+      "antiarrhythmika-schema"
     ]
   },
   {
@@ -26406,6 +28021,9 @@
     "explanation": "Koma, Atemdepression und Stecknadelpupillen → Opioidintoxikation → Naloxon.",
     "drugs": [
       "Naloxon"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -26433,6 +28051,9 @@
       "Morphin",
       "Paracetamol",
       "Amitriptylin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -26508,7 +28129,8 @@
       "Deferoxamin"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -26535,6 +28157,9 @@
       "Atropin",
       "Obidoxim",
       "Pralidoxim"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -26585,7 +28210,10 @@
     "solutionLetter": "C",
     "uncertain": false,
     "explanation": "Salicylatintoxikation → Hyperthermie (Entkopplung), anfangs respiratorische Alkalose, dann metabolische Azidose, Koma.",
-    "drugs": []
+    "drugs": [],
+    "diagrams": [
+      "analgetika-schema"
+    ]
   },
   {
     "id": 209,
@@ -26612,6 +28240,9 @@
       "Paracetamol",
       "Diphenhydramin",
       "Deferoxamin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -26685,6 +28316,9 @@
     "explanation": "Paracetamol-Überdosis → Leberversagen (NAPQI) → ACC.",
     "drugs": [
       "Paracetamol"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -26717,7 +28351,11 @@
       "Verapamil"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "parasympathikus-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema",
+      "antidiabetika-schema"
     ]
   },
   {
@@ -26744,6 +28382,9 @@
       "Atropin",
       "Carbachol",
       "Neostigmin"
+    ],
+    "diagrams": [
+      "parasympathikus-schema"
     ]
   },
   {
@@ -26777,7 +28418,11 @@
       "Pralidoxim"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "parasympathikus-schema",
+      "antiarrhythmika-schema",
+      "asthma-copd-schema"
     ]
   },
   {
@@ -26804,6 +28449,9 @@
       "Acetylsalicylsäure",
       "Diphenhydramin",
       "Deferoxamin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -26836,7 +28484,9 @@
       "Pralidoxim"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -26868,7 +28518,9 @@
       "Pralidoxim"
     ],
     "diagrams": [
-      "betablocker-schema"
+      "betablocker-schema",
+      "adrenozeptor-schema",
+      "parasympathikus-schema"
     ]
   },
   {
@@ -26895,6 +28547,9 @@
       "Naloxon",
       "Tramadol",
       "Acetylcystein"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -26947,6 +28602,9 @@
     "explanation": "Salicylatintoxikation → Hyperthermie, metabolische Azidose, Koma (initial respiratorische Alkalose, Tinnitus).",
     "drugs": [
       "Acetylsalicylsäure"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -26975,6 +28633,10 @@
       "Physostigmin",
       "Flumazenil",
       "Pralidoxim"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -27002,6 +28664,10 @@
       "Naloxon",
       "Physostigmin",
       "Flumazenil"
+    ],
+    "diagrams": [
+      "parasympathikus-schema",
+      "analgetika-schema"
     ]
   },
   {
@@ -27025,7 +28691,10 @@
     "uncertain": true,
     "explanation": "Organophosphat → muskarinerg: Schwitzen, Miosis, Bradykardie, Durchfall bzw. Peristaltik ↑. Inkontinenz (D) wäre ebenfalls vereinbar → Frage mehrdeutig.",
     "drugs": [],
-    "uncertainNote": "Mehrdeutig: Bei Organophosphat-Vergiftung (cholinerges Syndrom) treten sowohl vermehrtes Schwitzen (A) als auch Inkontinenz (D) auf."
+    "uncertainNote": "Mehrdeutig: Bei Organophosphat-Vergiftung (cholinerges Syndrom) treten sowohl vermehrtes Schwitzen (A) als auch Inkontinenz (D) auf.",
+    "diagrams": [
+      "parasympathikus-schema"
+    ]
   },
   {
     "id": 974,
@@ -27050,6 +28719,9 @@
     "drugs": [
       "Acetylsalicylsäure",
       "Acetylcystein"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   },
   {
@@ -27106,6 +28778,9 @@
       "Imipramin",
       "Phenobarbital",
       "Vigabatrin"
+    ],
+    "diagrams": [
+      "analgetika-schema"
     ]
   }
 ]
