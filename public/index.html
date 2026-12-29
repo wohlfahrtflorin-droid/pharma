@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=97">
+  <link rel="stylesheet" href="/styles.css?v=98">
 </head>
 <body>
 
@@ -38,7 +38,9 @@
       <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">Anki Deck</button>
       <button type="button" class="btn btn-sm" id="btnFeedback" title="Fehler melden, Kritik oder Wunsch senden">Feedback</button>
       <button type="button" class="btn btn-sm" id="btnSettings" title="Einstellungen &amp; Backup">Einstellungen</button>
-      <button type="button" class="btn btn-sm" id="btnTheme" title="Dunkelmodus aktivieren">Dunkel</button>
+      <button type="button" class="btn btn-sm" id="btnTheme" title="Dunkelmodus aktivieren" aria-label="Farbschema umschalten">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -849,6 +851,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=97"></script>
+<script type="module" src="/app.js?v=98"></script>
 </body>
 </html>
