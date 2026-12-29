@@ -1,4 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=92';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=93';
+
+const APP_VERSION = 'v93';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -742,6 +744,23 @@ const els = {
   btnExportState: $('btnExportState'),
   importStateFile: $('importStateFile'),
   btnReset: $('btnReset'),
+
+  // Feedback modal
+  btnFeedback: $('btnFeedback'),
+  btnReportQuestion: $('btnReportQuestion'),
+  feedbackModal: $('feedbackModal'),
+  btnCloseFeedback: $('btnCloseFeedback'),
+  feedbackForm: $('feedbackForm'),
+  feedbackCategoryGrid: $('feedbackCategoryGrid'),
+  feedbackQuestionCtx: $('feedbackQuestionCtx'),
+  feedbackQuestionCtxText: $('feedbackQuestionCtxText'),
+  btnClearFeedbackCtx: $('btnClearFeedbackCtx'),
+  feedbackMessage: $('feedbackMessage'),
+  feedbackContact: $('feedbackContact'),
+  feedbackWebsite: $('feedbackWebsite'),
+  feedbackStatus: $('feedbackStatus'),
+  btnCancelFeedback: $('btnCancelFeedback'),
+  btnSubmitFeedback: $('btnSubmitFeedback'),
 
   toast: $('toast'),
 };
@@ -6030,7 +6049,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=92');
+    const mod = await import('/anki-export.js?v=93');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7504,12 +7523,182 @@ function bindEvents() {
     }
   });
 
+  // Feedback modal (in-app -> /api/feedback -> GitHub Issues)
+  let feedbackCategory = 'content';
+  let feedbackQuestionContext = null;
+  let feedbackSubmitting = false;
+
+  const setFeedbackCategory = (cat) => {
+    feedbackCategory = cat || 'content';
+    if (!els.feedbackCategoryGrid) return;
+    els.feedbackCategoryGrid.querySelectorAll('.fb-cat-btn').forEach((btn) => {
+      btn.classList.toggle('btn-active', btn.dataset.fbcat === feedbackCategory);
+    });
+  };
+
+  const renderFeedbackCtx = () => {
+    if (!els.feedbackQuestionCtx || !els.feedbackQuestionCtxText) return;
+    if (!feedbackQuestionContext) {
+      els.feedbackQuestionCtx.hidden = true;
+      return;
+    }
+    const q = feedbackQuestionContext;
+    const chap = q.dellas || q.chapter || '';
+    els.feedbackQuestionCtxText.textContent = `Bezieht sich auf Frage Orig. #${q.id}${chap ? ` (${chap})` : ''}`;
+    els.feedbackQuestionCtx.hidden = false;
+  };
+
+  const setFeedbackStatus = (kind, text) => {
+    if (!els.feedbackStatus) return;
+    if (!text) {
+      els.feedbackStatus.hidden = true;
+      els.feedbackStatus.textContent = '';
+      els.feedbackStatus.className = 'fb-status';
+      return;
+    }
+    els.feedbackStatus.className = `fb-status ${kind === 'ok' ? 'is-ok' : 'is-err'}`;
+    els.feedbackStatus.textContent = text;
+    els.feedbackStatus.hidden = false;
+  };
+
+  const openFeedbackModal = ({ category = 'bug', includeQuestion = false } = {}) => {
+    if (!els.feedbackModal) return;
+    setFeedbackCategory(category);
+    feedbackQuestionContext = null;
+    if (includeQuestion) {
+      const list = getActiveList();
+      const q = list[currentIdx];
+      if (q) {
+        const userAns = getAnswerFor(q.id);
+        feedbackQuestionContext = {
+          id: q.id,
+          dellas: q.dellas || '',
+          chapter: q.chapter || '',
+          subtopic: q.subtopic || '',
+          selectedLetter: typeof userAns === 'number' ? LETTERS[userAns] || '' : '',
+          correctLetter: typeof q.correct === 'number' ? LETTERS[q.correct] || '' : '',
+          textSnippet: (q.text || '').slice(0, 260),
+        };
+      }
+    }
+    renderFeedbackCtx();
+    setFeedbackStatus('', '');
+    if (els.feedbackMessage) els.feedbackMessage.value = '';
+    if (els.feedbackWebsite) els.feedbackWebsite.value = '';
+    if (els.btnSubmitFeedback) {
+      els.btnSubmitFeedback.disabled = false;
+      els.btnSubmitFeedback.textContent = 'Absenden';
+    }
+    if (!els.feedbackModal.open) els.feedbackModal.showModal();
+    setTimeout(() => els.feedbackMessage?.focus(), 30);
+  };
+
+  if (els.btnFeedback) {
+    els.btnFeedback.addEventListener('click', () => {
+      const onQuestion = activeView === 'quiz' && els.quizCard && !els.quizCard.hidden;
+      openFeedbackModal({ category: onQuestion ? 'content' : 'idea', includeQuestion: onQuestion });
+    });
+  }
+  if (els.btnReportQuestion) {
+    els.btnReportQuestion.addEventListener('click', () => {
+      openFeedbackModal({ category: 'content', includeQuestion: true });
+    });
+  }
+  const closeFeedbackModal = () => {
+    if (els.feedbackModal && els.feedbackModal.open) els.feedbackModal.close();
+  };
+  if (els.btnCloseFeedback) els.btnCloseFeedback.addEventListener('click', closeFeedbackModal);
+  if (els.btnCancelFeedback) els.btnCancelFeedback.addEventListener('click', closeFeedbackModal);
+  if (els.feedbackModal) {
+    els.feedbackModal.addEventListener('click', (e) => {
+      if (e.target === els.feedbackModal) closeFeedbackModal();
+    });
+  }
+  if (els.feedbackCategoryGrid) {
+    els.feedbackCategoryGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.fb-cat-btn');
+      if (!btn || !btn.dataset.fbcat) return;
+      setFeedbackCategory(btn.dataset.fbcat);
+    });
+  }
+  if (els.btnClearFeedbackCtx) {
+    els.btnClearFeedbackCtx.addEventListener('click', () => {
+      feedbackQuestionContext = null;
+      renderFeedbackCtx();
+    });
+  }
+  if (els.feedbackForm) {
+    els.feedbackForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (feedbackSubmitting) return;
+      const message = (els.feedbackMessage?.value || '').trim();
+      if (message.length < 5) {
+        setFeedbackStatus('err', 'Bitte gib mindestens 5 Zeichen als Beschreibung ein.');
+        els.feedbackMessage?.focus();
+        return;
+      }
+      feedbackSubmitting = true;
+      setFeedbackStatus('', '');
+      if (els.btnSubmitFeedback) {
+        els.btnSubmitFeedback.disabled = true;
+        els.btnSubmitFeedback.textContent = 'Sende…';
+      }
+      const modeLabel = examSession
+        ? 'Klausur'
+        : srsSession
+          ? (srsSession.endless ? 'Anki (Vorauslernen)' : 'Anki (Tagesziel)')
+          : getActiveSession()
+            ? 'Sitzung'
+            : 'Freie Übung';
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            category: feedbackCategory,
+            message,
+            contact: (els.feedbackContact?.value || '').trim(),
+            website: els.feedbackWebsite?.value || '',
+            question: feedbackQuestionContext,
+            meta: {
+              appVersion: APP_VERSION,
+              view: activeView,
+              mode: modeLabel,
+              viewport: `${window.innerWidth}×${window.innerHeight}`,
+              userAgent: navigator.userAgent,
+            },
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Meldung konnte nicht gesendet werden.');
+        }
+        setFeedbackStatus('ok', 'Danke! Deine Meldung wurde erfolgreich übermittelt.');
+        if (els.feedbackMessage) els.feedbackMessage.value = '';
+        showToast('✓ Feedback gesendet – danke!');
+        setTimeout(() => closeFeedbackModal(), 1100);
+      } catch (err) {
+        setFeedbackStatus('err', err?.message || 'Fehler beim Senden. Bist du online?');
+      } finally {
+        feedbackSubmitting = false;
+        if (els.btnSubmitFeedback) {
+          els.btnSubmitFeedback.disabled = false;
+          els.btnSubmitFeedback.textContent = 'Absenden';
+        }
+      }
+    });
+  }
+
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-    if (els.settingsModal.open || (els.examSetupModal && els.examSetupModal.open)) return;
+    if (
+      els.settingsModal.open ||
+      (els.examSetupModal && els.examSetupModal.open) ||
+      (els.feedbackModal && els.feedbackModal.open)
+    ) return;
 
     const k = e.key.toLowerCase();
     if (activeView !== 'quiz') return;
@@ -7575,8 +7764,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=92'),
-      fetch('/data/drugs.json?v=92'),
+      fetch('/data/questions.json?v=93'),
+      fetch('/data/drugs.json?v=93'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

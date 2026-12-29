@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=92">
+  <link rel="stylesheet" href="/styles.css?v=93">
 </head>
 <body>
 
@@ -36,6 +36,7 @@
         Filter <span class="badge-dot" id="filterDot" hidden></span>
       </button>
       <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">⬇ Anki</button>
+      <button type="button" class="btn btn-sm" id="btnFeedback" title="Fehler melden, Kritik oder Wunsch senden">💬 Feedback</button>
       <button class="btn btn-sm" id="btnSettings" title="Einstellungen & Backup">⚙️</button>
       <button class="btn btn-sm" id="btnTheme" title="Farbschema umschalten">🌙</button>
     </div>
@@ -348,6 +349,9 @@
           <div class="exp-body" id="expBody"></div>
           <div class="exp-uncertain" id="expUncertain" hidden></div>
           <div class="exp-drugs" id="expDrugs" hidden></div>
+          <div class="exp-footer">
+            <button type="button" class="link-btn exp-report-btn" id="btnReportQuestion">⚑ Fehler in dieser Frage melden</button>
+          </div>
         </div>
 
         <!-- Contextual SVG Diagrams & Schemas (shown after answering) -->
@@ -779,8 +783,58 @@
   </div>
 </dialog>
 
+<dialog class="modal" id="feedbackModal" aria-labelledby="feedbackModalTitle">
+  <div class="modal-head">
+    <h2 id="feedbackModalTitle">Feedback &amp; Fehler melden</h2>
+    <button type="button" class="btn btn-sm" id="btnCloseFeedback" aria-label="Schließen">✕</button>
+  </div>
+  <form class="modal-body" id="feedbackForm" novalidate>
+    <div class="fb-cat-grid" id="feedbackCategoryGrid" role="radiogroup" aria-label="Kategorie">
+      <button type="button" class="btn btn-sm fb-cat-btn btn-active" data-fbcat="content">Inhaltlicher Fehler</button>
+      <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="bug">Technischer Bug</button>
+      <button type="button" class="btn btn-sm fb-cat-btn" data-fbcat="idea">Kritik / Wunsch</button>
+    </div>
+
+    <div class="fb-ctx-chip" id="feedbackQuestionCtx" hidden>
+      <span id="feedbackQuestionCtxText"></span>
+      <button type="button" class="link-btn" id="btnClearFeedbackCtx" title="Fragenbezug entfernen">✕</button>
+    </div>
+
+    <label class="field-label" for="feedbackMessage" style="margin-top:0.75rem;">Beschreibung</label>
+    <textarea
+      id="feedbackMessage"
+      class="fb-textarea"
+      rows="4"
+      maxlength="2500"
+      required
+      placeholder="Was ist aufgefallen? (z. B. falsche Lösung, Tippfehler, Bug oder Verbesserungsvorschlag…)"
+    ></textarea>
+
+    <label class="field-label" for="feedbackContact" style="margin-top:0.65rem;">Name / Kontakt <span class="muted-sm">(optional – sonst komplett anonym)</span></label>
+    <input
+      type="text"
+      id="feedbackContact"
+      class="mini-search"
+      maxlength="120"
+      placeholder="z. B. Vorname oder E-Mail für Rückfragen"
+    >
+
+    <div class="fb-hp" aria-hidden="true">
+      <label for="feedbackWebsite">Website</label>
+      <input type="text" id="feedbackWebsite" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="fb-status" id="feedbackStatus" role="status" aria-live="polite" hidden></div>
+
+    <div class="btn-row" style="justify-content:flex-end; margin-top:0.85rem;">
+      <button type="button" class="btn" id="btnCancelFeedback">Abbrechen</button>
+      <button type="submit" class="btn btn-primary" id="btnSubmitFeedback">Absenden</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=92"></script>
+<script type="module" src="/app.js?v=93"></script>
 </body>
 </html>

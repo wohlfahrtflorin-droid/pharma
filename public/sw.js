@@ -1,16 +1,16 @@
-const CACHE_NAME = 'pharma-kreuztrainer-v92';
+const CACHE_NAME = 'pharma-kreuztrainer-v93';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=92',
-  '/app.js?v=92',
-  '/diagrams.js?v=92',
+  '/styles.css?v=93',
+  '/app.js?v=93',
+  '/diagrams.js?v=93',
   '/drug-glossary.js',
   '/term-glossary.js',
   '/favicon.svg',
   '/manifest.webmanifest',
-  '/data/questions.json?v=92',
-  '/data/drugs.json?v=92',
+  '/data/questions.json?v=93',
+  '/data/drugs.json?v=93',
 ];
 
 self.addEventListener('install', (event) => {
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/downloads/')) return;
+  if (url.pathname.startsWith('/downloads/') || url.pathname.startsWith('/api/')) return;
 
   // Network-first with revalidation so HTML and JS never go out of sync
   event.respondWith(

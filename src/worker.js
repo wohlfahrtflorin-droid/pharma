@@ -1,0 +1,217 @@
+// Cloudflare Worker: Static Assets + /api/feedback -> GitHub Issues
+
+const RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_MAX_REQUESTS = 5;
+const rateBuckets = new Map();
+
+const CATEGORY_META = {
+  content: { tag: 'Inhalt', label: 'inhalt-fehler', heading: 'Inhaltlicher Fehler (Frage / Lösung)' },
+  bug: { tag: 'Bug', label: 'bug', heading: 'Technischer Bug' },
+  idea: { tag: 'Wunsch', label: 'feedback', heading: 'Kritik / Wunsch' },
+};
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const key = ip || 'unknown';
+  const prev = (rateBuckets.get(key) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (prev.length >= RATE_MAX_REQUESTS) {
+    rateBuckets.set(key, prev);
+    return false;
+  }
+  prev.push(now);
+  rateBuckets.set(key, prev);
+  if (rateBuckets.size > 500) {
+    for (const [k, list] of rateBuckets.entries()) {
+      const kept = list.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (kept.length === 0) rateBuckets.delete(k);
+      else rateBuckets.set(k, kept);
+    }
+  }
+  return true;
+}
+
+function cleanText(val, maxLen) {
+  if (typeof val !== 'string') return '';
+  return val.replace(/\r\n/g, '\n').trim().slice(0, maxLen);
+}
+
+function buildIssuePayload(payload) {
+  const catKey = CATEGORY_META[payload.category] ? payload.category : 'bug';
+  const cat = CATEGORY_META[catKey];
+  const message = cleanText(payload.message, 2500);
+  const contact = cleanText(payload.contact, 120);
+  const q = payload.question && typeof payload.question === 'object' ? payload.question : null;
+  const meta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
+
+  const firstLine = message.split('\n')[0].replace(/\s+/g, ' ').trim();
+  const shortSummary = firstLine.length > 64 ? `${firstLine.slice(0, 61)}…` : firstLine;
+  const qPrefix = q && q.id != null ? `Frage #${Number(q.id)}: ` : '';
+  const title = `[${cat.tag}] ${qPrefix}${shortSummary}`;
+
+  const lines = [
+    `### ${cat.heading}`,
+    '',
+    message,
+    '',
+  ];
+
+  if (contact) {
+    lines.push(`**Kontakt / Name:** ${contact}`, '');
+  }
+
+  if (q && q.id != null) {
+    lines.push('---', '### Fragen-Kontext', '');
+    lines.push(`- **Frage:** Orig. #${Number(q.id)}`);
+    if (q.dellas || q.chapter) {
+      lines.push(`- **Kapitel:** ${cleanText(q.dellas || q.chapter, 120)}`);
+    }
+    if (q.subtopic) {
+      lines.push(`- **Unterthema:** ${cleanText(q.subtopic, 120)}`);
+    }
+    if (q.selectedLetter || q.correctLetter) {
+      lines.push(
+        `- **Antwort:** gewählt \`${cleanText(q.selectedLetter || '–', 8)}\` · offiziell \`${cleanText(q.correctLetter || '–', 8)}\``
+      );
+    }
+    if (q.textSnippet) {
+      lines.push(`- **Fragetext:** > ${cleanText(q.textSnippet, 280).replace(/\n/g, ' ')}`);
+    }
+    lines.push('');
+  }
+
+  const techParts = [];
+  if (meta.appVersion) techParts.push(`Version: \`${cleanText(String(meta.appVersion), 24)}\``);
+  if (meta.view) techParts.push(`Ansicht: \`${cleanText(String(meta.view), 32)}\``);
+  if (meta.mode) techParts.push(`Modus: \`${cleanText(String(meta.mode), 40)}\``);
+  if (meta.viewport) techParts.push(`Viewport: \`${cleanText(String(meta.viewport), 32)}\``);
+  if (meta.userAgent) techParts.push(`UA: \`${cleanText(String(meta.userAgent), 160)}\``);
+
+  if (techParts.length > 0) {
+    lines.push('<details><summary>Technische Details</summary>', '', ...techParts.map((p) => `- ${p}`), '', '</details>');
+  }
+
+  return {
+    title,
+    body: lines.join('\n'),
+    labels: [cat.label],
+  };
+}
+
+async function createGitHubIssue(env, issue) {
+  const repo = env.GITHUB_REPO || 'wohlfahrtflorin-droid/pharma';
+  const url = `https://api.github.com/repos/${repo}/issues`;
+  const headers = {
+    Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+    'User-Agent': 'pharma-kreuztrainer-feedback',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+
+  let res = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(issue),
+  });
+
+  // Fallback without labels in case token lacks label creation permission
+  if (res.status === 422 && Array.isArray(issue.labels) && issue.labels.length > 0) {
+    res = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ title: issue.title, body: issue.body }),
+    });
+  }
+
+  return res;
+}
+
+async function handleFeedback(request, env) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ ok: false, error: 'Nur POST erlaubt.' }, 405);
+  }
+
+  const origin = request.headers.get('Origin') || '';
+  if (
+    origin &&
+    !/^https:\/\/pharma\.gartensklave\.de$/i.test(origin) &&
+    !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) &&
+    !/\.workers\.dev$/i.test(origin)
+  ) {
+    return jsonResponse({ ok: false, error: 'Ungültige Anfragequelle.' }, 403);
+  }
+
+  const contentLen = Number(request.headers.get('Content-Length') || 0);
+  if (contentLen > 16384) {
+    return jsonResponse({ ok: false, error: 'Nachricht ist zu lang.' }, 413);
+  }
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: 'Ungültiges JSON-Format.' }, 400);
+  }
+
+  if (!payload || typeof payload !== 'object') {
+    return jsonResponse({ ok: false, error: 'Ungültige Eingabe.' }, 400);
+  }
+
+  // Honeypot spam trap
+  if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
+    console.log(JSON.stringify({ event: 'feedback_honeypot_dropped' }));
+    return jsonResponse({ ok: true });
+  }
+
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (!checkRateLimit(ip)) {
+    console.log(JSON.stringify({ event: 'feedback_rate_limited' }));
+    return jsonResponse({ ok: false, error: 'Zu viele Meldungen in kurzer Zeit. Bitte in ein paar Minuten erneut versuchen.' }, 429);
+  }
+
+  const message = cleanText(payload.message, 2500);
+  if (message.length < 5) {
+    return jsonResponse({ ok: false, error: 'Bitte gib mindestens 5 Zeichen als Beschreibung ein.' }, 400);
+  }
+
+  if (!env.GITHUB_TOKEN) {
+    console.error(JSON.stringify({ event: 'feedback_missing_token' }));
+    return jsonResponse({ ok: false, error: 'Feedback-Weiterleitung ist serverseitig noch nicht aktiviert (GITHUB_TOKEN fehlt).' }, 503);
+  }
+
+  const issue = buildIssuePayload(payload);
+  try {
+    const ghRes = await createGitHubIssue(env, issue);
+    if (!ghRes.ok) {
+      const errText = await ghRes.text();
+      console.error(JSON.stringify({ event: 'feedback_github_error', status: ghRes.status, detail: errText.slice(0, 300) }));
+      return jsonResponse({ ok: false, error: 'Meldung konnte gerade nicht übermittelt werden. Bitte später erneut versuchen.' }, 502);
+    }
+    const created = await ghRes.json();
+    console.log(JSON.stringify({ event: 'feedback_created', issueNumber: created.number, category: payload.category }));
+    return jsonResponse({ ok: true, issueNumber: created.number || null });
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'feedback_exception', message: String(err?.message || err) }));
+    return jsonResponse({ ok: false, error: 'Netzwerkfehler beim Übermitteln. Bitte erneut versuchen.' }, 502);
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/feedback') {
+      return handleFeedback(request, env);
+    }
+    return env.ASSETS.fetch(request);
+  },
+};

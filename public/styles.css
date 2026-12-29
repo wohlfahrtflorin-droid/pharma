@@ -3052,6 +3052,97 @@ svg .ph-abbr {
   font-weight: 600;
 }
 
+/* Explanation report link & Feedback modal */
+.exp-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.65rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.exp-report-btn {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.exp-report-btn:hover {
+  color: var(--primary);
+  opacity: 1;
+}
+
+.fb-cat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.fb-cat-btn {
+  flex: 1 1 auto;
+}
+
+.fb-ctx-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.fb-textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.fb-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.fb-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.fb-status {
+  margin-top: 0.7rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+
+.fb-status.is-ok {
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border));
+  color: var(--ok);
+}
+
+.fb-status.is-err {
+  background: color-mix(in srgb, var(--err) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--err) 35%, var(--border));
+  color: var(--err);
+}
+
 .anki-cum-area {
   fill: color-mix(in srgb, var(--text-muted) 10%, transparent);
 }
