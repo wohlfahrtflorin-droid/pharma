@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=101';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=102';
 
-const APP_VERSION = 'v101';
+const APP_VERSION = 'v102';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -572,7 +572,6 @@ const els = {
   viewQuiz: $('viewQuiz'),
   viewStats: $('viewStats'),
   tabLearn: $('tabLearn'),
-  tabPlanDue: $('tabPlanDue'),
   tabQuiz: $('tabQuiz'),
   tabStats: $('tabStats'),
   btnMobileFilters: $('btnMobileFilters'),
@@ -1627,13 +1626,7 @@ function computeSrsScopeSummary() {
   };
 }
 
-function updatePlanDueBadge() {
-  if (!els.tabPlanDue || ALL_QUESTIONS.length === 0) return;
-  const s = computeSrsScopeSummary();
-  const rem = s.remainingTodayTotal;
-  els.tabPlanDue.hidden = rem <= 0;
-  els.tabPlanDue.textContent = rem > 99 ? '99+' : String(rem);
-}
+function updatePlanDueBadge() {}
 
 function renderLearnView() {
   if (!els.viewLearn) return;
@@ -6095,7 +6088,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=101');
+    const mod = await import('/anki-export.js?v=102');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7821,8 +7814,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=101'),
-      fetch('/data/drugs.json?v=101'),
+      fetch('/data/questions.json?v=102'),
+      fetch('/data/drugs.json?v=102'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
