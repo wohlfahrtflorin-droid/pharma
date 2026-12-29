@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo } from '/diagrams.js?v=88';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=89';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -4629,7 +4629,7 @@ function renderQuestion() {
         body.className = 'diag-body';
         body.innerHTML = d.svg;
 
-        // Highlight drugs mentioned in the current question inside overview tiles
+        // Highlight drugs mentioned in the current question inside overview tiles & attach drug/term tooltips
         const drugNodes = body.querySelectorAll('.ov-drug[data-drug]');
         if (drugNodes.length > 0) {
           const hay = [
@@ -4642,12 +4642,21 @@ function renderQuestion() {
             .join(' ')
             .toLowerCase();
           drugNodes.forEach((el) => {
-            const drugName = (el.getAttribute('data-drug') || '').toLowerCase();
+            const rawDrug = el.getAttribute('data-drug') || '';
+            const drugName = rawDrug.toLowerCase();
             if (drugName && hay.includes(drugName)) {
               el.classList.add('is-match');
             }
+            const info = rawDrug ? getDrugInfo(rawDrug) : null;
+            if (info) {
+              el.setAttribute('data-glossary-tip', '1');
+              el.setAttribute('data-kind', 'drug');
+              el.setAttribute('data-full', info);
+              el.title = info;
+            }
           });
         }
+        annotateGlossaryInElement(body);
 
         const cap = document.createElement('div');
         cap.className = 'diag-caption';
@@ -5872,7 +5881,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=88');
+    const mod = await import('/anki-export.js?v=89');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7411,8 +7420,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=88'),
-      fetch('/data/drugs.json?v=88'),
+      fetch('/data/questions.json?v=89'),
+      fetch('/data/drugs.json?v=89'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();

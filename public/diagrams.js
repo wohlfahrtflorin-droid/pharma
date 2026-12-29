@@ -2,8 +2,9 @@
 // (ES module shared by both the web app and the Anki .apkg generator)
 
 import { PHARMA_DRUGS, DRUG_MAP, getDrugInfo } from './drug-glossary.js';
+import { PHARMA_TERMS } from './term-glossary.js';
 
-export { PHARMA_DRUGS, DRUG_MAP, getDrugInfo };
+export { PHARMA_DRUGS, DRUG_MAP, getDrugInfo, PHARMA_TERMS };
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -450,6 +451,11 @@ for (const [key, full] of PHARMA_DRUGS) {
     GLOSSARY_MAP.set(key, { full, kind: 'drug' });
   }
 }
+for (const [key, full] of PHARMA_TERMS) {
+  if (!GLOSSARY_MAP.has(key)) {
+    GLOSSARY_MAP.set(key, { full, kind: 'term' });
+  }
+}
 
 function buildGlossaryRegex(keys) {
   const escaped = [...keys]
@@ -591,6 +597,56 @@ export function formatPharmaHtml(raw, options = {}) {
   }
 
   return out;
+}
+
+// Annotate glossary abbreviations, drugs & medical terms in text nodes of an existing DOM subtree
+export function annotateGlossaryInElement(rootEl) {
+  if (!rootEl || typeof document === 'undefined') return;
+  const targets = rootEl.querySelectorAll('.ov-list, .ov-title');
+  if (!targets.length) return;
+  targets.forEach((container) => {
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !node.nodeValue.trim()) continue;
+      const parent = node.parentElement;
+      if (parent && parent.closest('.ph-abbr, .ov-drug')) continue;
+      textNodes.push(node);
+    }
+    for (const tn of textNodes) {
+      const text = tn.nodeValue;
+      GLOSSARY_REGEX.lastIndex = 0;
+      if (!GLOSSARY_REGEX.test(text)) continue;
+      GLOSSARY_REGEX.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      let m;
+      while ((m = GLOSSARY_REGEX.exec(text)) !== null) {
+        if (m.index > lastIdx) {
+          frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+        }
+        const token = m[1];
+        const entry = GLOSSARY_MAP.get(token);
+        if (entry) {
+          const abbr = document.createElement('abbr');
+          abbr.className = entry.kind === 'drug' ? 'ph-abbr ph-drug' : 'ph-abbr';
+          if (entry.kind === 'drug') abbr.setAttribute('data-kind', 'drug');
+          abbr.setAttribute('data-full', entry.full);
+          abbr.title = entry.full;
+          abbr.textContent = token;
+          frag.appendChild(abbr);
+        } else {
+          frag.appendChild(document.createTextNode(token));
+        }
+        lastIdx = GLOSSARY_REGEX.lastIndex;
+      }
+      if (lastIdx < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      }
+      tn.parentNode.replaceChild(frag, tn);
+    }
+  });
 }
 
 const abbrHtml = (innerHtml, full) => {
