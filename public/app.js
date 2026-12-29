@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=91';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement } from '/diagrams.js?v=92';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2026,8 +2026,8 @@ function renderPlanAnalytics(summaryArg = null) {
   if (els.planForecastChart) {
     const W = 760;
     const H = 248;
-    const padL = 52;
-    const padR = 58;
+    const padL = 68;
+    const padR = 74;
     const padT = 18;
     const padB = 30;
     const plotW = W - padL - padR;
@@ -2078,6 +2078,14 @@ function renderPlanAnalytics(summaryArg = null) {
     axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" />`;
     axesSvg += `<line class="anki-axis-line" x1="${padL + plotW}" y1="${padT}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
     axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
+
+    const midY = padT + plotH / 2;
+    const leftUnit = forecastTimeMode ? 'Minuten' : 'Fragen';
+    const leftPeriod = sim.binSize === 1 ? 'Tag' : sim.binSize === 3 ? '3 Tage' : 'Woche';
+    const leftAxisLabel = `${leftUnit} / ${leftPeriod}`;
+    const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (Min.)' : 'Aufsummiert (Fragen)';
+    axesSvg += `<text class="anki-axis-label" x="14" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(-90 14 ${midY.toFixed(1)})">${leftAxisLabel}</text>`;
+    axesSvg += `<text class="anki-axis-label" x="${W - 14}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(90 ${W - 14} ${midY.toFixed(1)})">${rightAxisLabel}</text>`;
 
     // X-axis ticks (day offsets / dates from Heute to Klausur)
     const xTickCount = Math.min(7, Math.max(3, Math.floor(plotW / 95)));
@@ -6022,7 +6030,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = '⏳ Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=91');
+    const mod = await import('/anki-export.js?v=92');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -7567,8 +7575,8 @@ async function init() {
     bindEvents();
 
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=91'),
-      fetch('/data/drugs.json?v=91'),
+      fetch('/data/questions.json?v=92'),
+      fetch('/data/drugs.json?v=92'),
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
     ALL_QUESTIONS = await qRes.json();
