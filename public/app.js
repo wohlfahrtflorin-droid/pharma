@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=126';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=127';
 
-const APP_VERSION = 'v126';
+const APP_VERSION = 'v127';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2513,7 +2513,7 @@ function renderPlanAnalytics(summaryArg = null) {
   if (els.planForecastChart) {
     const W = 760;
     const H = 222;
-    const padL = 68;
+    const padL = 46;
     const padR = 74;
     const padT = 18;
     const padB = 30;
@@ -2567,10 +2567,7 @@ function renderPlanAnalytics(summaryArg = null) {
     axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
 
     const midY = padT + plotH / 2;
-    const leftUnit = forecastTimeMode ? 'Minuten' : 'Wdh';
-    const leftAxisLabel = sim.binSize === 1 ? `${leftUnit} / Tag` : `Ø ${leftUnit} / Tag`;
     const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (Min.)' : 'Aufsummiert (Wdh)';
-    axesSvg += `<text class="anki-axis-label" x="14" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(-90 14 ${midY.toFixed(1)})">${leftAxisLabel}</text>`;
     axesSvg += `<text class="anki-axis-label" x="${W - 14}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(90 ${W - 14} ${midY.toFixed(1)})">${rightAxisLabel}</text>`;
 
     // X-axis ticks (day offsets / dates from Heute to Klausur)
@@ -6801,7 +6798,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=126');
+    const mod = await import('/anki-export.js?v=127');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -9365,8 +9362,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=126'),
-      fetch('/data/drugs.json?v=126'),
+      fetch('/data/questions.json?v=127'),
+      fetch('/data/drugs.json?v=127'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
