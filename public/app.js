@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=123';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=124';
 
-const APP_VERSION = 'v123';
+const APP_VERSION = 'v124';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -569,7 +569,6 @@ let srsSession = null;
 // DOM refs
 const $ = (id) => document.getElementById(id);
 const els = {
-  brandSub: $('brandSub'),
   loadingBanner: $('loadingBanner'),
   viewLearn: $('viewLearn'),
   viewQuiz: $('viewQuiz'),
@@ -1091,7 +1090,6 @@ function renderExamScopeLists() {
 
 function updateScopeLabels() {
   const info = getScopeSummary();
-  if (els.brandSub) els.brandSub.textContent = `${info.label} · MLU Halle`;
   if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${info.short}`;
   const plan = getSrsPlan();
   const datePart = plan.examDate ? ` · Termin ${formatIsoDateDE(plan.examDate)}` : '';
@@ -6814,7 +6812,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=123');
+    const mod = await import('/anki-export.js?v=124');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -9378,8 +9376,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=123'),
-      fetch('/data/drugs.json?v=123'),
+      fetch('/data/questions.json?v=124'),
+      fetch('/data/drugs.json?v=124'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
