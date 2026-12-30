@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Pharma Kreuztrainer – MLU Halle / Dellas</title>
   <meta name="description" content="Interaktiver Pharmakologie-Kreuztrainer (MLU Halle / Dellas) für Allgemeine Pharmakologie (5. Semester) und alle 6 Modulklausuren mit 996 Altfragen, Erklärungen, Diagrammen, Klausursimulation und Wirkstoff-Filter.">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#1d5bb8">
   <meta property="og:title" content="Pharma Kreuztrainer – MLU Halle / Dellas">
   <meta property="og:description" content="996 Pharma-Altfragen nach Dellas-Kapiteln & Prüfungsbereich (Allg. Pharma 5. Sem. + 6 Modulklausuren) kreuzen – inkl. Diagramme, Klausursimulation und Anki-Export.">
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=132">
+  <link rel="stylesheet" href="/styles.css?v=133">
 </head>
 <body>
 
@@ -566,6 +567,19 @@
   </div>
 </div>
 
+<footer class="site-footer" aria-label="Rechtliche Hinweise">
+  <div class="site-footer-inner">
+    <span class="site-footer-note">Inoffizielles studentisches Lernprojekt · Keine Gewähr &amp; kein medizinischer Rat</span>
+    <nav class="site-footer-links" aria-label="Rechtliches">
+      <button type="button" class="link-btn" data-legal-tab="disclaimer">Hinweise &amp; Haftung</button>
+      <span class="site-footer-sep" aria-hidden="true">·</span>
+      <button type="button" class="link-btn" data-legal-tab="privacy">Datenschutz</button>
+      <span class="site-footer-sep" aria-hidden="true">·</span>
+      <button type="button" class="link-btn" data-legal-tab="imprint">Impressum</button>
+    </nav>
+  </div>
+</footer>
+
 <!-- MODAL: NEUE SITZUNG -->
 <dialog class="modal modal-md" id="examSetupModal" aria-labelledby="examSetupModalTitle">
   <div class="modal-head">
@@ -817,8 +831,12 @@
       maxlength="2500"
       required
       aria-label="Feedback-Nachricht"
-      placeholder="Was ist dir aufgefallen oder was wünschst du dir? (Optional: Name/E-Mail für Rückfragen)"
+      placeholder="Was ist dir aufgefallen oder was wünschst du dir?"
     ></textarea>
+
+    <p class="fb-privacy-note">
+      <strong>Hinweis:</strong> Deine Meldung wird automatisch als öffentliches GitHub-Issue gespeichert – bitte gib keine persönlichen Daten (wie Name oder E-Mail-Adresse) ein.
+    </p>
 
     <div class="fb-hp" aria-hidden="true">
       <label for="feedbackWebsite">Website</label>
@@ -874,8 +892,69 @@
   </div>
 </dialog>
 
+<!-- MODAL: HINWEISE, DATENSCHUTZ & IMPRESSUM -->
+<dialog class="modal modal-md" id="legalModal" aria-labelledby="legalModalTitle">
+  <div class="modal-head">
+    <h2 id="legalModalTitle">Rechtliche Hinweise</h2>
+    <button type="button" class="btn btn-sm" id="btnCloseLegal" aria-label="Schließen">✕</button>
+  </div>
+  <div class="modal-body legal-modal-body">
+    <div class="legal-tabs" role="tablist" aria-label="Rechtliche Abschnitte">
+      <button type="button" class="legal-tab" role="tab" id="legalTabDisclaimer" data-legal-switch="disclaimer" aria-selected="true" aria-controls="legalPanelDisclaimer">Hinweise &amp; Haftung</button>
+      <button type="button" class="legal-tab" role="tab" id="legalTabPrivacy" data-legal-switch="privacy" aria-selected="false" aria-controls="legalPanelPrivacy">Datenschutz</button>
+      <button type="button" class="legal-tab" role="tab" id="legalTabImprint" data-legal-switch="imprint" aria-selected="false" aria-controls="legalPanelImprint">Impressum</button>
+    </div>
+
+    <section class="legal-panel" id="legalPanelDisclaimer" role="tabpanel" aria-labelledby="legalTabDisclaimer">
+      <h3>Inoffizielles studentisches Lernprojekt</h3>
+      <p>Diese Website ist ein privates, nicht-kommerzielles Lernprojekt von Studierenden für Studierende. Sie steht in keiner offiziellen Verbindung zur Martin-Luther-Universität Halle-Wittenberg (MLU Halle), dem Institut für Pharmakologie oder dem Verlag bzw. der Autorin des Kurzlehrbuchs Pharmakologie (Claudia Dellas). Kapitel- und Modulbezeichnungen dienen ausschließlich der thematischen Orientierung.</p>
+
+      <h3>Kein medizinischer Rat</h3>
+      <p>Alle Inhalte (Fragen, Erklärungen, Wirkstoffhinweise und Diagramme) dienen ausschließlich der persönlichen Prüfungsvorbereitung. Sie stellen keine medizinische, pharmazeutische oder therapeutische Beratung dar und ersetzen weder aktuelle Fachinformationen, Leitlinien, Lehrbücher noch ärztlichen Rat. Angaben zu Wirkstoffen, Indikationen, Dosierungen oder Kontraindikationen dürfen nicht für klinische Entscheidungen herangezogen werden.</p>
+
+      <h3>Haftungsausschluss &amp; Gewähr</h3>
+      <p>Die Fragen, Lösungszuordnungen und Erklärungen wurden studentisch zusammengetragen und aufbereitet. Trotz sorgfältiger Prüfung wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität oder Prüfungserfolg übernommen. Bei inhaltlichen Fehlern nutze gerne den „Feedback“-Button oder melde dich per E-Mail.</p>
+    </section>
+
+    <section class="legal-panel" id="legalPanelPrivacy" role="tabpanel" aria-labelledby="legalTabPrivacy" hidden>
+      <h3>1. Verantwortlicher</h3>
+      <p>Verantwortlich für die Datenverarbeitung auf dieser Website ist die im Impressum genannte Person.</p>
+
+      <h3>2. Lokale Speicherung im Browser (kein Tracking)</h3>
+      <p>Dein Lernstand, Markierungen, Einstellungen und Offline-Dateien werden ausschließlich lokal in deinem Browser (<code>localStorage</code> und Service-Worker-Cache) gespeichert. Diese Speicherung ist für die Funktion der App technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Es werden keine Analyse-, Tracking- oder Werbe-Cookies eingesetzt und keine externen Schriftarten oder Drittanbieter-Skripte eingebunden.</p>
+
+      <h3>3. Hosting &amp; Server-Logs (Cloudflare)</h3>
+      <p>Diese Website wird über <strong>Cloudflare Workers</strong> (Cloudflare, Inc., USA / EU-Rechenzentren) ausgeliefert. Beim Aufruf verarbeitet Cloudflare technisch bedingt Verbindungsdaten (u. a. IP-Adresse, Zeitpunkt, aufgerufene URL, Browser-Kennung), um die Website auszuliefern, Missbrauch abzuwehren und Fehler zu diagnostizieren (Art. 6 Abs. 1 lit. f DSGVO). Für das Rate-Limiting der API-Endpunkte wird die IP-Adresse kurzzeitig (maximal 10 Minuten) ausschließlich im flüchtigen Arbeitsspeicher gehalten.</p>
+
+      <h3>4. Optionaler Geräte-Sync</h3>
+      <p>Wenn du in den Einstellungen aktiv den Geräte-Sync aktivierst, wird dein Lernstand komprimiert in einer Cloudflare-D1-Datenbank gespeichert – ohne Nutzerkonto und ausschließlich unter dem SHA-256-Hash deines selbst erzeugten Sync-Codes (pseudonym, Art. 6 Abs. 1 lit. b bzw. a DSGVO). Du kannst den Sync jederzeit trennen.</p>
+
+      <h3>5. Optionales Feedback-Formular (GitHub)</h3>
+      <p>Wenn du eine Meldung über das Feedback-Formular absendest, werden dein Nachrichtentext, ggf. der ausgewählte Fragen- oder Textbezug sowie technische Basisdaten (App-Version, Ansicht, Viewport, Browser-Kennung) an die GitHub-API (GitHub, Inc., USA) übermittelt und dort als <strong>öffentliches GitHub-Issue</strong> im Projekt-Repository angelegt. Bitte gib im Feedback-Formular keine personenbezogenen Daten ein.</p>
+
+      <h3>6. Deine Rechte</h3>
+      <p>Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung deiner personenbezogenen Daten sowie ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde. Wende dich dazu einfach an die im Impressum angegebene Kontakt-E-Mail.</p>
+    </section>
+
+    <section class="legal-panel" id="legalPanelImprint" role="tabpanel" aria-labelledby="legalTabImprint" hidden>
+      <h3>Angaben gemäß § 5 DDG</h3>
+      <p>
+        <span class="legal-placeholder">[Vor- und Nachname]</span><br>
+        <span class="legal-placeholder">[Straße und Hausnummer]</span><br>
+        <span class="legal-placeholder">[PLZ Ort]</span>
+      </p>
+
+      <h3>Kontakt</h3>
+      <p>E-Mail: <span class="legal-placeholder">[deine@email.de]</span></p>
+
+      <h3>Hinweis zu Inhalten &amp; Urheberrecht</h3>
+      <p>Privates, nicht-kommerzielles Lernprojekt ohne Gewinnerzielungsabsicht. Solltest du Rechteinhaber sein und Einwände gegen einzelne Inhalte haben, genügt eine kurze E-Mail an die oben genannte Adresse – betroffene Inhalte werden umgehend geprüft und entfernt.</p>
+    </section>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=132"></script>
+<script type="module" src="/app.js?v=133"></script>
 </body>
 </html>

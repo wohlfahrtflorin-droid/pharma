@@ -1,6 +1,6 @@
 import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=132';
 
-const APP_VERSION = 'v132';
+const APP_VERSION = 'v133';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -744,6 +744,8 @@ const els = {
   // Modals
   settingsModal: $('settingsModal'),
   btnCloseSettings: $('btnCloseSettings'),
+  legalModal: $('legalModal'),
+  btnCloseLegal: $('btnCloseLegal'),
   setAutoNext: $('setAutoNext'),
   setShowDrugTags: $('setShowDrugTags'),
   setShowDiagrams: $('setShowDiagrams'),
@@ -8669,6 +8671,39 @@ function bindEvents() {
     if (e.target === els.settingsModal) els.settingsModal.close();
   });
 
+  // Legal / Info modal (Hinweise & Haftung, Datenschutz, Impressum)
+  const legalPanelMap = {
+    disclaimer: $('legalPanelDisclaimer'),
+    privacy: $('legalPanelPrivacy'),
+    imprint: $('legalPanelImprint'),
+  };
+  const setLegalTab = (tabKey) => {
+    const activeKey = legalPanelMap[tabKey] ? tabKey : 'disclaimer';
+    document.querySelectorAll('[data-legal-switch]').forEach((btn) => {
+      btn.setAttribute('aria-selected', btn.dataset.legalSwitch === activeKey ? 'true' : 'false');
+    });
+    Object.entries(legalPanelMap).forEach(([key, panel]) => {
+      if (panel) panel.hidden = key !== activeKey;
+    });
+  };
+  const openLegalModal = (tabKey = 'disclaimer') => {
+    if (!els.legalModal) return;
+    setLegalTab(tabKey);
+    if (!els.legalModal.open) els.legalModal.showModal();
+  };
+  document.querySelectorAll('[data-legal-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => openLegalModal(btn.dataset.legalTab));
+  });
+  document.querySelectorAll('[data-legal-switch]').forEach((btn) => {
+    btn.addEventListener('click', () => setLegalTab(btn.dataset.legalSwitch));
+  });
+  if (els.btnCloseLegal) els.btnCloseLegal.addEventListener('click', () => els.legalModal.close());
+  if (els.legalModal) {
+    els.legalModal.addEventListener('click', (e) => {
+      if (e.target === els.legalModal) els.legalModal.close();
+    });
+  }
+
   // Exam scope multi-select quick actions (synced across Sidebar & Modal)
   [els.msExamSidebar5Sem, els.msExamSetup5Sem]
     .filter(Boolean)
@@ -9500,6 +9535,7 @@ function bindEvents() {
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (
       els.settingsModal.open ||
+      (els.legalModal && els.legalModal.open) ||
       (els.examSetupModal && els.examSetupModal.open) ||
       (els.feedbackModal && els.feedbackModal.open)
     ) return;
