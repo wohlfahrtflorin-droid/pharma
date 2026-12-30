@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=117">
+  <link rel="stylesheet" href="/styles.css?v=118">
 </head>
 <body>
 
@@ -32,15 +32,23 @@
     </nav>
 
     <div class="header-actions">
-      <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel">
-        Fortschritt <span class="badge-dot" id="filterDot" hidden></span>
+      <button class="btn btn-sm mobile-only" id="btnMobileFilters" aria-expanded="false" aria-controls="sidebarPanel" title="Fortschritt &amp; Heatmap">
+        <svg class="btn-ico mobile-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span class="mobile-short-lbl">Fortschritt</span>
+        <span class="badge-dot" id="filterDot" hidden></span>
       </button>
-      <button type="button" class="btn btn-sm btn-anki" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">
+      <button type="button" class="btn btn-sm btn-anki hide-mobile-xs" id="btnAnkiExport" title="Alle 996 Pharma-Altfragen inkl. deinem aktuellen Website-Fortschritt als Anki-Deck (.apkg) herunterladen">
         <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>Anki Deck</span>
       </button>
-      <button type="button" class="btn btn-sm" id="btnFeedback" title="Fehler melden, Kritik oder Wunsch senden">Feedback</button>
-      <button type="button" class="btn btn-sm" id="btnSettings" title="Einstellungen &amp; Backup">Einstellungen</button>
+      <button type="button" class="btn btn-sm btn-mobile-icon" id="btnFeedback" title="Fehler melden, Kritik oder Wunsch senden" aria-label="Feedback senden">
+        <svg class="btn-ico mobile-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="btn-lbl-mobile-hide">Feedback</span>
+      </button>
+      <button type="button" class="btn btn-sm btn-mobile-icon" id="btnSettings" title="Einstellungen, Sync &amp; Backup" aria-label="Einstellungen">
+        <svg class="btn-ico mobile-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="btn-lbl-mobile-hide">Einstellungen</span>
+      </button>
       <button type="button" class="btn btn-sm" id="btnTheme" title="Dunkelmodus aktivieren" aria-label="Farbschema umschalten">
         <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
@@ -813,6 +821,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=117"></script>
+<script type="module" src="/app.js?v=118"></script>
 </body>
 </html>
