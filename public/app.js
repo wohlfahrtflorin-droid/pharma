@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=130';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=131';
 
-const APP_VERSION = 'v130';
+const APP_VERSION = 'v131';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -6805,7 +6805,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=130');
+    const mod = await import('/anki-export.js?v=131');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -9369,8 +9369,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=130'),
-      fetch('/data/drugs.json?v=130'),
+      fetch('/data/questions.json?v=131'),
+      fetch('/data/drugs.json?v=131'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
