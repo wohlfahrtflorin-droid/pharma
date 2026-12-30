@@ -1,7 +1,7 @@
 {
-  "name": "Pharma Kreuztrainer – 5. Semester (MLU Halle)",
+  "name": "Pharma Kreuztrainer – Pharmakologie Halle",
   "short_name": "Pharma Trainer",
-  "description": "Interaktiver Pharmakologie-Kreuztrainer für das 5. Semester (MLU Halle / Dellas) mit 697 Altfragen, Klausursimulation, Kapitel-Statistik und Wirkstoff-Filter.",
+  "description": "Interaktiver Pharmakologie-Kreuztrainer (Halle) für Allgemeine Pharmakologie (5. Semester) und alle 6 Modulklausuren mit Klausursimulation, Kapitel-Statistik und Wirkstoff-Filter.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f6f9",
