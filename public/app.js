@@ -154,7 +154,6 @@ let state = {
   heatmapOpen: false,
   formulaHintOpen: false,
   calcNotesOpen: false,
-  sidebarOrder: [...DEFAULT_SIDEBAR_ORDER],
   sidebarHeights: {},   // cardId -> custom body height in px
   examScopes: ['allg'], // array of EXAM_SCOPES ids; empty [] = Alle Fragen (Gesamtkatalog)
   activeView: null,     // 'quiz' | 'stats' | 'exam'
@@ -246,16 +245,6 @@ function normalizeExamScopes(parsed) {
     if (EXAM_SCOPE_MAP.has(parsed.examScope)) return [parsed.examScope];
   }
   return ['allg'];
-}
-
-function normalizeSidebarOrder(order) {
-  const valid = Array.isArray(order)
-    ? [...new Set(order.filter((id) => DEFAULT_SIDEBAR_ORDER.includes(id)))]
-    : [];
-  for (const id of DEFAULT_SIDEBAR_ORDER) {
-    if (!valid.includes(id)) valid.push(id);
-  }
-  return valid;
 }
 
 function normalizeSidebarHeights(raw) {
@@ -426,7 +415,6 @@ function loadState() {
             ? parsed.activeSrs
             : null,
         examScopes: normalizeExamScopes(parsed),
-        sidebarOrder: normalizeSidebarOrder(parsed.sidebarOrder),
         sidebarHeights: normalizeSidebarHeights(parsed.sidebarHeights),
         filtersOpen: typeof parsed.filtersOpen === 'boolean' ? parsed.filtersOpen : true,
         drugsOpen: Boolean(parsed.drugsOpen),
@@ -4402,10 +4390,10 @@ function initMobileSidebarSwipe() {
     if (!mq.matches || activeView !== 'quiz' || e.touches.length !== 1) return;
     if (document.querySelector('dialog[open]')) return;
     if (els.fbSelectOverlay && !els.fbSelectOverlay.hidden) return;
-    if (document.body.classList.contains('sidebar-reordering') || document.body.classList.contains('sidebar-resizing')) return;
+    if (document.body.classList.contains('sidebar-resizing')) return;
 
     const target = e.target;
-    if (target && target.closest('input, textarea, select, [contenteditable="true"], .drag-grip, .card-resize-handle')) return;
+    if (target && target.closest('input, textarea, select, [contenteditable="true"], .card-resize-handle')) return;
 
     wasOpen = sidebar.classList.contains('open');
     if (!wasOpen) {
@@ -7787,7 +7775,6 @@ function importStateBackup(file) {
             ? incoming.activeExam
             : null,
         examScopes: normalizeExamScopes(incoming),
-        sidebarOrder: normalizeSidebarOrder(incoming.sidebarOrder),
         sidebarHeights:
           incoming.sidebarHeights !== undefined
             ? normalizeSidebarHeights(incoming.sidebarHeights)
@@ -7880,20 +7867,7 @@ function syncControlsFromState() {
   setDetailsOpen(els.secFilters, state.filtersOpen !== false);
   setDetailsOpen(els.secDrugs, Boolean(state.drugsOpen));
   setDetailsOpen(els.secHeatmap, Boolean(state.heatmapOpen));
-  applySidebarOrder();
   applySidebarHeights();
-}
-
-function applySidebarOrder() {
-  if (!els.sidebarSortable) return;
-  const order = normalizeSidebarOrder(state.sidebarOrder);
-  state.sidebarOrder = order;
-  for (const id of order) {
-    const el = document.getElementById(id);
-    if (el && el.parentElement === els.sidebarSortable) {
-      els.sidebarSortable.appendChild(el);
-    }
-  }
 }
 
 function setCardBodyHeight(card, px) {
@@ -8159,487 +8133,6 @@ function initSidebarResize() {
   });
 }
 
-function initSidebarReorder() {
-  const container = els.sidebarSortable;
-  if (!container) return;
-
-  const DOUBLE_PRESS_MS = 500;
-  const DOUBLE_PRESS_DIST = 32;
-
-  let lastPress = null;
-  let pendingDrag = null;
-  let drag = null;
-  let suppressNextClick = false;
-  let suppressTimer = null;
-  let autoScrollRaf = null;
-
-  const getTargetEl = (target) => (target instanceof Element ? target : target?.parentElement || null);
-
-  const armClickSuppression = (ms) => {
-    suppressNextClick = true;
-    clearTimeout(suppressTimer);
-    suppressTimer = setTimeout(() => {
-      suppressNextClick = false;
-    }, ms);
-  };
-
-  const isInteractiveTarget = (target, card) => {
-    const el = getTargetEl(target);
-    if (!el || el === card) return false;
-    const hit = el.closest(
-      'button, input, select, textarea, a, label, .multi-select, .hm-cell, .pill, .heatmap-grid, .drug-pills, .card-resize-handle'
-    );
-    return Boolean(hit && card.contains(hit));
-  };
-
-  const stopAutoScroll = () => {
-    if (autoScrollRaf) {
-      cancelAnimationFrame(autoScrollRaf);
-      autoScrollRaf = null;
-    }
-  };
-
-  const updatePlaceholderForY = (clientY) => {
-    if (!drag) return;
-    const siblings = Array.from(container.children).filter(
-      (el) => el.classList.contains('collapsible-card') && el !== drag.card
-    );
-    let insertBeforeEl = null;
-    for (const sib of siblings) {
-      const r = sib.getBoundingClientRect();
-      if (clientY < r.top + r.height / 2) {
-        insertBeforeEl = sib;
-        break;
-      }
-    }
-
-    let nextSib = drag.placeholder.nextElementSibling;
-    while (nextSib && nextSib === drag.card) {
-      nextSib = nextSib.nextElementSibling;
-    }
-    if (nextSib === insertBeforeEl) return;
-
-    const beforeTops = new Map(siblings.map((s) => [s, s.getBoundingClientRect().top]));
-
-    if (insertBeforeEl) {
-      container.insertBefore(drag.placeholder, insertBeforeEl);
-    } else {
-      container.appendChild(drag.placeholder);
-    }
-
-    for (const sib of siblings) {
-      const dy = beforeTops.get(sib) - sib.getBoundingClientRect().top;
-      if (Math.abs(dy) > 0.5) {
-        sib.style.transition = 'none';
-        sib.style.transform = `translateY(${dy}px)`;
-        void sib.offsetHeight;
-        sib.style.transition = 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1)';
-        sib.style.transform = '';
-      }
-    }
-  };
-
-  const maybeAutoScroll = (clientY) => {
-    if (!drag || !els.sidebarPanel) return;
-    const sb = els.sidebarPanel;
-    if (sb.scrollHeight <= sb.clientHeight + 2) {
-      drag.scrollSpeed = 0;
-      stopAutoScroll();
-      return;
-    }
-    const sbRect = sb.getBoundingClientRect();
-    const edge = 44;
-    let speed = 0;
-    if (clientY < sbRect.top + edge) {
-      speed = -Math.ceil(((sbRect.top + edge - clientY) / edge) * 9);
-    } else if (clientY > sbRect.bottom - edge) {
-      speed = Math.ceil(((clientY - (sbRect.bottom - edge)) / edge) * 9);
-    }
-    drag.scrollSpeed = speed;
-    if (speed === 0) {
-      stopAutoScroll();
-      return;
-    }
-    if (!autoScrollRaf) {
-      const step = () => {
-        if (!drag || !drag.scrollSpeed) {
-          autoScrollRaf = null;
-          return;
-        }
-        const prev = sb.scrollTop;
-        sb.scrollTop += drag.scrollSpeed;
-        if (sb.scrollTop !== prev) {
-          updatePlaceholderForY(drag.lastY);
-          autoScrollRaf = requestAnimationFrame(step);
-        } else {
-          autoScrollRaf = null;
-        }
-      };
-      autoScrollRaf = requestAnimationFrame(step);
-    }
-  };
-
-  const applyDragVisual = (clientY) => {
-    if (!drag) return;
-    drag.lastY = clientY;
-    const dy = clientY - drag.startY;
-    if (Math.abs(dy) > 6) drag.hasDragged = true;
-    drag.card.style.transform = `translate3d(0, ${dy}px, 0) scale(1.015)`;
-    updatePlaceholderForY(clientY);
-    maybeAutoScroll(clientY);
-  };
-
-  const finishGrab = (commit, suppressMs = 120) => {
-    if (!drag) return;
-    const { card, placeholder, initialOrder } = drag;
-    stopAutoScroll();
-    drag = null;
-
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerup', onPointerUp, true);
-    window.removeEventListener('pointerdown', onStickyPointerDown, true);
-    window.removeEventListener('pointercancel', onCancel);
-    window.removeEventListener('keydown', onKeyDown, true);
-    window.removeEventListener('contextmenu', onContextMenu, true);
-    window.removeEventListener('selectstart', onSelectStart, true);
-    window.removeEventListener('blur', onBlur);
-
-    document.body.classList.remove('sidebar-reordering');
-
-    card.classList.remove('is-dragging', 'is-clipped');
-    card.style.top = '';
-    card.style.left = '';
-    card.style.width = '';
-    card.style.transform = '';
-
-    Array.from(container.children).forEach((el) => {
-      if (el.classList.contains('collapsible-card')) {
-        el.style.transition = '';
-        el.style.transform = '';
-      }
-    });
-
-    if (commit && placeholder.parentElement === container) {
-      container.insertBefore(card, placeholder);
-    }
-    placeholder.remove();
-
-    if (!commit) {
-      for (const id of initialOrder) {
-        const el = document.getElementById(id);
-        if (el && el.parentElement === container) container.appendChild(el);
-      }
-    } else {
-      const newOrder = Array.from(container.children)
-        .map((el) => el.id)
-        .filter((id) => DEFAULT_SIDEBAR_ORDER.includes(id));
-      const changed = newOrder.join(',') !== initialOrder.join(',');
-      state.sidebarOrder = normalizeSidebarOrder(newOrder);
-      saveState();
-      if (changed) {
-        showToast('Reihenfolge gespeichert.');
-      }
-    }
-
-    armClickSuppression(suppressMs);
-  };
-
-  const onPointerMove = (e) => {
-    if (!drag) return;
-    if (drag.phase === 'hold' && e.pointerType === 'mouse' && e.buttons === 0) {
-      finishGrab(true, 100);
-      return;
-    }
-    if (e.cancelable) e.preventDefault();
-    applyDragVisual(e.clientY);
-  };
-
-  const onPointerUp = (e) => {
-    if (!drag || drag.phase !== 'hold') return;
-    const heldMs = performance.now() - drag.grabTime;
-    if (drag.hasDragged || heldMs > 260) {
-      finishGrab(true, 150);
-    } else {
-      // Quick double-click release: keep tile lifted so the user can move and click to place
-      drag.phase = 'sticky';
-      drag.placeholder.textContent = 'Hier ablegen · Klick zum Platzieren';
-      armClickSuppression(220);
-    }
-  };
-
-  const onStickyPointerDown = (e) => {
-    if (!drag || drag.phase !== 'sticky') return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.button === 2) {
-      finishGrab(false, 250);
-      return;
-    }
-    updatePlaceholderForY(e.clientY);
-    finishGrab(true, 320);
-  };
-
-  const onCancel = (e) => {
-    if (e && e.pointerType === 'mouse' && drag?.hasDragged) {
-      finishGrab(true, 120);
-    } else {
-      finishGrab(false, 120);
-    }
-  };
-  const onBlur = () => finishGrab(Boolean(drag?.hasDragged), 120);
-  const onSelectStart = (e) => {
-    if (drag || pendingDrag) e.preventDefault();
-  };
-  const onContextMenu = (e) => {
-    if (!drag) return;
-    e.preventDefault();
-    finishGrab(false, 200);
-  };
-  const onKeyDown = (e) => {
-    if (!drag) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      finishGrab(false, 150);
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      e.stopPropagation();
-      finishGrab(true, 150);
-    }
-  };
-
-  const clearPendingDrag = () => {
-    if (!pendingDrag) return;
-    pendingDrag = null;
-    window.removeEventListener('pointermove', onPendingMove);
-    window.removeEventListener('pointerup', clearPendingDrag, true);
-    window.removeEventListener('pointercancel', clearPendingDrag, true);
-    window.removeEventListener('selectstart', onSelectStart, true);
-  };
-
-  const onPendingMove = (e) => {
-    if (!pendingDrag || drag) return;
-    if (e.pointerType === 'mouse' && e.buttons === 0) {
-      clearPendingDrag();
-      return;
-    }
-    const dist = Math.hypot(e.clientX - pendingDrag.startX, e.clientY - pendingDrag.startY);
-    if (dist < pendingDrag.threshold) return;
-    const p = pendingDrag;
-    clearPendingDrag();
-    lastPress = null;
-    if (e.cancelable) e.preventDefault();
-    startGrab(p.card, e, p.wasOpen, false, p.scrollTop, {
-      startY: p.startY,
-      hasDragged: true,
-    });
-    applyDragVisual(e.clientY);
-  };
-
-  const startGrab = (card, e, initialWasOpen, onSummary, prevScrollTop, opts = {}) => {
-    clearPendingDrag();
-    try {
-      window.getSelection?.()?.removeAllRanges?.();
-    } catch (_) {}
-
-    if (onSummary && card.open !== initialWasOpen) {
-      card.open = initialWasOpen;
-      if (els.sidebarPanel && typeof prevScrollTop === 'number') {
-        els.sidebarPanel.scrollTop = prevScrollTop;
-      }
-    }
-
-    const rect = card.getBoundingClientRect();
-    const placeholder = document.createElement('div');
-    placeholder.className = 'sidebar-drop-placeholder';
-    const phHeight = Math.max(46, Math.min(Math.round(rect.height), 72));
-    placeholder.style.height = `${phHeight}px`;
-    placeholder.textContent = 'Hier ablegen';
-
-    const initialOrder = Array.from(container.children)
-      .map((el) => el.id)
-      .filter((id) => DEFAULT_SIDEBAR_ORDER.includes(id));
-
-    container.insertBefore(placeholder, card);
-
-    card.classList.add('is-dragging');
-    if (rect.height > 220) card.classList.add('is-clipped');
-    card.style.top = `${rect.top}px`;
-    card.style.left = `${rect.left}px`;
-    card.style.width = `${rect.width}px`;
-    card.style.transform = 'translate3d(0, 0, 0) scale(1.015)';
-
-    document.body.classList.add('sidebar-reordering');
-
-    drag = {
-      card,
-      placeholder,
-      initialOrder,
-      startY: typeof opts.startY === 'number' ? opts.startY : e.clientY,
-      lastY: e.clientY,
-      grabTime: performance.now(),
-      hasDragged: Boolean(opts.hasDragged),
-      phase: 'hold',
-      scrollSpeed: 0,
-    };
-
-    armClickSuppression(450);
-    window.addEventListener('pointermove', onPointerMove, { passive: false });
-    window.addEventListener('pointerup', onPointerUp, true);
-    window.addEventListener('pointerdown', onStickyPointerDown, true);
-    window.addEventListener('pointercancel', onCancel);
-    window.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('contextmenu', onContextMenu, true);
-    window.addEventListener('selectstart', onSelectStart, true);
-    window.addEventListener('blur', onBlur);
-  };
-
-  const pointerTarget = els.sidebarPanel || container;
-
-  // Prevent Firefox native selection / drag initiation on grip or double-click
-  pointerTarget.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    const el = getTargetEl(e.target);
-    if (!el) return;
-    if (drag || el.closest('.drag-grip') || (e.detail >= 2 && el.closest('.collapsible-head'))) {
-      e.preventDefault();
-    }
-  });
-
-  pointerTarget.addEventListener('pointerdown', (e) => {
-    if (drag) return;
-    if (e.button !== 0) return;
-
-    const now = performance.now();
-    // Handle case where first click collapsed an open tile and shifted sidebar scroll
-    if (
-      lastPress &&
-      lastPress.onSummary &&
-      lastPress.wasOpen &&
-      !lastPress.card.open &&
-      now - lastPress.time <= DOUBLE_PRESS_MS &&
-      Math.hypot(e.clientX - lastPress.x, e.clientY - lastPress.y) <= DOUBLE_PRESS_DIST
-    ) {
-      const targetCard = lastPress.card;
-      const prevScrollTop = lastPress.scrollTop;
-      lastPress = null;
-      e.preventDefault();
-      startGrab(targetCard, e, true, true, prevScrollTop);
-      return;
-    }
-
-    const el = getTargetEl(e.target);
-    const card = el?.closest('.collapsible-card');
-    if (!card || card.parentElement !== container) return;
-    if (isInteractiveTarget(el, card)) {
-      lastPress = null;
-      return;
-    }
-
-    const onSummary = Boolean(el.closest('.collapsible-head'));
-    const onGrip = Boolean(el.closest('.drag-grip'));
-
-    // Double-click grab anywhere on the tile header / non-interactive surface
-    if (
-      lastPress &&
-      lastPress.card === card &&
-      now - lastPress.time <= DOUBLE_PRESS_MS &&
-      Math.hypot(e.clientX - lastPress.x, e.clientY - lastPress.y) <= DOUBLE_PRESS_DIST
-    ) {
-      const prevWasOpen = lastPress.wasOpen;
-      const prevOnSummary = lastPress.onSummary;
-      const prevScrollTop = lastPress.scrollTop;
-      lastPress = null;
-      e.preventDefault();
-      startGrab(card, e, prevWasOpen, prevOnSummary || onSummary, prevScrollTop);
-      return;
-    }
-
-    const scrollTop = els.sidebarPanel ? els.sidebarPanel.scrollTop : 0;
-    lastPress = {
-      time: now,
-      x: e.clientX,
-      y: e.clientY,
-      card,
-      wasOpen: card.open,
-      onSummary,
-      scrollTop,
-    };
-
-    // Direct press-and-drag on the 6-dot grip (mouse & touch) or anywhere on the header (mouse/pen)
-    if (onGrip || (onSummary && e.pointerType !== 'touch')) {
-      if (onGrip) e.preventDefault();
-      clearPendingDrag();
-      pendingDrag = {
-        card,
-        startX: e.clientX,
-        startY: e.clientY,
-        onGrip,
-        wasOpen: card.open,
-        scrollTop,
-        threshold: onGrip ? 4 : 7,
-      };
-      window.addEventListener('pointermove', onPendingMove, { passive: false });
-      window.addEventListener('pointerup', clearPendingDrag, true);
-      window.addEventListener('pointercancel', clearPendingDrag, true);
-      window.addEventListener('selectstart', onSelectStart, true);
-    }
-  });
-
-  container.addEventListener('dragstart', (e) => {
-    const el = getTargetEl(e.target);
-    if (drag || pendingDrag || el?.closest('.collapsible-head')) {
-      e.preventDefault();
-    }
-  });
-
-  // Prevent accidental click toggle right after double-click grab / drop
-  window.addEventListener(
-    'click',
-    (e) => {
-      if (drag || suppressNextClick) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!drag) {
-          suppressNextClick = false;
-          clearTimeout(suppressTimer);
-        }
-      }
-    },
-    true
-  );
-
-  // Keyboard reordering when focused on a tile header (Alt + ArrowUp / ArrowDown)
-  container.addEventListener('keydown', (e) => {
-    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-    const head = e.target.closest('.collapsible-head');
-    if (!head) return;
-    const card = head.parentElement;
-    if (!card || card.parentElement !== container) return;
-    e.preventDefault();
-    const cards = Array.from(container.children).filter((el) =>
-      el.classList.contains('collapsible-card')
-    );
-    const idx = cards.indexOf(card);
-    if (idx < 0) return;
-    if (e.key === 'ArrowUp' && idx > 0) {
-      container.insertBefore(card, cards[idx - 1]);
-    } else if (e.key === 'ArrowDown' && idx < cards.length - 1) {
-      container.insertBefore(cards[idx + 1], card);
-    } else {
-      return;
-    }
-    head.focus();
-    state.sidebarOrder = normalizeSidebarOrder(
-      Array.from(container.children)
-        .map((el) => el.id)
-        .filter((id) => DEFAULT_SIDEBAR_ORDER.includes(id))
-    );
-    saveState();
-    showToast('Reihenfolge gespeichert.');
-  });
-}
-
 // Wire events
 function bindEvents() {
   if (els.tabLearn) els.tabLearn.addEventListener('click', () => switchView('learn'));
@@ -8845,7 +8338,6 @@ function bindEvents() {
     saveState();
   });
 
-  initSidebarReorder();
   initSidebarResize();
   initHeatmapAutoHeight();
 
