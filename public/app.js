@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=129';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=130';
 
-const APP_VERSION = 'v129';
+const APP_VERSION = 'v130';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2233,8 +2233,8 @@ function renderLearnView() {
   renderSessionsList();
 }
 
-function niceAxisScale(maxVal, targetTicks = 4) {
-  const safeMax = Math.max(1, maxVal);
+function niceAxisScale(maxVal, targetTicks = 4, allowDecimal = false) {
+  const safeMax = allowDecimal ? Math.max(0.1, maxVal) : Math.max(1, maxVal);
   const rawStep = safeMax / targetTicks;
   const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
   const norm = rawStep / pow;
@@ -2244,21 +2244,23 @@ function niceAxisScale(maxVal, targetTicks = 4) {
   else if (norm <= 2.5) stepMul = 2.5;
   else if (norm <= 5) stepMul = 5;
   else stepMul = 10;
-  const step = stepMul * pow;
-  const top = Math.max(step, Math.ceil(safeMax / step) * step);
+  let step = stepMul * pow;
+  if (!allowDecimal && step < 1) step = 1;
+  const top = Math.max(step, Math.ceil(safeMax / step - 1e-9) * step);
+  const decimals = step < 1 ? Math.min(2, Math.max(1, -Math.floor(Math.log10(step)) + (stepMul === 2.5 ? 1 : 0))) : 0;
+  const factor = Math.pow(10, decimals);
   const ticks = [];
-  for (let v = 0; v <= top + 1e-6; v += step) {
-    ticks.push(Math.round(v));
+  for (let v = 0; v <= top + step * 1e-4; v += step) {
+    ticks.push(Math.round(v * factor) / factor);
   }
-  return { top, ticks };
+  return { top: Math.round(top * factor) / factor, ticks, decimals };
 }
 
-function formatDurationMinutesDE(totalMinutes) {
-  const mins = Math.round(totalMinutes);
-  if (mins < 60) return `${mins} Min.`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m > 0 ? `${h.toLocaleString('de-DE')} Std. ${m} Min.` : `${h.toLocaleString('de-DE')} Std.`;
+function formatHoursDE(hours) {
+  const h = Math.max(0, Number(hours) || 0);
+  if (h === 0) return '0 Std.';
+  const digits = h < 0.1 ? 2 : 1;
+  return `${h.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: digits })} Std.`;
 }
 
 function simulateSrsForecast(s, rangeOpt = 'exam') {
@@ -2494,20 +2496,20 @@ function renderPlanAnalytics(summaryArg = null) {
     els.fcTimeMode.setAttribute('aria-pressed', forecastTimeMode ? 'true' : 'false');
     const toggleTitle = forecastTimeMode
       ? 'Auf Wiederholungen (Wdh) umschalten'
-      : 'Auf Zeit (Minuten) umschalten';
+      : 'Auf Zeit (Stunden) umschalten';
     els.fcTimeMode.title = toggleTitle;
     els.fcTimeMode.setAttribute('aria-label', `${forecastTimeMode ? 'Zeit' : 'Wdh'} – ${toggleTitle}`);
   }
 
   const sim = simulateSrsForecast(s, forecastRange);
   const secPerCard = getAvgSecPerQuestion();
-  const toVal = (count) => (forecastTimeMode ? (count * secPerCard) / 60 : count);
+  const toVal = (count) => (forecastTimeMode ? (count * secPerCard) / 3600 : count);
 
   if (els.statsForecastTitle) {
     els.statsForecastTitle.textContent = 'Prognose';
   }
   if (els.statsForecastMeta) {
-    const unitLbl = forecastTimeMode ? 'Lernminuten' : 'Wiederholungen';
+    const unitLbl = forecastTimeMode ? 'Lernstunden' : 'Wiederholungen';
     els.statsForecastMeta.textContent = hasExam && activeRange === 'exam'
       ? `${unitLbl} bis ${formatIsoDateDE(plan.examDate)}`
       : `${unitLbl} pro Tag`;
@@ -2523,10 +2525,10 @@ function renderPlanAnalytics(summaryArg = null) {
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
-    const maxBarRaw = Math.max(1, ...sim.bins.map((b) => toVal(b.total)));
-    const maxCumRaw = Math.max(1, toVal(sim.totalReviews));
-    const leftScale = niceAxisScale(maxBarRaw, 4);
-    const rightScale = niceAxisScale(maxCumRaw, 4);
+    const maxBarRaw = Math.max(forecastTimeMode ? 0.1 : 1, ...sim.bins.map((b) => toVal(b.total)));
+    const maxCumRaw = Math.max(forecastTimeMode ? 0.1 : 1, toVal(sim.totalReviews));
+    const leftScale = niceAxisScale(maxBarRaw, 4, forecastTimeMode);
+    const rightScale = niceAxisScale(maxCumRaw, 4, forecastTimeMode);
 
     const n = Math.max(1, sim.bins.length);
     const slotW = plotW / n;
@@ -2558,19 +2560,19 @@ function renderPlanAnalytics(summaryArg = null) {
       const y = yLeft(v);
       axesSvg += `<line class="anki-grid-line" x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" />`;
       axesSvg += `<line class="anki-axis-line" x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" />`;
-      axesSvg += `<text class="anki-axis-tick" x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end">${v.toLocaleString('de-DE')}</text>`;
+      axesSvg += `<text class="anki-axis-tick" x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end">${v.toLocaleString('de-DE', { maximumFractionDigits: leftScale.decimals })}</text>`;
     }
     for (const v of rightScale.ticks) {
       const y = yRight(v);
       axesSvg += `<line class="anki-axis-line" x1="${padL + plotW}" y1="${y.toFixed(1)}" x2="${padL + plotW + 4}" y2="${y.toFixed(1)}" />`;
-      axesSvg += `<text class="anki-axis-tick" x="${padL + plotW + 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="start">${v.toLocaleString('de-DE')}</text>`;
+      axesSvg += `<text class="anki-axis-tick" x="${padL + plotW + 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="start">${v.toLocaleString('de-DE', { maximumFractionDigits: rightScale.decimals })}</text>`;
     }
     axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" />`;
     axesSvg += `<line class="anki-axis-line" x1="${padL + plotW}" y1="${padT}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
     axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
 
     const midY = padT + plotH / 2;
-    const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (Min.)' : 'Aufsummiert (Wdh)';
+    const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (Std.)' : 'Aufsummiert (Wdh)';
     axesSvg += `<text class="anki-axis-label" x="${W - 14}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(90 ${W - 14} ${midY.toFixed(1)})">${rightAxisLabel}</text>`;
 
     // X-axis ticks (day offsets / dates from Heute to Klausur)
@@ -2656,13 +2658,12 @@ function renderPlanAnalytics(summaryArg = null) {
         const b = sim.bins[idx];
         if (!b) return;
         const showTip = () => {
-          const unit = forecastTimeMode ? ' Min.' : '';
-          const fmtV = (c) => Math.round(forecastTimeMode ? toVal(c) : c).toLocaleString('de-DE') + unit;
+          const fmtV = (c) => (forecastTimeMode ? formatHoursDE(toVal(c)) : Math.round(c).toLocaleString('de-DE'));
           const totalTxt = forecastTimeMode
-            ? formatDurationMinutesDE(toVal(b.total))
-            : `${Math.round(b.total).toLocaleString('de-DE')} Wh.`;
+            ? formatHoursDE(toVal(b.total))
+            : `${Math.round(b.total).toLocaleString('de-DE')} Wdh`;
           const cumTxt = forecastTimeMode
-            ? formatDurationMinutesDE(toVal(b.cumulative))
+            ? formatHoursDE(toVal(b.cumulative))
             : b.cumulative.toLocaleString('de-DE');
           tipEl.innerHTML =
             `<strong>${b.dateLabel}</strong><br>` +
@@ -2691,10 +2692,10 @@ function renderPlanAnalytics(summaryArg = null) {
   if (els.statsForecastSummary) {
     const avgAllVal = sim.totalDays ? sim.totalReviews / sim.totalDays : 0;
     const totalStr = forecastTimeMode
-      ? formatDurationMinutesDE(toVal(sim.totalReviews))
+      ? `${formatHoursDE(toVal(sim.totalReviews))} gesamt`
       : `${sim.totalReviews.toLocaleString('de-DE')} gesamt`;
     const avgStr = forecastTimeMode
-      ? `Ø ${Math.max(1, Math.round(toVal(avgAllVal)))} Min./Tag`
+      ? `Ø ${formatHoursDE(toVal(avgAllVal))}/Tag`
       : `Ø ${Math.round(avgAllVal).toLocaleString('de-DE')} / Tag`;
     const paceStr = `~${secPerCard} s/Frage`;
     const items = [
@@ -6804,7 +6805,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=129');
+    const mod = await import('/anki-export.js?v=130');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -9368,8 +9369,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=129'),
-      fetch('/data/drugs.json?v=129'),
+      fetch('/data/questions.json?v=130'),
+      fetch('/data/drugs.json?v=130'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
