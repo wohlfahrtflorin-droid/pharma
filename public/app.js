@@ -6298,7 +6298,7 @@ function renderStatsView() {
 
       const btnErr = document.createElement('button');
       btnErr.type = 'button';
-      btnErr.className = 'btn btn-xs btn-danger-outline';
+      btnErr.className = 'btn btn-xs';
       btnErr.textContent = 'Fehler';
       btnErr.title = `${s.err} Fehler in diesem Kapitel kreuzen`;
       btnErr.disabled = s.err === 0;
