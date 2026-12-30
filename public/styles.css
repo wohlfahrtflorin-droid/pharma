@@ -593,10 +593,6 @@ sub { bottom: -0.22em; }
   padding-bottom: 0.55rem;
 }
 
-#secHeatmap > .collapsible-body {
-  padding-bottom: 0.95rem;
-}
-
 .collapsible-card[open].has-custom-height > .collapsible-body {
   display: flex;
   flex-direction: column;
@@ -613,7 +609,8 @@ sub { bottom: -0.22em; }
   flex: 0 0 auto;
 }
 
-#secDrugs[open].has-custom-height .drug-controls {
+#secDrugs[open].has-custom-height .drug-controls,
+#secHeatmap[open].has-custom-height .heatmap-legend {
   flex-shrink: 0;
 }
 
@@ -622,6 +619,13 @@ sub { bottom: -0.22em; }
   min-height: 0;
   max-height: none;
   align-content: flex-start;
+}
+
+#secHeatmap[open].has-custom-height .heatmap-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
+  align-content: start;
 }
 
 .collapsible-card:not([open]) > .card-resize-handle {

@@ -251,7 +251,6 @@ function normalizeSidebarHeights(raw) {
   const out = {};
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     for (const id of DEFAULT_SIDEBAR_ORDER) {
-      if (id === 'secHeatmap') continue;
       const val = Number(raw[id]);
       const minH = SIDEBAR_MIN_BODY_HEIGHT[id] || 88;
       if (Number.isFinite(val) && val >= minH) {
@@ -6861,12 +6860,12 @@ function syncHeatmapAutoHeight() {
   const quizBottomDoc = quizRect.bottom + window.scrollY;
   const gridOffsetInSidebar = (gridRect.top - sbRect.top) + els.sidebarPanel.scrollTop;
   const gridTopDocAtRest = layoutTopDoc + gridOffsetInSidebar;
-  // Constant bottom chrome: collapsible-body bottom padding (~15px) + border (~1px)
-  const bottomChrome = 16;
+  // Constant bottom chrome: collapsible-body bottom padding (~9px) + resize handle (~10px) + border (~1px)
+  const bottomChrome = 20;
 
   if (els.secHeatmap.classList.contains('has-custom-height')) {
-    els.secHeatmap.style.removeProperty('--card-body-height');
-    els.secHeatmap.classList.remove('has-custom-height');
+    els.sidebarHeatmap.style.maxHeight = '';
+    return;
   }
 
   const maxGridH = Math.max(88, Math.floor(quizBottomDoc - gridTopDocAtRest - bottomChrome));
@@ -8036,15 +8035,6 @@ function syncControlsFromState() {
 function setCardBodyHeight(card, px) {
   if (!card) return;
   const id = card.id;
-  if (id === 'secHeatmap') {
-    card.style.removeProperty('--card-body-height');
-    card.classList.remove('has-custom-height');
-    if (state.sidebarHeights && id in state.sidebarHeights) {
-      delete state.sidebarHeights[id];
-    }
-    scheduleHeatmapAutoHeight();
-    return;
-  }
   const minH = SIDEBAR_MIN_BODY_HEIGHT[id] || 88;
   if (typeof px === 'number' && Number.isFinite(px)) {
     const clamped = Math.max(minH, Math.min(Math.round(px), SIDEBAR_MAX_BODY_HEIGHT));
@@ -8054,12 +8044,16 @@ function setCardBodyHeight(card, px) {
       state.sidebarHeights = {};
     }
     state.sidebarHeights[id] = clamped;
+    if (id === 'secHeatmap' && els.sidebarHeatmap) {
+      els.sidebarHeatmap.style.maxHeight = '';
+    }
   } else {
     card.style.removeProperty('--card-body-height');
     card.classList.remove('has-custom-height');
     if (state.sidebarHeights && id in state.sidebarHeights) {
       delete state.sidebarHeights[id];
     }
+    if (id === 'secHeatmap') scheduleHeatmapAutoHeight();
   }
 }
 
