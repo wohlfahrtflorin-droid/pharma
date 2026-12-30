@@ -7615,6 +7615,12 @@ function renderSyncSettings() {
   const code = getSyncCode();
   offBox.hidden = Boolean(code);
   onBox.hidden = !code;
+  const tabDot = document.getElementById('settingsSyncDot');
+  if (tabDot) {
+    tabDot.hidden = !code;
+    tabDot.classList.toggle('is-error', syncStatus.kind === 'error');
+    tabDot.title = syncStatus.kind === 'error' ? 'Sync-Fehler' : 'Geräte-Sync aktiv';
+  }
   const codeEl = document.getElementById('syncCodeDisplay');
   if (codeEl) codeEl.textContent = code;
   const btnNow = document.getElementById('btnSyncNow');
@@ -8663,6 +8669,24 @@ function bindEvents() {
     state.theme = state.theme === 'light' ? 'dark' : 'light';
     applyTheme();
     saveState();
+  });
+
+  const settingsPanelMap = {
+    general: $('settingsPanelGeneral'),
+    sync: $('settingsPanelSync'),
+    about: $('settingsPanelAbout'),
+  };
+  const setSettingsTab = (tabKey) => {
+    const activeKey = settingsPanelMap[tabKey] ? tabKey : 'general';
+    document.querySelectorAll('[data-settings-switch]').forEach((btn) => {
+      btn.setAttribute('aria-selected', btn.dataset.settingsSwitch === activeKey ? 'true' : 'false');
+    });
+    Object.entries(settingsPanelMap).forEach(([key, panel]) => {
+      if (panel) panel.hidden = key !== activeKey;
+    });
+  };
+  document.querySelectorAll('[data-settings-switch]').forEach((btn) => {
+    btn.addEventListener('click', () => setSettingsTab(btn.dataset.settingsSwitch));
   });
 
   els.btnSettings.addEventListener('click', () => els.settingsModal.showModal());

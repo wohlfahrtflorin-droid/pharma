@@ -2628,6 +2628,7 @@ kbd {
 }
 
 .modal-sm { width: min(460px, calc(100vw - 1.5rem)); }
+.modal-settings { width: min(520px, calc(100vw - 1.5rem)); }
 .modal-md { width: min(720px, calc(100vw - 1.5rem)); }
 
 .session-mode-grid {
@@ -2720,6 +2721,88 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
+}
+
+.settings-modal-body {
+  gap: 0.9rem;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+
+.settings-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.38rem 0.78rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.settings-tab:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.settings-tab[aria-selected="true"] {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.sync-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  flex-shrink: 0;
+}
+
+.sync-tab-dot.is-error {
+  background: var(--danger);
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+.settings-hint {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+}
+
+.settings-hint > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-weight: 600;
+  user-select: none;
+}
+
+.settings-hint > summary:hover {
+  color: var(--text);
+}
+
+.settings-hint[open] > summary {
+  margin-bottom: 0.35rem;
 }
 
 .settings-section {

@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=134">
+  <link rel="stylesheet" href="/styles.css?v=135">
 </head>
 <body>
 
@@ -687,113 +687,131 @@
 </dialog>
 
 <!-- MODAL: EINSTELLUNGEN & BACKUP -->
-<dialog class="modal modal-sm" id="settingsModal" aria-labelledby="settingsModalTitle">
+<dialog class="modal modal-settings" id="settingsModal" aria-labelledby="settingsModalTitle">
   <div class="modal-head">
-    <h2 id="settingsModalTitle">Einstellungen &amp; Fortschritt</h2>
-    <button class="btn btn-sm" id="btnCloseSettings">✕</button>
+    <h2 id="settingsModalTitle">Einstellungen</h2>
+    <button type="button" class="btn btn-sm" id="btnCloseSettings" aria-label="Schließen">✕</button>
   </div>
-  <div class="modal-body">
-    <div class="settings-section">
-      <div class="section-title">Komfort</div>
-      <label class="check-row">
-        <input type="checkbox" id="setAutoNext">
-        <span>Bei richtiger Antwort nach 1,2 s automatisch weiter</span>
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="setShowDrugTags" checked>
-        <span>Wirkstoff-Chips unter jeder Erklärung anzeigen</span>
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="setShowDiagrams" checked>
-        <span>Diagramme &amp; Formelkarten anzeigen</span>
-      </label>
+  <div class="modal-body settings-modal-body">
+    <div class="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
+      <button type="button" class="settings-tab" role="tab" id="settingsTabGeneral" data-settings-switch="general" aria-selected="true" aria-controls="settingsPanelGeneral">Allgemein</button>
+      <button type="button" class="settings-tab" role="tab" id="settingsTabSync" data-settings-switch="sync" aria-selected="false" aria-controls="settingsPanelSync">
+        <span>Sync &amp; Export</span>
+        <span class="sync-tab-dot" id="settingsSyncDot" hidden title="Geräte-Sync aktiv"></span>
+      </button>
+      <button type="button" class="settings-tab" role="tab" id="settingsTabAbout" data-settings-switch="about" aria-selected="false" aria-controls="settingsPanelAbout">Über</button>
     </div>
 
-    <div class="settings-section">
-      <div class="section-title">Anki-Deck (Spaced Repetition)</div>
-      <p class="muted-sm">Alle 996 bereinigten Fragen in Unterdecks nach Klausuren (5. Sem., Modulklausuren, ZNS/Weitere) und Dellas-Kapiteln – inkl. deinem aktuellen Website-Lernstand (richtig/falsch, FSRS-Intervalle &amp; ★-Markierungen).</p>
-      <div class="btn-row">
-        <button type="button" class="btn btn-sm btn-primary" id="btnSettingsAnkiProgress">
-          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Anki-Deck mit meinem Stand</span>
-        </button>
-        <a class="btn btn-sm" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg">
-          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Neutrales Deck</span>
-        </a>
-      </div>
-      <p class="muted-sm">Hinweis: Im Anki-Import „Lernplanung einbeziehen“ aktivieren. Wenn das Deck schon in Anki liegt und du den Website-Stand komplett übernehmen willst, das alte Deck in Anki vorher löschen.</p>
-    </div>
-
-    <div class="settings-section" id="secSync">
-      <div class="section-title">Geräte-Sync (Handy &amp; Laptop)</div>
-      <div id="syncOff">
-        <p class="muted-sm">Synchronisiere deinen Lernstand automatisch zwischen Handy und Laptop – ohne Konto, nur mit einem geheimen Sync-Code.</p>
-        <div class="btn-row">
-          <button type="button" class="btn btn-sm btn-primary" id="btnSyncCreate">Neuen Sync-Code erstellen</button>
-        </div>
-        <div class="sync-join-row">
-          <input type="text" id="syncCodeInput" class="modal-text-input sync-code-input" placeholder="Vorhandenen Code eingeben (z. B. ABCD-EFGH-…)" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
-          <button type="button" class="btn btn-sm" id="btnSyncJoin">Verbinden</button>
-        </div>
-      </div>
-      <div id="syncOn" hidden>
-        <p class="muted-sm">Gib diesen Code auf deinem anderen Gerät unter „Einstellungen“ ein:</p>
-        <div class="sync-code-box">
-          <code id="syncCodeDisplay"></code>
-          <button type="button" class="btn btn-sm" id="btnSyncCopy">Kopieren</button>
-        </div>
-        <p class="muted-sm" id="syncStatusTxt"></p>
-        <div class="btn-row">
-          <button type="button" class="btn btn-sm" id="btnSyncNow">Jetzt synchronisieren</button>
-          <button type="button" class="btn btn-sm btn-danger-outline" id="btnSyncDisconnect">Sync trennen</button>
-        </div>
-      </div>
-      <div class="sync-undo-box" id="syncUndoBox" hidden>
-        <p class="muted-sm" id="syncUndoTxt"></p>
-        <div class="btn-row">
-          <button type="button" class="btn btn-sm" id="btnSyncUndo">Vorherigen Stand wiederherstellen</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="section-title">Fortschritt sichern / übertragen</div>
-      <p class="muted-sm">Exportiere deinen Lernstand als JSON-Datei (z. B. zum Wechsel zwischen Laptop und Handy).</p>
-      <div class="btn-row">
-        <button type="button" class="btn btn-sm" id="btnExportState">
-          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Backup exportieren</span>
-        </button>
-        <label class="btn btn-sm" for="importStateFile">
-          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Backup importieren</span>
+    <div class="settings-panel" id="settingsPanelGeneral" role="tabpanel" aria-labelledby="settingsTabGeneral">
+      <div class="settings-section">
+        <div class="section-title">Komfort</div>
+        <label class="check-row">
+          <input type="checkbox" id="setAutoNext">
+          <span>Bei richtiger Antwort nach 1,2 s automatisch weiter</span>
         </label>
-        <input type="file" id="importStateFile" accept="application/json,.json" hidden>
+        <label class="check-row">
+          <input type="checkbox" id="setShowDrugTags" checked>
+          <span>Wirkstoff-Chips unter jeder Erklärung anzeigen</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="setShowDiagrams" checked>
+          <span>Diagramme &amp; Formelkarten anzeigen</span>
+        </label>
+      </div>
+
+      <div class="settings-section danger-zone">
+        <div class="section-title">Zurücksetzen</div>
+        <p class="muted-sm">Löscht alle Antworten, Markierungen, Durchstreichungen und Rechennotizen in diesem Browser.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-danger" id="btnReset">Alle Fortschritte zurücksetzen</button>
+        </div>
       </div>
     </div>
 
-    <div class="settings-section">
-      <div class="section-title">Mitmachen (GitHub)</div>
-      <p class="muted-sm">Du möchtest Fragen korrigieren, neue Kacheln ergänzen oder das Tool für ein anderes Fach forken? Der gesamte Quellcode liegt offen auf GitHub.</p>
-      <div class="btn-row">
-        <a class="btn btn-sm" href="https://github.com/wohlfahrtflorin-droid/pharma" target="_blank" rel="noopener noreferrer">GitHub-Repository öffnen ↗</a>
+    <div class="settings-panel" id="settingsPanelSync" role="tabpanel" aria-labelledby="settingsTabSync" hidden>
+      <div class="settings-section" id="secSync">
+        <div class="section-title">Geräte-Sync (Handy &amp; Laptop)</div>
+        <div id="syncOff">
+          <p class="muted-sm">Lernstand ohne Konto per geheimem Sync-Code zwischen deinen Geräten abgleichen.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-primary" id="btnSyncCreate">Neuen Sync-Code erstellen</button>
+          </div>
+          <div class="sync-join-row">
+            <input type="text" id="syncCodeInput" class="modal-text-input sync-code-input" placeholder="Vorhandenen Code eingeben (z. B. ABCD-EFGH-…)" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+            <button type="button" class="btn btn-sm" id="btnSyncJoin">Verbinden</button>
+          </div>
+        </div>
+        <div id="syncOn" hidden>
+          <p class="muted-sm">Code auf dem anderen Gerät unter „Einstellungen → Sync &amp; Export“ eingeben:</p>
+          <div class="sync-code-box">
+            <code id="syncCodeDisplay"></code>
+            <button type="button" class="btn btn-sm" id="btnSyncCopy">Kopieren</button>
+          </div>
+          <p class="muted-sm" id="syncStatusTxt"></p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="btnSyncNow">Jetzt synchronisieren</button>
+            <button type="button" class="btn btn-sm btn-danger-outline" id="btnSyncDisconnect">Sync trennen</button>
+          </div>
+        </div>
+        <div class="sync-undo-box" id="syncUndoBox" hidden>
+          <p class="muted-sm" id="syncUndoTxt"></p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="btnSyncUndo">Vorherigen Stand wiederherstellen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="section-title">Anki-Deck (Spaced Repetition)</div>
+        <p class="muted-sm">Alle 996 Fragen nach Klausuren &amp; Dellas-Kapiteln – optional inkl. deinem Website-Lernstand (FSRS &amp; ★-Markierungen).</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSettingsAnkiProgress">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Anki-Deck mit meinem Stand</span>
+          </button>
+          <a class="btn btn-sm" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Neutrales Deck</span>
+          </a>
+        </div>
+        <details class="settings-hint">
+          <summary>Hinweis zum Anki-Import</summary>
+          <p class="muted-sm">Im Anki-Import „Lernplanung einbeziehen“ aktivieren. Wenn das Deck schon in Anki liegt und du den Website-Stand komplett übernehmen willst, das alte Deck in Anki vorher löschen.</p>
+        </details>
+      </div>
+
+      <div class="settings-section">
+        <div class="section-title">JSON-Backup</div>
+        <p class="muted-sm">Lernstand manuell als Datei sichern oder auf ein anderes Gerät übertragen.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="btnExportState">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Backup exportieren</span>
+          </button>
+          <label class="btn btn-sm" for="importStateFile">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Backup importieren</span>
+          </label>
+          <input type="file" id="importStateFile" accept="application/json,.json" hidden>
+        </div>
       </div>
     </div>
 
-    <div class="settings-section">
-      <div class="section-title">Spenden &amp; Unterstützen</div>
-      <p class="muted-sm">Der Kreuztrainer ist kostenlos und werbefrei. Wenn er dir beim Lernen hilft, kauf dem Entwickler gern einen Kaffee ☕</p>
-      <div class="btn-row">
-        <a class="btn btn-sm" href="https://ko-fi.com/wohlf/tip" target="_blank" rel="noopener noreferrer">Kaffee ausgeben (Ko-fi) ↗</a>
+    <div class="settings-panel" id="settingsPanelAbout" role="tabpanel" aria-labelledby="settingsTabAbout" hidden>
+      <div class="settings-section">
+        <div class="section-title">Mitmachen (GitHub)</div>
+        <p class="muted-sm">Fragen korrigieren, neue Kacheln ergänzen oder das Tool für ein anderes Fach forken – der gesamte Quellcode liegt offen auf GitHub.</p>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="https://github.com/wohlfahrtflorin-droid/pharma" target="_blank" rel="noopener noreferrer">GitHub-Repository öffnen ↗</a>
+        </div>
       </div>
-    </div>
 
-    <div class="settings-section danger-zone">
-      <div class="section-title">Zurücksetzen</div>
-      <p class="muted-sm">Löscht gespeicherte Antworten, Markierungen, Durchstreichungen, Textmarkierungen und Rechennotizen in diesem Browser.</p>
-      <div class="btn-row">
-        <button type="button" class="btn btn-sm btn-danger" id="btnReset">Alle Fortschritte zurücksetzen</button>
+      <div class="settings-section">
+        <div class="section-title">Spenden &amp; Unterstützen</div>
+        <p class="muted-sm">Der Kreuztrainer ist kostenlos und werbefrei. Wenn er dir beim Lernen hilft, kauf dem Entwickler gern einen Kaffee ☕</p>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="https://ko-fi.com/wohlf/tip" target="_blank" rel="noopener noreferrer">Kaffee ausgeben (Ko-fi) ↗</a>
+        </div>
       </div>
     </div>
   </div>
@@ -962,6 +980,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=134"></script>
+<script type="module" src="/app.js?v=135"></script>
 </body>
 </html>
