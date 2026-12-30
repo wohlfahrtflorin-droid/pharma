@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=125';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=126';
 
-const APP_VERSION = 'v125';
+const APP_VERSION = 'v126';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -6276,7 +6276,7 @@ function renderStatsView() {
             : 'Alle Fragen in diesem Kapitel kreuzen';
 
       const top = document.createElement('div');
-      top.className = 'chapter-row-top';
+      top.className = 'chapter-row-top chapter-stats-top';
 
       const nameBtn = document.createElement('button');
       nameBtn.type = 'button';
@@ -6285,28 +6285,24 @@ function renderStatsView() {
       nameBtn.title = smartHint;
       nameBtn.addEventListener('click', () => jumpToFilter(ch, smartMode));
 
-      const rightWrap = document.createElement('div');
-      rightWrap.className = 'chapter-row-right';
-
       const meta = document.createElement('span');
       meta.className = 'chapter-meta';
       const chAcc = s.answered ? `${Math.round((s.ok / s.answered) * 100)}%` : '–';
       meta.textContent = `${s.answered}/${s.total} · ${chAcc}`;
 
-      const actions = document.createElement('div');
-      actions.className = 'chapter-actions chapter-stats-actions';
-
       const btnErr = document.createElement('button');
       btnErr.type = 'button';
       btnErr.className = 'btn btn-xs btn-danger-outline';
-      btnErr.textContent = `${s.err} Fehler`;
+      btnErr.textContent = 'Fehler';
+      btnErr.title = `${s.err} Fehler in diesem Kapitel kreuzen`;
       btnErr.disabled = s.err === 0;
       btnErr.addEventListener('click', () => jumpToFilter(ch, 'WRONG'));
 
       const btnOpen = document.createElement('button');
       btnOpen.type = 'button';
       btnOpen.className = 'btn btn-xs';
-      btnOpen.textContent = `${openCount} offen`;
+      btnOpen.textContent = 'Offen';
+      btnOpen.title = `${openCount} offene Fragen in diesem Kapitel kreuzen`;
       btnOpen.disabled = openCount === 0;
       btnOpen.addEventListener('click', () => jumpToFilter(ch, 'UNANSWERED'));
 
@@ -6314,12 +6310,10 @@ function renderStatsView() {
       btnAll.type = 'button';
       btnAll.className = 'btn btn-xs';
       btnAll.textContent = 'Alle';
+      btnAll.title = `Alle ${s.total} Fragen in diesem Kapitel kreuzen`;
       btnAll.addEventListener('click', () => jumpToFilter(ch, 'ALL'));
 
-      actions.append(btnErr, btnOpen, btnAll);
-
-      rightWrap.append(meta, actions);
-      top.append(nameBtn, rightWrap);
+      top.append(nameBtn, meta, btnErr, btnOpen, btnAll);
 
       const bar = document.createElement('div');
       bar.className = 'dual-bar';
@@ -6807,7 +6801,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=125');
+    const mod = await import('/anki-export.js?v=126');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -9371,8 +9365,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=125'),
-      fetch('/data/drugs.json?v=125'),
+      fetch('/data/questions.json?v=126'),
+      fetch('/data/drugs.json?v=126'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
