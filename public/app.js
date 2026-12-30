@@ -768,6 +768,7 @@ const els = {
   btnCancelFeedback: $('btnCancelFeedback'),
   btnSubmitFeedback: $('btnSubmitFeedback'),
 
+  appDialog: $('appDialog'),
   toast: $('toast'),
 };
 
@@ -780,6 +781,130 @@ function showToast(msg) {
   toastTimer = setTimeout(() => {
     els.toast.hidden = true;
   }, 2400);
+}
+
+// Site-styled modal dialog replacing native confirm() / prompt() / alert()
+function openAppDialog({
+  mode = 'confirm',
+  title = 'Hinweis',
+  message = '',
+  hint = '',
+  confirmText = 'OK',
+  cancelText = 'Abbrechen',
+  danger = false,
+  defaultValue = '',
+  placeholder = '',
+  selectAll = false,
+  readOnly = false,
+} = {}) {
+  const modal = els.appDialog || document.getElementById('appDialog');
+  if (!modal || typeof modal.showModal !== 'function') {
+    if (mode === 'prompt') return Promise.resolve(defaultValue);
+    if (mode === 'alert') return Promise.resolve();
+    return Promise.resolve(true);
+  }
+
+  const form = document.getElementById('appDialogForm');
+  const titleEl = document.getElementById('appDialogTitle');
+  const msgEl = document.getElementById('appDialogMessage');
+  const hintEl = document.getElementById('appDialogHint');
+  const inputWrap = document.getElementById('appDialogInputWrap');
+  const inputEl = document.getElementById('appDialogInput');
+  const btnCancel = document.getElementById('btnAppDialogCancel');
+  const btnClose = document.getElementById('btnCloseAppDialog');
+  const btnOk = document.getElementById('btnAppDialogOk');
+
+  if (titleEl) titleEl.textContent = title;
+  if (msgEl) {
+    msgEl.textContent = message;
+    msgEl.hidden = !message;
+  }
+  if (hintEl) {
+    hintEl.textContent = hint || '';
+    hintEl.hidden = !hint;
+  }
+
+  const isPrompt = mode === 'prompt';
+  const isAlert = mode === 'alert';
+  if (inputWrap) inputWrap.hidden = !isPrompt;
+  if (inputEl) {
+    inputEl.value = isPrompt ? String(defaultValue ?? '') : '';
+    inputEl.placeholder = placeholder || '';
+    inputEl.readOnly = Boolean(readOnly);
+  }
+  if (btnCancel) {
+    btnCancel.hidden = isAlert || !cancelText;
+    btnCancel.textContent = cancelText || 'Abbrechen';
+  }
+  if (btnOk) {
+    btnOk.textContent = confirmText || 'OK';
+    btnOk.className = 'btn btn-sm ' + (danger ? 'btn-danger' : 'btn-primary');
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const cleanup = () => {
+      form?.removeEventListener('submit', onSubmit);
+      btnCancel?.removeEventListener('click', onCancel);
+      btnClose?.removeEventListener('click', onCancel);
+      modal.removeEventListener('cancel', onCancel);
+      modal.removeEventListener('click', onBackdropClick);
+      modal.removeEventListener('close', onClose);
+    };
+    const finish = (accepted) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      const val = isPrompt ? (accepted ? (inputEl ? inputEl.value : '') : null) : isAlert ? undefined : Boolean(accepted);
+      if (modal.open) modal.close();
+      resolve(val);
+    };
+    const onSubmit = (e) => {
+      e.preventDefault();
+      finish(true);
+    };
+    const onCancel = (e) => {
+      if (e && e.type === 'cancel') e.preventDefault();
+      finish(false);
+    };
+    const onBackdropClick = (e) => {
+      if (e.target === modal) finish(false);
+    };
+    const onClose = () => finish(false);
+
+    form?.addEventListener('submit', onSubmit);
+    btnCancel?.addEventListener('click', onCancel);
+    btnClose?.addEventListener('click', onCancel);
+    modal.addEventListener('cancel', onCancel);
+    modal.addEventListener('click', onBackdropClick);
+    modal.addEventListener('close', onClose);
+
+    if (modal.open) modal.close();
+    modal.showModal();
+
+    requestAnimationFrame(() => {
+      if (isPrompt && inputEl) {
+        inputEl.focus();
+        if (selectAll) inputEl.select();
+      } else if (danger && btnCancel && !btnCancel.hidden) {
+        btnCancel.focus();
+      } else if (btnOk) {
+        btnOk.focus();
+      }
+    });
+  });
+}
+
+function appConfirm(opts) {
+  return openAppDialog({ mode: 'confirm', confirmText: 'Bestätigen', ...opts });
+}
+
+function appPrompt(opts) {
+  return openAppDialog({ mode: 'prompt', confirmText: 'Speichern', selectAll: true, ...opts });
+}
+
+function appAlert(opts) {
+  return openAppDialog({ mode: 'alert', confirmText: 'OK', cancelText: '', ...opts });
 }
 
 // Instant hover tooltips for pharmacological abbreviations & active ingredients
@@ -1097,12 +1222,18 @@ function updateScopeLabels() {
   }
 }
 
-function applyExamScopesChange(nextScopes, silent = false) {
+async function applyExamScopesChange(nextScopes, silent = false) {
   if (examSession && !examSession.finished) {
-    if (!confirm('Laufende Klausur beenden und Prüfungsauswahl ändern?')) {
+    const ok = await appConfirm({
+      title: 'Klausur beenden?',
+      message: 'Die laufende Klausur wird beendet, wenn du die Prüfungsauswahl änderst.',
+      confirmText: 'Beenden & wechseln',
+      danger: true,
+    });
+    if (!ok) {
       renderExamScopeLists();
       updateScopeLabels();
-      return;
+      return false;
     }
     stopExamTimer();
     examSession = null;
@@ -1949,11 +2080,12 @@ function renderLearnView() {
       btnStart.className = 'btn btn-sm';
       btnStart.disabled = !hasAheadPool;
     }
-    btnStart.addEventListener('click', () => {
+    btnStart.addEventListener('click', async () => {
       if (getScopeKey() !== focusExam.scopeId) {
-        applyExamScopesChange([focusExam.scopeId], true);
+        const ok = await applyExamScopesChange([focusExam.scopeId], true);
+        if (ok === false) return;
       }
-      startSrsSession('all');
+      await startSrsSession('all');
     });
     actions.appendChild(btnStart);
 
@@ -2877,11 +3009,8 @@ function enqueueEndlessSrsCard({ prepend = false, extraExclude = [] } = {}) {
   return true;
 }
 
-function startSrsSession(mode = 'all') {
-  if (examSession) {
-    exitExam();
-    if (examSession) return;
-  }
+async function startSrsSession(mode = 'all') {
+  if (examSession && !(await exitExam())) return;
 
   const ap = getAutopilotContext();
   const scopeKey = ap.focusExam.scopeId;
@@ -3346,11 +3475,8 @@ function adoptLegacyProgressAsSession() {
   return false;
 }
 
-function openSession(sessionId) {
-  if (examSession) {
-    exitExam();
-    if (examSession) return;
-  }
+async function openSession(sessionId) {
+  if (examSession && !(await exitExam())) return;
   const sess = (state.sessions || []).find((s) => s.id === sessionId);
   if (!sess) return;
   const qs = getSessionQuestions(sess);
@@ -3388,10 +3514,16 @@ function exitActiveSession({ goToSessions = false } = {}) {
   }
 }
 
-function renameSession(sessionId) {
+async function renameSession(sessionId) {
   const sess = (state.sessions || []).find((s) => s.id === sessionId);
   if (!sess) return;
-  const next = prompt('Name der Kreuz-Sitzung:', sess.title);
+  const next = await appPrompt({
+    title: 'Sitzung umbenennen',
+    message: 'Name der Kreuz-Sitzung:',
+    defaultValue: sess.title,
+    placeholder: 'Name der Sitzung',
+    confirmText: 'Speichern',
+  });
   if (next === null) return;
   const trimmed = next.trim();
   if (!trimmed) return;
@@ -3403,12 +3535,17 @@ function renameSession(sessionId) {
   showToast('Sitzung umbenannt.');
 }
 
-function deleteSession(sessionId) {
+async function deleteSession(sessionId) {
   const sess = (state.sessions || []).find((s) => s.id === sessionId);
   if (!sess) return;
-  if (!confirm(`Sitzung „${sess.title}“ aus dem Verlauf entfernen?\n(Dein allgemeiner Lernfortschritt bleibt erhalten.)`)) {
-    return;
-  }
+  const ok = await appConfirm({
+    title: 'Sitzung entfernen?',
+    message: `Sitzung „${sess.title}“ aus dem Verlauf entfernen?`,
+    hint: 'Dein allgemeiner Lernfortschritt bleibt erhalten.',
+    confirmText: 'Entfernen',
+    danger: true,
+  });
+  if (!ok) return;
   state.sessions = state.sessions.filter((s) => s.id !== sessionId);
   if (state.activeSessionId === sessionId) {
     state.activeSessionId = null;
@@ -3420,13 +3557,10 @@ function deleteSession(sessionId) {
   showToast('Sitzung entfernt.');
 }
 
-function restartSession(sessionId) {
+async function restartSession(sessionId) {
   const sess = (state.sessions || []).find((s) => s.id === sessionId);
   if (!sess) return;
-  if (examSession) {
-    exitExam();
-    if (examSession) return;
-  }
+  if (examSession && !(await exitExam())) return;
   const created = startNewSession({
     title: sess.title,
     questionIds: sess.questionIds,
@@ -3440,7 +3574,7 @@ function restartSession(sessionId) {
   }
 }
 
-function retryWrongFromSession(sessionId) {
+async function retryWrongFromSession(sessionId) {
   const sess = (state.sessions || []).find((s) => s.id === sessionId);
   if (!sess) return;
   const stats = computeSessionStats(sess);
@@ -3448,10 +3582,7 @@ function retryWrongFromSession(sessionId) {
     showToast('Keine Fehler in dieser Sitzung.');
     return;
   }
-  if (examSession) {
-    exitExam();
-    if (examSession) return;
-  }
+  if (examSession && !(await exitExam())) return;
   const baseTitle = sess.title.replace(/\s*·\s*(?:Alle|Offen|Fehler)$/i, '');
   const created = startNewSession({
     title: `${baseTitle} · Fehler`,
@@ -3681,9 +3812,10 @@ function renderSessionsList() {
       btnStop.type = 'button';
       btnStop.className = 'btn btn-sm btn-danger-outline';
       btnStop.textContent = 'Beenden';
-      btnStop.addEventListener('click', () => {
-        exitExam({ goToLearn: false });
-        renderSessionsList();
+      btnStop.addEventListener('click', async () => {
+        if (await exitExam({ goToLearn: false })) {
+          renderSessionsList();
+        }
       });
 
       actions.append(btnResume, btnStop);
@@ -5885,16 +6017,13 @@ function openExamSetupModal(forcedMode = null) {
   }
 }
 
-function startStudyFromModal() {
+async function startStudyFromModal() {
   const eligible = getExamEligibleQuestions();
   if (eligible.length === 0) {
     showToast('Keine passenden Fragen für diese Auswahl.');
     return;
   }
-  if (examSession) {
-    exitExam({ goToLearn: false });
-    if (examSession) return;
-  }
+  if (examSession && !(await exitExam({ goToLearn: false }))) return;
 
   const reqCount = els.examCount.value === 'ALL' ? eligible.length : parseInt(els.examCount.value, 10);
   const wantShuffleOrder = Boolean(els.studyShuffleOrder && els.studyShuffleOrder.checked);
@@ -6031,14 +6160,17 @@ function renderExamBanner() {
   updateExamTimerDisplay();
 }
 
-function finishExam(autoTimeout = false) {
+async function finishExam(autoTimeout = false) {
   if (!examSession || examSession.finished) return;
   const total = examSession.questions.length;
   const unanswered = total - Object.keys(examSession.answers).length;
   if (!autoTimeout && unanswered > 0) {
-    if (!confirm(`Es sind noch ${unanswered} Fragen unbeantwortet. Klausur jetzt auswerten?`)) {
-      return;
-    }
+    const ok = await appConfirm({
+      title: 'Klausur auswerten?',
+      message: `Es sind noch ${unanswered} ${unanswered === 1 ? 'Frage' : 'Fragen'} unbeantwortet. Klausur jetzt auswerten?`,
+      confirmText: 'Jetzt auswerten',
+    });
+    if (!ok) return;
   }
 
   stopExamTimer();
@@ -6136,9 +6268,16 @@ function renderExamResultCard({ total, correct, wrong, pct, passed, byChapter })
   els.examResultCard.appendChild(chWrap);
 }
 
-function exitExam({ goToLearn = false } = {}) {
+async function exitExam({ goToLearn = false } = {}) {
   if (examSession && !examSession.finished) {
-    if (!confirm('Laufende Klausur wirklich abbrechen?')) return;
+    const ok = await appConfirm({
+      title: 'Klausur abbrechen?',
+      message: 'Laufende Klausur wirklich abbrechen?',
+      confirmText: 'Klausur abbrechen',
+      cancelText: 'Weiterklausurieren',
+      danger: true,
+    });
+    if (!ok) return false;
   }
   stopExamTimer();
   examSession = null;
@@ -6152,6 +6291,7 @@ function exitExam({ goToLearn = false } = {}) {
   } else {
     renderQuestion();
   }
+  return true;
 }
 
 // Statistics View
@@ -6484,11 +6624,8 @@ function resumeLastSession() {
   switchView('quiz');
 }
 
-function jumpToFilter(chapterVal, statusVal) {
-  if (examSession) {
-    exitExam();
-    if (examSession) return;
-  }
+async function jumpToFilter(chapterVal, statusVal) {
+  if (examSession && !(await exitExam())) return;
   state.activeSessionId = null;
   activeDrugFilter = null;
   els.search.value = '';
@@ -7391,10 +7528,13 @@ async function restorePreSyncBackup() {
   const when = backup.savedAt
     ? new Date(backup.savedAt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })
     : 'unbekannt';
-  const msg =
-    `Gesicherten Stand von ${when} (${backup.answersCount || 0} Antworten, ${backup.srsCount || 0} SRS-Karten) wiederherstellen?` +
-    (getSyncCode() ? '\n\nDa Sync aktiv ist, wird dieser Stand anschließend auch in die Cloud übertragen.' : '');
-  if (!confirm(msg)) return;
+  const ok = await appConfirm({
+    title: 'Vorherigen Stand wiederherstellen?',
+    message: `Gesicherten Stand von ${when} (${backup.answersCount || 0} Antworten, ${backup.srsCount || 0} SRS-Karten) wiederherstellen?`,
+    hint: getSyncCode() ? 'Da Sync aktiv ist, wird dieser Stand anschließend auch in die Cloud übertragen.' : '',
+    confirmText: 'Wiederherstellen',
+  });
+  if (!ok) return;
   applySyncPayload(backup.payload);
   if (getSyncCode()) {
     const meta = loadSyncMeta();
@@ -7468,9 +7608,12 @@ async function connectSync(rawCode, { isNew = false } = {}) {
     return false;
   }
   if (isNew && !hasLocalSyncProgress()) {
-    const ok = confirm(
-      'Auf diesem Gerät gibt es noch keinen Lernstand.\n\nWenn du deinen Lernstand von einem anderen Gerät übertragen willst, erstelle den Sync-Code lieber dort und gib ihn hier ein.\n\nTrotzdem einen neuen Sync-Code erstellen?'
-    );
+    const ok = await appConfirm({
+      title: 'Neuen Sync-Code erstellen?',
+      message: 'Auf diesem Gerät gibt es noch keinen Lernstand. Trotzdem einen neuen Sync-Code erstellen?',
+      hint: 'Wenn du deinen Lernstand von einem anderen Gerät übertragen willst, erstelle den Sync-Code lieber dort und gib ihn hier ein.',
+      confirmText: 'Trotzdem erstellen',
+    });
     if (!ok) return false;
   }
   const btnCreate = document.getElementById('btnSyncCreate');
@@ -7583,8 +7726,15 @@ async function connectSync(rawCode, { isNew = false } = {}) {
   }
 }
 
-function disconnectSync() {
-  if (!confirm('Sync auf diesem Gerät trennen? Dein Lernstand bleibt hier und auf dem Server erhalten.')) return;
+async function disconnectSync() {
+  const ok = await appConfirm({
+    title: 'Sync trennen?',
+    message: 'Sync auf diesem Gerät trennen?',
+    hint: 'Dein Lernstand bleibt hier und auf dem Server erhalten.',
+    confirmText: 'Trennen',
+    danger: true,
+  });
+  if (!ok) return;
   try {
     localStorage.removeItem(SYNC_CODE_KEY);
     localStorage.removeItem(SYNC_META_KEY);
@@ -7701,7 +7851,15 @@ function bindSyncEvents() {
       await navigator.clipboard.writeText(code);
       showToast('Sync-Code kopiert.');
     } catch (_) {
-      prompt('Sync-Code kopieren:', code);
+      await appPrompt({
+        title: 'Sync-Code kopieren',
+        message: 'Markiere und kopiere deinen Sync-Code:',
+        defaultValue: code,
+        confirmText: 'Fertig',
+        cancelText: '',
+        readOnly: true,
+        selectAll: true,
+      });
     }
   });
   document.getElementById('btnSyncDisconnect')?.addEventListener('click', disconnectSync);
@@ -7845,7 +8003,10 @@ function importStateBackup(file) {
       els.settingsModal.close();
       showToast(`Backup importiert (${Object.keys(state.answers).length} Antworten).`);
     } catch (err) {
-      alert('Backup konnte nicht gelesen werden: ' + err.message);
+      appAlert({
+        title: 'Backup konnte nicht gelesen werden',
+        message: err.message || 'Die ausgewählte Datei ist kein gültiges Backup.',
+      });
     }
   };
   reader.readAsText(file);
@@ -8389,10 +8550,15 @@ function bindEvents() {
     });
   }
   if (els.btnClearSessions) {
-    els.btnClearSessions.addEventListener('click', () => {
-      if (!confirm('Alle gespeicherten Übungs-Sitzungen und Klausur-Einträge aus dem Verlauf entfernen?\n(Dein allgemeiner Lernfortschritt bleibt erhalten.)')) {
-        return;
-      }
+    els.btnClearSessions.addEventListener('click', async () => {
+      const ok = await appConfirm({
+        title: 'Verlauf leeren?',
+        message: 'Alle gespeicherten Übungs-Sitzungen und Klausur-Einträge aus dem Verlauf entfernen?',
+        hint: 'Dein allgemeiner Lernfortschritt bleibt erhalten.',
+        confirmText: 'Verlauf leeren',
+        danger: true,
+      });
+      if (!ok) return;
       state.sessions = [];
       state.examHistory = [];
       state.activeSessionId = null;
@@ -8464,10 +8630,15 @@ function bindEvents() {
     renderStatsView();
   });
   if (els.btnResetSrs) {
-    els.btnResetSrs.addEventListener('click', () => {
-      if (!confirm('Alle Anki-Lernplan-Intervalle & Tageszähler zurücksetzen?\n(Deine beantworteten Fragen und Kreuz-Sitzungen bleiben erhalten.)')) {
-        return;
-      }
+    els.btnResetSrs.addEventListener('click', async () => {
+      const ok = await appConfirm({
+        title: 'Lernplan zurücksetzen?',
+        message: 'Alle Anki-Lernplan-Intervalle & Tageszähler zurücksetzen?',
+        hint: 'Deine beantworteten Fragen und Kreuz-Sitzungen bleiben erhalten.',
+        confirmText: 'Zurücksetzen',
+        danger: true,
+      });
+      if (!ok) return;
       state.srs = {};
       state.srsDailyLog = {};
       state.srsTodayByScope = {};
@@ -8637,8 +8808,15 @@ function bindEvents() {
     if (file) importStateBackup(file);
     e.target.value = '';
   });
-  els.btnReset.addEventListener('click', () => {
-    if (!confirm('Wirklich alle gespeicherten Antworten, Markierungen, Durchstreichungen, Textmarkierungen und Rechennotizen löschen?')) return;
+  els.btnReset.addEventListener('click', async () => {
+    const ok = await appConfirm({
+      title: 'Gesamten Lernstand löschen?',
+      message: 'Wirklich alle gespeicherten Antworten, Markierungen, Durchstreichungen, Textmarkierungen und Rechennotizen löschen?',
+      hint: 'Diese Aktion kann nicht rückgängig gemacht werden.',
+      confirmText: 'Alles löschen',
+      danger: true,
+    });
+    if (!ok) return;
     state.answers = {};
     state.marked = {};
     state.struck = {};
@@ -9066,7 +9244,9 @@ function bindEvents() {
       els.settingsModal.open ||
       (els.legalModal && els.legalModal.open) ||
       (els.examSetupModal && els.examSetupModal.open) ||
-      (els.feedbackModal && els.feedbackModal.open)
+      (els.feedbackModal && els.feedbackModal.open) ||
+      (els.appDialog && els.appDialog.open) ||
+      document.getElementById('syncJoinModal')?.open
     ) return;
 
     const k = e.key.toLowerCase();

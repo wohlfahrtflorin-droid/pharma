@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=138">
+  <link rel="stylesheet" href="/styles.css?v=139">
 </head>
 <body>
 
@@ -913,6 +913,27 @@
   </div>
 </dialog>
 
+<!-- MODAL: APP DIALOG (CONFIRM / PROMPT / ALERT) -->
+<dialog class="modal modal-xs" id="appDialog" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+  <form method="dialog" class="app-dialog-form" id="appDialogForm">
+    <div class="modal-head">
+      <h2 id="appDialogTitle">Bestätigen</h2>
+      <button type="button" class="btn btn-sm" id="btnCloseAppDialog" aria-label="Schließen">✕</button>
+    </div>
+    <div class="modal-body app-dialog-body">
+      <p class="app-dialog-msg" id="appDialogMessage"></p>
+      <p class="app-dialog-hint muted-sm" id="appDialogHint" hidden></p>
+      <div class="app-dialog-input-wrap" id="appDialogInputWrap" hidden>
+        <input type="text" id="appDialogInput" class="modal-text-input" autocomplete="off">
+      </div>
+      <div class="btn-row app-dialog-actions">
+        <button type="button" class="btn btn-sm" id="btnAppDialogCancel">Abbrechen</button>
+        <button type="submit" class="btn btn-sm btn-primary" id="btnAppDialogOk">OK</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
 <!-- MODAL: HINWEISE, DATENSCHUTZ & IMPRESSUM -->
 <dialog class="modal modal-md" id="legalModal" aria-labelledby="legalModalTitle">
   <div class="modal-head">
@@ -976,6 +997,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=138"></script>
+<script type="module" src="/app.js?v=139"></script>
 </body>
 </html>
