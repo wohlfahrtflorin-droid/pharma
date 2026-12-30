@@ -6966,7 +6966,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
 }
 
 // ---------------------------------------------------------------------------
-// Geräte-Sync (Handy ↔ Laptop) über /api/sync mit geheimem Sync-Code
+// Geräte-Sync (Handy, Tablet & Laptop) über /api/sync mit geheimem Sync-Code
 // ---------------------------------------------------------------------------
 const SYNC_CODE_KEY = 'pharma_sync_code_v1';
 const SYNC_META_KEY = 'pharma_sync_meta_v1';
