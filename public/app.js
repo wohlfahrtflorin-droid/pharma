@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=124';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=125';
 
-const APP_VERSION = 'v124';
+const APP_VERSION = 'v125';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2467,9 +2467,6 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   };
 }
 
-const FORECAST_ICON_REPS = '<svg class="pill-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
-const FORECAST_ICON_TIME = '<svg class="pill-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>';
-
 function renderPlanAnalytics(summaryArg = null) {
   const s = summaryArg || computeSrsScopeSummary();
   const { plan, daysLeft } = s;
@@ -2490,9 +2487,7 @@ function renderPlanAnalytics(summaryArg = null) {
     });
   }
   if (els.fcTimeMode) {
-    els.fcTimeMode.innerHTML = forecastTimeMode
-      ? `${FORECAST_ICON_TIME}<span>Zeit</span>`
-      : `${FORECAST_ICON_REPS}<span>Wdh</span>`;
+    els.fcTimeMode.textContent = forecastTimeMode ? 'Zeit' : 'Wdh';
     els.fcTimeMode.setAttribute('aria-pressed', forecastTimeMode ? 'true' : 'false');
     const toggleTitle = forecastTimeMode
       ? 'Auf Wiederholungen (Wdh) umschalten'
@@ -2572,9 +2567,9 @@ function renderPlanAnalytics(summaryArg = null) {
     axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
 
     const midY = padT + plotH / 2;
-    const leftUnit = forecastTimeMode ? 'Minuten' : 'Fragen';
+    const leftUnit = forecastTimeMode ? 'Minuten' : 'Wdh';
     const leftAxisLabel = sim.binSize === 1 ? `${leftUnit} / Tag` : `Ø ${leftUnit} / Tag`;
-    const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (Min.)' : 'Aufsummiert (Fragen)';
+    const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (Min.)' : 'Aufsummiert (Wdh)';
     axesSvg += `<text class="anki-axis-label" x="14" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(-90 14 ${midY.toFixed(1)})">${leftAxisLabel}</text>`;
     axesSvg += `<text class="anki-axis-label" x="${W - 14}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(90 ${W - 14} ${midY.toFixed(1)})">${rightAxisLabel}</text>`;
 
@@ -6812,7 +6807,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=124');
+    const mod = await import('/anki-export.js?v=125');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -9376,8 +9371,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=124'),
-      fetch('/data/drugs.json?v=124'),
+      fetch('/data/questions.json?v=125'),
+      fetch('/data/drugs.json?v=125'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');

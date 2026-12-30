@@ -2379,14 +2379,45 @@ kbd {
   flex-wrap: wrap;
 }
 
-.chapter-stats-actions .btn-xs {
-  font-variant-numeric: tabular-nums;
-  justify-content: center;
+.chapter-stats-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem 4.1rem 4.1rem 3.4rem;
+  align-items: center;
+  column-gap: 0.45rem;
+  row-gap: 0.35rem;
 }
 
-.chapter-stats-actions .btn-xs:nth-child(1),
-.chapter-stats-actions .btn-xs:nth-child(2) {
-  min-width: 4.8rem;
+.chapter-stats-top .chapter-name-btn {
+  justify-self: start;
+}
+
+.chapter-stats-top .chapter-meta {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 0.25rem;
+}
+
+.chapter-stats-top .btn-xs {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .chapter-stats-top {
+    grid-template-columns: minmax(0, 1fr) 3.9rem 3.9rem 3.2rem;
+    column-gap: 0.35rem;
+  }
+
+  .chapter-stats-top .chapter-name-btn {
+    grid-column: 1 / -1;
+  }
+
+  .chapter-stats-top .chapter-meta {
+    text-align: left;
+    padding-right: 0;
+  }
 }
 
 /* Study Sessions List in Statistics */
@@ -3277,8 +3308,7 @@ svg .ph-abbr {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.32rem;
-  min-width: 4.1rem;
+  min-width: 3.2rem;
   padding: calc(0.22rem + 2px) 0.62rem;
   border-radius: 8px;
   font-family: inherit;
@@ -3300,12 +3330,6 @@ svg .ph-abbr {
 .pill-toggle:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-
-.pill-toggle .pill-ico {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
 }
 
 .anki-svg-wrap {
