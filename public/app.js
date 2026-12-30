@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=120';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=121';
 
-const APP_VERSION = 'v120';
+const APP_VERSION = 'v121';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -6290,32 +6290,29 @@ function renderStatsView() {
       meta.textContent = `${s.answered}/${s.total} · ${chAcc}`;
 
       const actions = document.createElement('div');
-      actions.className = 'chapter-actions';
+      actions.className = 'chapter-actions chapter-stats-actions';
 
-      if (s.err > 0) {
-        const btnErr = document.createElement('button');
-        btnErr.type = 'button';
-        btnErr.className = 'btn btn-xs btn-danger-outline';
-        btnErr.textContent = `${s.err} Fehler`;
-        btnErr.addEventListener('click', () => jumpToFilter(ch, 'WRONG'));
-        actions.appendChild(btnErr);
-      }
+      const btnErr = document.createElement('button');
+      btnErr.type = 'button';
+      btnErr.className = s.err > 0 ? 'btn btn-xs btn-danger-outline' : 'btn btn-xs';
+      btnErr.textContent = `${s.err} Fehler`;
+      btnErr.disabled = s.err === 0;
+      btnErr.addEventListener('click', () => jumpToFilter(ch, 'WRONG'));
 
-      if (openCount > 0) {
-        const btnOpen = document.createElement('button');
-        btnOpen.type = 'button';
-        btnOpen.className = 'btn btn-xs btn-primary';
-        btnOpen.textContent = `${openCount} offen`;
-        btnOpen.addEventListener('click', () => jumpToFilter(ch, 'UNANSWERED'));
-        actions.appendChild(btnOpen);
-      }
+      const btnOpen = document.createElement('button');
+      btnOpen.type = 'button';
+      btnOpen.className = 'btn btn-xs';
+      btnOpen.textContent = `${openCount} offen`;
+      btnOpen.disabled = openCount === 0;
+      btnOpen.addEventListener('click', () => jumpToFilter(ch, 'UNANSWERED'));
 
       const btnAll = document.createElement('button');
       btnAll.type = 'button';
       btnAll.className = 'btn btn-xs';
       btnAll.textContent = 'Alle';
       btnAll.addEventListener('click', () => jumpToFilter(ch, 'ALL'));
-      actions.appendChild(btnAll);
+
+      actions.append(btnErr, btnOpen, btnAll);
 
       rightWrap.append(meta, actions);
       top.append(nameBtn, rightWrap);
@@ -6806,7 +6803,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=120');
+    const mod = await import('/anki-export.js?v=121');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -9367,8 +9364,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=120'),
-      fetch('/data/drugs.json?v=120'),
+      fetch('/data/questions.json?v=121'),
+      fetch('/data/drugs.json?v=121'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');

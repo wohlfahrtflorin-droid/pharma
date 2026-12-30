@@ -2379,6 +2379,16 @@ kbd {
   flex-wrap: wrap;
 }
 
+.chapter-stats-actions .btn-xs {
+  font-variant-numeric: tabular-nums;
+  justify-content: center;
+}
+
+.chapter-stats-actions .btn-xs:nth-child(1),
+.chapter-stats-actions .btn-xs:nth-child(2) {
+  min-width: 4.8rem;
+}
+
 /* Study Sessions List in Statistics */
 .session-card-head {
   flex-wrap: wrap;
