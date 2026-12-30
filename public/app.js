@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=128';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=129';
 
-const APP_VERSION = 'v128';
+const APP_VERSION = 'v129';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -6285,10 +6285,13 @@ function renderStatsView() {
       nameBtn.title = smartHint;
       nameBtn.addEventListener('click', () => jumpToFilter(ch, smartMode));
 
-      const meta = document.createElement('span');
-      meta.className = 'chapter-meta';
-      const chAcc = s.answered ? `${Math.round((s.ok / s.answered) * 100)}%` : '–';
-      meta.textContent = `${s.answered}/${s.total} · ${chAcc}`;
+      const metaCount = document.createElement('span');
+      metaCount.className = 'chapter-meta chapter-meta-count';
+      metaCount.textContent = `${s.answered}/${s.total}`;
+
+      const metaAcc = document.createElement('span');
+      metaAcc.className = 'chapter-meta chapter-meta-acc';
+      metaAcc.textContent = s.answered ? `${Math.round((s.ok / s.answered) * 100)}%` : '–';
 
       const btnErr = document.createElement('button');
       btnErr.type = 'button';
@@ -6313,7 +6316,7 @@ function renderStatsView() {
       btnAll.title = `Alle ${s.total} Fragen in diesem Kapitel kreuzen`;
       btnAll.addEventListener('click', () => jumpToFilter(ch, 'ALL'));
 
-      top.append(nameBtn, meta, btnErr, btnOpen, btnAll);
+      top.append(nameBtn, metaCount, metaAcc, btnErr, btnOpen, btnAll);
 
       const bar = document.createElement('div');
       bar.className = 'dual-bar';
@@ -6801,7 +6804,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=128');
+    const mod = await import('/anki-export.js?v=129');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -9365,8 +9368,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=128'),
-      fetch('/data/drugs.json?v=128'),
+      fetch('/data/questions.json?v=129'),
+      fetch('/data/drugs.json?v=129'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
