@@ -2621,13 +2621,15 @@ function renderPlanAnalytics(summaryArg = null) {
     });
   }
   if (els.fcTimeMode) {
-    els.fcTimeMode.innerHTML = forecastTimeMode ? FORECAST_ICON_TIME : FORECAST_ICON_REPS;
+    els.fcTimeMode.innerHTML = forecastTimeMode
+      ? `${FORECAST_ICON_TIME}<span>h</span>`
+      : `${FORECAST_ICON_REPS}<span>Wdh</span>`;
     els.fcTimeMode.setAttribute('aria-pressed', forecastTimeMode ? 'true' : 'false');
     const toggleTitle = forecastTimeMode
       ? 'Auf Wiederholungen (Wdh) umschalten'
       : 'Auf Zeit (Stunden) umschalten';
     els.fcTimeMode.title = toggleTitle;
-    els.fcTimeMode.setAttribute('aria-label', `${forecastTimeMode ? 'Zeit' : 'Wdh'} – ${toggleTitle}`);
+    els.fcTimeMode.setAttribute('aria-label', `${forecastTimeMode ? 'h' : 'Wdh'} – ${toggleTitle}`);
   }
 
   const sim = simulateSrsForecast(s, forecastRange);
