@@ -2381,7 +2381,7 @@ kbd {
 
 .chapter-stats-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 7rem 4.1rem 4.1rem 3.4rem;
+  grid-template-columns: minmax(0, 1fr) 4.2rem 3.1rem 4.1rem 4.1rem 3.4rem;
   align-items: center;
   column-gap: 0.45rem;
   row-gap: 0.35rem;
@@ -2394,6 +2394,9 @@ kbd {
 .chapter-stats-top .chapter-meta {
   text-align: right;
   white-space: nowrap;
+}
+
+.chapter-stats-top .chapter-meta-acc {
   padding-right: 0.25rem;
 }
 
@@ -2406,17 +2409,21 @@ kbd {
 
 @media (max-width: 640px) {
   .chapter-stats-top {
-    grid-template-columns: minmax(0, 1fr) 3.9rem 3.9rem 3.2rem;
-    column-gap: 0.35rem;
+    grid-template-columns: 3.8rem minmax(2.8rem, 1fr) 3.8rem 3.8rem 3.1rem;
+    column-gap: 0.3rem;
   }
 
   .chapter-stats-top .chapter-name-btn {
     grid-column: 1 / -1;
   }
 
-  .chapter-stats-top .chapter-meta {
+  .chapter-stats-top .chapter-meta-count {
     text-align: left;
-    padding-right: 0;
+  }
+
+  .chapter-stats-top .chapter-meta-acc {
+    text-align: right;
+    padding-right: 0.15rem;
   }
 }
 
@@ -3308,8 +3315,7 @@ svg .ph-abbr {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 3.2rem;
-  padding: calc(0.22rem + 2px) 0.62rem;
+  padding: 0.34rem 0.46rem;
   border-radius: 8px;
   font-family: inherit;
   font-size: 0.78rem;
@@ -3320,6 +3326,13 @@ svg .ph-abbr {
   cursor: pointer;
   user-select: none;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pill-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .pill-toggle:hover {
