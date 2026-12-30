@@ -160,13 +160,7 @@ async function handleFeedback(request, env) {
     return jsonResponse({ ok: false, error: 'Nur POST erlaubt.' }, 405);
   }
 
-  const origin = request.headers.get('Origin') || '';
-  if (
-    origin &&
-    !/^https:\/\/pharma\.gartensklave\.de$/i.test(origin) &&
-    !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) &&
-    !/\.workers\.dev$/i.test(origin)
-  ) {
+  if (!isAllowedOrigin(request.headers.get('Origin') || '')) {
     return jsonResponse({ ok: false, error: 'Ungültige Anfragequelle.' }, 403);
   }
 
@@ -294,6 +288,12 @@ async function ensureSyncTable(db) {
   syncTableReady = true;
 }
 
+async function readSyncMeta(db, id) {
+  const row = await db.prepare('SELECT rev, updated_at FROM sync_state WHERE id = ?').bind(id).first();
+  if (!row) return { exists: false, rev: 0, updatedAt: 0 };
+  return { exists: true, rev: Number(row.rev) || 0, updatedAt: Number(row.updated_at) || 0 };
+}
+
 async function readSyncRow(db, id) {
   const row = await db.prepare('SELECT data, rev, updated_at FROM sync_state WHERE id = ?').bind(id).first();
   if (!row) return { exists: false, rev: 0, updatedAt: 0, state: null };
@@ -325,6 +325,16 @@ async function handleSync(request, env) {
     await ensureSyncTable(env.DB);
 
     if (request.method === 'GET') {
+      const sinceRev = Math.max(0, Math.floor(Number(request.headers.get('X-Sync-Rev')) || 0));
+      if (sinceRev > 0) {
+        const meta = await readSyncMeta(env.DB, id);
+        if (!meta.exists) {
+          return jsonResponse({ ok: true, exists: false, rev: 0, updatedAt: 0, state: null });
+        }
+        if (meta.rev === sinceRev) {
+          return jsonResponse({ ok: true, exists: true, rev: meta.rev, updatedAt: meta.updatedAt, unchanged: true });
+        }
+      }
       const current = await readSyncRow(env.DB, id);
       return jsonResponse({ ok: true, ...current });
     }

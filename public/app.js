@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=118';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=119';
 
-const APP_VERSION = 'v118';
+const APP_VERSION = 'v119';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -6648,7 +6648,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=118');
+    const mod = await import('/anki-export.js?v=119');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -6807,9 +6807,17 @@ function mergeSyncPayloads(local, remote, localIsNewer) {
   }
   out.answers = answers;
 
-  for (const key of ['marked', 'struck', 'stmtMarks', 'calcNotes', 'highlights', 'srsPlanByScope']) {
+  for (const key of ['marked', 'struck', 'stmtMarks', 'calcNotes', 'srsPlanByScope']) {
     out[key] = { ...syncObj(secondary[key]), ...syncObj(primary[key]) };
   }
+
+  // Textmarker-Highlights: Bereiche pro Frage zusammenführen
+  const highlights = { ...syncObj(secondary.highlights) };
+  for (const [qid, ranges] of Object.entries(syncObj(primary.highlights))) {
+    const combined = normalizeHighlightRanges([...(highlights[qid] || []), ...(Array.isArray(ranges) ? ranges : [])]);
+    if (combined.length > 0) highlights[qid] = combined;
+  }
+  out.highlights = highlights;
 
   // Tageslog: pro Tag das Maximum (keine Doppelzählung)
   const log = { ...syncObj(remote.srsDailyLog) };
@@ -6848,14 +6856,42 @@ function mergeSyncPayloads(local, remote, localIsNewer) {
   }
   out.srsTodayByScope = today;
 
-  // Lernsitzungen: pro ID die zuletzt aktualisierte
+  // Lernsitzungen: pro ID zusammenführen (neuere updatedAt gewinnt bei Konflikt)
   const sessMap = new Map();
   for (const s of [...(Array.isArray(secondary.sessions) ? secondary.sessions : []), ...(Array.isArray(primary.sessions) ? primary.sessions : [])]) {
     if (!s || typeof s.id !== 'string') continue;
     const prev = sessMap.get(s.id);
-    if (!prev || String(s.updatedAt || '') >= String(prev.updatedAt || '')) sessMap.set(s.id, s);
+    if (!prev) {
+      sessMap.set(s.id, s);
+      continue;
+    }
+    const sIsNewer = String(s.updatedAt || '') >= String(prev.updatedAt || '');
+    const newer = sIsNewer ? s : prev;
+    const older = sIsNewer ? prev : s;
+    const mergedHighlights = { ...syncObj(older.highlights) };
+    for (const [qid, ranges] of Object.entries(syncObj(newer.highlights))) {
+      const combined = normalizeHighlightRanges([...(mergedHighlights[qid] || []), ...(Array.isArray(ranges) ? ranges : [])]);
+      if (combined.length > 0) mergedHighlights[qid] = combined;
+    }
+    sessMap.set(s.id, {
+      ...older,
+      ...newer,
+      answers: { ...syncObj(older.answers), ...syncObj(newer.answers) },
+      struck: { ...syncObj(older.struck), ...syncObj(newer.struck) },
+      stmtMarks: { ...syncObj(older.stmtMarks), ...syncObj(newer.stmtMarks) },
+      calcNotes: { ...syncObj(older.calcNotes), ...syncObj(newer.calcNotes) },
+      highlights: mergedHighlights,
+    });
   }
   out.sessions = [...sessMap.values()].sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+
+  // Klausur-Liste (myExams): pro scopeId zusammenführen
+  const examMap = new Map();
+  for (const e of [...(Array.isArray(secondary.myExams) ? secondary.myExams : []), ...(Array.isArray(primary.myExams) ? primary.myExams : [])]) {
+    if (!e || typeof e.scopeId !== 'string') continue;
+    examMap.set(e.scopeId, e);
+  }
+  out.myExams = [...examMap.values()].sort((a, b) => String(a.examDate || '9999-99-99').localeCompare(String(b.examDate || '9999-99-99')));
 
   // Klausur-Historie: Vereinigung
   const histMap = new Map();
@@ -6871,6 +6907,24 @@ function mergeSyncPayloads(local, remote, localIsNewer) {
   out.srsSeeded = Boolean(local.srsSeeded || remote.srsSeeded);
   out.sessionsMigrated = Boolean(local.sessionsMigrated || remote.sessionsMigrated);
   return out;
+}
+
+function hasLocalSyncProgress(payload = buildSyncPayload()) {
+  if (!payload || typeof payload !== 'object') return false;
+  return (
+    Object.keys(syncObj(payload.answers)).length > 0 ||
+    Object.keys(syncObj(payload.srs)).length > 0 ||
+    Object.keys(syncObj(payload.marked)).length > 0 ||
+    Object.keys(syncObj(payload.struck)).length > 0 ||
+    Object.keys(syncObj(payload.stmtMarks)).length > 0 ||
+    Object.keys(syncObj(payload.calcNotes)).length > 0 ||
+    Object.keys(syncObj(payload.highlights)).length > 0 ||
+    Object.keys(syncObj(payload.srsDailyLog)).length > 0 ||
+    Object.keys(syncObj(payload.srsTodayByScope)).length > 0 ||
+    (Array.isArray(payload.sessions) && payload.sessions.length > 0) ||
+    (Array.isArray(payload.examHistory) && payload.examHistory.length > 0) ||
+    (Array.isArray(payload.drugs) && payload.drugs.length > 0)
+  );
 }
 
 function applySyncPayload(payload) {
@@ -6896,11 +6950,23 @@ function applySyncPayload(payload) {
 function refreshUiAfterSync() {
   try {
     syncControlsFromState();
+    renderExamScopeLists();
+    updateScopeLabels();
     renderDrugs();
+    updateStats();
     updatePlanDueBadge();
-    if (activeView === 'learn') renderLearnView();
-    else if (activeView === 'stats') renderStatsView();
-    else if (activeView === 'quiz' && !examSession && !srsSession) renderQuestion();
+    if (activeView === 'learn') {
+      renderLearnView();
+    } else if (activeView === 'stats') {
+      renderStatsView();
+    } else if (activeView === 'quiz' && !examSession && !srsSession) {
+      if (!getActiveSession() && selectedStatuses.size > 0) {
+        const curQ = getActiveList()[currentIdx];
+        applyFilters(curQ?.id ?? null, { keepShuffle: true, fallbackIndex: currentIdx, pinPreserveId: true });
+      } else {
+        renderQuestion();
+      }
+    }
   } catch (err) {
     console.warn('Sync UI refresh failed:', err);
   }
@@ -6914,6 +6980,8 @@ function setSyncStatus(kind, message = '') {
 function onLocalStateSaved() {
   if (syncApplying || !getSyncCode()) return;
   const meta = loadSyncMeta();
+  const hash = hashSyncString(JSON.stringify(buildSyncPayload()));
+  if (meta.lastHash && hash === meta.lastHash) return;
   meta.changedAt = Date.now();
   saveSyncMeta(meta);
   scheduleSyncPush();
@@ -6928,15 +6996,24 @@ function scheduleSyncPush(delay = SYNC_PUSH_DELAY_MS) {
   }, delay);
 }
 
-async function syncRequest(method, code, body) {
+async function syncRequest(method, code, body, { sinceRev = 0, keepalive = false } = {}) {
+  const headers = {
+    'X-Sync-Code': code,
+  };
+  let bodyStr;
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    bodyStr = JSON.stringify(body);
+  }
+  if (method === 'GET' && sinceRev > 0) {
+    headers['X-Sync-Rev'] = String(sinceRev);
+  }
   const res = await fetch('/api/sync', {
     method,
     cache: 'no-store',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Sync-Code': code,
-    },
-    body: body ? JSON.stringify(body) : undefined,
+    keepalive: Boolean(keepalive && (!bodyStr || bodyStr.length <= 60000)),
+    headers,
+    body: bodyStr,
   });
   let data = null;
   try {
@@ -6975,6 +7052,7 @@ async function performSync() {
   setSyncStatus('syncing');
   const meta = loadSyncMeta();
   try {
+    let synced = false;
     for (let attempt = 0; attempt < 4; attempt++) {
       const payload = buildSyncPayload();
       const payloadStr = JSON.stringify(payload);
@@ -6982,39 +7060,57 @@ async function performSync() {
       const dirty = hash !== meta.lastHash;
 
       if (!dirty) {
-        const { res, data } = await syncRequest('GET', code);
+        const { res, data } = await syncRequest('GET', code, undefined, { sinceRev: meta.lastRev });
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        if (data.unchanged) {
+          synced = true;
+          break;
+        }
         if (data.exists && data.rev !== meta.lastRev) {
           applySyncPayload(data.state);
           meta.lastRev = data.rev;
           meta.lastHash = hashSyncString(JSON.stringify(buildSyncPayload()));
+          synced = true;
+          break;
         } else if (!data.exists && meta.lastRev !== 0) {
           // Server-Eintrag fehlt (z. B. neu angelegt) → beim nächsten Durchlauf hochladen
           meta.lastRev = 0;
           meta.lastHash = '';
           continue;
         }
+        synced = true;
         break;
       }
 
-      const sentAt = meta.changedAt || Date.now();
+      const sentAt = meta.changedAt > 0 ? meta.changedAt : 0;
       const { res, data } = await syncRequest('PUT', code, { baseRev: meta.lastRev, state: payload, changedAt: sentAt });
       if (res.ok && data.ok) {
         meta.lastRev = data.rev;
         meta.lastHash = hash;
+        synced = true;
         break;
       }
       if (res.status === 409 && data.conflict) {
         if (data.exists && data.state) {
-          const localIsNewer = sentAt >= (Number(data.updatedAt) || 0);
+          const localIsNewer = sentAt > 0 && sentAt >= (Number(data.updatedAt) || 0);
+          const remoteHash = hashSyncString(JSON.stringify(buildSyncPayload(data.state)));
           applySyncPayload(mergeSyncPayloads(payload, data.state, localIsNewer));
           meta.lastRev = data.rev;
+          const mergedHash = hashSyncString(JSON.stringify(buildSyncPayload()));
+          if (mergedHash === remoteHash) {
+            meta.lastHash = mergedHash;
+            synced = true;
+            break;
+          }
         } else {
           meta.lastRev = 0;
         }
         continue;
       }
       throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    if (!synced) {
+      throw new Error('Sync-Konflikt konnte nicht aufgelöst werden. Bitte erneut versuchen.');
     }
     meta.lastSyncAt = Date.now();
     saveSyncMeta(meta);
@@ -7026,27 +7122,124 @@ async function performSync() {
   }
 }
 
-function connectSync(rawCode, { isNew = false } = {}) {
+function flushSyncOnExit() {
+  const code = getSyncCode();
+  if (!code || navigator.onLine === false) return;
+  if (syncPushTimer) {
+    clearTimeout(syncPushTimer);
+    syncPushTimer = null;
+  }
+  if (syncInFlight) return;
+  const meta = loadSyncMeta();
+  const payload = buildSyncPayload();
+  const payloadStr = JSON.stringify(payload);
+  const hash = hashSyncString(payloadStr);
+  if (hash === meta.lastHash) return;
+  const sentAt = meta.changedAt > 0 ? meta.changedAt : Date.now();
+  const body = { baseRev: meta.lastRev, state: payload, changedAt: sentAt };
+  const bodyStr = JSON.stringify(body);
+  if (bodyStr.length <= 60000) {
+    fetch('/api/sync', {
+      method: 'PUT',
+      cache: 'no-store',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Sync-Code': code,
+      },
+      body: bodyStr,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.ok) {
+          saveSyncMeta({ ...meta, lastRev: data.rev, lastHash: hash, lastSyncAt: Date.now() });
+        }
+      })
+      .catch(() => {});
+  } else {
+    runSync();
+  }
+}
+
+async function connectSync(rawCode, { isNew = false } = {}) {
   const code = formatSyncCode(rawCode);
   if (code.replace(/-/g, '').length < 12) {
     showToast('Bitte einen gültigen Sync-Code eingeben.');
     return false;
   }
+  const btnCreate = document.getElementById('btnSyncCreate');
+  const btnJoin = document.getElementById('btnSyncJoin');
+  if (btnCreate) btnCreate.disabled = true;
+  if (btnJoin) btnJoin.disabled = true;
   try {
-    localStorage.setItem(SYNC_CODE_KEY, code);
-  } catch (_) {
-    showToast('Sync-Code konnte nicht gespeichert werden.');
-    return false;
-  }
-  // lastHash leer → lokaler Stand gilt als geändert und wird mit dem Server zusammengeführt
-  saveSyncMeta({ lastRev: 0, lastHash: '', changedAt: isNew ? Date.now() : 0, lastSyncAt: 0 });
-  renderSyncSettings();
-  runSync().then(() => {
-    if (syncStatus.kind === 'ok') {
-      showToast(isNew ? 'Sync aktiviert. Gib den Code jetzt auf deinem anderen Gerät ein.' : 'Geräte verbunden – Lernstand synchronisiert.');
+    if (!isNew) {
+      if (navigator.onLine === false) {
+        showToast('Offline – zum Verbinden wird eine Internetverbindung benötigt.');
+        return false;
+      }
+      const { res, data } = await syncRequest('GET', code);
+      if (!res.ok || !data.ok) {
+        showToast(data.error || `Verbindung fehlgeschlagen (HTTP ${res.status}).`);
+        return false;
+      }
+      if (!data.exists || !data.state) {
+        showToast('Kein Lernstand unter diesem Sync-Code gefunden. Bitte Code prüfen.');
+        return false;
+      }
+      try {
+        localStorage.setItem(SYNC_CODE_KEY, code);
+      } catch (_) {
+        showToast('Sync-Code konnte nicht gespeichert werden.');
+        return false;
+      }
+      const localPayload = buildSyncPayload();
+      const remoteHash = hashSyncString(JSON.stringify(buildSyncPayload(data.state)));
+      if (!hasLocalSyncProgress(localPayload)) {
+        applySyncPayload(data.state);
+        const appliedHash = hashSyncString(JSON.stringify(buildSyncPayload()));
+        saveSyncMeta({ lastRev: data.rev, lastHash: appliedHash, changedAt: 0, lastSyncAt: Date.now() });
+        setSyncStatus('ok');
+        showToast('Geräte verbunden – Lernstand geladen.');
+        return true;
+      }
+      applySyncPayload(mergeSyncPayloads(localPayload, data.state, false));
+      const mergedHash = hashSyncString(JSON.stringify(buildSyncPayload()));
+      if (mergedHash === remoteHash) {
+        saveSyncMeta({ lastRev: data.rev, lastHash: mergedHash, changedAt: 0, lastSyncAt: Date.now() });
+        setSyncStatus('ok');
+        showToast('Geräte verbunden – Lernstand synchronisiert.');
+        return true;
+      }
+      saveSyncMeta({ lastRev: data.rev, lastHash: '', changedAt: Date.now(), lastSyncAt: 0 });
+      renderSyncSettings();
+      await runSync();
+      if (syncStatus.kind === 'ok') {
+        showToast('Geräte verbunden – Lernstand zusammengeführt.');
+      }
+      return true;
     }
-  });
-  return true;
+
+    try {
+      localStorage.setItem(SYNC_CODE_KEY, code);
+    } catch (_) {
+      showToast('Sync-Code konnte nicht gespeichert werden.');
+      return false;
+    }
+    saveSyncMeta({ lastRev: 0, lastHash: '', changedAt: Date.now(), lastSyncAt: 0 });
+    renderSyncSettings();
+    await runSync();
+    if (syncStatus.kind === 'ok') {
+      showToast('Sync aktiviert. Gib den Code jetzt auf deinem anderen Gerät ein.');
+    }
+    return true;
+  } catch (err) {
+    console.warn('Connect sync failed:', err);
+    showToast(`Sync-Verbindung fehlgeschlagen: ${err?.message || err}`);
+    return false;
+  } finally {
+    if (btnCreate) btnCreate.disabled = false;
+    if (btnJoin) btnJoin.disabled = false;
+  }
 }
 
 function disconnectSync() {
@@ -7056,6 +7249,7 @@ function disconnectSync() {
     localStorage.removeItem(SYNC_META_KEY);
   } catch (_) {}
   clearTimeout(syncPushTimer);
+  syncPushTimer = null;
   setSyncStatus('off');
   showToast('Sync getrennt.');
 }
@@ -7078,6 +7272,8 @@ function renderSyncSettings() {
   onBox.hidden = !code;
   const codeEl = document.getElementById('syncCodeDisplay');
   if (codeEl) codeEl.textContent = code;
+  const btnNow = document.getElementById('btnSyncNow');
+  if (btnNow) btnNow.disabled = syncStatus.kind === 'syncing';
   const statusEl = document.getElementById('syncStatusTxt');
   if (statusEl) {
     const meta = loadSyncMeta();
@@ -7096,8 +7292,8 @@ function bindSyncEvents() {
     connectSync(generateSyncCode(), { isNew: true });
   });
   const input = document.getElementById('syncCodeInput');
-  const join = () => {
-    if (connectSync(input?.value || '') && input) input.value = '';
+  const join = async () => {
+    if ((await connectSync(input?.value || '')) && input) input.value = '';
   };
   document.getElementById('btnSyncJoin')?.addEventListener('click', join);
   input?.addEventListener('keydown', (e) => {
@@ -7125,20 +7321,10 @@ function bindSyncEvents() {
   document.addEventListener('visibilitychange', () => {
     if (!getSyncCode()) return;
     if (document.visibilityState === 'visible') runSync();
-    else if (syncPushTimer) {
-      clearTimeout(syncPushTimer);
-      syncPushTimer = null;
-      runSync();
-    }
+    else flushSyncOnExit();
   });
   window.addEventListener('online', () => runSync());
-  window.addEventListener('pagehide', () => {
-    if (syncPushTimer) {
-      clearTimeout(syncPushTimer);
-      syncPushTimer = null;
-      runSync();
-    }
-  });
+  window.addEventListener('pagehide', () => flushSyncOnExit());
   setInterval(() => {
     if (getSyncCode() && document.visibilityState === 'visible') runSync();
   }, SYNC_POLL_MS);
@@ -9012,8 +9198,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=118'),
-      fetch('/data/drugs.json?v=118'),
+      fetch('/data/questions.json?v=119'),
+      fetch('/data/drugs.json?v=119'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
@@ -9021,6 +9207,7 @@ async function init() {
     CATALOG_DRUGS = await dRes.json();
     QUESTION_BY_ID = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
 
+    syncControlsFromState();
     renderExamScopeLists();
     updateScopeLabels();
     initFilters();
