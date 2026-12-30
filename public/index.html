@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=116">
+  <link rel="stylesheet" href="/styles.css?v=117">
 </head>
 <body>
 
@@ -466,22 +466,19 @@
 
 <!-- VIEW 3: STATISTIK -->
 <div class="view-shell" id="viewStats" hidden>
-  <div class="container-narrow">
-    <section class="card scope-chip-card">
-      <div class="scope-chip-head">
-        <span class="section-title">Meine Klausuren</span>
-        <span class="muted-sm" id="statsScopeHint"></span>
-      </div>
+  <div class="container-narrow stats-compact">
+    <div class="stats-scope-bar">
       <div class="scope-chip-list" id="statsScopeChips" role="group" aria-label="Klausur für Statistik auswählen"></div>
-    </section>
+      <span class="muted-sm stats-scope-hint" id="statsScopeHint"></span>
+    </div>
 
     <!-- Gesamtfortschritt & Kern-KPIs -->
-    <section class="card" style="margin-top:1rem;">
+    <section class="card stats-card">
       <div class="card-head">
         <h2 class="section-title">Gesamtfortschritt</h2>
         <span class="muted-sm" id="statsOverallMeta">0 / 0 gekreuzt</span>
       </div>
-      <div class="dual-bar" style="margin-bottom:0.9rem;">
+      <div class="dual-bar" style="margin-bottom:0.75rem;">
         <div class="dual-bar-ok" id="statsOverallOk" style="width:0%"></div>
         <div class="dual-bar-err" id="statsOverallErr" style="width:0%"></div>
       </div>
@@ -489,46 +486,61 @@
     </section>
 
     <!-- Prognostizierte Wiederholungen bis zur Klausur (Anki-Stil) -->
-    <section class="card" style="margin-top:1rem;">
+    <section class="card stats-card">
       <div class="anki-chart-head">
-        <h2 class="anki-chart-title" id="statsForecastTitle">Prognostizierte Wiederholungen</h2>
-        <p class="anki-chart-sub" id="statsForecastMeta">Prognose bis zur Klausur</p>
+        <div class="anki-chart-title-wrap">
+          <h2 class="section-title" id="statsForecastTitle">Prognose</h2>
+          <span class="muted-sm anki-chart-sub" id="statsForecastMeta"></span>
+        </div>
         <div class="anki-chart-controls" id="forecastControls">
-          <label class="anki-ctrl-item">
+          <div class="seg-control" role="radiogroup" aria-label="Prognose-Zeitraum">
+            <label class="seg-opt">
+              <input type="radio" name="fcRange" value="30">
+              <span>1M</span>
+            </label>
+            <label class="seg-opt">
+              <input type="radio" name="fcRange" value="90">
+              <span>3M</span>
+            </label>
+            <label class="seg-opt">
+              <input type="radio" name="fcRange" value="exam" checked>
+              <span id="fcExamRangeLabel">Klausur</span>
+            </label>
+          </div>
+          <label class="pill-toggle">
             <input type="checkbox" id="fcTimeMode">
-            <span>Zeitaufwand</span>
-          </label>
-          <label class="anki-ctrl-item">
-            <input type="radio" name="fcRange" value="30">
-            <span>1 Monat</span>
-          </label>
-          <label class="anki-ctrl-item">
-            <input type="radio" name="fcRange" value="90">
-            <span>3 Monate</span>
-          </label>
-          <label class="anki-ctrl-item">
-            <input type="radio" name="fcRange" value="exam" checked>
-            <span id="fcExamRangeLabel">Bis Klausur</span>
+            <span>Zeit</span>
           </label>
         </div>
       </div>
 
       <div class="anki-svg-wrap" id="planForecastChart" aria-label="Prognostizierte Wiederholungen bis zur Klausur"></div>
 
-      <div class="forecast-legend anki-chart-legend">
-        <span><i class="fc-dot fc-mature"></i>Reif</span>
-        <span><i class="fc-dot fc-young"></i>Jung</span>
-        <span><i class="fc-dot fc-relearn"></i>Erneut</span>
-        <span><i class="fc-dot fc-new"></i>Neu</span>
-        <span><i class="fc-dot fc-cum"></i>Aufsummiert</span>
+      <div class="anki-chart-footer">
+        <div class="forecast-legend anki-chart-legend">
+          <span><i class="fc-dot fc-mature"></i>Reif</span>
+          <span><i class="fc-dot fc-young"></i>Jung</span>
+          <span><i class="fc-dot fc-relearn"></i>Erneut</span>
+          <span><i class="fc-dot fc-new"></i>Neu</span>
+          <span><i class="fc-dot fc-cum"></i>Summe</span>
+        </div>
+        <div class="anki-chart-summary" id="statsForecastSummary"></div>
       </div>
-
-      <div class="anki-chart-summary" id="statsForecastSummary"></div>
     </section>
 
-    <section class="card" style="margin-top:1rem;">
-      <div class="card-head">
+    <section class="card stats-card">
+      <div class="card-head chapter-card-head">
         <h2 class="section-title">Fortschritt nach Dellas-Kapitel</h2>
+        <div class="seg-control seg-control-sm" id="chapterSortControl" role="radiogroup" aria-label="Kapitel sortieren">
+          <label class="seg-opt">
+            <input type="radio" name="chapterSort" value="chapter" checked>
+            <span>Kapitel</span>
+          </label>
+          <label class="seg-opt">
+            <input type="radio" name="chapterSort" value="weakest">
+            <span>Schwächste</span>
+          </label>
+        </div>
       </div>
       <div class="chapter-list" id="chapterStatsList"></div>
     </section>
@@ -801,6 +813,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=116"></script>
+<script type="module" src="/app.js?v=117"></script>
 </body>
 </html>

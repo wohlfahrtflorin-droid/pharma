@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=116';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=117';
 
-const APP_VERSION = 'v116';
+const APP_VERSION = 'v117';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -2477,7 +2477,8 @@ function renderPlanAnalytics(summaryArg = null) {
     const examRadioWrap = els.fcExamRangeLabel.closest('label');
     if (examRadioWrap) examRadioWrap.hidden = !hasExam;
     if (hasExam) {
-      els.fcExamRangeLabel.textContent = `Bis Klausur (${formatIsoDateDE(plan.examDate)})`;
+      els.fcExamRangeLabel.textContent = 'Klausur';
+      examRadioWrap.title = `Bis Klausur (${formatIsoDateDE(plan.examDate)})`;
     }
   }
   const activeRange = !hasExam && forecastRange === 'exam' ? '90' : forecastRange;
@@ -2495,18 +2496,18 @@ function renderPlanAnalytics(summaryArg = null) {
   const toVal = (count) => (forecastTimeMode ? (count * secPerCard) / 60 : count);
 
   if (els.statsForecastTitle) {
-    els.statsForecastTitle.textContent = 'Prognostizierte Wiederholungen';
+    els.statsForecastTitle.textContent = 'Prognose';
   }
   if (els.statsForecastMeta) {
-    const binLbl = sim.binSize === 1 ? 'pro Tag' : 'Ø pro Tag';
-    els.statsForecastMeta.textContent = hasExam
-      ? `Anzahl der prognostizierten ${forecastTimeMode ? 'Lernminuten' : 'Wiederholungen'} bis ${formatIsoDateDE(plan.examDate)} (${binLbl})`
-      : `Anzahl der prognostizierten ${forecastTimeMode ? 'Lernminuten' : 'Wiederholungen'} (${binLbl})`;
+    const unitLbl = forecastTimeMode ? 'Lernminuten' : 'Wiederholungen';
+    els.statsForecastMeta.textContent = hasExam && activeRange === 'exam'
+      ? `${unitLbl} bis ${formatIsoDateDE(plan.examDate)}`
+      : `${unitLbl} pro Tag`;
   }
 
   if (els.planForecastChart) {
     const W = 760;
-    const H = 248;
+    const H = 222;
     const padL = 68;
     const padR = 74;
     const padT = 18;
@@ -2681,31 +2682,24 @@ function renderPlanAnalytics(summaryArg = null) {
     }
   }
 
-  // Anki-style centered summary stats below the chart
+  // Compact inline summary KPIs below the chart
   if (els.statsForecastSummary) {
-    const activePct = sim.totalDays ? ((sim.activeDays / sim.totalDays) * 100).toFixed(1).replace('.', ',') : '0,0';
     const avgAllVal = sim.totalDays ? sim.totalReviews / sim.totalDays : 0;
-    const avgActiveVal = sim.activeDays ? sim.totalReviews / sim.activeDays : 0;
     const totalStr = forecastTimeMode
       ? formatDurationMinutesDE(toVal(sim.totalReviews))
-      : `${sim.totalReviews.toLocaleString('de-DE')} Wiederholungen`;
-    const avgAllStr = forecastTimeMode
-      ? `${Math.max(1, Math.round(toVal(avgAllVal)))} Min./Tag`
-      : `${Math.round(avgAllVal).toLocaleString('de-DE')} Wiederholungen/Tag`;
-    const avgActStr = forecastTimeMode
-      ? `${Math.max(1, Math.round(toVal(avgActiveVal)))} Min./Tag`
-      : `${Math.round(avgActiveVal).toLocaleString('de-DE')} Wiederholungen/Tag`;
-
-    const paceNote = hasMeasuredPace() ? `~${secPerCard} s/Frage` : `~${secPerCard} s/Frage (Standard)`;
-    const rows = [
-      ['Lerntage:', `${sim.activeDays} von ${sim.totalDays} (${activePct}%)`],
-      ['Aufsummiert:', totalStr],
-      ['Durchschnitt (jeder Tag):', avgAllStr],
-      ['Durchschnitt an Lerntagen:', avgActStr],
-      ['Dein Tempo:', paceNote],
+      : `${sim.totalReviews.toLocaleString('de-DE')} gesamt`;
+    const avgStr = forecastTimeMode
+      ? `Ø ${Math.max(1, Math.round(toVal(avgAllVal)))} Min./Tag`
+      : `Ø ${Math.round(avgAllVal).toLocaleString('de-DE')} / Tag`;
+    const paceStr = `~${secPerCard} s/Frage`;
+    const items = [
+      avgStr,
+      totalStr,
+      ...(sim.activeDays < sim.totalDays ? [`${sim.activeDays}/${sim.totalDays} Lerntage`] : []),
+      paceStr,
     ];
-    els.statsForecastSummary.innerHTML = rows
-      .map(([lbl, val]) => `<span class="anki-sum-lbl">${lbl}</span><span class="anki-sum-val">${val}</span>`)
+    els.statsForecastSummary.innerHTML = items
+      .map((txt) => `<span class="anki-sum-pill">${txt}</span>`)
       .join('');
   }
 }
@@ -6084,24 +6078,89 @@ function renderStatsView() {
 
   renderPlanAnalytics(srsSummary);
 
+  const sortMode =
+    document.querySelector('input[name="chapterSort"]:checked')?.value === 'weakest' ? 'weakest' : 'chapter';
+
   els.chapterStatsList.innerHTML = '';
   [...chStats.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0], 'de', { numeric: true }))
+    .sort((a, b) => {
+      if (sortMode === 'weakest') {
+        const sa = a[1];
+        const sb = b[1];
+        // Kapitel mit Fehlern zuerst (nach Quote aufsteigend, dann meiste Fehler), dann ungesehene
+        const aHasAns = sa.answered > 0 ? 1 : 0;
+        const bHasAns = sb.answered > 0 ? 1 : 0;
+        if (aHasAns !== bHasAns) return bHasAns - aHasAns;
+        if (aHasAns && bHasAns) {
+          const accA = sa.ok / sa.answered;
+          const accB = sb.ok / sb.answered;
+          if (Math.abs(accA - accB) > 0.001) return accA - accB;
+          if (sa.err !== sb.err) return sb.err - sa.err;
+        }
+      }
+      return a[0].localeCompare(b[0], 'de', { numeric: true });
+    })
     .forEach(([ch, s]) => {
       const row = document.createElement('div');
       row.className = 'chapter-row';
 
+      const openCount = s.total - s.answered;
+      const smartMode = s.err > 0 ? 'WRONG' : openCount > 0 ? 'UNANSWERED' : 'ALL';
+      const smartHint =
+        smartMode === 'WRONG'
+          ? `${s.err} Fehler in diesem Kapitel kreuzen`
+          : smartMode === 'UNANSWERED'
+            ? `${openCount} offene Fragen in diesem Kapitel kreuzen`
+            : 'Alle Fragen in diesem Kapitel kreuzen';
+
       const top = document.createElement('div');
       top.className = 'chapter-row-top';
-      const name = document.createElement('div');
-      name.className = 'chapter-name';
-      name.textContent = ch;
 
-      const meta = document.createElement('div');
+      const nameBtn = document.createElement('button');
+      nameBtn.type = 'button';
+      nameBtn.className = 'chapter-name-btn';
+      nameBtn.textContent = ch;
+      nameBtn.title = smartHint;
+      nameBtn.addEventListener('click', () => jumpToFilter(ch, smartMode));
+
+      const rightWrap = document.createElement('div');
+      rightWrap.className = 'chapter-row-right';
+
+      const meta = document.createElement('span');
       meta.className = 'chapter-meta';
-      const chAcc = s.answered ? `${Math.round((s.ok / s.answered) * 100)}% Quote` : 'noch offen';
-      meta.textContent = `${s.answered}/${s.total} gekreuzt · ${s.ok} richtig · ${s.err} falsch · ${chAcc}`;
-      top.append(name, meta);
+      const chAcc = s.answered ? `${Math.round((s.ok / s.answered) * 100)}%` : '–';
+      meta.textContent = `${s.answered}/${s.total} · ${chAcc}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'chapter-actions';
+
+      if (s.err > 0) {
+        const btnErr = document.createElement('button');
+        btnErr.type = 'button';
+        btnErr.className = 'btn btn-xs btn-danger-outline';
+        btnErr.textContent = `${s.err} Fehler`;
+        btnErr.addEventListener('click', () => jumpToFilter(ch, 'WRONG'));
+        actions.appendChild(btnErr);
+      }
+
+      if (openCount > 0) {
+        const btnOpen = document.createElement('button');
+        btnOpen.type = 'button';
+        btnOpen.className = 'btn btn-xs btn-primary';
+        btnOpen.textContent = `${openCount} offen`;
+        btnOpen.addEventListener('click', () => jumpToFilter(ch, 'UNANSWERED'));
+        actions.appendChild(btnOpen);
+      }
+
+      const btnAll = document.createElement('button');
+      btnAll.type = 'button';
+      btnAll.className = 'btn btn-xs';
+      btnAll.textContent = 'Alle';
+      btnAll.addEventListener('click', () => jumpToFilter(ch, 'ALL'));
+      actions.appendChild(btnAll);
+
+      rightWrap.append(meta, actions);
+      top.append(nameBtn, rightWrap);
 
       const bar = document.createElement('div');
       bar.className = 'dual-bar';
@@ -6113,30 +6172,7 @@ function renderStatsView() {
       errBar.style.width = `${(s.err / s.total) * 100}%`;
       bar.append(okBar, errBar);
 
-      const actions = document.createElement('div');
-      actions.className = 'chapter-actions';
-
-      const btnOpen = document.createElement('button');
-      btnOpen.type = 'button';
-      btnOpen.className = 'btn btn-sm btn-primary';
-      btnOpen.textContent = 'Offene kreuzen';
-      btnOpen.addEventListener('click', () => jumpToFilter(ch, 'UNANSWERED'));
-
-      const btnAll = document.createElement('button');
-      btnAll.type = 'button';
-      btnAll.className = 'btn btn-sm';
-      btnAll.textContent = 'Alle kreuzen';
-      btnAll.addEventListener('click', () => jumpToFilter(ch, 'ALL'));
-
-      const btnErr = document.createElement('button');
-      btnErr.type = 'button';
-      btnErr.className = 'btn btn-sm';
-      btnErr.textContent = 'Fehler kreuzen';
-      btnErr.disabled = s.err === 0;
-      btnErr.addEventListener('click', () => jumpToFilter(ch, 'WRONG'));
-
-      actions.append(btnOpen, btnAll, btnErr);
-      row.append(top, bar, actions);
+      row.append(top, bar);
       els.chapterStatsList.appendChild(row);
     });
 }
@@ -6612,7 +6648,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=116');
+    const mod = await import('/anki-export.js?v=117');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8276,6 +8312,9 @@ function bindEvents() {
       }
     });
   }
+  document.getElementById('chapterSortControl')?.addEventListener('change', () => {
+    renderStatsView();
+  });
   if (els.btnResetSrs) {
     els.btnResetSrs.addEventListener('click', () => {
       if (!confirm('Alle Anki-Lernplan-Intervalle & Tageszähler zurücksetzen?\n(Deine beantworteten Fragen und Kreuz-Sitzungen bleiben erhalten.)')) {
@@ -8973,8 +9012,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=116'),
-      fetch('/data/drugs.json?v=116'),
+      fetch('/data/questions.json?v=117'),
+      fetch('/data/drugs.json?v=117'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
