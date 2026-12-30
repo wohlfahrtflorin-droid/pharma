@@ -1,6 +1,6 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=119';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=120';
 
-const APP_VERSION = 'v119';
+const APP_VERSION = 'v120';
 
 const STORAGE_KEY = 'pharma_halle_5sem_state_v1';
 const SCROLL_SESSION_KEY = 'pharma_halle_scroll_v1';
@@ -578,6 +578,7 @@ const els = {
   tabQuiz: $('tabQuiz'),
   tabStats: $('tabStats'),
   btnMobileFilters: $('btnMobileFilters'),
+  btnSidebarEdgeTab: $('btnSidebarEdgeTab'),
   btnCloseFilters: $('btnCloseFilters'),
   filterDot: $('filterDot'),
   sidebarPanel: $('sidebarPanel'),
@@ -4306,11 +4307,166 @@ function applyTheme() {
   els.btnTheme.setAttribute('aria-label', els.btnTheme.title);
 }
 
-// Mobile filter drawer
+// Mobile sidebar drawer
 function setDrawerOpen(open) {
-  els.sidebarPanel.classList.toggle('open', open);
-  els.sidebarBackdrop.classList.toggle('open', open);
-  els.btnMobileFilters.setAttribute('aria-expanded', String(open));
+  const isOpen = Boolean(open);
+  els.sidebarPanel.classList.remove('is-swiping');
+  els.sidebarBackdrop.classList.remove('is-swiping');
+  els.sidebarPanel.style.transform = '';
+  els.sidebarBackdrop.style.opacity = '';
+  document.body.classList.remove('sidebar-swiping');
+
+  els.sidebarPanel.classList.toggle('open', isOpen);
+  els.sidebarBackdrop.classList.toggle('open', isOpen);
+  const isMobile = window.matchMedia('(max-width: 960px)').matches;
+  document.body.classList.toggle('drawer-open', isOpen && isMobile);
+
+  if (els.btnMobileFilters) els.btnMobileFilters.setAttribute('aria-expanded', String(isOpen));
+  if (els.btnSidebarEdgeTab) els.btnSidebarEdgeTab.setAttribute('aria-expanded', String(isOpen));
+}
+
+function initMobileSidebarSwipe() {
+  const sidebar = els.sidebarPanel;
+  const backdrop = els.sidebarBackdrop;
+  if (!sidebar || !backdrop) return;
+
+  const mq = window.matchMedia('(max-width: 960px)');
+  const onMqChange = () => {
+    if (!mq.matches) setDrawerOpen(false);
+  };
+  if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onMqChange);
+  else if (typeof mq.addListener === 'function') mq.addListener(onMqChange);
+
+  const hasScrollableAncestorLeft = (el) => {
+    let cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (cur === sidebar) return false;
+      if (cur.scrollWidth > cur.clientWidth + 2 && cur.scrollLeft > 0) {
+        const style = window.getComputedStyle(cur);
+        if (style.overflowX === 'auto' || style.overflowX === 'scroll') return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  };
+
+  let tracking = false;
+  let dragging = false;
+  let locked = null; // 'x' | 'y'
+  let startX = 0;
+  let startY = 0;
+  let lastX = 0;
+  let lastTime = 0;
+  let velocityX = 0;
+  let drawerWidth = 320;
+  let wasOpen = false;
+  let currentProgress = 0;
+
+  const resetSwipe = () => {
+    tracking = false;
+    dragging = false;
+    locked = null;
+  };
+
+  document.addEventListener('touchstart', (e) => {
+    if (!mq.matches || activeView !== 'quiz' || e.touches.length !== 1) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (els.fbSelectOverlay && !els.fbSelectOverlay.hidden) return;
+    if (document.body.classList.contains('sidebar-reordering') || document.body.classList.contains('sidebar-resizing')) return;
+
+    const target = e.target;
+    if (target && target.closest('input, textarea, select, [contenteditable="true"], .drag-grip, .card-resize-handle')) return;
+
+    wasOpen = sidebar.classList.contains('open');
+    if (!wasOpen) {
+      if (target && target.closest('.topbar')) return;
+      if (hasScrollableAncestorLeft(target)) return;
+      const sel = window.getSelection();
+      if (sel && sel.toString().trim().length > 0) return;
+    }
+
+    const t = e.touches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+    lastX = t.clientX;
+    lastTime = performance.now();
+    velocityX = 0;
+    drawerWidth = sidebar.offsetWidth || Math.min(330, window.innerWidth * 0.86);
+    currentProgress = wasOpen ? 1 : 0;
+    tracking = true;
+    dragging = false;
+    locked = null;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!tracking || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+
+    if (locked === null) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dy) > Math.abs(dx) * 0.85) {
+        locked = 'y';
+        tracking = false;
+        return;
+      }
+      if ((!wasOpen && dx > 0) || (wasOpen && dx < 0)) {
+        if (!wasOpen) {
+          const sel = window.getSelection();
+          if (sel && sel.toString().trim().length > 0) {
+            tracking = false;
+            return;
+          }
+        }
+        locked = 'x';
+        dragging = true;
+        sidebar.classList.add('is-swiping');
+        backdrop.classList.add('is-swiping');
+        document.body.classList.add('sidebar-swiping');
+      } else {
+        locked = 'y';
+        tracking = false;
+        return;
+      }
+    }
+
+    if (!dragging) return;
+    e.preventDefault();
+
+    const now = performance.now();
+    const dt = now - lastTime;
+    if (dt > 0) {
+      velocityX = (t.clientX - lastX) / dt;
+    }
+    lastX = t.clientX;
+    lastTime = now;
+
+    const translateX = wasOpen
+      ? Math.min(0, Math.max(-drawerWidth, dx))
+      : Math.min(0, Math.max(-drawerWidth, -drawerWidth + dx));
+
+    currentProgress = Math.min(1, Math.max(0, 1 + translateX / drawerWidth));
+    sidebar.style.transform = `translate3d(${translateX}px, 0, 0)`;
+    backdrop.style.opacity = String(currentProgress);
+  }, { passive: false });
+
+  const finishSwipe = () => {
+    if (!tracking) return;
+    if (dragging) {
+      const shouldOpen = wasOpen
+        ? !(currentProgress < 0.75 || velocityX < -0.35)
+        : (currentProgress > 0.28 || velocityX > 0.35);
+      setDrawerOpen(shouldOpen);
+    }
+    resetSwipe();
+  };
+
+  document.addEventListener('touchend', finishSwipe, { passive: true });
+  document.addEventListener('touchcancel', () => {
+    if (dragging) setDrawerOpen(wasOpen);
+    resetSwipe();
+  }, { passive: true });
 }
 
 // View switching
@@ -4328,7 +4484,9 @@ function switchView(view, { persist = true } = {}) {
   els.viewStats.hidden = nextView !== 'stats';
 
   highlightNavTab(nextView);
-  els.btnMobileFilters.hidden = nextView !== 'quiz';
+  if (els.btnMobileFilters) els.btnMobileFilters.hidden = nextView !== 'quiz';
+  if (els.btnSidebarEdgeTab) els.btnSidebarEdgeTab.hidden = nextView !== 'quiz';
+  if (nextView !== 'quiz') setDrawerOpen(false);
 
   if (nextView === 'learn') renderLearnView();
   if (nextView === 'stats') renderStatsView();
@@ -6648,7 +6806,7 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
     triggerBtn.textContent = 'Erstelle .apkg…';
   }
   try {
-    const mod = await import('/anki-export.js?v=119');
+    const mod = await import('/anki-export.js?v=120');
     const { blob, filename, stats } = await mod.exportPersonalizedAnkiDeck({
       questions: ALL_QUESTIONS,
       state,
@@ -8258,9 +8416,19 @@ function bindEvents() {
     els.studyShuffleOrder.addEventListener('change', saveExamSetupState);
   }
 
-  els.btnMobileFilters.addEventListener('click', () => setDrawerOpen(true));
+  els.btnMobileFilters.addEventListener('click', () => {
+    setDrawerOpen(!els.sidebarPanel.classList.contains('open'));
+  });
+  if (els.btnSidebarEdgeTab) {
+    els.btnSidebarEdgeTab.addEventListener('click', () => setDrawerOpen(true));
+  }
   els.btnCloseFilters.addEventListener('click', () => setDrawerOpen(false));
   els.sidebarBackdrop.addEventListener('click', () => setDrawerOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && els.sidebarPanel.classList.contains('open')) {
+      setDrawerOpen(false);
+    }
+  });
 
   els.btnTheme.addEventListener('click', () => {
     state.theme = state.theme === 'light' ? 'dark' : 'light';
@@ -9190,6 +9358,7 @@ async function init() {
     initAbbrTooltips();
     initQuestionHighlighter();
     initModeBannerPlacement();
+    initMobileSidebarSwipe();
     bindEvents();
     bindSyncEvents();
 
@@ -9198,8 +9367,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=119'),
-      fetch('/data/drugs.json?v=119'),
+      fetch('/data/questions.json?v=120'),
+      fetch('/data/drugs.json?v=120'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
