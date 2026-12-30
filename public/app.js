@@ -262,6 +262,7 @@ function normalizeSidebarHeights(raw) {
   const out = {};
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     for (const id of DEFAULT_SIDEBAR_ORDER) {
+      if (id === 'secHeatmap') continue;
       const val = Number(raw[id]);
       const minH = SIDEBAR_MIN_BODY_HEIGHT[id] || 88;
       if (Number.isFinite(val) && val >= minH) {
@@ -6733,30 +6734,15 @@ function syncHeatmapAutoHeight() {
   const quizBottomDoc = quizRect.bottom + window.scrollY;
   const gridOffsetInSidebar = (gridRect.top - sbRect.top) + els.sidebarPanel.scrollTop;
   const gridTopDocAtRest = layoutTopDoc + gridOffsetInSidebar;
-  // Constant bottom chrome: collapsible-body bottom padding (~9px) + resize handle (~10px) + border (~1px)
-  const bottomChrome = 20;
+  // Constant bottom chrome: collapsible-body bottom padding (~15px) + border (~1px)
+  const bottomChrome = 16;
 
-  const maxGridH = Math.max(88, Math.floor(quizBottomDoc - gridTopDocAtRest - bottomChrome));
-  const naturalGridH = els.sidebarHeatmap.scrollHeight;
-
-  // Keep manual height ONLY when the heatmap actually overflows the quiz card AND the user
-  // pulled the handle past the auto-capped height. Otherwise always auto-fit tightly to rows
-  // (and grow automatically as new cells are added, e.g. during Vorauslernen).
   if (els.secHeatmap.classList.contains('has-custom-height')) {
-    const bodyEl = els.secHeatmap.querySelector(':scope > .collapsible-body');
-    const bodyRect = bodyEl ? bodyEl.getBoundingClientRect() : null;
-    const legendOffset = bodyRect ? Math.max(0, gridRect.top - bodyRect.top) : 24;
-    const maxAutoBodyH = maxGridH + legendOffset + 10;
-    const allCellsFitAuto = naturalGridH <= maxGridH + 2;
-    const notPulledPastQuiz = !bodyRect || bodyRect.height <= maxAutoBodyH + 4;
-    if (allCellsFitAuto || notPulledPastQuiz) {
-      setSidebarCardHeight(els.secHeatmap, null, { persist: true });
-    } else {
-      els.sidebarHeatmap.style.maxHeight = '';
-      return;
-    }
+    els.secHeatmap.style.removeProperty('--card-body-height');
+    els.secHeatmap.classList.remove('has-custom-height');
   }
 
+  const maxGridH = Math.max(88, Math.floor(quizBottomDoc - gridTopDocAtRest - bottomChrome));
   const nextMaxH = `${maxGridH}px`;
   if (els.sidebarHeatmap.style.maxHeight !== nextMaxH) {
     els.sidebarHeatmap.style.maxHeight = nextMaxH;
@@ -7913,6 +7899,15 @@ function applySidebarOrder() {
 function setCardBodyHeight(card, px) {
   if (!card) return;
   const id = card.id;
+  if (id === 'secHeatmap') {
+    card.style.removeProperty('--card-body-height');
+    card.classList.remove('has-custom-height');
+    if (state.sidebarHeights && id in state.sidebarHeights) {
+      delete state.sidebarHeights[id];
+    }
+    scheduleHeatmapAutoHeight();
+    return;
+  }
   const minH = SIDEBAR_MIN_BODY_HEIGHT[id] || 88;
   if (typeof px === 'number' && Number.isFinite(px)) {
     const clamped = Math.max(minH, Math.min(Math.round(px), SIDEBAR_MAX_BODY_HEIGHT));
@@ -7922,16 +7917,12 @@ function setCardBodyHeight(card, px) {
       state.sidebarHeights = {};
     }
     state.sidebarHeights[id] = clamped;
-    if (id === 'secHeatmap' && els.sidebarHeatmap) {
-      els.sidebarHeatmap.style.maxHeight = '';
-    }
   } else {
     card.style.removeProperty('--card-body-height');
     card.classList.remove('has-custom-height');
     if (state.sidebarHeights && id in state.sidebarHeights) {
       delete state.sidebarHeights[id];
     }
-    if (id === 'secHeatmap') scheduleHeatmapAutoHeight();
   }
 }
 
