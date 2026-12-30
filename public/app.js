@@ -1277,6 +1277,12 @@ function syncMyExamsToGlobalState({ persist = true } = {}) {
   } else if (curValid.length !== (state.examScopes || []).length) {
     state.examScopes = curValid;
   }
+  if (srsSession && !srsSession.endless) {
+    srsSession.title = getSrsSessionTitle(srsSession);
+  }
+  if (state.activeSrs && !state.activeSrs.endless) {
+    state.activeSrs.title = formatDailySrsTitle(state.activeSrs.scopeKey || getScopeKey());
+  }
   if (persist) saveState();
 }
 
@@ -2712,6 +2718,19 @@ function renderPlanAnalytics(summaryArg = null) {
   }
 }
 
+function formatDailySrsTitle(scopeKey) {
+  const plan = getSrsPlan(scopeKey);
+  const gradeCfg = GRADE_CONFIGS[plan.targetGrade] || GRADE_CONFIGS['2'];
+  const parts = gradeCfg.label.split(' ');
+  return `Tagespensum (${parts[0]} ${parts[1]})`;
+}
+
+function getSrsSessionTitle(session) {
+  if (!session) return 'Tagespensum';
+  if (session.endless) return 'Vorauslernen';
+  return formatDailySrsTitle(session.scopeKey || getScopeKey());
+}
+
 function saveActiveSrsState() {
   if (!srsSession || !Array.isArray(srsSession.queue) || srsSession.queue.length === 0) {
     if (state.activeSrs) {
@@ -2802,7 +2821,7 @@ function restoreActiveSrs() {
     mode: typeof saved.mode === 'string' ? saved.mode : 'all',
     endless: Boolean(saved.endless),
     baseTarget: Number(saved.baseTarget) || 0,
-    title: typeof saved.title === 'string' && saved.title ? saved.title : 'Tagespensum',
+    title: Boolean(saved.endless) ? 'Vorauslernen' : formatDailySrsTitle(scopeKey),
     initialQueue: rawInitial,
     queue: validQueue,
     doneCount: Math.max(computedDone, Number(saved.doneCount) || 0),
@@ -2893,6 +2912,8 @@ function startSrsSession(mode = 'all') {
     Array.isArray(srsSession.queue) &&
     srsSession.queue.length > 0
   ) {
+    srsSession.title = getSrsSessionTitle(srsSession);
+    saveActiveSrsState();
     currentIdx = 0;
     renderActiveChips();
     switchView('quiz');
@@ -2900,7 +2921,7 @@ function startSrsSession(mode = 'all') {
   }
 
   let addQueue = [];
-  let title = `Tagespensum (${s.gradeCfg.label.split(' ')[0]} ${s.gradeCfg.label.split(' ')[1]})`;
+  let title = formatDailySrsTitle(scopeKey);
   let endless = false;
   let baseTarget = todayRec.questionIds.length;
   if (mode === 'all') {
@@ -3024,6 +3045,7 @@ function renderSrsBanner() {
     els.srsBanner.hidden = true;
     return;
   }
+  srsSession.title = getSrsSessionTitle(srsSession);
   els.srsBanner.hidden = false;
   els.srsBannerTitle.textContent = srsSession.title;
 }
