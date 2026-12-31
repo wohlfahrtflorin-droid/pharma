@@ -3,6 +3,7 @@
   "name": "pharma",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-26",
+  "workers_dev": true,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
