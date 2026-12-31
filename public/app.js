@@ -7872,11 +7872,27 @@ function renderSyncSettings() {
   }
   const codeEl = document.getElementById('syncCodeDisplay');
   if (codeEl) codeEl.textContent = code;
+  const backup = loadPreSyncBackup();
+  const headActions = document.getElementById('syncHeadActions');
+  if (headActions) headActions.hidden = !code && !backup;
   const btnNow = document.getElementById('btnSyncNow');
   if (btnNow) {
     const isSyncing = syncStatus.kind === 'syncing';
+    btnNow.hidden = !code;
     btnNow.disabled = isSyncing;
     btnNow.classList.toggle('is-syncing', isSyncing);
+  }
+  const btnDisconnect = document.getElementById('btnSyncDisconnect');
+  if (btnDisconnect) btnDisconnect.hidden = !code;
+  const btnUndo = document.getElementById('btnSyncUndo');
+  if (btnUndo) {
+    btnUndo.hidden = !backup;
+    if (backup) {
+      const when = backup.savedAt
+        ? new Date(backup.savedAt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })
+        : '';
+      btnUndo.title = `Stand vor Sync wiederherstellen (${when}, ${backup.answersCount || 0} Antworten)`;
+    }
   }
   const statusEl = document.getElementById('syncStatusTxt');
   if (statusEl) {
@@ -7888,18 +7904,6 @@ function renderSyncSettings() {
     else txt = `Zuletzt synchronisiert: ${formatSyncTime(meta.lastSyncAt)}`;
     statusEl.textContent = txt;
     statusEl.classList.toggle('sync-status-error', syncStatus.kind === 'error');
-  }
-  const undoBox = document.getElementById('syncUndoBox');
-  const undoTxt = document.getElementById('syncUndoTxt');
-  if (undoBox) {
-    const backup = loadPreSyncBackup();
-    undoBox.hidden = !backup;
-    if (backup && undoTxt) {
-      const when = backup.savedAt
-        ? new Date(backup.savedAt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })
-        : '';
-      undoTxt.textContent = `Stand vor Sync (${when}, ${backup.answersCount || 0} Antworten)`;
-    }
   }
 }
 

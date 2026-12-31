@@ -2799,7 +2799,34 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.sync-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sync-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.sync-mini-btn {
+  padding: 0.16rem 0.5rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  gap: 0.28rem;
+  border-radius: 6px;
+}
+
+.sync-mini-btn .btn-ico {
+  width: 12px;
+  height: 12px;
 }
 
 .sync-badge {
@@ -2930,12 +2957,6 @@ kbd {
   word-break: break-all;
 }
 
-.sync-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 .sync-status-txt {
   line-height: 1.35;
 }
@@ -2944,35 +2965,12 @@ kbd {
   color: var(--danger);
 }
 
-.sync-actions-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
 .is-syncing .btn-ico {
   animation: syncSpin 0.9s linear infinite;
 }
 
 @keyframes syncSpin {
   to { transform: rotate(360deg); }
-}
-
-.sync-undo-box {
-  margin-top: 0.2rem;
-  padding-top: 0.6rem;
-  border-top: 1px dashed var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.sync-undo-box[hidden] {
-  display: none;
 }
 
 .sync-compare-grid {

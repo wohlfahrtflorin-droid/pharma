@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=146">
+  <link rel="stylesheet" href="/styles.css?v=147">
 </head>
 <body>
 
@@ -728,11 +728,24 @@
     <div class="settings-panel" id="settingsPanelSync" role="tabpanel" aria-labelledby="settingsTabSync" hidden>
       <div class="settings-section" id="secSync">
         <div class="sync-head">
-          <div class="section-title">Geräte-Sync</div>
-          <span class="sync-badge" id="syncBadge" data-state="off">
-            <span class="sync-badge-dot" aria-hidden="true"></span>
-            <span id="syncBadgeTxt">Aus</span>
-          </span>
+          <div class="sync-head-left">
+            <div class="section-title">Geräte-Sync</div>
+            <span class="sync-badge" id="syncBadge" data-state="off">
+              <span class="sync-badge-dot" aria-hidden="true"></span>
+              <span id="syncBadgeTxt">Aus</span>
+            </span>
+          </div>
+          <div class="sync-head-actions" id="syncHeadActions" hidden>
+            <button type="button" class="btn sync-mini-btn" id="btnSyncNow" title="Jetzt synchronisieren" hidden>
+              <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span>Sync</span>
+            </button>
+            <button type="button" class="btn sync-mini-btn" id="btnSyncUndo" title="Vorherigen Stand wiederherstellen" hidden>
+              <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              <span>Wiederherstellen</span>
+            </button>
+            <button type="button" class="btn sync-mini-btn btn-danger-outline" id="btnSyncDisconnect" title="Sync auf diesem Gerät trennen" hidden>Trennen</button>
+          </div>
         </div>
 
         <div id="syncOff" class="sync-stack">
@@ -759,21 +772,7 @@
               </button>
             </div>
           </div>
-          <div class="sync-footer">
-            <p class="muted-sm sync-status-txt" id="syncStatusTxt"></p>
-            <div class="sync-actions-row">
-              <button type="button" class="btn btn-sm" id="btnSyncNow">
-                <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                <span>Jetzt synchronisieren</span>
-              </button>
-              <button type="button" class="btn btn-sm btn-danger-outline" id="btnSyncDisconnect">Trennen</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="sync-undo-box" id="syncUndoBox" hidden>
-          <p class="muted-sm" id="syncUndoTxt"></p>
-          <button type="button" class="btn btn-sm" id="btnSyncUndo">Wiederherstellen</button>
+          <p class="muted-sm sync-status-txt" id="syncStatusTxt"></p>
         </div>
       </div>
 
@@ -1009,6 +1008,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=146"></script>
+<script type="module" src="/app.js?v=147"></script>
 </body>
 </html>
