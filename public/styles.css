@@ -1855,6 +1855,10 @@ body.sidebar-resizing * {
   vertical-align: top;
 }
 
+.ov-matrix th:first-child {
+  padding-left: 0.85rem;
+}
+
 .ov-matrix th:last-child,
 .ov-matrix td:last-child {
   border-right: none;
@@ -1891,7 +1895,7 @@ body.sidebar-resizing * {
 
 .ov-rowhead {
   display: grid;
-  grid-template-columns: 4.9rem 1fr;
+  grid-template-columns: 4.6rem 1fr;
   align-items: center;
   gap: 0.55rem;
 }
@@ -1915,6 +1919,7 @@ body.sidebar-resizing * {
 
 .ov-badge {
   display: inline-block;
+  margin-left: calc(-0.42rem - 1px);
   padding: 0.05rem 0.42rem;
   border-radius: 999px;
   background: var(--surface);
