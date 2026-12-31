@@ -340,6 +340,48 @@ function getDiagramsForQuestion(q, mapped, haystack) {
     add('pk-formeln');
   }
 
+  // Drug-group overview tiles (Kacheln in solutions, cross-chapter)
+  if (
+    /\b(betablocker\w*|beta-?blocker\w*|β-?blocker\w*|β1-?blocker\w*|β2-?blocker\w*|β-?adrenozeptor-?antagonist\w*|metoprolol|bisoprolol|atenolol|nebivolol|esmolol|propranolol|carvedilol|sotalol|timolol|pindolol|oxprenolol|celiprolol|labetalol|nadolol|betaxolol)\b/i.test(haystack)
+  ) {
+    add('betablocker-schema');
+  }
+  if (
+    /\b(adrenozeptor\w*|α[12]-?(rezeptor\w*|agonist\w*|antagonist\w*|blocker\w*)|β[12]-?(rezeptor\w*|agonist\w*|sympathomimetik\w*)|sympathomimetik\w*|sympathikolytik\w*|katecholamin\w*|phenylephrin|xylometazolin|oxymetazolin|etilefrin|prazosin|doxazosin|urapidil|tamsulosin|phentolamin|phenoxybenzamin|clonidin|moxonidin|methyldopa|brimonidin|mirtazapin|yohimbin|dobutamin|salbutamol|fenoterol|terbutalin|formoterol|salmeterol|isoprenalin|noradrenalin|adrenalin|dopamin|ephedrin|amphetamin|tyramin|kokain)\b/i.test(haystack)
+  ) {
+    add('adrenozeptor-schema');
+  }
+  if (
+    /\b(parasympathomimetik\w*|parasympatholytik\w*|anticholinerg\w*|cholinerg\w*|muskarin\w*|acetylcholin\w*|carbachol|pilocarpin|bethanechol|neostigmin|pyridostigmin|edrophonium|physostigmin|donepezil|rivastigmin|galantamin|obidoxim|atropin|scopolamin|biperiden|butylscopolamin|trospium|ipratropium|tiotropium|tropicamid|oxybutynin|suxamethonium|succinylcholin|rocuronium|pancuronium|vecuronium|atracurium|sugammadex|muskelrelaxan\w*|ache-?hemmer\w*|cholinesterasehemmer\w*)\b/i.test(haystack)
+  ) {
+    add('parasympathikus-schema');
+  }
+  if (
+    /\b(antibiotik\w*|β-?lactam\w*|beta-?lactam\w*|penicillin\w*|flucloxacillin|amoxicillin|ampicillin|piperacillin|cephalosporin\w*|cefazolin|cefuroxim|ceftriaxon|ceftazidim|cefotaxim|cefepim|carbapenem\w*|imipenem|meropenem|glykopeptid\w*|vancomycin|teicoplanin|aminoglykosid\w*|gentamicin|amikacin|streptomycin|tobramycin|tetracyclin\w*|doxycyclin|makrolid\w*|erythromycin|clarithromycin|azithromycin|clindamycin|linezolid|fluorchinolon\w*|gyrasehemmer\w*|ciprofloxacin|levofloxacin|moxifloxacin|metronidazol|rifampicin|trimethoprim|sulfamethoxazol|cotrimoxazol|isoniazid|pyrazinamid|ethambutol|fosfomycin|nitrofurantoin|clavulansäure|sulbactam|tazobactam)\b/i.test(haystack)
+  ) {
+    add('antibiotika-schema');
+  }
+  if (
+    /\b(antiarrhythmik\w*|vaughan-?williams|chinidin|ajmalin|procainamid|lidocain|mexiletin|flecainid|propafenon|verapamil|diltiazem|amiodaron|dronedaron|sotalol|adenosin|ivabradin|digoxin|digitoxin|digitalis|herzglykosid\w*|torsades|vorhofflimmern|avnrt|kammerflimmern)\b/i.test(haystack)
+  ) {
+    add('antiarrhythmika-schema');
+  }
+  if (
+    /\b(asthma\w*|copd|bronchodilat\w*|bronchospasm\w*|saba|laba|sama|lama|ics|salbutamol|fenoterol|terbutalin|formoterol|salmeterol|indacaterol|ipratropium|tiotropium|aclidinium|glycopyrronium|budesonid|fluticason|beclometason|montelukast|omalizumab|mepolizumab|theophyllin|roflumilast)\b/i.test(haystack)
+  ) {
+    add('asthma-copd-schema');
+  }
+  if (
+    /\b(antidiabetik\w*|diabetes|metformin|pioglitazon|glitazon\w*|sglt-?2|empagliflozin|dapagliflozin|glp-?1|semaglutid|liraglutid|exenatid|dpp-?4|sitagliptin|vildagliptin|saxagliptin|sulfonylharnstoff\w*|glibenclamid|glimepirid|glinid\w*|repaglinid|acarbose|glucosidase\w*|insulin\w*|lispro|aspart|glulisin|glargin|detemir|degludec)\b/i.test(haystack)
+  ) {
+    add('antidiabetika-schema');
+  }
+  if (
+    /\b(analgetik\w*|nsar|nsaid\w*|coxib\w*|cox-?[12]|ibuprofen|diclofenac|naproxen|indometacin|acetylsalicylsäure|ass|celecoxib|etoricoxib|paracetamol|metamizol|opioid\w*|tramadol|tilidin|codein|morphin|hydromorphon|oxycodon|fentanyl|buprenorphin|methadon|levomethadon|pethidin|naloxon)\b/i.test(haystack)
+  ) {
+    add('analgetika-schema');
+  }
+
   return ds;
 }
 
