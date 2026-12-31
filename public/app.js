@@ -178,9 +178,13 @@ let state = {
 
 const DEFAULT_SEC_PER_QUESTION = 35;
 const PACE_MIN_SEC = 2;
-const PACE_MAX_SEC = 120;
+const PACE_MAX_SEC = 240;
 const PACE_MAX_SAMPLES = 80;
 const PACE_MIN_SAMPLES = 5;
+const ERROR_RATE_PRIOR_WEIGHT = 12;
+const DEFAULT_ERROR_RATE = 0.25;
+const ERROR_RATE_MIN = 0.04;
+const ERROR_RATE_MAX = 0.55;
 
 let activePaceKey = null;
 let activePaceStartedAt = 0;
@@ -205,10 +209,47 @@ function hasMeasuredPace() {
   return Array.isArray(state.paceSamples) && state.paceSamples.length >= PACE_MIN_SAMPLES;
 }
 
-function formatEstTimeShort(questionCount) {
+function getPersonalErrorRate(prior = DEFAULT_ERROR_RATE) {
+  const safePrior = Math.max(ERROR_RATE_MIN, Math.min(ERROR_RATE_MAX, Number(prior) || DEFAULT_ERROR_RATE));
+  let reviewed = 0;
+  let wrong = 0;
+
+  const log = state.srsDailyLog && typeof state.srsDailyLog === 'object' ? state.srsDailyLog : null;
+  if (log) {
+    const days = Object.keys(log).sort().reverse();
+    for (let i = 0; i < days.length && i < 30; i++) {
+      const entry = log[days[i]];
+      if (!entry || typeof entry !== 'object') continue;
+      const rev = Math.max(0, Number(entry.reviewed) || 0);
+      const cor = Math.max(0, Math.min(rev, Number(entry.correct) || 0));
+      reviewed += rev;
+      wrong += rev - cor;
+      if (reviewed >= 200 && i >= 2) break;
+    }
+  }
+
+  if (reviewed === 0 && state.answers && typeof state.answers === 'object') {
+    for (const [idStr, ans] of Object.entries(state.answers)) {
+      const q = QUESTION_BY_ID.get(Number(idStr));
+      if (!q || ans === undefined) continue;
+      reviewed += 1;
+      if (ans !== q.correct) wrong += 1;
+    }
+  }
+
+  const smoothed = (wrong + ERROR_RATE_PRIOR_WEIGHT * safePrior) / (reviewed + ERROR_RATE_PRIOR_WEIGHT);
+  return Math.max(ERROR_RATE_MIN, Math.min(ERROR_RATE_MAX, smoothed));
+}
+
+function getExpectedAttemptsPerCard() {
+  return 1 / (1 - getPersonalErrorRate());
+}
+
+function formatEstTimeShort(questionCount, opts = null) {
   const n = Math.max(0, Number(questionCount) || 0);
   if (n <= 0) return '0 Min.';
-  const totalSec = n * getAvgSecPerQuestion();
+  const multiplier = opts && opts.includeRetries ? getExpectedAttemptsPerCard() : 1;
+  const totalSec = n * multiplier * getAvgSecPerQuestion();
   if (totalSec < 45) return '< 1 Min.';
   const totalMin = Math.round(totalSec / 60);
   if (totalMin < 60) return `~${totalMin} Min.`;
@@ -2044,7 +2085,7 @@ function renderLearnView() {
 
     const metaEl = document.createElement('div');
     metaEl.className = 'chapter-meta';
-    const estPart = remainingTotal > 0 ? ` · ${formatEstTimeShort(remainingTotal)}` : '';
+    const estPart = remainingTotal > 0 ? ` · ${formatEstTimeShort(remainingTotal, { includeRetries: true })}` : '';
     const gradeShort = gradeCfg.label.split(' (')[0];
     const isAheadOrDone = (remainingTotal === 0 && !hasRunningSrs) || Boolean(hasRunningSrs && srsSession?.endless);
     const donePart = isAheadOrDone ? `${doneForDisplay} heute erledigt` : `${doneForDisplay}/${totalTodayPlan} erledigt`;
@@ -2432,8 +2473,10 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   }
 
   const targetR = gradeCfg.retention || 0.88;
-  const lapseRate = Math.max(0.04, Math.min(0.32, 1 - targetR));
+  const baseLapse = Math.max(0.04, Math.min(0.32, 1 - targetR));
+  const lapseRate = Math.max(0.04, Math.min(0.45, getPersonalErrorRate(baseLapse)));
   let lapseAcc = 0;
+  let newErrAcc = 0;
   let remNew = newIds.length;
   const lastNewDay = hasExam ? Math.max(0, examDays - bufferDays) : horizonDays;
 
@@ -2453,8 +2496,8 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
       const isLapse = lapseAcc >= 1;
       if (isLapse) {
         lapseAcc -= 1;
-        daily[d].relearn += 1;
-        // Simulate re-learning: fails once then passes on same day, shorter next interval
+        // Simulate re-learning: fails once then passes on same day (2 attempts), shorter next interval
+        daily[d].relearn += 2;
         const failed = {
           stability: Number(Math.max(0.4, (card.stability || 1) * 0.45).toFixed(2)),
           difficulty: Math.min(10, Number(((card.difficulty || 5) + 0.6).toFixed(2))),
@@ -2507,6 +2550,12 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
       const take = d === 0 ? Math.min(remNew, todayNewIds.length) : Math.min(remNew, dailyNewTarget);
       if (take > 0) {
         daily[d].newCards += take;
+        newErrAcc += take * (lapseRate / (1 - lapseRate));
+        const newExtraRetries = Math.floor(newErrAcc);
+        if (newExtraRetries > 0) {
+          newErrAcc -= newExtraRetries;
+          daily[d].relearn += newExtraRetries;
+        }
         remNew -= take;
         const firstStab = 2.4;
         let firstInt = Math.max(1, Math.round(srsIntervalForRetention(firstStab, targetR)));
@@ -2593,6 +2642,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
     totalDays,
     activeDays,
     totalReviews,
+    lapseRate,
     bufferDays,
   };
 }
@@ -2827,12 +2877,14 @@ function renderPlanAnalytics(summaryArg = null) {
     const avgStr = forecastTimeMode
       ? `Ø ${formatHoursDE(toVal(avgAllVal))}/Tag`
       : `Ø ${Math.round(avgAllVal).toLocaleString('de-DE')} / Tag`;
-    const paceStr = `~${secPerCard} s/Frage`;
+    const paceStr = `~${secPerCard} s/Antwort`;
+    const errStr = `~${Math.round((sim.lapseRate || 0) * 100)} % Fehler`;
     const items = [
       avgStr,
       totalStr,
       ...(sim.activeDays < sim.totalDays ? [`${sim.activeDays}/${sim.totalDays} Lerntage`] : []),
       paceStr,
+      errStr,
     ];
     els.statsForecastSummary.innerHTML = items
       .map((txt) => `<span class="anki-sum-pill">${txt}</span>`)
@@ -5151,7 +5203,7 @@ function updateStats() {
       const pct = total ? Math.round((correct / total) * 100) : 0;
       const rem = Math.max(0, total - correct);
       els.progText.textContent =
-        rem > 0 ? `${correct} / ${total} erledigt · noch ${formatEstTimeShort(rem)}` : `${correct} / ${total} erledigt`;
+        rem > 0 ? `${correct} / ${total} erledigt · noch ${formatEstTimeShort(rem, { includeRetries: true })}` : `${correct} / ${total} erledigt`;
       els.progPct.textContent = `${pct}%`;
       setProgBar(total ? (correct / total) * 100 : 0, total ? (wrong / total) * 100 : 0);
     }
