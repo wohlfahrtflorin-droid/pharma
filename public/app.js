@@ -7899,12 +7899,19 @@ function renderSyncSettings() {
   const statusEl = document.getElementById('syncStatusTxt');
   if (statusEl) {
     const meta = loadSyncMeta();
-    let txt;
-    if (syncStatus.kind === 'syncing') txt = 'Synchronisiere…';
-    else if (syncStatus.kind === 'error') txt = `Sync fehlgeschlagen: ${syncStatus.message}`;
-    else if (syncStatus.kind === 'offline') txt = syncStatus.message;
-    else txt = `Zuletzt synchronisiert: ${formatSyncTime(meta.lastSyncAt)}`;
+    let txt = '';
+    if (!code || syncStatus.kind === 'syncing') {
+      txt = '';
+    } else if (syncStatus.kind === 'error') {
+      txt = syncStatus.message || 'Sync fehlgeschlagen';
+    } else if (syncStatus.kind === 'offline') {
+      txt = syncStatus.message || '';
+    } else {
+      txt = `Zuletzt synchronisiert: ${formatSyncTime(meta.lastSyncAt)}`;
+    }
+    statusEl.hidden = !txt;
     statusEl.textContent = txt;
+    statusEl.title = txt;
     statusEl.classList.toggle('sync-status-error', syncStatus.kind === 'error');
   }
 }
