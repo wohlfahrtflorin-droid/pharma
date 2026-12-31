@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=148">
+  <link rel="stylesheet" href="/styles.css?v=149">
 </head>
 <body>
 
@@ -730,22 +730,20 @@
         <div class="sync-head">
           <div class="sync-head-left">
             <div class="section-title">Geräte-Sync</div>
+            <button type="button" class="sync-switch" id="btnSyncToggle" role="switch" aria-checked="false" aria-label="Geräte-Sync ein- oder ausschalten" title="Geräte-Sync aktivieren">
+              <span class="sync-switch-thumb" aria-hidden="true"></span>
+            </button>
             <span class="sync-badge" id="syncBadge" data-state="off" hidden>
               <span class="sync-badge-dot" aria-hidden="true"></span>
               <span id="syncBadgeTxt"></span>
             </span>
           </div>
           <div class="sync-head-actions">
-            <button type="button" class="btn sync-mini-btn" id="btnSyncNow" title="Jetzt synchronisieren" hidden>
+            <button type="button" class="btn sync-mini-btn" id="btnSyncNow" aria-label="Jetzt synchronisieren" title="Jetzt synchronisieren" hidden>
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-              <span>Sync</span>
             </button>
-            <button type="button" class="btn sync-mini-btn" id="btnSyncUndo" title="Vorherigen Stand wiederherstellen" hidden>
-              <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-              <span>Wiederherstellen</span>
-            </button>
-            <button type="button" class="sync-switch" id="btnSyncToggle" role="switch" aria-checked="false" aria-label="Geräte-Sync ein- oder ausschalten" title="Geräte-Sync aktivieren">
-              <span class="sync-switch-thumb" aria-hidden="true"></span>
+            <button type="button" class="btn sync-mini-btn" id="btnSyncUndo" aria-label="Vorherigen Stand wiederherstellen" title="Vorherigen Stand wiederherstellen" hidden>
+              <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
             </button>
           </div>
         </div>
