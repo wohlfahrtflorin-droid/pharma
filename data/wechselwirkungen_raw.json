@@ -1,0 +1,855 @@
+[
+  {
+    "id": 3001,
+    "origLabel": "WW #1",
+    "collection": "wechselwirkungen",
+    "dellasCode": "26",
+    "text": "Welche der folgenden Kombinationen von Medikamenten bei einem Patienten wäre nicht als fehlerhaft zu betrachten?",
+    "options": [
+      "Kombination von Ivabradin und Verapamil",
+      "Kombination von Amlodipin und Metoprolol",
+      "Kombination von Losartan und Ramipril",
+      "Kombination von Verapamil und Simvastatin",
+      "Kombination von Olanzapin und Urapidil"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Amlodipin (Dihydropyridin-CCB) und Metoprolol (β1-Blocker) ist eine sinnvolle, leitliniengerechte Kombination (Metoprolol dämpft zudem eine mögliche Reflextachykardie). Kontraindiziert bzw. problematisch sind dagegen Ivabradin + Verapamil (CYP3A4-Hemmung + additive Bradykardie), Losartan + Ramipril (duale RAAS-Blockade → Hyperkaliämie/Nierenversagen), Verapamil + Simvastatin (CYP3A4-Hemmung → Myopathie) sowie Olanzapin + Urapidil (additive α1-Blockade → Orthostase/Synkope)."
+  },
+  {
+    "id": 3002,
+    "origLabel": "WW #2",
+    "collection": "wechselwirkungen",
+    "dellasCode": "39",
+    "text": "Welche der folgenden Arzneimittel oder Arzneimittelkombinationen ist am ehesten sinnlos oder schädlich für Patienten?",
+    "options": [
+      "Morphin peroral (40 mg/Tag) und Fentanylpflaster (50 µg/h alle drei Tage)",
+      "Metamizol (500 mg/Tag)",
+      "Torasemid (2 × täglich je 10 mg)",
+      "Repaglinid (2 × täglich je 2 mg)",
+      "Domperidon (3 × täglich je 10 mg)"
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Die gleichzeitige dauerhafte Gabe zweier starker Opioide (WHO-Stufe III) wie Morphin p.o. und Fentanyl transdermal als Basistherapie ist pharmakologisch unsinnig und erhöht das Risiko für Atemdepression und Sedierung (Bedarfsmedikation bei Durchbruchschmerzen sollte idealerweise derselbe Wirkstoff bzw. ein kurz wirksames Opioid nach Plan sein)."
+  },
+  {
+    "id": 3003,
+    "origLabel": "WW #3",
+    "collection": "wechselwirkungen",
+    "dellasCode": "10",
+    "text": "Welche der folgenden Substanzen, die einem älteren Patienten verordnet worden sind, kann in üblicher Dosierung zu Blasenentleerungsstörungen führen?",
+    "options": [
+      "Flupentixol",
+      "Tilidin",
+      "Promethazin",
+      "Metamizol",
+      "Piperacillin-Tazobactam"
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Promethazin (Phenothiazin / sedierendes H1-Antihistaminikum der 1. Generation) besitzt ausgeprägte anticholinerge (antimuskarinerge, M3-blockierende) Nebenwirkungen und kann insbesondere bei älteren Patienten (z. B. mit BPH) zu Harnverhalt und Blasenentleerungsstörungen führen."
+  },
+  {
+    "id": 3004,
+    "origLabel": "WW #4",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 79-jährige Patientin, Aufnahme zur Lithotripsie. Alkoholkrank, Diabetes mellitus 2 mit 2 × 10 mg Glipizid behandelt. Fünf Tage zuvor war sie beim Hausarzt wegen Dysurie. E.-coli-Infektion festgestellt und mit Trimethoprim 160 mg plus Sulfamethoxazol 800 mg zweimal täglich behandelt. Sie war jetzt verwirrt und kaum kooperativ. Man bestimmte Blutglucose zu 38 mg/dL und errechnete die GFR zu 23 mL/min. Wie erklären Sie am ehesten die Hypoglykämie dieser Patientin?",
+    "options": [
+      "Dosierung von Glipizid war zu hoch.",
+      "Ein Alkoholexzess ist sehr wahrscheinlich.",
+      "Die Wirkung von Glipizid wird bei Alkoholkrankheit verstärkt.",
+      "Sulfamethoxazol hat eine Hypoglykämie hervorgerufen.",
+      "Der Abbau von Glipizid wurde durch Sulfamethoxazol gehemmt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Sulfonylharnstoffe wie Glipizid (oder Glibenclamid) werden hepatisch über CYP2C9 metabolisiert. Sulfamethoxazol ist ein starker CYP2C9-Inhibitor und hemmt den Abbau von Glipizid – bei gleichzeitiger Niereninsuffizienz kumuliert der Sulfonylharnstoff und löst eine schwere, prolongierte Hypoglykämie aus."
+  },
+  {
+    "id": 3005,
+    "origLabel": "WW #5",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 40-Jähriger wird aufgenommen mit Verdacht auf Appendizitis. Anamnestisch leidet er an Diabetes mellitus 2 mit Mikroalbuminurie und wird seit Monaten mit 2 × 1 g Metformin behandelt. Übliches präoperatives Labor durchgeführt: Glucose 100 mg/dL (= normal). Pathologisch war Kreatinin 2,5 mg/dL. Blutgasanalyse: Metabolische Azidose mit Laktat von 12 mmol/L. Auf intensives Nachfragen gibt er an, kürzlich an HIV erkrankt zu sein und HAART zu bekommen mit Tenofovir. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Appendizitis kann selten zu einer metabolischen Azidose führen.",
+      "Die Dosierung von Metformin war außerhalb des therapeutischen Spektrums.",
+      "HIV-Kranke haben einen verminderten Metabolismus von Metformin.",
+      "Tenofovir kann eine Azidose hervorrufen.",
+      "Die Wirkung von Metformin wird pharmakodynamisch durch Tenofovir verstärkt."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Nukleosid-/Nukleotid-Analoga (NRTI) wie Tenofovir können einerseits über mitochondriale Toxizität eine Laktatazidose begünstigen und andererseits nephrotoxisch wirken (proximale Tubulopathie → Kreatininanstieg auf 2,5 mg/dL → Metformin-Kumulation → schwere Laktatazidose)."
+  },
+  {
+    "id": 3006,
+    "origLabel": "WW #6",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 15-Jähriger bei Sportmedizin, Tennisspieler: Vorhofflimmern. Im Holter bestätigt, Echo ohne Befund. Behandlung: 6 mg/d Phenprocoumon, 2 × 300 mg Propafenon. Danach Sinusrhythmus. Nach einem Monat Phenprocoumon erhöht: 6 mg und 7,5 mg an alternierenden Tagen, weil INR 1,7 war mit Ziel 2,5. Sechs Monate später wieder Arrhythmien: Propafenon ersetzt durch 2 × 300 mg Amiodaron. Nach drei Wochen Wiedervorstellung mit Nasenbluten und INR von 5,1. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Die erhöhte INR beruht auf der Überdosierung von Phenprocoumon.",
+      "Die Nasenblutung beruht auf der anhaltenden Wirkung von Propafenon.",
+      "Die Nasenblutung wurde durch Amiodaron selbst hervorgerufen.",
+      "Amiodaron beschleunigt den Abbau von Phenprocoumon.",
+      "Amiodaron hemmt den Abbau von Phenprocoumon."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Amiodaron ist ein starker Inhibitor von CYP2C9 (und CYP3A4) und hemmt dadurch den hepatischen Abbau von Vitamin-K-Antagonisten (Phenprocoumon, Warfarin). Dies führt mit mehrwöchiger Verzögerung (lange HWZ von Amiodaron) zu einem starken INR-Anstieg und Blutungsgefahr."
+  },
+  {
+    "id": 3007,
+    "origLabel": "WW #7",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 75-Jähriger stellt sich in Schmerzklinik vor. Wegen Rückenschmerzen nimmt er alle sechs Stunden 60 mg nicht retardiertes Codein. Jetzt kommt er mit Verschlechterung der Schmerzsymptomatik: Anamnestisch war er vor kurzem bei seinem Internisten, der ihn von Sotalol auf Chinidin umgestellt hatte (zur Therapie von paroxysmalem Vorhofflimmern). Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Die Dosierung von Codein war zu niedrig.",
+      "Sotalol hat den Abbau von Codein beschleunigt.",
+      "Chinidin hat den Abbau des noch im Patienten vorhandenen Sotalols gehemmt.",
+      "Chinidin hat die Wirkung von Codein am Morphinrezeptor aufgehoben.",
+      "Chinidin hat den Metabolismus von Codein gehemmt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Codein ist ein Prodrug, das über CYP2D6 (O-Demethylierung) zum analgetisch wirksamen Morphin bioaktiviert werden muss. Chinidin ist ein hochpotenter CYP2D6-Inhibitor, blockiert diese Aktivierung und führt zum analgetischen Wirkverlust von Codein."
+  },
+  {
+    "id": 3008,
+    "origLabel": "WW #8",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Ein 60-Jähriger erlitt einen Autounfall. Mehrere Frakturen und subdurales Hämatom in Notaufnahme befundet. Hypertonie wurde mit Amlodipin und Asthma mit Theophyllin behandelt. Nach sechs Tagen sollte eine Fraktur des Femurs chirurgisch versorgt werden. Nach Einleitung der Narkose wurde der Patient hypotensiv und entwickelte supraventrikuläre Arrhythmien. Man versuchte erfolglos Adenosin als Antiarrhythmikum und war erfolgreich mit Esmolol. Daraufhin wurde der Theophyllin-Spiegel (37 µg/mL) als stark erhöht bestimmt (normal: 10–20 µg/mL). Nachfrage bei der Ehefrau ergab, dass der Patient seit 30 Jahren stark rauchte. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Der Patient hat wahrscheinlich im Krankenhaus nicht mehr rauchen dürfen und deshalb war eine Enzyminduktion von Cytochrom 1A2 reversibel.",
+      "Der Theophyllinspiegel wurde durch Esmolol erhöht.",
+      "Amlodipin hat wahrscheinlich den Theophyllinspiegel erhöht.",
+      "Patienten, die eine Inhalationsnarkose erleiden, entwickeln allein dadurch einen erhöhten Theophyllinspiegel.",
+      "Adenosin hat den Abbau von Theophyllin gehemmt."
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Polyzyklische aromatische Kohlenwasserstoffe im Tabakrauch induzieren CYP1A2, über das Theophyllin (ebenso Clozapin/Olanzapin) abgebaut wird. Bei plötzlichem Rauchstopp im Krankenhaus bildet sich die CYP1A2-Induktion binnen Tagen zurück → Theophyllin-Clearance sinkt → toxische Spiegel (und Adenosin wirkt nicht, weil Theophyllin ein Adenosin-Rezeptor-Antagonist ist!)."
+  },
+  {
+    "id": 3009,
+    "origLabel": "WW #9",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Ein 60-Jähriger mit 50 Packungsjahren Rauchen stellte sich bei seinem Hausarzt mit Tinea corporis vor. Er klagte auch über Atemnot: Röntgen-Thorax zeigte 2 cm große Masse im rechten Oberlappen. Jetzt erhielt er erst einmal Itraconazol und inhalatives Budesonid (2 × Hübe zu 200 µg). Biopsie und Pathologie fanden ein kleinzelliges Lungen-Ca. Der Chirurg führte dann die entsprechende Resektion durch. Post-OP zeigte der Patient Hypertonus, Gewichtszunahme, Mondgesicht und petechiale Blutungen nach leichter Läsion. Ein Dexamethason-Hemmtest zeigte Autonomie der Steroidausschüttung. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Das Budesonid war unterdosiert.",
+      "Das Budesonid war überdosiert.",
+      "Die Resorption von Budesonid wurde durch Itraconazol erhöht.",
+      "Der Abbau von Budesonid wurde durch Itraconazol gehemmt.",
+      "Bei der Operation ist ein Steroid-produzierender Tumor übersehen worden."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Inhalatives Budesonid hat normalerweise wegen eines hohen hepatischen First-Pass-Effekts über CYP3A4 nur minimale systemische Effekte. Itraconazol (starker CYP3A4-Inhibitor) blockiert diesen Abbau drastisch → hohe systemische Budesonid-Spiegel → iatrogenes Cushing-Syndrom."
+  },
+  {
+    "id": 3010,
+    "origLabel": "WW #10",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Ein 58-Jähriger wird aufgenommen wegen Femur-OP nach Autounfall. Bekannter Hypertonus (25 mg/d Metoprolol), Hyperlipidämie (20 mg/d Atorvastatin) und vor sechs Monaten Herzinfarkt. Er hatte einen „Drug-eluting stent“ erhalten und täglich 75 mg Clopidogrel. Nach Junk Food beim Sport-Fernsehen hatte er Sodbrennen und nimmt deshalb seit 18 Tagen Omeprazol als Selbstmedikation ein. Post-OP Brustschmerz: invasiv Stent-Thrombose gefunden und beseitigt. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Bei dem Patienten hat eine Mutation des P2Y12-Rezeptors vorgelegen, sodass Clopidogrel nicht mehr wirken konnte.",
+      "Die Aktivierung von Clopidogrel wurde durch Metoprolol gehemmt.",
+      "Die Metabolisierung von Clopidogrel wurde durch Atorvastatin gehemmt.",
+      "Die Dosis von Clopidogrel war zu niedrig.",
+      "Omeprazol hat die Metabolisierung von Clopidogrel gehemmt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Clopidogrel ist ein Prodrug, das über CYP2C19 in seinen aktiven Metaboliten umgewandelt wird. Omeprazol (und Esomeprazol) hemmt CYP2C19 stark → abgeschwächte Thrombozytenaggregationshemmung → Stentthrombose-Risiko. Als Magenschutz zu Clopidogrel sollte stattdessen Pantoprazol gewählt werden."
+  },
+  {
+    "id": 3011,
+    "origLabel": "WW #11",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 14-jähriger Knabe: jetzt Korrektur einer Fallot'schen Tetralogie. Danach bekam er 2 × 125 µg Digoxin. Entlassung. Nach zwei Wochen Wiederaufnahme wegen Fieber und Dyspnoe. Linksseitige Pneumonie mit Antibiotika behandelt. Dann ständig neu auftretende ventrikuläre Tachyarrhythmien → 2 × 200 mg Amiodaron. Pneumonie ausgeheilt, Sinusrhythmus. Nach einer Woche geheilt entlassen mit 0,8 ng/mL Digoxin-Plasmaspiegel (normal: 0,5–2,0 ng/mL). Nach drei Wochen erneute Aufnahme: Übelkeit, Erbrechen, Verwirrtheit, Durchfall und ventrikuläre Tachykardie. Digoxin-Plasmaspiegel 4 ng/mL. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Übelkeit, Erbrechen und Durchfall sind übliche Komplikationen der Pneumonie.",
+      "Übelkeit, Erbrechen sind mögliche Komplikationen des Amiodarons.",
+      "Die Spiegel von Amiodaron wurden durch vorhandenes Digoxin toxisch erhöht und dies hat zu Übelkeit und Erbrechen geführt.",
+      "Der Abbau von Digoxin über CYP2D6 wurde durch Amiodaron erhöht wegen Enzyminduktion.",
+      "Die Resorption von Digoxin wurde durch Amiodaron und Hemmung von P-Glykoprotein erhöht."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Digoxin wird kaum über CYP-Enzyme metabolisiert, sondern ist ein klassisches Substrat des Effluxtransporters P-Glykoprotein (P-gp) im Darm und in den Nierentubuli. Amiodaron (wie auch Chinidin und Verapamil) hemmt P-gp → gesteigerte intestinale Resorption und verminderte renale Sekretion → Digoxinspiegel verdoppeln sich (Dosis bei Kombi mit Amiodaron halbieren!)."
+  },
+  {
+    "id": 3012,
+    "origLabel": "WW #12",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 73-Jähriger: Aufnahme für Bypass, da KHK mit häufigen Angina-pectoris-Anfällen beim Rasenmähen. Auf Anraten seiner Nichte nahm er präoperativ Lösung von Johanniskraut (St. John's wort, Hypericum perforatum). Post-OP, am dritten Tag trat Vorhofflimmern mit schneller Überleitung auf. Er erhielt intravenös erfolgreich Digoxin zur Frequenzsenkung. Bei Entlassung Digoxin-Plasmaspiegel im Normbereich: Entlassungsmedikation zur Sekundärprophylaxe einer KHK und perorales Digoxin. Nach zwei Wochen erneut Arrhythmien trotz Therapietreue. Warum ist es hier am ehesten zu Arrhythmien gekommen?",
+    "options": [
+      "Es ist bekannt, dass Johanniskraut selbst Arrhythmien hervorrufen kann.",
+      "Johanniskraut hemmt P-Glykoprotein und damit steigen die Spiegel von Digoxin.",
+      "Johanniskraut hemmt CYP2A6 und dadurch steigen die Spiegel von Digoxin.",
+      "Johanniskraut induziert CYP3A4 und deshalb sinken die Spiegel von Digoxin.",
+      "Johanniskraut induziert CYP2A6 und damit steigen die Spiegel von Digoxin."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": true,
+    "uncertainNote": "Präzisierung zum Originaltext: Johanniskraut (Hyperforin) induziert über den PXR-Rezeptor sowohl CYP3A4 als auch P-Glykoprotein (P-gp). Für den Spiegelabfall von Digoxin ist primär die P-gp-Induktion im Darm verantwortlich (Digoxin wird kaum über CYP3A4 abgebaut); D ist unter den Optionen die einzige mit Enzyminduktion und Spiegelabfall.",
+    "explanation": "Johanniskraut (Hyperforin) ist ein starker Induktor von CYP3A4 und P-Glykoprotein (P-gp). Dadurch sinken die oralen Digoxin-Spiegel in den subtherapeutischen Bereich und es kommt zum Wirkverlust mit erneuter Tachyarrhythmie."
+  },
+  {
+    "id": 3013,
+    "origLabel": "WW #13",
+    "collection": "wechselwirkungen",
+    "dellasCode": "05",
+    "text": "Klinik: 72-Jährige, vor Thorakotomie, klagt über Sehstörungen und Herzklopfen. Sie leidet seit 10 Jahren an koronarer Herzkrankheit und systolischer Herzinsuffizienz. Der Digoxin-Spiegel beträgt 1,8 ng/mL (normal: 0,5–2,0). Vor zwei Wochen wurde sie aufgenommen wegen Lungenödem, was man zuerst mit Furosemid und jetzt Hydrochlorothiazid behandelt hat. Jetzt: 151 Schläge/min. EKG: beschleunigter junktionaler Rhythmus, der mit Adenosin i.v. beendet wurde. Der Digoxin-Spiegel beträgt 2,3 ng/mL. Kalium im Plasma 2,6 mmol/L. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Der Kaliumspiegel im Plasma wurde durch Digoxin erhöht.",
+      "Der Kaliumspiegel im Plasma wurde durch Digoxin gesenkt.",
+      "Furosemid hemmt den Abbau von Digoxin über CYP3A4.",
+      "Hydrochlorothiazid hemmt den Abbau von Digoxin über CYP2D6.",
+      "Bei niedrigem Kaliumspiegel wirkt Digoxin stärker hemmend auf die Natrium-Kalium-ATPase."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Herzglykoside binden an der extrazellulären Kalium-Bindungsstelle der Na⁺/K⁺-ATPase und konkurrieren dort mit K⁺-Ionen. Eine durch Schleifen- oder Thiaziddiuretika ausgelöste Hypokaliämie (hier 2,6 mmol/L) verstärkt daher die Bindung und Toxizität von Digoxin drastisch (pharmakodynamische Interaktion)."
+  },
+  {
+    "id": 3014,
+    "origLabel": "WW #14",
+    "collection": "wechselwirkungen",
+    "dellasCode": "03",
+    "text": "Klinik: Eine 52-Jährige wird für eine Cholezystektomie vorbereitet. Zur Behandlung einer systolischen Herzinsuffizienz und Hypertonus nimmt sie seit langem 25 mg/d Spironolacton, Amlodipin 5 mg/d und Metoprolol 2 × 25 mg. Vor zwei Monaten wurde Candesartan 8 mg/d zusätzlich verordnet. Präoperativ hohe T-Wellen → Elektrolyte bestimmt: 7,6 mmol/L Kaliumionen. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Die Patientin leidet an einer Hypokaliämie.",
+      "Der Kaliumspiegel wurde durch Metoprolol erhöht.",
+      "Der Kaliumspiegel wurde durch Amlodipin erhöht.",
+      "Spironolacton hat den Kaliumspiegel gesenkt.",
+      "Gleichzeitige Gabe von Candesartan und Spironolacton hat zu einer pharmakodynamischen Interaktion geführt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Sowohl AT1-Blocker (Candesartan, verminderte Aldosteronsekretion) als auch Aldosteronantagonisten (Spironolacton, direkte Blockade im Sammelrohr) hemmen die renale Kaliumausscheidung. Ihre Kombination birgt ein hohes Risiko für eine lebensbedrohliche Hyperkaliämie (spitze, hohe T-Wellen im EKG!) durch additive pharmakodynamische Wirkung."
+  },
+  {
+    "id": 3015,
+    "origLabel": "WW #15",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Ein 55-jähriger körperlich fitter Bauarbeiter leidet an Hypertonus (behandelt mit retardiertem Nifedipin) und rezidivierenden Sinusitiden. Deshalb ging er in eine Ambulanz und erhielt Clarithromycin für eine Woche. Nach drei Tagen kollabierte er wegen Blutdruckabfall auf der Arbeit. In Notaufnahme Blutdruckabfall und Bradykardie. Wie ist am ehesten der Blutdruckabfall zustande gekommen?",
+    "options": [
+      "Als Komplikation der rezidivierenden Sinusitiden ist das ganz typisch.",
+      "Die Diagnose war wahrscheinlich falsch und er litt initial an einer Hypotonie.",
+      "Retardiertes Nifedipin kann kompensatorisch einen Blutdruckabfall bewirken.",
+      "Clarithromycin kann einen Blutdruckabfall bewirken.",
+      "Clarithromycin kann den Abbau von Nifedipin beeinflussen."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Nifedipin (wie die meisten Calciumantagonisten) wird über CYP3A4 abgebaut. Das Makrolid Clarithromycin ist ein starker CYP3A4-Inhibitor → die Nifedipin-Plasmaspiegel steigen stark an → ausgeprägte Vasodilatation und Hypotonie/Kollaps."
+  },
+  {
+    "id": 3016,
+    "origLabel": "WW #16",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 72-Jähriger: bekannter Hypertonus, KHK und Diabetes mellitus 2, jetzt zur Arthroplastie im rechten Knie. Vor zwei Wochen Metoprolol (2 × 25 mg) vom Hausarzt. Im OP nur 45 Schläge/min bei normalem Blutdruck. Während der OP fällt der Blutdruck, 30 Schläge/min. Asystolie. Intravenös Adrenalin und auf die Intensivstation. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Der Blutdruckabfall kommt zustande, weil das eine typische Komplikation von gemeinsam bestehender koronarer Herzkrankheit und Diabetes mellitus ist.",
+      "Die Dosierung von Metoprolol ist zu hoch gewesen.",
+      "Metoprolol ist grundsätzlich für diesen Patienten nicht indiziert gewesen.",
+      "Der Patient gehört zu den 10 % der Menschen, die zu wenig CYP2D6 haben.",
+      "Der Patient gehört zu den 10 % der Menschen, die zu wenig CYP3A4 haben."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Metoprolol wird fast vollständig über CYP2D6 metabolisiert. Etwa 7–10 % der europäischen Bevölkerung sind genetische CYP2D6-Poor-Metabolizer → schon unter niedriger Standarddosis (2 × 25 mg) entstehen 4- bis 6-fach erhöhte Metoprolol-Spiegel mit schwerer Bradykardie und Hypotonie."
+  },
+  {
+    "id": 3017,
+    "origLabel": "WW #17",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Eine 55-Jährige hatte sich vor drei Tagen einer offenen Biopsie an der Brust unterzogen. Jetzt kam sie wieder zur Mastektomie. Sie hat einen bekannten Hypertonus, der mit 2 × 50 mg Metoprolol behandelt wurde. Später klärt sich, dass sie wegen des Wundschmerzes frei verkäufliches Tylenol® PM (500 mg Paracetamol und 25 mg Diphenhydramin) geschluckt hat. Unmittelbar vor der OP hat sie nur noch einen Blutdruck von 85/50 mmHg und 30 Schläge/min. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Paracetamol hat den Blutdruck gesenkt.",
+      "Diphenhydramin hat den Blutdruck gesenkt.",
+      "Paracetamol hat den Metabolismus von Metoprolol gehemmt.",
+      "Diphenhydramin hat den Metabolismus von Metoprolol gehemmt.",
+      "Paracetamol hat den Abbau von Diphenhydramin gehemmt."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Das H1-Antihistaminikum Diphenhydramin ist ein relevanter CYP2D6-Inhibitor. Es hemmt den CYP2D6-vermittelten Abbau von Metoprolol → stark erhöhte Metoprolol-Spiegel → ausgeprägte Bradykardie (30/min) und Hypotonie (85/50 mmHg)."
+  },
+  {
+    "id": 3018,
+    "origLabel": "WW #18",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Patient litt an Hypertonus. Deshalb erhielt er Nifedipin. Dann wurde eine Depression diagnostiziert und mit Fluoxetin behandelt. Jetzt wird er vorbereitet auf eine urologische OP. Dabei Blutdruckabfall. Abbruch der OP. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Nifedipin wird über CYP2D6 abgebaut und dieser Abbau wird durch Fluoxetin gehemmt.",
+      "Fluoxetin wird über CYP2D6 abgebaut und dieser Abbau wird durch Nifedipin gehemmt.",
+      "Nifedipin wird über CYP3A4 abgebaut und dieser Abbau wird durch Fluoxetin gehemmt.",
+      "Fluoxetin blockiert α-Adrenozeptoren und deshalb kommt es zum Blutdruckabfall.",
+      "Fluoxetin stimuliert β2-Adrenozeptoren und deshalb kommt es zum Blutdruckabfall."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Nifedipin ist ein CYP3A4-Substrat. Fluoxetin (und sein langlebiger Metabolit Norfluoxetin) hemmt neben CYP2D6 auch CYP3A4 → Kumulation von Nifedipin → überschießende Vasodilatation und perioperativer Blutdruckabfall."
+  },
+  {
+    "id": 3019,
+    "origLabel": "WW #19",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Ein 68-jähriger Patient litt an Hypertonus. Deshalb erhielt er 500 mg Verapamil alle sechs Stunden. Dann ambulante Pneumonie-Behandlung mit Erythromycin. Darunter kollabierte er, als er vom Stuhl in seiner Wohnung aufstehen wollte. Darum ins Ortskrankenhaus gebracht. Dort 35 Schläge/min und AV-Block III. Grades und verlängerte QT-Zeit. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Die Dosis von Verapamil war bei diesem Patienten kontraindiziert, weil zu hoch.",
+      "Hypertonie kann man nicht sinnvoll mit Verapamil behandeln, sondern hätte Nifedipin nehmen müssen.",
+      "Die Pneumoniebehandlung hätte mit Doxycyclin erfolgen sollen. Erythromycin war kontraindiziert.",
+      "Verapamil wird von CYP2D6 abgebaut und dieser Abbau wird durch Verapamil gehemmt.",
+      "Verapamil wird durch CYP3A4 abgebaut und dieser Abbau wird durch Erythromycin effektiv gehemmt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Verapamil wird über CYP3A4 metabolisiert. Erythromycin ist ein starker CYP3A4-Inhibitor → Verapamil-Intoxikation mit schwerer Bradykardie, AV-Block III. Grades und Hypotonie (zudem verlängert Erythromycin die QT-Zeit)."
+  },
+  {
+    "id": 3020,
+    "origLabel": "WW #20",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Aufnahme eines 65-Jährigen wegen Meningeom. Bekannte Hyperlipidämie, benigne Prostatahypertrophie und Hypertonus. Medikamente: Carbamazepin wegen Krampfbehandlung (Carbamazepin-Spiegel 8,2 µg/mL, normal = 4–12), Lisinopril, ASS 100, Metoprolol 25 mg. Post-OP traten Vorhofflimmern und ventrikuläre Tachykardie auf: Diltiazem i.v. und nach einem Tag Diltiazem peroral: Sinusrhythmus mit 110 Schlägen/min. Am nachfolgenden Tag zeigte Patient Nystagmus. Carbamazepin-Spiegel jetzt 18,2 µg/mL. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Metoprolol hat den Plasmaspiegel von Carbamazepin erhöht.",
+      "Lisinopril hat den Plasmaspiegel von Carbamazepin erhöht.",
+      "Diltiazem hat den Nystagmus hervorgerufen.",
+      "Carbamazepin wird über CYP2D6 abgebaut und dieser Abbau wird durch Diltiazem gehemmt.",
+      "Carbamazepin wird über CYP3A4 in der Darmwand abgebaut und dieser Abbau wird durch Diltiazem gehemmt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Carbamazepin wird über CYP3A4 (in Leber und Darmwand) abgebaut. Diltiazem (und Verapamil) ist ein moderater bis starker CYP3A4-Inhibitor → Carbamazepin-Spiegel steigen rasch in den toxischen Bereich (> 12 µg/mL) mit typischen zerebellären Zeichen (Nystagmus, Ataxie, Schwindel)."
+  },
+  {
+    "id": 3021,
+    "origLabel": "WW #21",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 70-Jähriger kommt in die Notaufnahme mit Thoraxschmerz: EKG zeigt STEMI und multifokale vorzeitige ventrikuläre Kontraktionen. Metoprolol 15 mg i.v. und Standardtherapie, dann „Drug-eluting stent“ gesetzt. Auf Intensivstation gebracht. Im Übergabebrief: 50 mg Metoprolol alle sechs Stunden peroral. 12 h später hat er wieder multifokale vorzeitige ventrikuläre Kontraktionen. Man gibt intravenös 150 mg Amiodaron über 10 min als Bolus und danach 1 mg/min für sechs Stunden. Danach nur noch 0,5 mg/min. Arrhythmien beendet. Aber Patient zeigte AV-Block III. Grades. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Der AV-Block dritten Grades liegt an der Grunderkrankung und dem „Drug-eluting stent“.",
+      "Die Dosierung von Metoprolol (50 mg alle sechs Stunden) ist deutlich erhöht.",
+      "Die Dosierung von Amiodaron ist deutlich zu niedrig.",
+      "Das Metoprolol wird durch CYP3A4 abgebaut und dieser Abbau wird durch Amiodaron gehemmt.",
+      "Das Metoprolol wird durch CYP2D6 abgebaut und dieser Abbau wird durch Des-Ethyl-Amiodaron gehemmt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Metoprolol wird über CYP2D6 metabolisiert. Der aktive Hauptmetabolit von Amiodaron (Desethylamiodaron) hemmt CYP2D6 → Kumulation von Metoprolol und zusätzlich additive negativ dromotrope Wirkung am AV-Knoten → AV-Block III. Grades."
+  },
+  {
+    "id": 3022,
+    "origLabel": "WW #22",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 78-Jährige mit „Irritable Bowel Syndrome (IBS)“ und Hypertonus, welcher mit Felodipin behandelt wird. Wenn IBS schlimmer wird, nahm sie Pfefferminzöl-Kapseln. Als eines Tages IBS schlimmer wurde, nahm sie die vermutlich dreifache Menge der Kapseln. Sie sank von ihrem Stuhl und wurde von den Nachbarn in die Notaufnahme gebracht. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Felodipin wurde überdosiert.",
+      "Felodipin war für diese Indikation von Anfang an kontraindiziert.",
+      "Felodipin wird von CYP3A4 abgebaut und dieser Abbau wird von Menthol gehemmt.",
+      "Felodipin wird von CYP2C8 abgebaut und dieser Abbau wird durch Pfefferminzöl gesteigert.",
+      "Felodipin wird von CYP2D6 abgebaut und dieser Abbau wird von Menthol gehemmt."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Felodipin besitzt einen sehr hohen CYP3A4-First-Pass-Effekt (bekannt v. a. durch Grapefruitsaft). Auch Pfefferminzöl (Menthol) hemmt CYP3A4 in der Darmwand → stark erhöhte Felodipin-Bioverfügbarkeit → ausgeprägte Hypotonie und Synkope."
+  },
+  {
+    "id": 3023,
+    "origLabel": "WW #23",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Aus Angst vor Terroranschlag mit Bacillus anthracis erhielt ein Postbote Ciprofloxacin (2 × 500 mg). Er hatte schon zuvor Simvastatin bekommen wegen Hypercholesterinämie (40 mg/d) und Metoprolol (2 × 50 mg) zur Behandlung einer Hypertonie. Nach drei Tagen kommt er zur Notaufnahme mit Klage über rot gefärbten Urin und Muskelschmerzen. Labor: BSG erhöht, Kreatinkinase erhöht und Myoglobin im Urin. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Die Dosis von Simvastatin (40 mg) war viel zu hoch.",
+      "Die Dosis von Metoprolol (2 × 50 mg) war viel zu hoch.",
+      "Die Dosis von Ciprofloxacin (2 × 500 mg) war viel zu hoch.",
+      "Simvastatin wird über CYP2C8 abgebaut und dieser Abbau wird von Ciprofloxacin gehemmt.",
+      "Simvastatin wird unter anderem über CYP3A4 abgebaut und dieser Abbau wird von Ciprofloxacin gehemmt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Muskelschmerzen, stark erhöhte CK und Myoglobinurie (rot/brauner Urin) sind klassische Zeichen einer Statin-induzierten Rhabdomyolyse. Simvastatin wird über CYP3A4 abgebaut; Ciprofloxacin hemmt CYP1A2 und moderat auch CYP3A4 → erhöhte Simvastatin-Spiegel."
+  },
+  {
+    "id": 3024,
+    "origLabel": "WW #24",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 68-Jährige mit Refluxkrankheit (deshalb Cimetidin) und Hypertonus (deshalb Diltiazem) wird aufgenommen wegen linksthorakalem Schmerz. Sie erhielt jetzt β-Adrenozeptor-Blocker, Simvastatin und Nitroglycerin, nachdem ein Myokardinfarkt ausgeschlossen worden war. Hier gibt es ein mögliches Problem in der Rezeptur. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Simvastatin wird über CYP2C9 abgebaut und dieser Abbau wird durch Diltiazem gehemmt.",
+      "Es wäre keine Alternative, Pravastatin statt Simvastatin zu geben.",
+      "Simvastatin wird durch CYP3A4 abgebaut und dieser Abbau wird von Diltiazem gehemmt.",
+      "Diltiazem wird durch CYP2C9 abgebaut und dieser Abbau wird durch Simvastatin gehemmt.",
+      "Der Abbau von Nitroglycerin wird durch Cimetidin gehemmt."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Simvastatin wird über CYP3A4 metabolisiert und Diltiazem ist ein CYP3A4-Inhibitor → erhöhtes Myopathie-/Rhabdomyolyserisiko (Tagesdosis von Simvastatin bei Diltiazem-Kombi auf max. 20 mg begrenzen oder auf CYP3A4-unabhängiges Pravastatin/Rosuvastatin ausweichen)."
+  },
+  {
+    "id": 3025,
+    "origLabel": "WW #25",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 57-Jähriger mit Hypercholesterinämie (zur Therapie Simvastatin) und KHK bricht sich linken Fuß (geschlossene Fraktur). Er nimmt seit drei Tagen wegen Tinea cruris auch Itraconazol. Er leidet nach Aufnahme an nächtlichen Unterbauchschmerzen und mit dem Blasenkatheter geht Cola-farbener Urin ab. Verdacht auf Kompartmentsyndrom. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Simvastatin hemmt den Abbau von Itraconazol und dies hat zu Blutungen geführt.",
+      "Simvastatin wird von CYP3C9 abgebaut und dies wird durch Itraconazol gehemmt.",
+      "Simvastatin wird von CYP2D6 abgebaut und dies wird durch Itraconazol gehemmt.",
+      "Simvastatin wird von CYP2C9 abgebaut und dies wird durch Itraconazol gehemmt.",
+      "Simvastatin wird von CYP3A4 abgebaut und dies wird durch Itraconazol gehemmt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Azol-Antimykotika wie Itraconazol sind hochpotente CYP3A4-Inhibitoren. Die Kombination mit CYP3A4-abhängigen Statinen wie Simvastatin ist streng kontraindiziert, da es rasch zur schweren Rhabdomyolyse (Cola-farbener Urin = Myoglobinurie, Kompartmentsyndrom) kommt."
+  },
+  {
+    "id": 3026,
+    "origLabel": "WW #26",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 60-jährige Frau kommt in Migräneambulanz. Nimmt jetzt Methysergid. Bei Wiedervorstellung hat sie rezidivierende Sinusitis und behandelt sich mit frei verkäuflichem Erythromycin. Hat jetzt aber Beinschmerzen: kein Puls an A. tibialis ant. oder A. dorsalis pedis; Doppler und Angiogramm bestätigen die körperliche Untersuchung. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Methysergid hat α1-Adrenozeptoren stimuliert und dadurch eine Vasokonstriktion hervorgerufen.",
+      "Erythromycin hat α1-Adrenozeptoren stimuliert und dadurch eine Vasokonstriktion hervorgerufen.",
+      "Erythromycin hat Serotonin-(5-HT2B)-Rezeptoren gehemmt und dadurch indirekt eine Vasokonstriktion hervorgerufen.",
+      "Methysergid wird von CYP3A4 abgebaut und dies wird durch Erythromycin gehemmt.",
+      "Methysergid hat einen aktiven Metaboliten, der α1-Adrenozeptoren hemmt."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Mutterkornalkaloide (Ergotamin, Methysergid) werden über CYP3A4 abgebaut. Die gleichzeitige Gabe eines starken CYP3A4-Inhibitors wie Erythromycin ist streng kontraindiziert, da toxische Plasmaspiegel zu schweren peripheren Vasospasmen (Ergotismus, akute Beinischämie) führen."
+  },
+  {
+    "id": 3027,
+    "origLabel": "WW #27",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Eine 63-Jährige litt postoperativ an beständiger Übelkeit und Erbrechen trotz Granisetron, Ondansetron und Droperidol. Gegen Schmerz nahm sie Hydrocodon. Anamnestisch wirkte bei ihr Codein nicht analgetisch. Gegen Übelkeit bekam sie Promethazin. Sie wurde dann unansprechbar. Man spritzte Naloxon; es war wirkungslos. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Es handelt sich hier um eine klassische Granisetron-Vergiftung.",
+      "Es handelt sich hier um eine Überdosierung von Droperidol.",
+      "Promethazin wird über CYP3A4 abgebaut und diese Patientin hatte wahrscheinlich einen Mangel dieses Enzyms.",
+      "Codein wirkte nicht analgetisch bei der Patientin, weil ihr CYP3A4 fehlte.",
+      "Der Patientin fehlte CYP2D6 und deshalb wirkte Codein nicht analgetisch und die Wirkung von Promethazin war verstärkt."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Die fehlende analgetische Wirkung von Codein ist ein klassischer Hinweis auf einen genetischen CYP2D6-Mangel (Poor Metabolizer). Da auch Promethazin (Phenothiazin) über CYP2D6 abgebaut wird, kumuliert es und verursacht ein tiefes Koma, das folgerichtig nicht auf den Opioidantagonisten Naloxon anspricht."
+  },
+  {
+    "id": 3028,
+    "origLabel": "WW #28",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Ein 50-Jähriger mit anamnestisch Schizophrenie wurde erfolgreich mit Clozapin (300 mg/d) und Sertralin (4 × 100 mg) behandelt. Er musste sich einer Lungenoperation unterziehen. Kurz vorher erhielt er 2 mg Midazolam i.v. Intraoperativ fiel der Blutdruck und es war nötig, Phenylephrin i.v. zu geben. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Clozapin wird über CYP3A4 abgebaut und dieser Abbau wird durch Hydromorphon gehemmt.",
+      "Clozapin wird über CYP2D6 abgebaut und dieser Abbau wird durch Sertralin gehemmt.",
+      "Clozapin wird über CYP2C9 abgebaut und dieser Abbau wird durch Sertralin gehemmt.",
+      "Clozapin wird über CYP2D6 abgebaut und dieser Abbau wird durch Midazolam gehemmt.",
+      "Clozapin wird über CYP2D6 abgebaut und dieser Abbau wird durch Hydromorphon stimuliert."
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Sertralin hemmt in höherer Dosierung CYP2D6 (und schwach CYP1A2/3A4) und kann dadurch den Abbau von Clozapin vermindern. Erhöhte Clozapin-Spiegel verstärken die α1-Adrenozeptor-Blockade und führen zu ausgeprägter intraoperativer Hypotonie (die mit dem α1-Agonisten Phenylephrin behandelt wird)."
+  },
+  {
+    "id": 3029,
+    "origLabel": "WW #29",
+    "collection": "wechselwirkungen",
+    "dellasCode": "19",
+    "text": "Klinik: 25-Jährige mit Schizophrenie wird in die Notaufnahme aufgenommen wegen abdominalem Schmerz: „Habe Baby eines Außerirdischen im Bauch“. Behandelt zuletzt mit Thioridazin, nachdem andere Neuroleptika erfolglos waren. Im Echo keine Schwangerschaft, aber Cysten im Ovar. Einseitige Ovarektomie gemacht. Ondansetron gegeben gegen postoperative Nausea und Vomitus. EKG zeigt QT-Verlängerung (450 ms). Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Die Verlängerung der QT-Zeit ist eine typische unerwünschte Wirkung von Ondansetron.",
+      "Thioridazin hemmt Kaliumkanäle und deshalb kommt es zu einer Verlängerung der QT-Zeit.",
+      "Thioridazin aktiviert Kaliumkanäle und deshalb kommt es zu einer Verlängerung der QT-Zeit.",
+      "Thioridazin blockiert Calciumkanäle und deshalb kommt es zu einer Verlängerung der QT-Zeit.",
+      "Thioridazin wird über CYP2D6 abgebaut und Ondansetron über CYP3A4, deshalb gibt es zwischen beiden keine pharmakokinetische Interaktion."
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": true,
+    "uncertainNote": "Mehrdeutig: Sowohl Thioridazin (starke hERG-K⁺-Kanal-Blockade, B) als auch Ondansetron (A) verlängern die QT-Zeit (additive pharmakodynamische Interaktion). B beschreibt den zugrundeliegenden molekularen Mechanismus.",
+    "explanation": "Das niederpotente Phenothiazin-Neuroleptikum Thioridazin blockiert kardiale repolarisierende Kaliumkanäle (hERG / IKr) stark und führt dadurch zu einer ausgeprägten QT-Verlängerung mit Risiko für Torsade-de-pointes-Tachykardien (zudem wirkt Ondansetron additiv QT-verlängernd)."
+  },
+  {
+    "id": 3030,
+    "origLabel": "WW #30",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 63-jähriger Vietnam-Veteran: Handchirurgie nach Motorradunfall. Zustand nach posttraumatischem Stress-Syndrom, Raucher, Diabetes, bipolare Störung. EKG bei Aufnahme QT-Zeit von 440 ms. Post-OP: Eng-Komplex-Tachykardie: Versuch mit Metoprolol erfolglos, aber RR-Abfall; Amiodaron i.v. (150 mg) Bolus, dann Dauerinfusion von Amiodaron mit 1 mg/min. Nach 10 min in den Sinusrhythmus gesprungen. Zweiter post-OP Tag: optische Halluzinationen: Haloperidol 10 mg i.m., dann 2 mg alle 8 h intravenös. Dritter post-OP Tag: Sinusbradykardie und QT verlängert. Absetzen von Haloperidol, stattdessen Fluphenazin. Nach 20 min TdP: elektrische Defibrillation erfolgreich. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Es liegt keine pharmakodynamische Interaktion zwischen Amiodaron und Haloperidol vor.",
+      "Es liegt eine pharmakokinetische Interaktion vor, weil Haloperidol über CYP3A4 abgebaut wird und dies auch durch Amiodaron gehemmt wird.",
+      "Es liegt ein erhöhter Spiegel von Amiodaron vor, weil Amiodaron über CYP2C9 abgebaut wird und dieser Abbau durch Haloperidol gehemmt wird.",
+      "Amiodaron ist unwirksam geworden, weil es durch CYP3A4 abgebaut wird und es zu Enzyminduktion durch Haloperidol gekommen ist.",
+      "Amiodaron war unwirksam, weil es zu einer Enzyminduktion über Fluphenazin gekommen ist und damit zum vermehrten Abbau von Amiodaron."
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Zwischen Amiodaron und Haloperidol besteht sowohl eine pharmakodynamische (additive QT-Verlängerung → Torsade de pointes, daher ist A falsch!) als auch eine pharmakokinetische Interaktion: Amiodaron hemmt CYP3A4 (und CYP2D6), wodurch die Haloperidol-Spiegel ansteigen."
+  },
+  {
+    "id": 3031,
+    "origLabel": "WW #31",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 75-jähriger Mann: Blut im Urin, jetzt Aufnahme zur Zystektomie; 80 mg dreimal täglich Propranolol wegen Hypertonus, seit 20 Jahren Thioridazin (andere Neuroleptika waren wirkungslos) 200 mg zweimal täglich. Prä-OP niedriger RR und Bradykardie. EKG: QT-Zeit 580 ms. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Der Blutdruckabfall und die Bradykardie kamen dadurch zustande, dass hier Propranolol deutlich überdosiert wurde.",
+      "Der Blutdruckabfall kam dadurch zustande, dass Thioridazin hier deutlich überdosiert wurde.",
+      "Thioridazin wird im Wesentlichen renal eliminiert und im Alter sinkt die renale Elimination und deshalb ist der Blutspiegel von Thioridazin angestiegen und deshalb kam es zum Blutdruckabfall.",
+      "Thioridazin zeigt hier einen Wirkungsverlust, weil sein Abbau durch Propranolol durch Enzyminduktion von CYP1A2 erhöht wurde.",
+      "Thioridazin wird durch CYP2D6 abgebaut und Propranolol hemmt dieses Isoenzym und dadurch steigt der Spiegel von Thioridazin, es kommt zur Hemmung von α1-Adrenozeptoren und damit zum Blutdruckabfall."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "Thioridazin wird wesentlich über CYP2D6 abgebaut. Propranolol ist Substrat und Inhibitor von CYP2D6 → drastischer Anstieg der Thioridazin-Spiegel → starke α1-Blockade (Hypotonie) und hERG-Kanal-Blockade (QT 580 ms!). Die Kombination Thioridazin + Propranolol ist kontraindiziert."
+  },
+  {
+    "id": 3032,
+    "origLabel": "WW #32",
+    "collection": "wechselwirkungen",
+    "dellasCode": "20",
+    "text": "Klinik: 54-Jähriger mit ausgeprägter Adipositas wird aufgenommen zur chirurgischen Magenreduktion. Hat Typ-2-Diabetes, der mit Rosiglitazon behandelt wird. Erhält ein Pflaster mit Selegilin (12 mg täglich) wegen Depression. Bei Legen des arteriellen Zugangs schwacher Puls. RR 70/35 mmHg. Deshalb Ephedrin 10 mg gespritzt. RR 81/45 mmHg. Erneut 10 mg Ephedrin. Jetzt erfolgreich art. Zugang: RR 210/100 mmHg: OP abgesetzt. Verdacht auf Phäochromozytom: Diagnostik negativ. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Der Abbau von Selegilin wurde durch Rosiglitazon gehemmt und deshalb ist es zum Hypertonus gekommen.",
+      "Der Abbau von Ephedrin wird durch Rosiglitazon gehemmt und deshalb ist es zum Hypertonus gekommen.",
+      "Der Abbau von Ephedrin wird durch Selegilin gehemmt und deshalb ist es zum Hypertonus gekommen.",
+      "Ephedrin führt zur Freisetzung von Noradrenalin und dessen Abbau wird durch Selegilin, weil es in dieser Dosis auch ein MAO-A-Hemmer ist, gehemmt.",
+      "Selegilin hat als MAO-B-Hemmer den endogenen Spiegel von Noradrenalin erhöht und so einen Hypertonus bedingt."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Selegilin ist nur in niedriger Dosierung (Parkinson) selektiv für MAO-B; in höherer antidepressiver Dosierung (z. B. 12 mg/d transdermal) verliert es seine Selektivität und hemmt auch MAO-A. Dadurch wird der Abbau des durch das indirekte Sympathomimetikum Ephedrin freigesetzten Noradrenalins gehemmt → schwere hypertensive Krise (210/100 mmHg)."
+  },
+  {
+    "id": 3033,
+    "origLabel": "WW #33",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 62-jähriger Gefängnisinsasse litt an Herpes zoster und dann an postherpetischen Schmerzen. War beim Gefängnisarzt: verschrieb Morphin 2 × 120 mg peroral. Entwickelt dann TBC und bekommt Standardtherapie inklusive Rifampicin. Zwei Wochen später kommt er wieder zum Arzt und will weitere Morphin-Tabletten, da deren Wirkung nachlasse. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Morphin wird durch CYP2D6 in einen aktiven Metaboliten umgewandelt und Rifampicin bedingt eine Enzyminduktion und so entsteht mehr von Morphin und dadurch ist die Wirkung angestiegen.",
+      "Morphin wird in der Leber inaktiviert und diese Inaktivierung wird durch Rifampicin durch Enzyminduktion erhöht.",
+      "Morphin muss an seinen Wirkort im zentralen Nervensystem gelangen und durch die Blut-Hirn-Schranke treten und dieser Durchtritt durch die Blut-Hirn-Schranke wird durch eine Rifampicin-Wirkung am µ-Rezeptor aufgehoben.",
+      "Morphin muss durch die Blut-Hirn-Schranke gelangen. Ein Teil wird durch P-Glykoprotein (P-gp) wieder aus dem Hirn hinausgepumpt. Rifampicin hemmt dieses P-gp und deshalb ist die Wirkung von Morphin abgeschwächt.",
+      "Morphin wird im Darm durch P-Glykoprotein (P-gp) ausgeschieden. Zusätzlich gegebenes Rifampicin induziert P-gp und deshalb wird weniger Morphin peroral resorbiert."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": true,
+    "uncertainNote": "Zwei Mechanismen relevant: Rifampicin induziert sowohl P-Glykoprotein im Darm (E → geringere orale Resorption) als auch UDP-Glucuronosyltransferasen (UGT2B7) in der Leber (B → verstärkte Glucuronidierung). Beides trägt zum Wirkverlust von oralem Morphin bei.",
+    "explanation": "Rifampicin ist ein potenter Induktor von CYP-Enzymen, UGTs und dem Effluxtransporter P-Glykoprotein (P-gp). Die Induktion von intestinalem P-gp (E) sowie hepatischer Glucuronidierung (B) senkt die Bioverfügbarkeit und Plasmaspiegel von oralem Morphin deutlich."
+  },
+  {
+    "id": 3034,
+    "origLabel": "WW #34",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 62-jährige Patientin wegen Hysterektomie nach OP im Wachraum. Vor drei Jahren Brustkrebs, der mit Tamoxifen behandelt wurde. Bekannte Refluxkrankheit. Im Wachraum: Gabe von 10 mg Metoclopramid und 50 mg Ranitidin. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Die Wirkung von Tamoxifen geht verloren, weil es durch CYP3A4 in den aktiven Metaboliten verwandelt wird. Dieser wird durch Ranitidin in der Entstehung gehemmt.",
+      "Tamoxifen wird von CYP3A4 in den aktiven Metaboliten verwandelt und diese Umwandlung wird durch Metoclopramid gehemmt.",
+      "Tamoxifen wird durch CYP2D6 inaktiviert. Diese Inaktivierung wird durch Metoclopramid beschleunigt und deshalb kommt es zu Wirkungsverlust von Tamoxifen.",
+      "Tamoxifen wird durch CYP2D6 inaktiviert. Diese Inaktivierung wird durch Ranitidin beschleunigt und deshalb kommt es zum Wirkungsverlust.",
+      "Der Abbau von Metoclopramid über CYP2D6 wird durch Ranitidin gehemmt und deshalb kommt es häufig zu Metoclopramid-Intoxikation bei Erwachsenen."
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": true,
+    "uncertainNote": "Ungenauigkeit im Originaltext: Tamoxifen wird primär über CYP2D6 (nach CYP3A4-Demethylierung) zum aktiven Endoxifen bioaktiviert – nicht inaktiviert (C/D falsch). Ranitidin ist nur ein schwacher CYP-Hemmer (im Gegensatz zu Cimetidin); eine häufige Metoclopramid-Intoxikation (E) besteht ebenfalls nicht.",
+    "explanation": "Tamoxifen ist ein Prodrug, das über CYP3A4 und vor allem CYP2D6 in den aktiven Metaboliten Endoxifen überführt wird (C und D sind falsch, da keine Inaktivierung vorliegt). Hemmstoffe dieser Enzyme (klassisch v. a. starke CYP2D6-Inhibitoren wie Paroxetin/Fluoxetin) können die Tamoxifen-Wirkung abschwächen."
+  },
+  {
+    "id": 3035,
+    "origLabel": "WW #35",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 73-Jährige aufgenommen wegen Arthroskopie des Knies. Zustand nach CML, noch behandelt mit Imatinib. Präprozedural Midazolam gegeben. Intraoperativ Propofol. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Midazolam wird über CYP3A4 abgebaut. Dieser Abbau wird durch Enzyminduktion durch Propranolol verstärkt und deshalb kann es zum Wirkungsverlust von Midazolam kommen.",
+      "Midazolam wird über CYP3A4 abgebaut. Dieser Abbau wird durch Enzyminduktion durch Imatinib verstärkt und deshalb wird Midazolam unwirksam.",
+      "Imatinib wird über CYP3A4 inaktiviert. Dieser Abbau wird durch Enzyminduktion durch Midazolam gehemmt und deshalb kann es zu toxischen Wirkungen von Imatinib kommen.",
+      "Midazolam wird über CYP2D6 abgebaut, sodass gleichzeitige Gabe von Imatinib zu erhöhten Spiegeln von Midazolam führen kann.",
+      "Imatinib wird über CYP2D6 abgebaut, sodass es bei gleichzeitiger Gabe von Propofol zur Hemmung des Abbaus und toxischen Imatinib-Spiegeln kommen kann."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": true,
+    "uncertainNote": "Fehlerhafte Optionen im Originaltext: Sowohl Imatinib als auch Midazolam sind CYP3A4-Substrate, und Imatinib ist ein CYP3A4-INHIBITOR (kein Induktor!). Dadurch steigen die Midazolam-Spiegel (verlängerte Sedierung). Keine Option gibt das exakt wieder (in C widersprechen sich zudem „Enzyminduktion“ und „gehemmt“).",
+    "explanation": "Sowohl der Tyrosinkinase-Inhibitor Imatinib als auch das Benzodiazepin Midazolam werden über CYP3A4 metabolisiert. Klinisch relevant ist die Hemmung von CYP3A4 durch Imatinib, wodurch die Spiegel von Midazolam (oder Simvastatin) ansteigen und die Sedierung verlängert wird."
+  },
+  {
+    "id": 3036,
+    "origLabel": "WW #36",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 45-Jähriger kommt zur Aufnahme wegen OP einer rechtsseitigen Inguinal-Hernie. Wegen Zahnschmerzen nimmt er Codein, und wegen Depression seit kurzem auch 40 mg täglich Fluoxetin. Anästhesie mit Propofol und Remifentanil. Intravenös auch 1 mg Hydromorphon und Diclofenac. Lokal: 10 mL von 0,5 % Bupivacain. Gegen post-OP Schmerzen: Fixkombination von 300 mg Paracetamol und 30 mg Codein alle sechs Stunden. Am nächsten Tag: Wiederaufnahme wegen starker Wundschmerzen. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Die Wundschmerzen kommen dadurch zustande, dass Codein die Wundheilung stark hemmt.",
+      "Codein wird über CYP2D6 abgebaut und dieser Abbau wird über Fluoxetin gehemmt.",
+      "Codein wird über CYP3A4 abgebaut und dieser Abbau wird über Bupivacain gehemmt.",
+      "Der Abbau von Codein zum aktiven Morphin wird durch Paracetamol gehemmt.",
+      "Der Abbau von Codein zum aktiven Morphin wird durch noch im Körper vorhandenes Diclofenac gehemmt."
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Codein benötigt zur analgetischen Wirkung die Umwandlung (O-Demethylierung) zu Morphin über CYP2D6. Der SSRI Fluoxetin ist ein starker CYP2D6-Inhibitor und verhindert diese Bioaktivierung → Codein wirkt nicht analgetisch."
+  },
+  {
+    "id": 3037,
+    "origLabel": "WW #37",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 45-Jährige in der Schmerzambulanz: leidet an Fibromyalgie. Behandelt mit 50 mg Tramadol täglich. Klagt über Verschlechterung der Schmerzen. Vor kurzem hat sie ihr Psychiater von 20 mg Citalopram auf 40 mg Paroxetin umgestellt. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Tramadol wird über CYP2D6 zu einem aktiven Metaboliten umgewandelt. Diese Umwandlung wird durch Paroxetin gehemmt.",
+      "Tramadol ist ein Agonist am µ-Morphin-Rezeptor. Diese Wirkung am Rezeptor wird durch Paroxetin antagonisiert.",
+      "Tramadol wird von CYP3A4 zu einem aktiven Metaboliten umgewandelt. Diese Umwandlung wird durch Paroxetin gehemmt.",
+      "Tramadol wird von CYP2C9 zu einem aktiven Metaboliten umgewandelt. Diese Umwandlung wird durch Paroxetin gehemmt.",
+      "Tramadol wird durch Glucuronidierung zu einem aktiven Metaboliten umgewandelt. Die Umwandlung wird durch Paroxetin gehemmt."
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Die µ-Opioid-analgetische Wirkung von Tramadol beruht maßgeblich auf seinem über CYP2D6 gebildeten aktiven Metaboliten O-Desmethyltramadol. Paroxetin (starker CYP2D6-Inhibitor, im Gegensatz zu Citalopram) blockiert diese Umwandlung → Analgesie lässt deutlich nach."
+  },
+  {
+    "id": 3038,
+    "origLabel": "WW #38",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Eine 67-Jährige bekommt eine TEP des rechten Knies. Sie leidet an chronischen Rückenschmerzen, Harninkontinenz und seit Jahren an Depression. Sie erhält 20 mg/d Paroxetin, Diclofenac und Paracetamol. Die OP war komplikationslos. Sie erhielt ein Rezept über Tramadol und Paracetamol. Zuhause nahm sie hohe Dosen Tramadol. Am nächsten Tag wird der Notarztwagen gerufen. Die Frau ist verwirrt, zeigt myoklonische Zuckungen, Schwierigkeiten zu atmen, 38,7 °C, 176/102 mmHg, 100 Schläge/min, 16 Atemzüge/min, beidseits dilatierte Pupillen. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Tramadol wird von CYP3A4 zu einem aktiven Metaboliten umgewandelt. Diese Umwandlung wird durch Paroxetin gehemmt. Dadurch steigt der Serotonin-Spiegel an und es kommt zum Serotonin-Syndrom.",
+      "Tramadol wird von CYP2D6 zu einem aktiven Metaboliten umgewandelt. Diese Umwandlung wird durch Paroxetin beschleunigt. Es entsteht mehr vom aktiven Metaboliten. Dieser hebt die Serotonin-Wiederaufnahme auf und es kommt zum Serotonin-Syndrom.",
+      "Tramadol hemmt den Abbau von Paroxetin. Dadurch kommt es zu hohen Paroxetin-Spiegeln, die die Symptome erklären können.",
+      "Tramadol hemmt den Abbau von Paracetamol. Dadurch kommt es zu hohen Paracetamol-Spiegeln, die die Symptome erklären können.",
+      "Tramadol führt zur Enzyminduktion und dabei zu einem vermehrten Abfall von Paracetamol, was die Symptome erklärt."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": true,
+    "uncertainNote": "Mechanismus-Unschärfe im Originaltext: Die Patientin hat ein klassisches Serotonin-Syndrom durch Kombination von Paroxetin (SSRI) + Tramadol (Muttersubstanz hemmt die Serotonin-Wiederaufnahme!). Zudem hemmt Paroxetin CYP2D6, sodass die serotonerge Muttersubstanz Tramadol kumuliert (nicht umgekehrt über CYP3A4 [A] oder Beschleunigung [B]); C beschreibt immerhin eine kompetitive CYP2D6-Hemmung ohne faktischen Widerspruch.",
+    "explanation": "Verwirrtheit, Myoklonien, Hyperthermie (38,7 °C), Hypertonie, Tachykardie und Mydriasis sind das Vollbild eines Serotonin-Syndroms. Tramadol hemmt selbst die Serotonin- und Noradrenalin-Wiederaufnahme und konkurriert mit dem SSRI Paroxetin um CYP2D6 → starke additive serotonerge Überstimulation."
+  },
+  {
+    "id": 3039,
+    "origLabel": "WW #39",
+    "collection": "wechselwirkungen",
+    "dellasCode": "20",
+    "text": "Klinik: Eine 65-Jährige hat bei einem Ausflug eine Humerus-Fraktur erlitten, die chirurgisch versorgt werden soll. Bei der Aufnahme hat sie einen Blutdruck von 240/110 mmHg. CT Hirn: o. B. Anamnestisch nimmt sie Lisinopril bei bekanntem Hypertonus und kommt damit gut zurecht. Sie erhält Tranylcypromin wegen Depression. Der Ausflug bestand in einer Wein- und Käse-Verkostung. Fentanyl senkte die Schmerzen und den Blutdruck nicht. Nach Propranolol sank dann der Blutdruck. Die OP war komplikationslos. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Das Lisinopril hat den Abbau von Tranylcypromin gehemmt und dadurch ist es zur hypertensiven Krise gekommen.",
+      "Das Tranylcypromin hat den Abbau von Lisinopril gehemmt und dadurch ist kein aktiver Metabolit von Lisinopril entstanden und dadurch konnte der Blutdruck nicht gesenkt werden und es kam zur hypertensiven Krise.",
+      "Wein enthält Vorstufen von Noradrenalin und deren Abbau wird durch Tranylcypromin gehemmt und dadurch kommt es zu α1-Adrenozeptor-Stimulation.",
+      "Die hypertensive Krise kann nur durch die Verkostung von Rotwein zustande kommen, aber nicht durch die zusätzliche Einnahme von Käse.",
+      "Tranylcypromin hemmt den Abbau von ANP und dadurch kann ANP nicht mehr den Blutdruck senken und es kommt zur hypertensiven Krise."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Klassischer „Cheese-Effekt“ unter dem irreversiblen, unselektiven MAO-Hemmer Tranylcypromin: Tyramin aus gereiftem Käse und Rotwein wird im Darm nicht mehr durch MAO-A abgebaut, gelangt in den Kreislauf, setzt als indirektes Sympathomimetikum Noradrenalin frei → massive α1-vermittelte Vasokonstriktion und hypertensive Krise."
+  },
+  {
+    "id": 3040,
+    "origLabel": "WW #40",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: Eine 33-Jährige war angemeldet für explorative Laparoskopie. Sie litt seit längerer Zeit an Angst und Depression. Zurzeit erhielt sie Amitriptylin, weil Fluoxetin und Paroxetin ihr nicht geholfen hatten. EKG am Tag vor OP normal und 80 Schläge/min. Unmittelbar präoperativ: somnolent, durstig, tachykard. OP abgebrochen. EKG neu gemacht: 120/min, QRS = 120 ms, QT: 550 ms. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Das lange QT-Syndrom bei der Patientin beruht sicherlich darauf, dass das Fluoxetin noch nicht abgebaut war und es dadurch zu höheren Blutspiegeln kam und so die Serotonin-Rezeptoren stimuliert wurden.",
+      "Die lange QT-Zeit beruht darauf, dass Paroxetin noch nicht abgebaut worden war und es zu höheren Serotonin-Spiegeln kam und damit zum langen QT-Syndrom.",
+      "Das lange QT-Syndrom wird wahrscheinlich durch erhöhte Amitriptylin-Spiegel hervorgerufen; möglicherweise hat die Patientin einen CYP2D6-Mangel.",
+      "Amitriptylin wird durch CYP3A4 inaktiviert und diese Patientin hatte wahrscheinlich einen Mangel dieses Isoenzyms.",
+      "Die Patientin hatte wahrscheinlich eine besonders aktive Isoform von CYP2D6. Dadurch wurde Amitriptylin zu einem aktiven Metaboliten namens 10-Hydroxy-Nortriptylin abgebaut, von dem lange QT-Erscheinungen bekannt sind."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Somnolenz, Durst/Mundtrockenheit (anticholinerg), Sinustachykardie sowie QRS-Verbreiterung (Na⁺-Kanal-Blockade) und QT-Verlängerung (K⁺-Kanal-Blockade) sind typische Zeichen einer Überdosierung/Kumulation des trizyklischen Antidepressivums Amitriptylin. Es wird über CYP2D6 abgebaut (ein genetischer CYP2D6-Mangel oder eine anhaltende CYP2D6-Hemmung durch zuvor gegebenes Fluoxetin/Paroxetin führt zu toxischen Spiegeln)."
+  },
+  {
+    "id": 3041,
+    "origLabel": "WW #41",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 80-jährige Patientin in Notaufnahme: Kopfverletzung beim Fernsehen. Generalisierte Krämpfe: 2 × 500 mg Phenytoin, Hypertonus: 25 mg Hydrochlorothiazid, gegen Hüftschmerzen und Infarktprophylaxe seit zwei Monaten 325 mg Acetylsalicylsäure. Nach Wundversorgung: schwindelig, desorientiert in Ort und Zeit. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Phenytoin war zu niedrig dosiert. Bei dieser Patientin hätte man mindestens 2 × 600 mg Phenytoin geben müssen.",
+      "Die freien Phenytoin-Spiegel wurden durch Hydrochlorothiazid gesenkt und damit kam es zu Wirkungsverlust.",
+      "Die freien Phenytoin-Spiegel wurden durch Verdrängung von Phenytoin durch Acetylsalicylsäure aus der Proteinbindung gesenkt und damit kam es zu Wirkungsverlust.",
+      "Acetylsalicylsäure hat die renale Elimination von Phenytoin erhöht.",
+      "Acetylsalicylsäure hat zur Enzyminduktion geführt und damit wird Phenytoin vermehrt in der Leber abgebaut, sodass die Phenytoin-Spiegel nicht mehr therapeutisch waren."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": true,
+    "uncertainNote": "Widerspruch im Originaltext: Acetylsalicylsäure verdrängt das stark proteingebundene Phenytoin (~90 %) aus der Albuminbindung, wodurch der freie Spiegel kurzfristig ANSTEIGT (Intoxikationszeichen: Schwindel, Desorientiertheit – zumal 2 × 500 mg bereits hochdosiert sind) und nicht sinkt.",
+    "explanation": "Phenytoin ist zu ca. 90 % an Plasmaproteine (Albumin) gebunden und besitzt eine enge therapeutische Breite mit Sättigungskinetik. ASS (Salicylat) konkurriert um die Albuminbindung und erhöht dadurch die freie, pharmakologisch aktive Fraktion von Phenytoin (Neurotoxizität)."
+  },
+  {
+    "id": 3042,
+    "origLabel": "WW #42",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 15-jährige Patientin, Aufnahme wegen Tonsillektomie. Migräne: akut Sumatriptan und Coffein, Migräneprophylaxe: Carbamazepin. Vor Inhalationsnarkose (Lachgas) peroral 20 mg Midazolam 45 min vor OP. Midazolam wirkte nicht. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Midazolam war zu niedrig dosiert.",
+      "Lachgas bedingt eine Cytochrominduktion: CYP3A4 wird induziert. Midazolam wird über CYP3A4 abgebaut und deshalb hat Lachgas die Wirkung von Midazolam aufgehoben.",
+      "Midazolam wird über CYP3A4 abgebaut. Carbamazepin hat CYP3A4 induziert und deshalb ist die Wirkung von Midazolam kaum messbar.",
+      "Der Abbau von Midazolam wurde durch Sumatriptan beschleunigt.",
+      "Der Abbau von Midazolam wurde durch Coffein beschleunigt."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Carbamazepin ist ein starker Induktor von CYP3A4 (und UGTs). Das über CYP3A4 metabolisierte Benzodiazepin Midazolam unterliegt unter Carbamazepin einem massiv gesteigerten First-Pass-Abbau → orales Midazolam bleibt weitgehend wirkungslos."
+  },
+  {
+    "id": 3043,
+    "origLabel": "WW #43",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 72-jähriger Patient, Aufnahme wegen Trigeminus-OP. Trigeminusneuralgie: Carbamazepin. Vor zwei Monaten starb Ehefrau, seitdem Alprazolam 1 mg täglich. Bei Aufnahme-Labor: Leukopenie, Verdacht auf Medikamenten-UEW: Carbamazepin abgesetzt. Jetzt: schläft in Kleidung auf Bett, stark sediert. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Der Patient schläft, weil die Alprazolam-Dosis von 1 mg täglich weit über der empfohlenen Dosierung liegt.",
+      "Der Patient schläft, weil Alprazolam über CYP2D6 abgebaut wird und dieses Enzym von Carbamazepin induziert wurde; nach Absetzen von Carbamazepin steigt jetzt der Spiegel von Alprazolam an.",
+      "Alprazolam wird von CYP3A4 abgebaut. Dieser Abbau wird beschleunigt durch Carbamazepin.",
+      "Alprazolam wird durch Glucuronidierung inaktiviert. Diese Inaktivierung wurde verstärkt durch Carbamazepin.",
+      "Alprazolam geht in Gegenwart von Carbamazepin schlecht durch die Blut-Hirn-Schranke: nach Absetzen von Carbamazepin konnte es ungehindert durch die Blut-Hirn-Schranke und hat deshalb eine starke Sedierung hervorgerufen."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Alprazolam wird über CYP3A4 metabolisiert. Unter Carbamazepin war CYP3A4 stark induziert und die Alprazolam-Spiegel niedrig. Nach Absetzen von Carbamazepin bildet sich die Induktion zurück → Alprazolam-Spiegel steigen deutlich an → starke Sedierung."
+  },
+  {
+    "id": 3044,
+    "origLabel": "WW #44",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 60-jähriger Ex-Soldat, Krämpfe nach Kriegstrauma mit Valproinsäure (2 × 750 mg) behandelt. Jetzt OP an A. femoralis, weil Diabetes. Post-OP Infektion am Fuß: nach Konsil 500 mg Imipenem für 10 Tage gegen Pseudomonas. Nach vier Tagen hatte der Patient einen Grand-mal-Anfall, Valproinsäure-Spiegel waren subtherapeutisch. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Carbapeneme können die UDP-Glucuronyltransferasen induzieren und das kann diese Wirkung erklären.",
+      "Carbapeneme können P-Glykoproteine aktivieren und so die orale Aufnahme von Valproat hemmen.",
+      "Carbapeneme können den Auswärtstransport von Valproat in Erythrozyten stimulieren und so den Plasmaspiegel von Valproat hemmen.",
+      "Valproat wird über CYP3A4 abgebaut und dieses Enzym wird durch Carbapeneme wie Imipenem induziert.",
+      "Valproat wird über CYP2D6 abgebaut und dieses Enzym wird durch Carbapeneme wie Imipenem induziert, sodass dann aus diesem Grund die Valproin-Spiegel abgefallen waren."
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Carbapeneme (Imipenem, Meropenem, Ertapenem) senken die Plasmaspiegel von Valproinsäure innerhalb weniger Tage dramatisch (um 60–90 % → Gefahr von Durchbruchsanfällen!). Als Mechanismen gelten die gesteigerte Glucuronidierung (UGT) sowie die Hemmung der Acylpeptid-Hydrolase (Unterbrechung der Rückspaltung von Valproat-Glucuronid). Die Kombination ist zu vermeiden."
+  },
+  {
+    "id": 3045,
+    "origLabel": "WW #45",
+    "collection": "wechselwirkungen",
+    "dellasCode": "17",
+    "text": "Klinik: 3-jähriger Patient, Hydrocephalus, erneute Revision des Shunts geplant. Medikation: gegen Krämpfe Carbamazepin. Propofol, Rocuronium: Chirurg klagt über schlechte Relaxation: Rocuronium erst verdoppelt, dann vervierfacht. Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Rocuronium wird durch CYP2D6 abgebaut. Dieses Enzym wird durch Carbamazepin induziert.",
+      "Rocuronium wird durch CYP2C9 abgebaut. Dieses Enzym wird durch Carbamazepin gehemmt.",
+      "Rocuronium wird durch CYP2C19 abgebaut. Dieses Enzym wird durch Carbamazepin gehemmt.",
+      "Rocuronium wird durch Glucuronidierung inaktiviert und diese Inaktivierung wird durch Carbamazepin beschleunigt.",
+      "Die Wirkung von Rocuronium am nikotinischen Acetylcholin-Rezeptor wird durch Carbamazepin antagonisiert."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Chronische Therapie mit enzyminduzierenden Antiepileptika (Carbamazepin, Phenytoin) führt zu einer deutlichen Resistenz gegenüber nicht-depolarisierenden Aminosteroid-Muskelrelaxanzien wie Rocuronium und Vecuronium (beschleunigte hepatische Elimination/Konjugation sowie Hochregulation nikotinischer ACh-Rezeptoren)."
+  },
+  {
+    "id": 3046,
+    "origLabel": "WW #46",
+    "collection": "wechselwirkungen",
+    "dellasCode": "01",
+    "text": "Klinik: 35-jährige Frau hat Hirnmetastasen eines Mamma-Ca. Jetzt Aufnahme wegen Krämpfen: intravenös Fosphenytoin, dann peroral retardiertes Phenytoin 2 × 200 mg. Patientin entwickelt nach sieben Tagen Fieber. Candida wird an i.v.-Katheter gefunden. Deshalb Fluconazol i.v. 800 mg, dann per os 400 mg Fluconazol. Dann Nystagmus und Ataxie. Phenytoin-Serum-Spiegel 3,8 mg/dL (therapeutisch bis 3,0 mg/dL). Welche Aussage trifft am ehesten zu?",
+    "options": [
+      "Phenytoin wird durch Glucuronidierung inaktiviert. Diese Glucuronidierung wird durch Fluconazol gehemmt.",
+      "Phenytoin wird über CYP2C9 abgebaut und dieser Abbau wird durch Fluconazol gehemmt.",
+      "Phenytoin wird über P-Glykoprotein ins zentrale Nervensystem transportiert. Dieser Transport wird durch Fluconazol gehemmt.",
+      "Phenytoin wird durch renale Sekretion ausgeschieden. Diese Sekretion wird durch Fluconazol beschleunigt.",
+      "Phenytoin wird in seiner Resorption im Darm durch P-Glykoproteine vermindert. Diese Verminderung wird durch Fluconazol rückgängig gemacht und deshalb steigen die Spiegel für Phenytoin."
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Phenytoin wird primär über CYP2C9 (und CYP2C19) abgebaut und weist eine Sättigungskinetik auf. Fluconazol ist ein starker CYP2C9-Inhibitor → rascher Anstieg der Phenytoin-Spiegel in den toxischen Bereich mit typischer Zerebellarsymptomatik (Nystagmus, Ataxie)."
+  },
+  {
+    "id": 3047,
+    "origLabel": "WW #47",
+    "collection": "wechselwirkungen",
+    "dellasCode": "02",
+    "text": "Ein Hypertoniker soll behandelt werden mit einem β-Adrenozeptor-Blocker, der am unwahrscheinlichsten zu pharmakokinetischen Interaktionen führen kann, weil er nicht metabolisiert wird. Welches Medikament ist am ehesten dazu geeignet?",
+    "options": [
+      "Bisoprolol",
+      "Sotalol",
+      "Propranolol",
+      "Metoprolol",
+      "Carvedilol"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Hydrophile β-Blocker wie Sotalol (und Atenolol) werden praktisch nicht hepatisch über CYP-Enzyme metabolisiert, sondern unverändert renal ausgeschieden → geringstes Risiko für CYP-vermittelte pharmakokinetische Interaktionen. Propranolol, Metoprolol und Carvedilol sind lipophil und stark CYP2D6-abhängig; Bisoprolol wird zu ca. 50 % hepatisch (CYP3A4) und 50 % renal eliminiert."
+  }
+]

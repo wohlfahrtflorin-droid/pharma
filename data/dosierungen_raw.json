@@ -1,0 +1,770 @@
+[
+  {
+    "id": 2001,
+    "origLabel": "Dos. #1",
+    "collection": "dosierungen",
+    "dellasCode": "28",
+    "text": "Ein Patient nach Myokardinfarkt soll eine Analgesie erhalten. Welches Vorgehen ist initial am ehesten dazu geeignet?",
+    "options": [
+      "Morphin 10 mg per os",
+      "Morphin 10 mg i.v.",
+      "Fentanylpflaster 50 µg",
+      "Metamizol 500 mg per os",
+      "Morphin 100 mg subkutan"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Beim akuten Myokardinfarkt ist die intravenöse Gabe von Morphin (fraktioniert/titriert, z. B. bis 5–10 mg i.v.) Standard zur raschen Analgesie und Anxiolyse (Senkung des Sympathikotonus und myokardialen O₂-Verbrauchs). Orale Gaben wirken zu langsam, Fentanylpflaster sind für Akutschmerzen ungeeignet (Latenz > 12 h) und 100 mg Morphin s.c. wären lebensbedrohlich überdosiert."
+  },
+  {
+    "id": 2002,
+    "origLabel": "Dos. #2",
+    "collection": "dosierungen",
+    "dellasCode": "30",
+    "text": "Ein Patient mit struktureller Herzkrankheit leidet an symptomatischen ventrikulären Herzrhythmusstörungen. Welche tägliche Erhaltungsdosis würden Sie am ehesten geben?",
+    "options": [
+      "Amiodaron 200 mg per os",
+      "Amiodaron 30 mg i.v.",
+      "Amiodaron 20 mg per os",
+      "Flecainid 10 mg per os",
+      "Flecainid 200 mg per os"
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Bei struktureller Herzerkrankung sind Klasse-Ic-Antiarrhythmika wie Flecainid wegen erhöhter Mortalität (CAST-Studie) kontraindiziert. Mittel der Wahl ist Amiodaron (Klasse III) in einer üblichen oralen Erhaltungsdosis von 200 mg/Tag (nach initialer Aufsättigung)."
+  },
+  {
+    "id": 2003,
+    "origLabel": "Dos. #3",
+    "collection": "dosierungen",
+    "dellasCode": "27",
+    "text": "Ein Patient (70 Jahre, 80 kg) mit systolischer Herzinsuffizienz bei intakter Nierenfunktion soll therapiert werden. Welche tägliche Dosierung wird am ehesten empfohlen?",
+    "options": [
+      "Spironolacton 25 mg",
+      "Spironolacton 125 mg",
+      "Spironolacton 5 mg",
+      "Spironolacton 50 mg",
+      "Spironolacton 1 mg"
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Bei systolischer Herzinsuffizienz (HFrEF) senken Mineralocorticoid-Rezeptorantagonisten wie Spironolacton die Mortalität (RALES-Studie). Die empfohlene Start- und Standard-Tagesdosis beträgt 25 mg/Tag (ggf. Steigerung auf max. 50 mg/Tag unter Kalium- und Kreatininkontrolle); höhere Dosen erhöhen vor allem das Hyperkaliämierisiko."
+  },
+  {
+    "id": 2004,
+    "origLabel": "Dos. #4",
+    "collection": "dosierungen",
+    "dellasCode": "37",
+    "text": "Ein übergewichtiger Patient mit Diabetes mellitus Typ IIa mit normaler Nieren-, Herz- und Leberfunktion soll therapiert werden. Welche Tagesdosis ist am ehesten dazu geeignet?",
+    "options": [
+      "Metformin 100 mg",
+      "Metformin 500 mg",
+      "Glibenclamid 10 mg",
+      "Glibenclamid 100 mg",
+      "Glibenclamid 500 mg"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Metformin ist Mittel der 1. Wahl beim übergewichtigen Typ-2-Diabetiker ohne Kontraindikationen (gewichtsneutral/-senkend, kein Hypoglykämierisiko). Man schleicht zur besseren gastrointestinalen Verträglichkeit mit 500 mg/Tag ein (Zieldosis meist 2 × 1000 mg/Tag). 100 mg Metformin ist subtherapeutisch; Glibenclamid ist wegen Hypoglykämie- und Gewichtszunahmerisiko nachrangig (100/500 mg zudem massiv überdosiert)."
+  },
+  {
+    "id": 2005,
+    "origLabel": "Dos. #5",
+    "collection": "dosierungen",
+    "dellasCode": "30",
+    "text": "Welche Therapie ist am ehesten geeignet, um paroxysmale supraventrikuläre Arrhythmien ohne strukturelle Herzerkrankung zu therapieren?",
+    "options": [
+      "Adenosin 100 mg per os",
+      "Adenosin 100 mg s.c.",
+      "Adenosin 1 g per os",
+      "Adenosin 1 g i.v.",
+      "Adenosin 300 mg i.v."
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": true,
+    "uncertainNote": "Dosierungsfehler im Originaltext: Adenosin wird bei PSVT als rascher i.v.-Bolus von 6 mg (ggf. 12 mg) appliziert – 300 mg i.v. (und 1 g i.v.) sind um ein Vielfaches überdosiert; peroral und subkutan ist Adenosin wegen seiner extrem kurzen Halbwertszeit (< 10 s) unwirksam.",
+    "explanation": "Adenosin ist Mittel der 1. Wahl zur Akutterminierung paroxysmaler supraventrikulärer Tachykardien (AVNRT/AVRT) und muss wegen seiner extrem kurzen Halbwertszeit (< 10 s) streng intravenös als schneller Bolus verabreicht werden (klinisch 6 mg, ggf. 12 mg i.v.; E ist die niedrigste i.v.-Option)."
+  },
+  {
+    "id": 2006,
+    "origLabel": "Dos. #6",
+    "collection": "dosierungen",
+    "dellasCode": "38",
+    "text": "Welche Tagesdosis ist am ehesten geeignet zur Therapie der Hypercholesterinämie?",
+    "options": [
+      "Simvastatin 5 mg",
+      "Simvastatin 10 mg",
+      "Simvastatin 50 mg",
+      "Simvastatin 125 mg",
+      "Simvastatin 200 mg"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Die übliche Anfangsdosis von Simvastatin beträgt 10–20 mg einmal täglich abends (üblicher therapeutischer Bereich 10–40 mg/Tag). Dosen über 40 mg (max. 80 mg nur in Ausnahmefällen) erhöhen das Myopathie- und Rhabdomyolyserisiko stark; 125 mg und 200 mg sind überdosiert."
+  },
+  {
+    "id": 2007,
+    "origLabel": "Dos. #7",
+    "collection": "dosierungen",
+    "dellasCode": "42",
+    "text": "Ein Patient mit Epilepsie. Welche tägliche Erhaltungsdosis würden Sie am ehesten geben gegen fokale Anfälle, die täglich auftreten?",
+    "options": [
+      "Phenytoin 50 mg",
+      "Phenytoin 100 mg",
+      "Phenytoin 300 mg",
+      "Phenytoin 600 mg",
+      "Phenytoin 800 mg"
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Die übliche tägliche Erhaltungsdosis von Phenytoin bei Erwachsenen beträgt etwa 200–300 mg/Tag (engmaschige Spiegelkontrolle wegen Sättigungskinetik / nicht-linearer Elimination 0. Ordnung im therapeutischen Bereich). 600–800 mg führen rasch zu neurotoxischen Spiegeln (Nystagmus, Ataxie)."
+  },
+  {
+    "id": 2008,
+    "origLabel": "Dos. #8",
+    "collection": "dosierungen",
+    "dellasCode": "02",
+    "text": "Welche Dosierung von Noradrenalin bei Sepsis würden Sie am ehesten zu Beginn mindestens geben?",
+    "options": [
+      "Noradrenalin 60 µg/min i.v.",
+      "Noradrenalin 40 µg/min i.v.",
+      "Noradrenalin 20 µg/min i.v.",
+      "Noradrenalin 10 µg/min i.v.",
+      "Noradrenalin 100 µg/min i.v."
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Noradrenalin ist Vasopressor der 1. Wahl im septischen Schock und wird über Perfusor nach Blutdruck (Ziel-MAD ≥ 65 mmHg) einschleichend titriert. Man beginnt niedrig dosiert (ca. 0,05–0,15 µg/kg/min, entsprechend etwa 4–10 µg/min bei einem 70-kg-Erwachsenen) – unter den Optionen ist 10 µg/min i.v. die adäquate Startdosis."
+  },
+  {
+    "id": 2009,
+    "origLabel": "Dos. #9",
+    "collection": "dosierungen",
+    "dellasCode": "23",
+    "text": "Welche Dosierung von Amikacin (einmalig in mg/kg Körpergewicht bei Erwachsenen) bei Sepsis würden Sie am ehesten zu Beginn geben?",
+    "options": [
+      "Amikacin 1 mg",
+      "Amikacin 5 mg",
+      "Amikacin 15 mg",
+      "Amikacin 20 mg",
+      "Amikacin 40 mg"
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Aminoglykoside wirken konzentrationsabhängig mit ausgeprägtem postantibiotischem Effekt und werden heute als Einmalgabe/Tag dosiert. Die Standarddosis von Amikacin bei Erwachsenen mit normaler Nierenfunktion beträgt 15 mg/kg KG einmal täglich i.v. (zum Vergleich: Gentamicin/Tobramycin 5 mg/kg KG)."
+  },
+  {
+    "id": 2010,
+    "origLabel": "Dos. #10",
+    "collection": "dosierungen",
+    "dellasCode": "11",
+    "text": "Wie kann am ehesten die vollständige Substitution des endogenen Insulins erreicht werden?",
+    "options": [
+      "4 IE parenteral Altinsulin",
+      "8 IE parenteral Altinsulin",
+      "40 IE parenteral Altinsulin",
+      "80 IE parenteral Altinsulin",
+      "4000 IE parenteral Altinsulin"
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Ein gesunder, normalgewichtiger Erwachsener sezerniert physiologisch etwa 30–50 IE (Mittelwert ca. 40 IE, ca. 0,5–0,6 IE/kg KG) Insulin pro Tag. Zur vollständigen Substitution bei absolutem Insulinmangel (Typ-1-Diabetes) benötigt man entsprechend ca. 40 IE/Tag parenteral."
+  },
+  {
+    "id": 2011,
+    "origLabel": "Dos. #11",
+    "collection": "dosierungen",
+    "dellasCode": "10",
+    "text": "Welche Therapie ist am ehesten geeignet, um einen Patienten mit anaphylaktischem Schock zu therapieren?",
+    "options": [
+      "Dexamethason 1 g i.m.",
+      "Dexamethason 1 g i.v.",
+      "Dexamethason 1 mg i.m.",
+      "Dexamethason 10 g i.m.",
+      "Dexamethason 100 g i.m."
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": true,
+    "uncertainNote": "Wirkstoff-/Dosis-Unschärfe im Originaltext: Bei Anaphylaxie werden Glucocorticoide hochdosiert i.v. gegeben (üblich 250–1000 mg Prednisolon i.v., äquivalent zu ca. 40–150 mg Dexamethason i.v.). B ist die einzige intravenöse Option.",
+    "explanation": "Glucocorticoide dienen im anaphylaktischen Schock (nach sofortiger Adrenalin-Gabe!) zur Verhinderung von Spätreaktionen und werden im Notfall intravenös appliziert (klinisch üblich 250–1000 mg Prednisolon i.v.). 1 mg i.m. ist deutlich zu niedrig, 10 g bzw. 100 g sind absurd überdosiert."
+  },
+  {
+    "id": 2012,
+    "origLabel": "Dos. #12",
+    "collection": "dosierungen",
+    "dellasCode": "10",
+    "text": "Welche Therapie ist am ehesten geeignet, um bei einem Patienten (70 kg, 30 Jahre, ohne weitere Erkrankungen) einen anaphylaktischen Schock zu therapieren?",
+    "options": [
+      "Adrenalin 0,5 mg i.v.",
+      "Adrenalin 0,5 mg s.c.",
+      "Adrenalin 0,5 mg i.m.",
+      "Adrenalin 0–1 mg i.v.",
+      "Adrenalin 0–0,5 mg i.v."
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Im anaphylaktischen Schock ist Adrenalin 0,3–0,5 mg intramuskulär (in die Außenseite des Oberschenkels) die sofortige Notfalltherapie der 1. Wahl. Die unverdünnte i.v.-Gabe birgt ein hohes Risiko für lebensbedrohliche Arrhythmien und hypertensive Krisen; s.c. wird im Schock zu langsam und unzuverlässig resorbiert."
+  },
+  {
+    "id": 2013,
+    "origLabel": "Dos. #13",
+    "collection": "dosierungen",
+    "dellasCode": "26",
+    "text": "Sie wollen einen 60-jährigen Hypertoniker mit normaler Leber- und Nierenfunktion behandeln. Mit welcher Dosis Amlodipin pro Tag würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "Amlodipin 1 mg",
+      "Amlodipin 5 mg",
+      "Amlodipin 10 mg",
+      "Amlodipin 15 mg",
+      "Amlodipin 20 mg"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Die übliche Anfangsdosis des langwirksamen Dihydropyridin-Calciumantagonisten Amlodipin beträgt 5 mg einmal täglich p.o. (bei Bedarf Steigerung auf die Maximaldosis von 10 mg/Tag)."
+  },
+  {
+    "id": 2014,
+    "origLabel": "Dos. #14",
+    "collection": "dosierungen",
+    "dellasCode": "35",
+    "text": "Sie behandeln eine 70-jährige Patientin mit normaler Leber- und Nierenfunktion und Normalgewicht bei Hypothyreose mit L-Thyroxin. Mit welcher Tagesdosis würden Sie mindestens am ehesten üblicherweise beginnen?",
+    "options": [
+      "L-Thyroxin 2,5 µg",
+      "L-Thyroxin 10 µg",
+      "L-Thyroxin 25 µg",
+      "L-Thyroxin 75 µg",
+      "L-Thyroxin 100 µg"
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Bei älteren Patienten (oder KHK) muss L-Thyroxin langsam eingeschlichen werden („start low, go slow“), üblicherweise beginnend mit 25 µg/Tag (Steigerung alle 4–6 Wochen nach TSH-Kontrolle), um keine Angina pectoris oder Herzrhythmusstörungen auszulösen."
+  },
+  {
+    "id": 2015,
+    "origLabel": "Dos. #15",
+    "collection": "dosierungen",
+    "dellasCode": "27",
+    "text": "Sie behandeln einen 70-jährigen Mann im Rahmen der Kombinationstherapie einer systolischen Herzinsuffizienz. Der Patient hat normale Leber- und Nierenfunktion, leichtes Übergewicht. Mit welcher Tagesdosis Metoprololsuccinat würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "In den ersten Wochen Metoprololsuccinat 12,75 mg.",
+      "In den ersten Wochen Metoprololsuccinat 23,75 mg.",
+      "In den ersten Wochen Metoprololsuccinat 50,75 mg.",
+      "In den ersten Wochen Metoprololsuccinat 75,75 mg.",
+      "In den ersten Wochen Metoprololsuccinat 160,75 mg."
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "β-Blocker werden bei chronischer systolischer Herzinsuffizienz stets niedrig dosiert eingeschlichen („start low, go slow“). Die zugelassene Startdosis von retardiertem Metoprololsuccinat beträgt 23,75 mg 1×/Tag (bei stabiler NYHA II; bei NYHA III/IV halbe Tablette = 11,875 mg; 12,75 mg ist keine existierende Stärke) mit langsamer Aufdosierung bis 190 mg/Tag."
+  },
+  {
+    "id": 2016,
+    "origLabel": "Dos. #16",
+    "collection": "dosierungen",
+    "dellasCode": "16",
+    "text": "Sie wollen einem Patienten in der Chirurgie eine Schmerztherapie postoperativ zuteil werden lassen. Sie wollen ihm dazu Diclofenac-Natrium geben. Mit welcher Tagesdosis würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "Einmalig 46,5 mg Diclofenac-Natrium",
+      "Zwei Mal pro Tag 50 mg Diclofenac-Natrium",
+      "Drei Mal pro Tag 50 mg Diclofenac-Natrium",
+      "Einmalig 100 mg Diclofenac-Natrium",
+      "Zwei Mal pro Tag 100 mg Diclofenac-Natrium"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Die übliche Tagesdosis von Diclofenac beträgt 50–150 mg, typischerweise beginnend mit 2 × 50 mg/Tag (= 100 mg/Tag). 3 × 50 mg entspricht bereits der Maximaldosis (150 mg/Tag), 2 × 100 mg überschreitet diese."
+  },
+  {
+    "id": 2017,
+    "origLabel": "Dos. #17",
+    "collection": "dosierungen",
+    "dellasCode": "29",
+    "text": "Sie behandeln eine 60-jährige Patientin, leicht übergewichtig mit normaler Leber- und Nierenfunktion nach einer tiefen Beinvenenthrombose ohne Zeichen einer Lungenembolie. Mit welcher Tagesdosis würden Sie am ehesten üblicherweise beginnen und mindestens über fünf Tage weiterbehandeln?",
+    "options": [
+      "Zwei Mal täglich 1 µg Enoxaparin-Natrium pro Kilogramm Körpergewicht",
+      "Zwei Mal täglich 1 mg Enoxaparin-Natrium pro Kilogramm Körpergewicht",
+      "Fünf Mal täglich 1 mg Enoxaparin-Natrium pro Kilogramm Körpergewicht",
+      "Zwei Mal täglich 10 mg Enoxaparin-Natrium pro Kilogramm Körpergewicht",
+      "Zwei Mal täglich 50 mg Enoxaparin-Natrium pro Kilogramm Körpergewicht"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Zur therapeutischen Antikoagulation bei akuter tiefer Beinvenenthrombose (TVT) wird das niedermolekulare Heparin Enoxaparin gewichtsadaptiert mit 2 × 1 mg/kg KG (= 2 × 100 IE/kg KG) s.c. täglich (alternativ 1 × 1,5 mg/kg KG) über mindestens 5 Tage bzw. bis zum Erreichen der Ziel-INR unter VKA gegeben."
+  },
+  {
+    "id": 2018,
+    "origLabel": "Dos. #18",
+    "collection": "dosierungen",
+    "dellasCode": "34",
+    "text": "Sie wollen einem Patienten zur initialen symptomatischen Behandlung einer gastroösophagealen Refluxkrankheit Pantoprazol verschreiben. Der Patient ist 60 Jahre alt, leicht übergewichtig mit normaler Leber- und Nierenfunktion. Mit welcher Tagesdosis würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "Intravenös 20 mg",
+      "peroral 20 mg magensaftresistente Tabletten",
+      "peroral 40 mg magensaftresistente Tabletten",
+      "peroral 80 mg magensaftresistente Tabletten",
+      "peroral 100 mg magensaftresistente Tabletten"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Zur initialen symptomatischen Behandlung der unkomplizierten gastroösophagealen Refluxkrankheit (GERD ohne nachgewiesene erosive Ösophagitis) beträgt die Standarddosis von Pantoprazol 20 mg einmal täglich peroral als magensaftresistente Tablette (40 mg/Tag bei mittelschwerer bis schwerer Refluxösophagitis)."
+  },
+  {
+    "id": 2019,
+    "origLabel": "Dos. #19",
+    "collection": "dosierungen",
+    "dellasCode": "16",
+    "text": "Sie wollen postoperativ einem 50-jährigen Mann mit normaler Leber- und Nierenfunktion eine Analgesie mit Metamizol zukommen lassen. Mit welcher Tagesdosis würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "Einmal täglich 1 g Metamizol intravenös",
+      "Fünfmal täglich 1 g Metamizol intravenös",
+      "Einmal täglich 1 mg Metamizol intravenös",
+      "Einmal täglich 100 mg Metamizol als Tablette",
+      "Einmal täglich 5 g Metamizol als Tablette"
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Die übliche Einzeldosis von Metamizol bei starken postoperativen Schmerzen beträgt 0,5–1 g (langsam i.v. als Kurzinfusion wegen Hypotoniegefahr), bis maximal 4 g/Tag. 5 × 1 g (= 5 g/Tag) und 5 g als Einmalgabe überschreiten die Tageshöchstdosis; 1 mg und 100 mg sind subtherapeutisch."
+  },
+  {
+    "id": 2020,
+    "origLabel": "Dos. #20",
+    "collection": "dosierungen",
+    "dellasCode": "43",
+    "text": "Sie wollen eine 30-jährige Frau mit normaler Leber- und Nierenfunktion und normalem Körpergewicht zum ersten Mal antidepressiv behandeln. Sie entscheiden sich für Citalopram. Mit welcher Tagesdosis würden Sie am ehesten in den ersten vier Wochen üblicherweise beginnen?",
+    "options": [
+      "2 mg Citalopram",
+      "4 mg Citalopram",
+      "10 mg Citalopram",
+      "20 mg Citalopram",
+      "200 mg Citalopram"
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Die empfohlene Anfangs- und Standarddosis von Citalopram (SSRI) bei Erwachsenen beträgt 20 mg einmal täglich (Maximaldosis 40 mg/Tag wegen dosisabhängiger QT-Verlängerung; bei älteren Patienten > 65 Jahre max. 20 mg/Tag, Start 10 mg)."
+  },
+  {
+    "id": 2021,
+    "origLabel": "Dos. #21",
+    "collection": "dosierungen",
+    "dellasCode": "45",
+    "text": "Sie behandeln einen 80-jährigen Patienten aufgrund einer benignen Prostatahyperplasie. Er ist leicht übergewichtig, hat altersentsprechende Nieren- und Leberfunktion. Mit welcher Tagesdosis würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "Einmal täglich 0,4 mg Tamsulosin",
+      "Einmal täglich 10 mg Tamsulosin",
+      "Zweimal täglich 10 mg Tamsulosin",
+      "Dreimal täglich 10 mg Tamsulosin",
+      "Einmal täglich 100 mg Tamsulosin"
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Der α1A-selektive Adrenozeptorantagonist Tamsulosin wird bei benigner Prostatahyperplasie (BPH) in einer festen Standarddosis von 0,4 mg einmal täglich (als Retardkapsel nach dem Frühstück) gegeben."
+  },
+  {
+    "id": 2022,
+    "origLabel": "Dos. #22",
+    "collection": "dosierungen",
+    "dellasCode": "33",
+    "text": "Sie wollen akut plötzlich auftretende Bronchialkrämpfe bei einem Patienten mit Asthma bronchiale behandeln. Mit welcher Tagesdosis von Salbutamol würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "Inhalation einer Einzeldosis von 100 µg Salbutamol",
+      "Inhalation einer Einzeldosis von 1,25 mg Salbutamol",
+      "Injektion i.v. einer Einzeldosis von 1,25 mg Salbutamol",
+      "Retardtablette 1,25 mg Salbutamol",
+      "Suppositorium mit einer Einzeldosis von 1,25 µg Salbutamol"
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "Bei akuter Bronchokonstriktion im Asthmaanfall ist die Inhalation von 1–2 Hüben à 100 µg eines kurzwirksamen β2-Sympathomimetikums (SABA) wie Salbutamol Mittel der 1. Wahl (rascher Wirkeintritt binnen Minuten, geringe systemische Nebenwirkungen)."
+  },
+  {
+    "id": 2023,
+    "origLabel": "Dos. #23",
+    "collection": "dosierungen",
+    "dellasCode": "18",
+    "text": "Sie wollen einem 70-jährigen Patienten nach Tod der Ehefrau für maximal eine Woche Lorazepam verschreiben. Welche Tagesdosis würden Sie am ehesten üblicherweise für eine Woche verschreiben und danach das Medikament sofort absetzen?",
+    "options": [
+      "10 mg Lorazepam drei Mal täglich",
+      "5 mg Lorazepam drei Mal täglich",
+      "25 mg Lorazepam ein Mal täglich",
+      "0,5 mg Lorazepam zum Abend",
+      "10 mg Lorazepam vier Mal täglich"
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Benzodiazepine müssen bei älteren Patienten wegen erhöhter Sturz-, Sedierungs- und Delirgefahr niedrig dosiert und kurzzeitig eingesetzt werden. 0,5 mg Lorazepam abends (übliche Erwachsenendosis 0,5–2,5 mg/Tag) ist adäquat; 5–40 mg/Tag sind massiv überdosiert."
+  },
+  {
+    "id": 2024,
+    "origLabel": "Dos. #24",
+    "collection": "dosierungen",
+    "dellasCode": "15",
+    "text": "Sie wollen einem Patienten zur symptomatischen Behandlung von Übelkeit und Erbrechen unklarer Genese Metoclopramid verschreiben. Mit welcher Tagesdosis würden Sie am ehesten üblicherweise beginnen bei einer maximalen Behandlungsdauer von fünf Tagen?",
+    "options": [
+      "drei Mal täglich 10 mg Metoclopramid als Zäpfchen",
+      "täglich 30 mg Metoclopramid peroral",
+      "intravenös 20 mg Metoclopramid",
+      "intravenös 50 mg Metoclopramid",
+      "intravenös 100 mg Metoclopramid"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Zur Minimierung extrapyramidal-motorischer Nebenwirkungen (D2-Blockade) ist Metoclopramid auf maximal 30 mg/Tag (3 × 10 mg p.o.) bzw. 0,5 mg/kg KG/Tag und eine maximale Therapiedauer von 5 Tagen begrenzt. Die i.v.-Einzeldosis beträgt max. 10 mg (20–100 mg sind überdosiert); Zäpfchen sind in dieser Indikation nicht mehr zugelassen."
+  },
+  {
+    "id": 2025,
+    "origLabel": "Dos. #25",
+    "collection": "dosierungen",
+    "dellasCode": "38",
+    "text": "Sie wollen einen 70-jährigen Patienten, nachdem er einen Gichtanfall vor zwei Wochen hatte (seine Harnsäure ist immer noch erhöht, aber er ist jetzt schmerzfrei), mit normaler Leber- und Nierenfunktion, aber mit starkem Übergewicht mit Allopurinol behandeln. Die maximal erlaubte Allopurinoldosis beträgt?",
+    "options": [
+      "100 mg Allopurinol täglich",
+      "300 mg Allopurinol täglich",
+      "600 mg Allopurinol täglich",
+      "800 mg Allopurinol täglich",
+      "1000 mg Allopurinol täglich"
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Allopurinol wird einschleichend mit 100 mg/Tag begonnen und meist auf 300 mg/Tag eingestellt. Bei normaler Nierenfunktion und schwerer Hyperurikämie/Gicht liegt die zugelassene Tageshöchstdosis in Deutschland bei 800 mg/Tag (aufgeteilt auf mehrere Einzeldosen bei > 300 mg)."
+  },
+  {
+    "id": 2026,
+    "origLabel": "Dos. #26",
+    "collection": "dosierungen",
+    "dellasCode": "37",
+    "text": "Sie wollen einen Patienten (70 Jahre, Übergewicht, Diabetes mellitus Typ 2) mit normaler Leber- und Nierenfunktion mit Sitagliptin behandeln. Mit welcher Tagesdosis würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "1 mg Sitagliptin",
+      "10 mg Sitagliptin",
+      "50 mg Sitagliptin",
+      "100 mg Sitagliptin",
+      "200 mg Sitagliptin"
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Die Standarddosis des DPP-4-Inhibitors Sitagliptin bei normaler Nierenfunktion beträgt 100 mg einmal täglich p.o. (eine Reduktion auf 50 mg bzw. 25 mg erfolgt erst bei mittelschwerer bzw. schwerer Niereninsuffizienz)."
+  },
+  {
+    "id": 2027,
+    "origLabel": "Dos. #27",
+    "collection": "dosierungen",
+    "dellasCode": "29",
+    "text": "Sie wollen einen Patienten mit Warfarin behandeln. Der Patient hat Vorhofflimmern, ist 70 Jahre alt mit normaler Leber- und Nierenfunktion und 10 % übergewichtig, eine INR von 2–4 wird angestrebt. Wie hoch wird üblicherweise die Erhaltungsdosis pro Tag sein?",
+    "options": [
+      "1 mg Warfarin",
+      "2,5 mg Warfarin",
+      "25 mg Warfarin",
+      "50 mg Warfarin",
+      "100 mg Warfarin"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Die übliche tägliche Erhaltungsdosis von Warfarin liegt individuell nach INR (bei VHF üblicherweise Ziel-INR 2,0–3,0) im Bereich von etwa 2–5 mg/Tag (ältere Patienten benötigen oft eher 2,5 mg/Tag). 25–100 mg wären massiv blutungsgefährdend."
+  },
+  {
+    "id": 2028,
+    "origLabel": "Dos. #28",
+    "collection": "dosierungen",
+    "dellasCode": "29",
+    "text": "Sie wollen einen Patienten mit Vorhofflimmern vor Schlaganfällen und systemischen Embolien schützen. Mit welcher Tagesdosis Apixaban würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "Ein Mal täglich 5 mg Apixaban",
+      "Zwei Mal täglich 5 mg Apixaban",
+      "Drei Mal täglich 5 mg Apixaban",
+      "Ein Mal täglich 50 mg Apixaban",
+      "Ein Mal täglich 100 mg Apixaban"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Die Standarddosis des direkten Faktor-Xa-Inhibitors Apixaban zur Schlaganfallprophylaxe bei nicht-valvulärem Vorhofflimmern beträgt 2 × 5 mg täglich p.o. (Dosisreduktion auf 2 × 2,5 mg bei ≥ 2 Kriterien: Alter ≥ 80 J., Gewicht ≤ 60 kg, Kreatinin ≥ 1,5 mg/dL)."
+  },
+  {
+    "id": 2029,
+    "origLabel": "Dos. #29",
+    "collection": "dosierungen",
+    "dellasCode": "26",
+    "text": "Sie wollen einen Patienten (60 Jahre mit normaler Leber- und Nierenfunktion) mit einem behandlungsbedürftigen Hypertonus initial mit Valsartan behandeln. Mit welcher Tagesdosis Valsartan würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "5 mg Valsartan",
+      "10 mg Valsartan",
+      "50 mg Valsartan",
+      "zwei Mal täglich 50 mg Valsartan",
+      "100 mg Valsartan"
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": true,
+    "uncertainNote": "Dosis-Unschärfe im Originaltext: Die zugelassene Anfangsdosis von Valsartan bei Hypertonie beträgt 80 mg 1×/Tag (Tablettenstärken 40/80/160/320 mg; 50/100 mg sind typische Losartan-Stärken). 100 mg einmal täglich (E) liegt 80 mg am nächsten.",
+    "explanation": "Der AT1-Rezeptorantagonist Valsartan wird bei arterieller Hypertonie einmal täglich dosiert (zugelassene Anfangsdosis 80 mg 1×/Tag, steigerbar bis 320 mg/Tag). Unter den Antwortoptionen entspricht 100 mg einmal täglich am ehesten der üblichen Initialdosis."
+  },
+  {
+    "id": 2030,
+    "origLabel": "Dos. #30",
+    "collection": "dosierungen",
+    "dellasCode": "29",
+    "text": "Einem Patienten war im Rahmen der Behandlung einer koronaren Herzkrankheit ein Stent gesetzt worden. Er soll jetzt für ein halbes Jahr mit Clopidogrel behandelt werden. Mit welcher Tagesdosis Clopidogrel würden Sie am ehesten üblicherweise beginnen?",
+    "options": [
+      "7,5 mg Clopidogrel",
+      "15 mg Clopidogrel",
+      "75 mg Clopidogrel",
+      "150 mg Clopidogrel",
+      "750 mg Clopidogrel"
+    ],
+    "correct": 2,
+    "solutionLetter": "C",
+    "uncertain": false,
+    "explanation": "Nach der periinterventionellen Aufsättigung (Loading Dose 300–600 mg) beträgt die Standard-Erhaltungsdosis des P2Y12-Rezeptorantagonisten Clopidogrel 75 mg einmal täglich p.o. (in dualer Plättchenhemmung mit ASS 100 mg/Tag)."
+  },
+  {
+    "id": 2031,
+    "origLabel": "Dos. #31",
+    "collection": "dosierungen",
+    "dellasCode": "27",
+    "text": "Ein Patient mit systolischer Herzinsuffizienz soll peroral therapiert werden. Welches Vorgehen ist am ehesten dazu geeignet?",
+    "options": [
+      "Ramipril 1 mg einmal täglich",
+      "Ramipril 40 mg einmal täglich",
+      "Captopril 40 mg einmal täglich",
+      "Ramipril 40 mg und 50 mg Losartan einmal täglich",
+      "Ivabradin 100 mg einmal täglich"
+    ],
+    "correct": 0,
+    "solutionLetter": "A",
+    "uncertain": false,
+    "explanation": "ACE-Hemmer wie Ramipril sind Basistherapie der systolischen Herzinsuffizienz und werden niedrig dosiert eingeschlichen (Start 1,25–2,5 mg/Tag, Zieldosis 10 mg/Tag). 40 mg Ramipril (4-fache Maximaldosis), duale RAAS-Blockade (Ramipril + Losartan) und 100 mg Ivabradin (Maximaldosis 2 × 7,5 mg) sind kontraindiziert bzw. massiv überdosiert; Captopril muss 2–3×/Tag gegeben werden."
+  },
+  {
+    "id": 2032,
+    "origLabel": "Dos. #32",
+    "collection": "dosierungen",
+    "dellasCode": "16",
+    "text": "Welche Zuordnung von Dosierung und Indikation trifft am wenigsten zu?",
+    "options": [
+      "ASS 500 mg per os zur Analgesie bei Kopfschmerzen",
+      "ASS 50 mg per os bei Verdacht auf Myokardinfarkt",
+      "ASS 100 mg per os zur Thromboseprophylaxe",
+      "ASS 5000 mg per os zur Therapie von Hüftgelenksschmerzen",
+      "ASS 75 mg per os zur Thromboseprophylaxe"
+    ],
+    "correct": 3,
+    "solutionLetter": "D",
+    "uncertain": false,
+    "explanation": "Die Tageshöchstdosis von Acetylsalicylsäure (ASS) liegt bei 3 g/Tag (Einzeldosis 0,5–1 g). Eine Gabe von 5000 mg (5 g) p.o. ist deutlich überdosiert und birgt ein hohes Risiko für schwere GI-Blutungen, Tinnitus und Salicylatintoxikation. (Hinweis: Bei V. a. Myokardinfarkt werden akut 150–300 mg ASS gegeben, 50 mg in B ist ebenfalls zu niedrig, aber D ist klar toxisch.)"
+  },
+  {
+    "id": 2033,
+    "origLabel": "Dos. #33",
+    "collection": "dosierungen",
+    "dellasCode": "27",
+    "text": "Patient (70 Jahre, 80 kg) mit systolischer Herzinsuffizienz NYHA 2 und Vorhofflimmern mit intakter Nierenfunktion soll therapiert werden. Welches Vorgehen ist am ehesten dazu geeignet?",
+    "options": [
+      "Digitoxin 125 µg einmal täglich per os",
+      "Digoxin 125 µg einmal täglich per os",
+      "Strophanthin 5 mg einmal täglich per os",
+      "Proscillaridin 5 mg einmal täglich per os",
+      "Propranolol 100 mg einmal täglich per os"
+    ],
+    "correct": 1,
+    "solutionLetter": "B",
+    "uncertain": false,
+    "explanation": "Zur Frequenzkontrolle bei Vorhofflimmern und begleitender systolischer Herzinsuffizienz mit intakter Nierenfunktion ist Digoxin in niedriger Dosierung (0,125–0,25 mg = 125–250 µg 1×/Tag p.o.) geeignet. Digitoxin wird niedriger dosiert (70–100 µg/Tag); Strophanthin ist oral kaum bioverfügbar; Propranolol ist bei Herzinsuffizienz nicht zugelassen (stattdessen Bisoprolol, Metoprololsuccinat, Carvedilol oder Nebivolol)."
+  },
+  {
+    "id": 2034,
+    "origLabel": "Dos. #34",
+    "collection": "dosierungen",
+    "dellasCode": "27",
+    "text": "Die 60-jährige Patientin litt an einem Sick-Sinus-Syndrom, das behandelt worden war durch Implantation eines DDD-R-Schrittmachersystems. Sie litt an Hypothyreose, Diabetes mellitus 2 und systolischer Herzinsuffizienz. Ferner hat sie Vorhofflimmern. Sie beklagte sich jetzt über Schwindelgefühle. Man misst den Blutdruck und er beträgt systolisch nur noch 60 mmHg. Welche der folgenden Substanzen in der genannten Dosierung ist am ehesten für diesen Blutdruckabfall verantwortlich?",
+    "options": [
+      "100 mg/Tag Flecainid",
+      "25 µg/Tag L-Thyroxin",
+      "500 mg/Tag Metformin",
+      "25 mg/Tag Spironolacton",
+      "200 mg/Tag Metoprolol"
+    ],
+    "correct": 4,
+    "solutionLetter": "E",
+    "uncertain": false,
+    "explanation": "200 mg/Tag Metoprolol stellt eine hohe β-Blocker-Dosis dar (nahe der Maximaldosis bei Herzinsuffizienz), die durch negative Inotropie und Reduktion des Herzzeitvolumens zu einer schweren Hypotonie (RR 60 mmHg systolisch) mit Schwindel führen kann. L-Thyroxin 25 µg, Metformin 500 mg und Spironolacton 25 mg verursachen keinen derartigen akuten Blutdrucksturz."
+  },
+  {
+    "id": 2035,
+    "origLabel": "Dos. #35",
+    "collection": "dosierungen",
+    "dellasCode": "01",
+    "type": "numeric",
+    "numericAnswer": 17.6,
+    "numericUnit": "mmol",
+    "numericTolerance": 0.1,
+    "text": "Man verschreibt einem Kind 4 mL einer Kaliumphosphatlösung. Diese Lösung enthält Phosphat (3 mmol/mL) und Kalium (4,4 mmol/mL). Diese Lösung soll in einer Infusion über eine Stunde gegeben werden. Wie viele mmol Kalium wird das Kind erhalten?",
+    "options": [
+      "17,6 mmol",
+      "Falsch"
+    ],
+    "correct": 0,
+    "solutionLetter": "17,6 mmol",
+    "uncertain": true,
+    "uncertainNote": "Hinweis zum Originaltext: Im Original-PDF fehlt die Bezugsgröße „pro mL“ (Standard-Kaliumphosphat-Stammlösung enthält 3 mmol/mL Phosphat und 4,4 mmol/mL Kalium → 4 mL × 4,4 mmol/mL = 17,6 mmol).",
+    "explanation": "Die Kaliumkonzentration der Stammlösung beträgt 4,4 mmol/mL. Bei einem verordneten Volumen von 4 mL ergibt sich: 4 mL × 4,4 mmol/mL = 17,6 mmol Kalium."
+  },
+  {
+    "id": 2036,
+    "origLabel": "Dos. #36",
+    "collection": "dosierungen",
+    "dellasCode": "01",
+    "type": "numeric",
+    "numericAnswer": 0.24,
+    "numericUnit": "g",
+    "numericTolerance": 0.01,
+    "text": "Ein Kind erhält Propofol (Lösung, die 1 % Propofol enthält) über eine kontinuierliche intravenöse Infusion mit einer Infusionsrate von 1 mL/h. Sie geben dem Kind 24 Stunden lang diese Dauerinfusion. Wie viel reines Propofol in Gramm haben Sie dem Kind gegeben?",
+    "options": [
+      "0,24 g",
+      "Falsch"
+    ],
+    "correct": 0,
+    "solutionLetter": "0,24 g",
+    "uncertain": false,
+    "explanation": "Eine 1 %-Lösung enthält 1 g pro 100 mL = 10 mg/mL (= 0,01 g/mL). In 24 Stunden werden bei 1 mL/h insgesamt 24 mL infundiert: 24 mL × 0,01 g/mL = 0,24 g (= 240 mg) Propofol."
+  },
+  {
+    "id": 2037,
+    "origLabel": "Dos. #37",
+    "collection": "dosierungen",
+    "dellasCode": "01",
+    "type": "numeric",
+    "numericAnswer": 0.3,
+    "numericUnit": "µg/(kg·min)",
+    "numericTolerance": 0.01,
+    "text": "Ein 22 kg schweres Kind erhält Noradrenalin (= Norepinephrin = Arterenol®) als kontinuierliche intravenöse Infusion mit einer Infusionsrate von 3,96 mL/h. Die Infusionspumpe enthält ein Etikett mit der Aufschrift (0,01 %), also dass die Noradrenalinkonzentration ein Zehntausendstel sei. Welche Noradrenalinmenge in Mikrogramm erhält dieses Kind pro Kilogramm Körpergewicht pro Minute?",
+    "options": [
+      "0,3 µg/(kg·min)",
+      "Falsch"
+    ],
+    "correct": 0,
+    "solutionLetter": "0,3 µg/(kg·min)",
+    "uncertain": false,
+    "explanation": "0,01 % entspricht 0,01 g/100 mL = 0,1 mg/mL = 100 µg/mL. Bei 3,96 mL/h erhält das Kind 3,96 × 100 = 396 µg/h. Geteilt durch 60 min ergibt das 6,6 µg/min. Geteilt durch 22 kg Körpergewicht: 6,6 / 22 = 0,3 µg/(kg·min)."
+  },
+  {
+    "id": 2038,
+    "origLabel": "Dos. #38",
+    "collection": "dosierungen",
+    "dellasCode": "01",
+    "type": "numeric",
+    "numericAnswer": 5.4,
+    "numericUnit": "mL",
+    "numericTolerance": 0.1,
+    "text": "Ein 15 kg schweres Kind erhält als „Loading Dose“ Fosphenytoin von 18 mg/kg als Kurzinfusion über 3 Minuten infundiert. Man gibt das Medikament als 50 mg/mL-Lösung. Wie viele Milliliter sollte das Kind für die verschriebene Dosis in 3 Minuten erhalten?",
+    "options": [
+      "5,4 mL",
+      "Falsch"
+    ],
+    "correct": 0,
+    "solutionLetter": "5,4 mL",
+    "uncertain": false,
+    "explanation": "Benötigte Gesamtdosis: 15 kg × 18 mg/kg = 270 mg. Bei einer Konzentration von 50 mg/mL entspricht dies einem Volumen von 270 mg / (50 mg/mL) = 5,4 mL."
+  },
+  {
+    "id": 2039,
+    "origLabel": "Dos. #39",
+    "collection": "dosierungen",
+    "dellasCode": "01",
+    "type": "numeric",
+    "numericAnswer": 3,
+    "numericUnit": "mL",
+    "numericTolerance": 0.05,
+    "text": "Ein Kind soll über 5 Minuten 1,5 g Magnesiumsulfat intravenös als Infusion erhalten. Magnesiumsulfat wird geliefert als 500 mg/mL-Lösung. Wie viele Milliliter Magnesiumsulfat sollte das Kind erhalten?",
+    "options": [
+      "3 mL",
+      "Falsch"
+    ],
+    "correct": 0,
+    "solutionLetter": "3 mL",
+    "uncertain": false,
+    "explanation": "1,5 g = 1500 mg. Bei einer Konzentration von 500 mg/mL ergibt sich das Volumen: 1500 mg / (500 mg/mL) = 3 mL."
+  },
+  {
+    "id": 2040,
+    "origLabel": "Dos. #40",
+    "collection": "dosierungen",
+    "dellasCode": "01",
+    "type": "numeric",
+    "numericAnswer": 1.25,
+    "numericUnit": "mL",
+    "numericTolerance": 0.05,
+    "text": "Sie wollen eine Verdünnung von Dexamethason herstellen mit einer End-Konzentration von 1 mg/mL. Sie haben eine Stammlösung (4 mg/mL) auf der Station vorrätig. Wie viel mL dieser Stammlösung müssen Sie nehmen, um 5 Milliliter der verdünnten Lösung zu bekommen?",
+    "options": [
+      "1,25 mL",
+      "Falsch"
+    ],
+    "correct": 0,
+    "solutionLetter": "1,25 mL",
+    "uncertain": false,
+    "explanation": "Verdünnungsformel c₁ · V₁ = c₂ · V₂ → V₁ = (1 mg/mL · 5 mL) / (4 mg/mL) = 5 / 4 = 1,25 mL Stammlösung (aufgefüllt mit 3,75 mL Lösungsmittel auf 5 mL)."
+  },
+  {
+    "id": 2041,
+    "origLabel": "Dos. #41",
+    "collection": "dosierungen",
+    "dellasCode": "01",
+    "type": "numeric",
+    "numericAnswer": 72,
+    "numericUnit": "mmol",
+    "numericTolerance": 0.5,
+    "text": "Ein Kind erhält eine Natriumergänzung in Form einer Lösung, die NaCl 40 mmol/L und Na₃PO₄ 20 mmol/L enthält. Die Infusion wird mit einer Geschwindigkeit von 30 mL/h gegeben. Wie viele mmol Natrium-Kationen wird das Kind in einem Zeitraum von 24 Stunden erhalten?",
+    "options": [
+      "72 mmol",
+      "Falsch"
+    ],
+    "correct": 0,
+    "solutionLetter": "72 mmol",
+    "uncertain": false,
+    "explanation": "Gesamtkonzentration an Na⁺-Ionen: 40 mmol/L (aus NaCl) + 3 × 20 mmol/L (aus Na₃PO₄, da jedes Molekül 3 Na⁺ liefert!) = 100 mmol/L. Infundiertes Volumen in 24 h: 30 mL/h × 24 h = 720 mL = 0,72 L. Gesamtmenge Na⁺: 0,72 L × 100 mmol/L = 72 mmol."
+  },
+  {
+    "id": 2042,
+    "origLabel": "Dos. #42",
+    "collection": "dosierungen",
+    "dellasCode": "01",
+    "type": "numeric",
+    "numericAnswer": 24,
+    "numericUnit": "mg",
+    "numericTolerance": 0.2,
+    "text": "Einem Kind (5 kg) wird eine intravenöse Bolusdosis von Aminophyllin verschrieben (darin sind 80 % Theophyllin) mit einer Dosierung von 6 mg/kg. Wie viele Milligramm Theophyllin wird das Kind bekommen?",
+    "options": [
+      "24 mg",
+      "Falsch"
+    ],
+    "correct": 0,
+    "solutionLetter": "24 mg",
+    "uncertain": false,
+    "explanation": "Gesamtdosis Aminophyllin: 5 kg × 6 mg/kg = 30 mg. Da Aminophyllin zu 80 % aus Theophyllin besteht: 30 mg × 0,8 = 24 mg Theophyllin."
+  }
+]

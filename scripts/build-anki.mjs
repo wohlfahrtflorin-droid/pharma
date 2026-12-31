@@ -1167,11 +1167,14 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
     const did = subdeckIdByKey.get(`${primaryExam.id}::${q.chapter}`) || parentDeckId;
     const guid = makeGuid(`${guidPrefix}_${q.id}`);
 
-    const origIdStr = `#${q.id}`;
-    const opts = q.options || [];
-    const correctText = opts[q.correct] || '';
+    const origIdStr = q.origLabel || `#${q.id}`;
+    const isNumeric = q.type === 'numeric';
+    const opts = isNumeric ? [] : (q.options || []);
+    const correctText = isNumeric
+      ? (q.solutionLetter || `${String(q.numericAnswer).replace('.', ',')} ${q.numericUnit || ''}`.trim())
+      : ((q.options || [])[q.correct] || '');
     const uncertainNote = q.uncertain
-      ? q.uncertainNote || 'Lösung laut Altklausur-Katalog unsicher / Frage unklar – bitte im Dellas gegenprüfen.'
+      ? q.uncertainNote || 'Lösung laut Fragenkatalog unsicher / Frage unklar – bitte im Dellas gegenprüfen.'
       : '';
 
     const diagramHtml = (q.diagrams || [])
@@ -1284,6 +1287,6 @@ buildApkg({
   modelName: 'Pharma Kreuztrainer (MLU Halle)',
   parentDeckId: 1766790300000,
   guidPrefix: 'pharma_gesamt_mlu',
-  desc: 'Alle 996 bereinigten Pharmakologie-Altfragen (MLU Halle / Dellas) – gegliedert in Klausur-Unterdecks (01 Allg. Pharma 5. Sem., 02–07 Modulklausuren, 08 ZNS/Weitere) und Dellas-Kapitel als Unter-Unterdecks, inkl. pruefung::*-Tags für Mehrfach-Kapitel. Erstellt für pharma.gartensklave.de.',
+  desc: 'Alle 1.085 bereinigten Pharmakologie-Übungsfragen (Hauptsammlung, Dosierungen & Wechselwirkungen; MLU Halle / Dellas) – gegliedert in Klausur-Unterdecks (01 Allg. Pharma 5. Sem., 02–07 Modulklausuren, 08 ZNS/Weitere) und Dellas-Kapitel als Unter-Unterdecks, inkl. pruefung::*-Tags für Mehrfach-Kapitel. Erstellt für pharma.gartensklave.de.',
   filterFn: () => true,
 });

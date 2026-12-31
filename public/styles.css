@@ -4410,3 +4410,59 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82rem;
 }
+
+/* Numeric calculation question input (Dosierungen #35–#42) */
+.numeric-answer-box {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+
+.numeric-answer-box.correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.numeric-answer-box.wrong {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.numeric-answer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.numeric-input {
+  width: 11rem;
+  max-width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.numeric-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.numeric-unit {
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 0.25rem;
+}
+
+.numeric-result-badge {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-left: auto;
+}

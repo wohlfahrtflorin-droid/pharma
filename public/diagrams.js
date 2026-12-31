@@ -426,7 +426,7 @@ export const PHARMA_ABBREVIATIONS = [
   ['TEN', 'Toxische epidermale Nekrolyse (Lyell-Syndrom; schwerste Hautreaktion)'],
   ['EXP-3174', 'Aktiver Carbonsäure-Metabolit von Losartan (stärkerer AT₁-Blocker als Losartan selbst)'],
 
-  // Wichtige klinische Studien in den Altfragen
+  // Wichtige klinische Studien in den Übungsfragen
   ['UKPDS', 'United Kingdom Prospective Diabetes Study (Meilensteinstudie zu Typ-2-Diabetes / Metformin)'],
   ['DCCT', 'Diabetes Control and Complications Trial (Studie zur intensivierten Insulintherapie bei Typ-1-Diabetes)'],
   ['RALES', 'Randomized Aldactone Evaluation Study (Spironolacton senkt Mortalität bei schwerer HFrEF)'],
@@ -1860,7 +1860,7 @@ export const SOLUTION_FORMULAS = {
         result: `${V.CL} ≈ ${qty('27,8', 'L', 'h')} → am nächsten: ${qty('29,8', 'L', 'h')}`,
       },
     ],
-    note: 'Tagesdosis = 2 × 500 mg = 1000 mg/Tag. Altfrage unsauber gerechnet – 29,8 L/h liegt am nächsten.',
+    note: 'Tagesdosis = 2 × 500 mg = 1000 mg/Tag. Im Originaltext unsauber gerechnet – 29,8 L/h liegt am nächsten.',
   },
 
   371: {

@@ -4,6 +4,8 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const SOURCE_HTML = path.join(ROOT, 'pharma_5semester_kreuztrainer.html');
 const EXTRA_JSON = path.join(ROOT, 'data', 'extra_questions_raw.json');
+const DOSIERUNGEN_JSON = path.join(ROOT, 'data', 'dosierungen_raw.json');
+const WECHSELWIRKUNGEN_JSON = path.join(ROOT, 'data', 'wechselwirkungen_raw.json');
 const DELLAS_MAP_JSON = path.join(ROOT, 'data', 'dellas_mapping.json');
 const OUT_DIR = path.join(ROOT, 'public', 'data');
 
@@ -19,6 +21,14 @@ const raw5SemQuestions = JSON.parse(qMatch[1]).map((q) => ({ ...q, _source: '5se
 
 const extraQuestions = fs.existsSync(EXTRA_JSON)
   ? JSON.parse(fs.readFileSync(EXTRA_JSON, 'utf8')).map((q) => ({ ...q, _source: 'extra' }))
+  : [];
+
+const dosierungenQuestions = fs.existsSync(DOSIERUNGEN_JSON)
+  ? JSON.parse(fs.readFileSync(DOSIERUNGEN_JSON, 'utf8')).map((q) => ({ ...q, _source: 'dosierungen' }))
+  : [];
+
+const wechselwirkungenQuestions = fs.existsSync(WECHSELWIRKUNGEN_JSON)
+  ? JSON.parse(fs.readFileSync(WECHSELWIRKUNGEN_JSON, 'utf8')).map((q) => ({ ...q, _source: 'wechselwirkungen' }))
   : [];
 
 const dMatch = html.match(/const KNOWN_DRUGS = (\[[\s\S]*?\]);/);
@@ -157,7 +167,7 @@ const MIGRAENE_RE = /\b(migräne|triptan|sumatriptan|rizatriptan|ergotamin|kopfs
 const EPILEPSIE_RE = /\b(epilep|anfall|anfälle|status epilepticus|absence|krampf|valproat|carbamazepin|phenytoin|ethosuximid|levetiracetam|lamotrigin)/i;
 
 function mapToDellasChapter(q, haystack) {
-  const code = DELLAS_MAPPING[String(q.id)];
+  const code = q.dellasCode || DELLAS_MAPPING[String(q.id)];
   if (!code || !DELLAS_CHAPTERS[code]) {
     throw new Error(`Missing or invalid Dellas mapping for Q#${q.id}: ${code}`);
   }
@@ -271,6 +281,7 @@ const SUBTOPIC_ORDER = {
 const PK_CALC_IDS = new Set([
   3, 4, 5, 26, 31, 33, 252, 258, 331, 333, 361, 362, 363, 364, 371, 435,
   505, 565, 566, 588, 600, 771, 772, 773, 833, 884, 885, 942, 955, 979, 990,
+  2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042,
 ]);
 
 function getDiagramsForQuestion(q, mapped, haystack) {
@@ -394,18 +405,18 @@ const CLEARED_UNCERTAIN_IDS = new Set([
 
 // Specific, medically grounded warning notes for the 46 genuinely uncertain/problematic questions
 const UNCERTAIN_NOTES = {
-  // 1. Fehlerhafte Altfragen (Druck-, Rechen-, Übersetzungs- oder Logikfehler)
-  13: 'Druckfehler in Altfrage: Penicillin-Anaphylaxie ist eine Typ-I-Allergie (IgE); abgedruckt ist fälschlich „Typ2“.',
+  // 1. Fehlerhafte Originalfragen (Druck-, Rechen-, Übersetzungs- oder Logikfehler)
+  13: 'Druckfehler im Originaltext: Penicillin-Anaphylaxie ist eine Typ-I-Allergie (IgE); abgedruckt ist fälschlich „Typ2“.',
   101: 'Verdrehter Fragetext: Gemeint ist der Wirkmechanismus (Hemmung der DNA-Gyrase); Resistenz entsteht durch Gyrase-Mutation.',
   204: 'Keine Option erfüllt alle Kriterien (Original: Fenoldopam): Clonidin wirkt über GPCR, ist aber nicht kurzwirksam; Nitroprussid wirkt nicht über GPCR.',
-  364: 'Rechenfehler in Altfrage: 1000 mg/Tag ÷ 1,5 mg/L ≈ 27,8 L/h (bei F ≈ 55 % noch weniger); 29,8 L/h liegt nur am nächsten.',
-  390: 'Übersetzungsfehler in Altfrage: Acetazolamid macht eine hyperchlorämische, hypokaliämische Azidose – im Text steht fälschlich „hyperkalämisch“.',
+  364: 'Rechenfehler im Originaltext: 1000 mg/Tag ÷ 1,5 mg/L ≈ 27,8 L/h (bei F ≈ 55 % noch weniger); 29,8 L/h liegt nur am nächsten.',
+  390: 'Übersetzungsfehler im Originaltext: Acetazolamid macht eine hyperchlorämische, hypokaliämische Azidose – im Text steht fälschlich „hyperkalämisch“.',
   527: 'Druckfehler in Lösung C: Triptane sind selektive 5-HT1B/1D-Agonisten, keine „Antagonisten“.',
   651: 'Keine Option korrekt: Famciclovir/Penciclovir wird durch die virale Thymidinkinase aktiviert und hemmt die DNA-Polymerase (nicht die Thymidinkinase).',
-  773: 'Kommafehler in Altfrage: Mit CL = 1386 L/h ergibt sich t1/2 = 0,08 h; gemeint war CL = 138,6 L/h (→ 0,81 h).',
+  773: 'Kommafehler im Originaltext: Mit CL = 1386 L/h ergibt sich t1/2 = 0,08 h; gemeint war CL = 138,6 L/h (→ 0,81 h).',
   913: 'Falsches Medikament in Lösung D: Standard bei Kryptokokken-Meningitis ist Amphotericin B + Flucytosin, nicht Ketoconazol (kaum ZNS-gängig).',
   921: 'Frage versehentlich verneint („trifft nicht zu“): A, B, C und E sind alle falsch; nur D (Cisplatin → stark emetogen) trifft zu.',
-  973: 'Widerspruch in Altfrage: Gefragt ist bei β-Lactam-Allergie, aber alle 5 Optionen sind β-Lactame (Ceftriaxon hat nur das geringste Kreuzallergierisiko).',
+  973: 'Widerspruch im Originaltext: Gefragt ist bei β-Lactam-Allergie, aber alle 5 Optionen sind β-Lactame (Ceftriaxon hat nur das geringste Kreuzallergierisiko).',
 
   // 2. Mehrdeutig (2+ richtige bzw. falsche Antworten)
   122: 'Mehrdeutig: Bei homozygot fehlendem LDL-Rezeptor wirken sowohl Atorvastatin (A) als auch der PCSK9-Hemmer Alirocumab (E) nicht bzw. kaum.',
@@ -426,10 +437,10 @@ const UNCERTAIN_NOTES = {
   199: 'Veraltet / Substanztausch: Das klassische CYP3A4-/QT-Risiko mit Erythromycin bestand bei Terfenadin/Astemizol; Loratadin (E) gilt heute als weitgehend unproblematisch.',
   463: 'Veraltete Leitlinie: Bei reiner Mitralstenose ohne Klappenprothese wird nach aktuellen ESC-Leitlinien keine Endokarditisprophylaxe mehr durchgeführt.',
   758: 'Leitlinien-Wandel: Heute ist Metformin bis eGFR 30 mL/min (dosisreduziert) erlaubt; ältere Klausuren werteten CrCl < 60 mL/min als Kontraindikation (vgl. #1040).',
-  933: 'Veraltet: Zum Zeitpunkt der Altklausur gab es kein Antidot für Rivaroxaban; heute ist Andexanet alfa zugelassen.',
+  933: 'Veraltet: Zum Erstellungszeitpunkt der Frage gab es kein Antidot für Rivaroxaban; heute ist Andexanet alfa zugelassen.',
   958: 'Veraltet: Niacin (E) war klassische Lehrbuchantwort für kombinierte Hyperlipidämie, ist aber in Europa vom Markt; klinisch ist Atorvastatin (A) 1. Wahl.',
   960: 'Veraltete Leitlinie: Ciprofloxacin als Einmalgabe bei Gonorrhö war früher Lehrbuchstandard, ist heute wegen hoher Resistenzraten obsolet.',
-  1040: 'Leitlinien-Wandel: Altfrage wertet Metformin bei CrCl 30 mL/min als kontraindiziert (→ Nateglinid C); nach aktueller Zulassung ist Metformin bis eGFR 30 mL/min noch möglich (vgl. #758).',
+  1040: 'Leitlinien-Wandel: Originalfrage wertet Metformin bei CrCl 30 mL/min als kontraindiziert (→ Nateglinid C); nach aktueller Zulassung ist Metformin bis eGFR 30 mL/min noch möglich (vgl. #758).',
 
   // 4. Klinischer Ermessensspielraum / Zweite vertretbare Antwort
   85: 'Unscharf formuliert: Additive negative Inotropie mit β-Blockern (D) gilt nur für Verapamil/Diltiazem (nicht Dihydropyridine) und ist klinisch unerwünscht.',
@@ -457,7 +468,12 @@ let exactDuplicates = 0;
 let manualDuplicates = 0;
 const drugFrequency = new Map();
 
-const allRaw = [...raw5SemQuestions, ...extraQuestions];
+const allRaw = [
+  ...raw5SemQuestions,
+  ...extraQuestions,
+  ...dosierungenQuestions,
+  ...wechselwirkungenQuestions,
+];
 const cleanedWithOrder = [];
 
 function normalizePharmaText(str) {
@@ -546,7 +562,7 @@ for (const q of allRaw) {
   const options = (q.options || []).map((o) => normalizePharmaText(String(o).trim()));
   let explanation = normalizePharmaText(String(q.explanation || '').trim());
   let uncertain = Boolean(q.uncertain);
-  let uncertainNote = null;
+  let uncertainNote = q.uncertainNote ? String(q.uncertainNote).trim() : null;
 
   // 1. Fix missing uncertain flag where explanation contains [Lösung unsicher ...]
   const unsicherRe = /\s*\[(Lösung unsicher[^\]]*)\]\s*/i;
@@ -651,6 +667,12 @@ for (const q of allRaw) {
     explanation,
     drugs,
   };
+  if (q.origLabel) out.origLabel = q.origLabel;
+  if (q.collection) out.collection = q.collection;
+  if (q.type) out.type = q.type;
+  if (q.numericAnswer !== undefined) out.numericAnswer = q.numericAnswer;
+  if (q.numericUnit) out.numericUnit = q.numericUnit;
+  if (q.numericTolerance !== undefined) out.numericTolerance = q.numericTolerance;
   if (uncertainNote) out.uncertainNote = normalizePharmaText(uncertainNote);
   if (statements) out.statements = statements;
   if (table) out.table = table;

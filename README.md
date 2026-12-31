@@ -1,12 +1,12 @@
 # Pharma Kreuztrainer – MLU Halle (Dellas)
 
-Interaktive Lern- und Kreuzplattform für Pharmakologie (MLU Halle, 996 Altfragen nach Dellas-Kapiteln) mit FSRS-/Anki-Lernplan, Sitzungen, Klausursimulation, Wirkstoff-Kurzübersichten, Fachbegriff-Glossar und Offline-PWA.
+Interaktive Lern- und Kreuzplattform für Pharmakologie (MLU Halle, 1.085 Übungsfragen nach Dellas-Kapiteln inkl. Dosierungen & Wechselwirkungen) mit FSRS-/Anki-Lernplan, Sitzungen, Klausursimulation, Wirkstoff-Kurzübersichten, Fachbegriff-Glossar und Offline-PWA.
 
 Live-URL: `https://pharma.wohlfahrt-florin.workers.dev`
 
 ## Features
 
-- **996 Altfragen** nach Klausuren & Dellas-Kapiteln in `public/data/questions.json`
+- **1.085 Übungsfragen** (Hauptsammlung + Dosierungen + Wechselwirkungen) nach Klausuren & Dellas-Kapiteln in `public/data/questions.json`
 - **Anki-Lernplan (FSRS)** mit Klausurdatum, Wunschnote, Puffer, Endlos-Vorauslernen & Prognose-Diagramm inkl. automatischer Zeitschätzung
 - **Sitzungen & Klausursimulation** mit konfigurierbarer Fragenzahl, Kapitelauswahl, Timer und Heatmap
 - **Wirkstoff-Kurzübersichten & Diagramme** (Betablocker, Adrenozeptoren, Parasympathikus, Antibiotika, Antiarrhythmika, Asthma/COPD, Antidiabetika, Analgetika, RAAS, Gerinnung, Nephron, PK-Formeln)

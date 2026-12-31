@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=132';
+import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=144';
 
 const APP_VERSION = 'v133';
 
@@ -4943,6 +4943,8 @@ function applyFilters(
     if (qStr) {
       const hay = [
         q.id,
+        q.origLabel || '',
+        q.collection || '',
         q.text,
         ...(q.statements || []),
         ...q.options,
@@ -5294,7 +5296,7 @@ function renderQuestion() {
   } else {
     els.qCounter.textContent = `Frage ${currentIdx + 1} / ${list.length}`;
   }
-  els.qOrigId.textContent = `Orig. #${q.id}`;
+  els.qOrigId.textContent = q.origLabel || `Orig. #${q.id}`;
   els.qDellas.innerHTML = formatPharmaHtml(q.dellas || q.chapter, { glossary: false });
   els.qSubtopic.innerHTML = formatPharmaHtml(q.subtopic, { glossary: false });
   els.qUncertain.hidden = !q.uncertain;
@@ -5404,7 +5406,7 @@ function renderQuestion() {
 
   // Optional formula hint before answering on calculation questions (not in exam mode)
   const qDiagrams = Array.isArray(q.diagrams) ? q.diagrams : [];
-  const isCalcQuestion = qDiagrams.includes('pk-formeln');
+  const isCalcQuestion = qDiagrams.includes('pk-formeln') || q.type === 'numeric';
   const questionContextKey = `${examSession ? 'exam:' + examSession.seed : srsSession ? 'srs:' + srsSession.doneCount : activeSess ? 'sess:' + activeSess.id : freshRound ? 'fresh:' + freshRound.id : 'learn'}:${q.id}`;
   const showFormulaHint =
     state.showDiagrams !== false &&
@@ -5461,70 +5463,156 @@ function renderQuestion() {
   }
   els.optList.innerHTML = '';
   let correctRow = null;
-  order.forEach((origIdx, displayIdx) => {
-    const optText = q.options[origIdx];
+  if (q.type === 'numeric') {
+    if (!window._numericInputs) window._numericInputs = {};
+    const wrap = document.createElement('div');
+    wrap.className = 'numeric-answer-box';
+    if (showEval) {
+      wrap.classList.add(userAns === q.correct ? 'correct' : 'wrong');
+    }
+
     const row = document.createElement('div');
-    row.className = 'option-row';
-    if (origIdx === q.correct) correctRow = row;
+    row.className = 'numeric-answer-row';
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'option-btn';
-    if (struckSet.has(origIdx)) btn.classList.add('struck');
-    if (userAns === origIdx) btn.classList.add('selected');
-
-    let indicator = '';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.inputMode = 'decimal';
+    inp.className = 'numeric-input';
+    inp.placeholder = 'Ergebnis eingeben …';
+    inp.autocomplete = 'off';
+    inp.setAttribute('aria-label', `Zahlenwert in ${q.numericUnit || 'Einheit'}`);
+    inp.value = window._numericInputs[q.id] || '';
     if (showEval) {
-      if (origIdx === q.correct) {
-        btn.classList.add('correct');
-        indicator = '✓';
-      } else if (userAns === origIdx && origIdx !== q.correct) {
-        btn.classList.add('wrong');
-        indicator = '✗';
+      inp.disabled = true;
+    }
+
+    const unitEl = document.createElement('span');
+    unitEl.className = 'numeric-unit';
+    unitEl.textContent = q.numericUnit || '';
+
+    const submitNumeric = () => {
+      const raw = inp.value.trim();
+      if (!raw) {
+        inp.focus();
+        return;
       }
-    }
-    if (showEval) {
-      btn.classList.add('locked');
-      btn.setAttribute('aria-disabled', 'true');
-    }
+      window._numericInputs[q.id] = raw;
+      const parsed = Number(raw.replace(/\s+/g, '').replace(',', '.'));
+      const tol = q.numericTolerance != null ? q.numericTolerance : 0.05;
+      const isMatch = Number.isFinite(parsed) && Math.abs(parsed - q.numericAnswer) <= tol;
+      selectOption(q, isMatch ? q.correct : 1);
+    };
 
-    const letterEl = document.createElement('span');
-    letterEl.className = 'opt-letter';
-    letterEl.textContent = LETTERS[displayIdx] || String(displayIdx + 1);
-
-    const textEl = document.createElement('span');
-    textEl.className = 'opt-text';
-    textEl.innerHTML = formatPharmaHtml(optText, { glossary: false }); // Escaped & formatted with sub/sup (no glossary spoilers)
-
-    btn.append(letterEl, textEl);
-    if (indicator) {
-      const indEl = document.createElement('span');
-      indEl.className = 'opt-indicator';
-      indEl.textContent = indicator;
-      btn.appendChild(indEl);
-    }
-
-    btn.addEventListener('click', () => selectOption(q, origIdx));
-    btn.addEventListener('contextmenu', (ev) => {
-      ev.preventDefault();
-      toggleStrike(q.id, origIdx);
+    inp.addEventListener('input', () => {
+      window._numericInputs[q.id] = inp.value;
+    });
+    inp.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        submitNumeric();
+      }
     });
 
-    const strike = document.createElement('button');
-    strike.type = 'button';
-    strike.className = 'strike-btn' + (struckSet.has(origIdx) ? ' active' : '');
-    strike.title = 'Antwort durchstreichen (oder Rechtsklick)';
-    strike.textContent = '×';
-    strike.addEventListener('click', () => toggleStrike(q.id, origIdx));
+    row.append(inp, unitEl);
 
-    row.append(btn, strike);
-    els.optList.appendChild(row);
-  });
+    if (!showEval) {
+      const btnCheck = document.createElement('button');
+      btnCheck.type = 'button';
+      btnCheck.className = 'btn btn-primary numeric-submit-btn';
+      btnCheck.textContent = examSession ? 'Speichern' : 'Prüfen';
+      btnCheck.addEventListener('click', submitNumeric);
+      row.appendChild(btnCheck);
+
+      if (!examSession) {
+        const btnReveal = document.createElement('button');
+        btnReveal.type = 'button';
+        btnReveal.className = 'btn numeric-reveal-btn';
+        btnReveal.textContent = 'Lösung zeigen';
+        btnReveal.addEventListener('click', () => {
+          window._numericInputs[q.id] = '';
+          selectOption(q, 1);
+        });
+        row.appendChild(btnReveal);
+      }
+    } else {
+      const resBadge = document.createElement('span');
+      resBadge.className = 'numeric-result-badge';
+      const solStr = q.solutionLetter || `${String(q.numericAnswer).replace('.', ',')} ${q.numericUnit || ''}`.trim();
+      resBadge.textContent = userAns === q.correct ? `✓ ${solStr}` : `Lösung: ${solStr}`;
+      row.appendChild(resBadge);
+    }
+
+    wrap.appendChild(row);
+    els.optList.appendChild(wrap);
+    correctRow = wrap;
+  } else {
+    order.forEach((origIdx, displayIdx) => {
+      const optText = q.options[origIdx];
+      const row = document.createElement('div');
+      row.className = 'option-row';
+      if (origIdx === q.correct) correctRow = row;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn';
+      if (struckSet.has(origIdx)) btn.classList.add('struck');
+      if (userAns === origIdx) btn.classList.add('selected');
+
+      let indicator = '';
+      if (showEval) {
+        if (origIdx === q.correct) {
+          btn.classList.add('correct');
+          indicator = '✓';
+        } else if (userAns === origIdx && origIdx !== q.correct) {
+          btn.classList.add('wrong');
+          indicator = '✗';
+        }
+      }
+      if (showEval) {
+        btn.classList.add('locked');
+        btn.setAttribute('aria-disabled', 'true');
+      }
+
+      const letterEl = document.createElement('span');
+      letterEl.className = 'opt-letter';
+      letterEl.textContent = LETTERS[displayIdx] || String(displayIdx + 1);
+
+      const textEl = document.createElement('span');
+      textEl.className = 'opt-text';
+      textEl.innerHTML = formatPharmaHtml(optText, { glossary: false }); // Escaped & formatted with sub/sup (no glossary spoilers)
+
+      btn.append(letterEl, textEl);
+      if (indicator) {
+        const indEl = document.createElement('span');
+        indEl.className = 'opt-indicator';
+        indEl.textContent = indicator;
+        btn.appendChild(indEl);
+      }
+
+      btn.addEventListener('click', () => selectOption(q, origIdx));
+      btn.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        toggleStrike(q.id, origIdx);
+      });
+
+      const strike = document.createElement('button');
+      strike.type = 'button';
+      strike.className = 'strike-btn' + (struckSet.has(origIdx) ? ' active' : '');
+      strike.title = 'Antwort durchstreichen (oder Rechtsklick)';
+      strike.textContent = '×';
+      strike.addEventListener('click', () => toggleStrike(q.id, origIdx));
+
+      row.append(btn, strike);
+      els.optList.appendChild(row);
+    });
+  }
 
   // Explanation box (placed inline directly below the correct option, AMBOSS-style)
   if (showEval) {
     const correctDisplayPos = order.indexOf(q.correct);
-    const correctDisplayLetter = LETTERS[correctDisplayPos] || q.solutionLetter;
+    const correctDisplayLetter = q.type === 'numeric'
+      ? (q.solutionLetter || `${String(q.numericAnswer).replace('.', ',')} ${q.numericUnit || ''}`.trim())
+      : (LETTERS[correctDisplayPos] || q.solutionLetter);
     const isOk = userAns === q.correct;
     const isUnanswered = userAns === undefined;
 
@@ -5548,7 +5636,7 @@ function renderQuestion() {
 
     if (q.uncertain) {
       els.expUncertain.hidden = false;
-      els.expUncertain.innerHTML = `⚠️ Hinweis: ${formatPharmaHtml(q.uncertainNote || 'Lösung laut Altklausur-Katalog unsicher / Frage unklar – bitte im Dellas gegenprüfen.')}`;
+      els.expUncertain.innerHTML = `⚠️ Hinweis: ${formatPharmaHtml(q.uncertainNote || 'Lösung laut Fragenkatalog unsicher / Frage unklar – bitte im Dellas gegenprüfen.')}`;
     } else {
       els.expUncertain.hidden = true;
     }
@@ -9284,6 +9372,7 @@ function bindEvents() {
       saveState();
       renderQuestion();
     } else {
+      if (q.type === 'numeric') return;
       const displayIdx = ['a', 'b', 'c', 'd', 'e'].indexOf(k);
       const numIdx = ['1', '2', '3', '4', '5'].indexOf(k);
       const chosenSlot = displayIdx >= 0 ? displayIdx : numIdx;
@@ -9338,8 +9427,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=132'),
-      fetch('/data/drugs.json?v=132'),
+      fetch('/data/questions.json?v=144'),
+      fetch('/data/drugs.json?v=144'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');
