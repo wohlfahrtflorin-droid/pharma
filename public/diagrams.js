@@ -1314,8 +1314,10 @@ export const DIAGRAMS = {
     <tbody>
       <tr>
         <th scope="row">
-          <div class="ov-rec"><span class="pk-primary">α<sub>1</sub></span> <span class="ov-badge is-sel">selektiv</span></div>
-          <div class="ov-sub">Vasokonstriktion · Mydriasis · Prostata</div>
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-primary">α<sub>1</sub></span><span class="ov-badge is-sel">selektiv</span></div>
+            <div class="ov-sub">Vasokonstriktion · Mydriasis · Prostata</div>
+          </div>
         </th>
         <td>
           <span class="ov-drug" data-drug="Phenylephrin">Phenylephrin</span>, <span class="ov-drug" data-drug="Xylometazolin">Xylometazolin</span>, <span class="ov-drug" data-drug="Oxymetazolin">Oxymetazolin</span>, <span class="ov-drug" data-drug="Etilefrin">Etilefrin</span>
@@ -1327,8 +1329,10 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rec"><span class="pk-success">α<sub>2</sub></span> <span class="ov-badge is-sel">selektiv</span></div>
-          <div class="ov-sub">präsynapt. Autorezeptor → NA↓</div>
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-success">α<sub>2</sub></span><span class="ov-badge is-sel">selektiv</span></div>
+            <div class="ov-sub">präsynapt. Autorezeptor → NA↓</div>
+          </div>
         </th>
         <td>
           <strong>Zentr. Sympathikolytika*:</strong> <span class="ov-drug" data-drug="Clonidin">Clonidin</span>, <span class="ov-drug" data-drug="Moxonidin">Moxonidin</span>, <span class="ov-drug" data-drug="Methyldopa">Methyldopa</span> (Schwangerschaft, Prodrug → α-Methyl-NA)<br>
@@ -1340,8 +1344,10 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rec"><span class="pk-primary">α<sub>1</sub> + α<sub>2</sub></span> <span class="ov-badge is-unsel">unselektiv</span></div>
-          <div class="ov-sub">alle α-Rezeptoren</div>
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-primary">α<sub>1</sub> + α<sub>2</sub></span><span class="ov-badge is-unsel">unselektiv</span></div>
+            <div class="ov-sub">alle α-Rezeptoren</div>
+          </div>
         </th>
         <td class="ov-muted">keine klinisch reinen α<sub>1</sub>+α<sub>2</sub>-Agonisten</td>
         <td>
@@ -1350,8 +1356,10 @@ export const DIAGRAMS = {
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
-          <div class="ov-rec"><span class="pk-warn">β<sub>1</sub></span> <span class="ov-badge is-sel">selektiv</span></div>
-          <div class="ov-sub">Herz (inotrop/chronotrop) · Renin</div>
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-warn">β<sub>1</sub></span><span class="ov-badge is-sel">selektiv</span></div>
+            <div class="ov-sub">Herz (inotrop/chronotrop) · Renin</div>
+          </div>
         </th>
         <td>
           <span class="ov-drug" data-drug="Dobutamin">Dobutamin</span> (pos. inotrop · akute ${abbrHtml('HI', 'Herzinsuffizienz')}/Schock)
@@ -1362,8 +1370,10 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rec"><span class="pk-warn">β<sub>2</sub></span> <span class="ov-badge is-sel">selektiv</span></div>
-          <div class="ov-sub">Bronchodilatation · Tokolyse</div>
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-warn">β<sub>2</sub></span><span class="ov-badge is-sel">selektiv</span></div>
+            <div class="ov-sub">Bronchodilatation · Tokolyse</div>
+          </div>
         </th>
         <td>
           <strong>kurz:</strong> <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span><br>
@@ -1373,8 +1383,10 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rec"><span class="pk-warn">β<sub>1</sub> + β<sub>2</sub></span> <span class="ov-badge is-unsel">unselektiv</span></div>
-          <div class="ov-sub">alle β-Rezeptoren</div>
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-warn">β<sub>1</sub> + β<sub>2</sub></span><span class="ov-badge is-unsel">unselektiv</span></div>
+            <div class="ov-sub">alle β-Rezeptoren</div>
+          </div>
         </th>
         <td>
           <span class="ov-drug" data-drug="Isoprenalin">Isoprenalin</span> (HF↑, RR<sub>dia</sub>↓, Amplitude↑)
@@ -1385,8 +1397,10 @@ export const DIAGRAMS = {
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
-          <div class="ov-rec"><span class="ov-danger">α + β</span> <span class="ov-badge is-unsel">unselektiv</span></div>
-          <div class="ov-sub">Katecholamine · Indirekte · gemischte Blocker</div>
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="ov-danger">α + β</span><span class="ov-badge is-unsel">unselektiv</span></div>
+            <div class="ov-sub">Katecholamine · Indirekte · gemischte Blocker</div>
+          </div>
         </th>
         <td>
           <strong>Direkt:</strong> <span class="ov-drug" data-drug="Noradrenalin">Noradrenalin</span> (α<sub>1</sub> &gt; β<sub>1</sub>, kaum β<sub>2</sub> → RR↑↑, Reflexbradykardie), <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span> (α+β → Anaphylaxie, Reanimation, LA-Zusatz), <span class="ov-drug" data-drug="Dopamin">Dopamin</span> (D<sub>1</sub> → β<sub>1</sub> → α<sub>1</sub>)<br>
