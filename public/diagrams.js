@@ -1286,49 +1286,105 @@ export const DIAGRAMS = {
 
   'adrenozeptor-schema': {
     title: 'Kurzübersicht: Adrenozeptor-Agonisten & -Antagonisten',
-    caption: 'Rezeptor-Zuordnung nach Hauptwirkung (α₁ = Gefäße/Sphinkter, α₂ = präsynapt. Bremse, β₁ = Herz/Renin, β₂ = Bronchien/Uterus). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: 'Matrix nach Rezeptor/Selektivität (Zeilen) und Wirkprinzip (Spalten). *α₂-Agonisten hemmen die präsynaptische NA-Freisetzung und wirken dadurch funktionell sympatholytisch. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
     defaultOpen: true,
     svg: `
-<div class="ov-grid" role="region" aria-label="Adrenozeptor-Kurzübersicht">
-  <div class="ov-card">
-    <div class="ov-title pk-primary">α<sub>1</sub>-Rezeptor (Vasokonstriktion · Mydriasis)</div>
-    <ul class="ov-list">
-      <li><strong>Agonisten:</strong> <span class="ov-drug" data-drug="Phenylephrin">Phenylephrin</span>, <span class="ov-drug" data-drug="Xylometazolin">Xylometazolin</span>, <span class="ov-drug" data-drug="Oxymetazolin">Oxymetazolin</span>, <span class="ov-drug" data-drug="Etilefrin">Etilefrin</span></li>
-      <li><strong>Antagonisten (α<sub>1</sub>):</strong> <span class="ov-drug" data-drug="Prazosin">Prazosin</span>, <span class="ov-drug" data-drug="Doxazosin">Doxazosin</span>, <span class="ov-drug" data-drug="Urapidil">Urapidil</span> (Orthostase!)</li>
-      <li><strong>Prostata (α<sub>1A</sub>):</strong> <span class="ov-drug" data-drug="Tamsulosin">Tamsulosin</span> (${abbrHtml('BPH', 'Benigne Prostatahyperplasie')})</li>
-      <li><strong>Unselektiv (α<sub>1</sub>+α<sub>2</sub>):</strong> <span class="ov-drug" data-drug="Phentolamin">Phentolamin</span> (revers.), <span class="ov-drug" data-drug="Phenoxybenzamin">Phenoxybenzamin</span> (irrevers., Phäochromozytom)</li>
-    </ul>
-  </div>
-
-  <div class="ov-card">
-    <div class="ov-title pk-success">α<sub>2</sub>-Rezeptor (präsynapt. Autorezeptor → NA↓)</div>
-    <ul class="ov-list">
-      <li><strong>Agonisten (zentr. Sympathikolytika):</strong> <span class="ov-drug" data-drug="Clonidin">Clonidin</span>, <span class="ov-drug" data-drug="Moxonidin">Moxonidin</span></li>
-      <li><strong>Schwangerschaft:</strong> <span class="ov-drug" data-drug="Methyldopa">Methyldopa</span> (Prodrug → α-Methyl-NA)</li>
-      <li><strong>Glaukom:</strong> <span class="ov-drug" data-drug="Brimonidin">Brimonidin</span> · <strong>UAW:</strong> Sedierung, Mundtrockenheit, Rebound-Hypertonie</li>
-      <li><strong>Antagonisten:</strong> <span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span> (NA/5-HT↑), <span class="ov-drug" data-drug="Yohimbin">Yohimbin</span>, <span class="ov-drug" data-drug="Phentolamin">Phentolamin</span></li>
-    </ul>
-  </div>
-
-  <div class="ov-card">
-    <div class="ov-title pk-warn">β<sub>1</sub>- &amp; β<sub>2</sub>-Agonisten (Sympathomimetika)</div>
-    <ul class="ov-list">
-      <li><strong>β<sub>1</sub>-selektiv:</strong> <span class="ov-drug" data-drug="Dobutamin">Dobutamin</span> (pos. inotrop · akute ${abbrHtml('HI', 'Herzinsuffizienz')}/Schock)</li>
-      <li><strong>β<sub>2</sub>-selektiv (kurz):</strong> <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span> (Bronchodilatation/Tokolyse)</li>
-      <li><strong>β<sub>2</sub>-selektiv (lang):</strong> <span class="ov-drug" data-drug="Formoterol">Formoterol</span>, <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span></li>
-      <li><strong>β<sub>1</sub> + β<sub>2</sub> unselektiv:</strong> <span class="ov-drug" data-drug="Isoprenalin">Isoprenalin</span> (HF↑, RR<sub>dia</sub>↓, Amplitude↑)</li>
-    </ul>
-  </div>
-
-  <div class="ov-card">
-    <div class="ov-title ov-danger">Katecholamine &amp; Indirekte</div>
-    <ul class="ov-list">
-      <li><span class="ov-drug" data-drug="Noradrenalin">Noradrenalin</span>: α<sub>1</sub> &gt; β<sub>1</sub> (kaum β<sub>2</sub>) → RR↑↑, Reflexbradykardie</li>
-      <li><span class="ov-drug" data-drug="Adrenalin">Adrenalin</span>: α + β → Anaphylaxie, Reanimation, Lokalanästhesie-Zusatz</li>
-      <li><span class="ov-drug" data-drug="Dopamin">Dopamin</span>: dosisabhängig D<sub>1</sub> → β<sub>1</sub> → α<sub>1</sub></li>
-      <li><strong>Indirekt:</strong> <span class="ov-drug" data-drug="Ephedrin">Ephedrin</span>, <span class="ov-drug" data-drug="Amphetamin">Amphetamin</span>, <span class="ov-drug" data-drug="Tyramin">Tyramin</span> (NA-Freisetzung), <span class="ov-drug" data-drug="Kokain">Kokain</span> (Reuptake↓)</li>
-    </ul>
-  </div>
+<div class="ov-matrix-wrap" role="region" aria-label="Adrenozeptor-Kurzübersicht">
+  <table class="ov-matrix">
+    <thead>
+      <tr>
+        <th scope="col">Rezeptor &amp; Selektivität</th>
+        <th scope="col" class="pk-success">Agonisten (+) · Sympathomimetika</th>
+        <th scope="col" class="ov-danger">Antagonisten (−) · Sympatholytika</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">
+          <div class="ov-rec"><span class="pk-primary">α<sub>1</sub></span> <span class="ov-badge is-sel">selektiv</span></div>
+          <div class="ov-sub">Vasokonstriktion · Mydriasis · Prostata</div>
+        </th>
+        <td>
+          <span class="ov-drug" data-drug="Phenylephrin">Phenylephrin</span>, <span class="ov-drug" data-drug="Xylometazolin">Xylometazolin</span>, <span class="ov-drug" data-drug="Oxymetazolin">Oxymetazolin</span>, <span class="ov-drug" data-drug="Etilefrin">Etilefrin</span>
+        </td>
+        <td>
+          <span class="ov-drug" data-drug="Prazosin">Prazosin</span>, <span class="ov-drug" data-drug="Doxazosin">Doxazosin</span>, <span class="ov-drug" data-drug="Urapidil">Urapidil</span> (Orthostase!)<br>
+          <strong>α<sub>1A</sub>-selektiv (${abbrHtml('BPH', 'Benigne Prostatahyperplasie')}):</strong> <span class="ov-drug" data-drug="Tamsulosin">Tamsulosin</span>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <div class="ov-rec"><span class="pk-success">α<sub>2</sub></span> <span class="ov-badge is-sel">selektiv</span></div>
+          <div class="ov-sub">präsynapt. Autorezeptor → NA↓</div>
+        </th>
+        <td>
+          <strong>Zentr. Sympathikolytika*:</strong> <span class="ov-drug" data-drug="Clonidin">Clonidin</span>, <span class="ov-drug" data-drug="Moxonidin">Moxonidin</span>, <span class="ov-drug" data-drug="Methyldopa">Methyldopa</span> (Schwangerschaft, Prodrug → α-Methyl-NA)<br>
+          <strong>Glaukom:</strong> <span class="ov-drug" data-drug="Brimonidin">Brimonidin</span> · <strong>UAW:</strong> Sedierung, Mundtrockenheit, Rebound-Hypertonie
+        </td>
+        <td>
+          <span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span> (NA/5-HT↑), <span class="ov-drug" data-drug="Yohimbin">Yohimbin</span>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <div class="ov-rec"><span class="pk-primary">α<sub>1</sub> + α<sub>2</sub></span> <span class="ov-badge is-unsel">unselektiv</span></div>
+          <div class="ov-sub">alle α-Rezeptoren</div>
+        </th>
+        <td class="ov-muted">keine klinisch reinen α<sub>1</sub>+α<sub>2</sub>-Agonisten</td>
+        <td>
+          <span class="ov-drug" data-drug="Phentolamin">Phentolamin</span> (revers.), <span class="ov-drug" data-drug="Phenoxybenzamin">Phenoxybenzamin</span> (irrevers., Phäochromozytom)
+        </td>
+      </tr>
+      <tr class="ov-row-group">
+        <th scope="row">
+          <div class="ov-rec"><span class="pk-warn">β<sub>1</sub></span> <span class="ov-badge is-sel">selektiv</span></div>
+          <div class="ov-sub">Herz (inotrop/chronotrop) · Renin</div>
+        </th>
+        <td>
+          <span class="ov-drug" data-drug="Dobutamin">Dobutamin</span> (pos. inotrop · akute ${abbrHtml('HI', 'Herzinsuffizienz')}/Schock)
+        </td>
+        <td>
+          <span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span>, <span class="ov-drug" data-drug="Nebivolol">Nebivolol</span>, <span class="ov-drug" data-drug="Atenolol">Atenolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <div class="ov-rec"><span class="pk-warn">β<sub>2</sub></span> <span class="ov-badge is-sel">selektiv</span></div>
+          <div class="ov-sub">Bronchodilatation · Tokolyse</div>
+        </th>
+        <td>
+          <strong>kurz:</strong> <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span><br>
+          <strong>lang:</strong> <span class="ov-drug" data-drug="Formoterol">Formoterol</span>, <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span>
+        </td>
+        <td class="ov-muted">kein klinischer Einsatz</td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <div class="ov-rec"><span class="pk-warn">β<sub>1</sub> + β<sub>2</sub></span> <span class="ov-badge is-unsel">unselektiv</span></div>
+          <div class="ov-sub">alle β-Rezeptoren</div>
+        </th>
+        <td>
+          <span class="ov-drug" data-drug="Isoprenalin">Isoprenalin</span> (HF↑, RR<sub>dia</sub>↓, Amplitude↑)
+        </td>
+        <td>
+          <span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Sotalol">Sotalol</span>, <span class="ov-drug" data-drug="Timolol">Timolol</span>
+        </td>
+      </tr>
+      <tr class="ov-row-group">
+        <th scope="row">
+          <div class="ov-rec"><span class="ov-danger">α + β</span> <span class="ov-badge is-unsel">unselektiv</span></div>
+          <div class="ov-sub">Katecholamine · Indirekte · gemischte Blocker</div>
+        </th>
+        <td>
+          <strong>Direkt:</strong> <span class="ov-drug" data-drug="Noradrenalin">Noradrenalin</span> (α<sub>1</sub> &gt; β<sub>1</sub>, kaum β<sub>2</sub> → RR↑↑, Reflexbradykardie), <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span> (α+β → Anaphylaxie, Reanimation, LA-Zusatz), <span class="ov-drug" data-drug="Dopamin">Dopamin</span> (D<sub>1</sub> → β<sub>1</sub> → α<sub>1</sub>)<br>
+          <strong>Indirekt (NA↑):</strong> <span class="ov-drug" data-drug="Ephedrin">Ephedrin</span>, <span class="ov-drug" data-drug="Amphetamin">Amphetamin</span>, <span class="ov-drug" data-drug="Tyramin">Tyramin</span> (Freisetzung); <span class="ov-drug" data-drug="Kokain">Kokain</span> (Reuptake↓)
+        </td>
+        <td>
+          <span class="ov-drug" data-drug="Carvedilol">Carvedilol</span> (α<sub>1</sub> + β<sub>1</sub> + β<sub>2</sub>), <span class="ov-drug" data-drug="Labetalol">Labetalol</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </div>`,
   },
 
