@@ -5314,6 +5314,11 @@ function renderQuestion() {
       li.className = 'statement-item' + (m === 1 ? ' stmt-true' : m === 2 ? ' stmt-false' : '');
       li.setAttribute('role', 'button');
       li.tabIndex = 0;
+      li.title = m === 1
+        ? 'Als richtig markiert – klicken für falsch (✗)'
+        : m === 2
+          ? 'Als falsch markiert – klicken zum Zurücksetzen'
+          : 'Klicken zum Abhaken (✓) oder Ausschließen (✗)';
 
       const num = document.createElement('span');
       num.className = 'stmt-num';
@@ -5586,6 +5591,7 @@ function renderQuestion() {
         const indEl = document.createElement('span');
         indEl.className = 'opt-indicator';
         indEl.textContent = indicator;
+        indEl.title = origIdx === q.correct ? 'Richtige Antwort' : 'Deine falsche Auswahl';
         btn.appendChild(indEl);
       }
 

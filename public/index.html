@@ -92,7 +92,7 @@
         <div class="exam-banner mode-banner mode-exam card" id="examBanner" hidden>
           <div class="exam-banner-info">
             <span class="badge badge-warn">Klausur</span>
-            <span class="exam-timer" id="examTimer">⏱ 00:00</span>
+            <span class="exam-timer" id="examTimer" title="Verstrichene Klausurzeit">⏱ 00:00</span>
           </div>
           <div class="exam-banner-actions">
             <button class="btn btn-sm btn-primary" id="btnFinishExam">Auswerten</button>
@@ -169,7 +169,7 @@
           <div class="filter-group">
             <label class="field-label">Prüfung / Modul</label>
             <details class="multi-select" id="msExamSidebar">
-              <summary class="ms-trigger">
+              <summary class="ms-trigger" title="Prüfung / Modul auswählen">
                 <span class="ms-label" id="msExamSidebarLabel">Allg. Pharma (5. Sem.)</span>
                 <span class="ms-caret" aria-hidden="true">▾</span>
               </summary>
@@ -184,7 +184,7 @@
 
             <label class="field-label">Dellas-Kapitel</label>
             <details class="multi-select" id="msChapter">
-              <summary class="ms-trigger">
+              <summary class="ms-trigger" title="Dellas-Kapitel auswählen">
                 <span class="ms-label" id="msChapterLabel">Alle 5.-Semester-Themen</span>
                 <span class="ms-caret" aria-hidden="true">▾</span>
               </summary>
@@ -198,7 +198,7 @@
 
             <label class="field-label">Unterthema</label>
             <details class="multi-select" id="msSubtopic">
-              <summary class="ms-trigger">
+              <summary class="ms-trigger" title="Unterthema auswählen">
                 <span class="ms-label" id="msSubtopicLabel">Alle Unterthemen</span>
                 <span class="ms-caret" aria-hidden="true">▾</span>
               </summary>
@@ -212,7 +212,7 @@
 
             <label class="field-label">Status</label>
             <details class="multi-select" id="msStatus">
-              <summary class="ms-trigger">
+              <summary class="ms-trigger" title="Statusfilter auswählen">
                 <span class="ms-label" id="msStatusLabel">Alle Fragen</span>
                 <span class="ms-caret" aria-hidden="true">▾</span>
               </summary>
@@ -311,7 +311,7 @@
             <span class="badge badge-dellas" id="qDellas">Dellas</span>
             <span class="badge" id="qSubtopic">Unterthema</span>
             <span class="badge badge-warn" id="qMarkedBadge" title="Markiert (Taste M)" hidden>★</span>
-            <span class="badge badge-warn" id="qUncertain" hidden>* Lösung unsicher</span>
+            <span class="badge badge-warn" id="qUncertain" title="Offizielle Musterlösung ist nicht eindeutig gesichert" hidden>* Lösung unsicher</span>
           </div>
           <div class="meta-actions">
             <button class="btn btn-sm" id="btnClearAnswer" title="Antwort, Markierungen, Durchstreichungen &amp; Notizen dieser Frage zurücksetzen" hidden>↺ Neu</button>
@@ -333,13 +333,13 @@
 
         <!-- Optional Formula Hint before answering (calculation questions only, hidden in exam) -->
         <details class="diag-card formula-hint" id="formulaHintBox" hidden>
-          <summary class="diag-head">📐 Formelkarte Pharmakokinetik einblenden (Rechenhilfe)</summary>
+          <summary class="diag-head" title="Formelkarte ein- oder ausblenden">📐 Formelkarte Pharmakokinetik einblenden (Rechenhilfe)</summary>
           <div class="diag-body" id="formulaHintBody"></div>
         </details>
 
         <!-- Collapsible Scratchpad / Calculation Notes (calculation questions only) -->
         <details class="diag-card calc-notes" id="calcNotesBox" hidden>
-          <summary class="diag-head">
+          <summary class="diag-head" title="Rechennotizen ein- oder ausblenden">
             <span class="calc-notes-title">
               <span>📝 Rechennotizen / Schmierzettel</span>
               <span class="calc-notes-badge" id="calcNotesBadge" hidden>Notiz vorhanden</span>
@@ -382,8 +382,8 @@
           <div class="exp-uncertain" id="expUncertain" hidden></div>
           <div class="exp-drugs" id="expDrugs" hidden></div>
           <div class="exp-footer">
-            <button type="button" class="link-btn exp-report-btn" id="btnImproveExplanation">✎ Erklärung verbessern</button>
-            <button type="button" class="link-btn exp-report-btn" id="btnReportQuestion">⚑ Fehler in dieser Frage melden</button>
+            <button type="button" class="link-btn exp-report-btn" id="btnImproveExplanation" title="Verbesserungsvorschlag zur Erklärung senden">✎ Erklärung verbessern</button>
+            <button type="button" class="link-btn exp-report-btn" id="btnReportQuestion" title="Fehler in Frage oder Lösung melden">⚑ Fehler in dieser Frage melden</button>
           </div>
         </div>
 
@@ -396,9 +396,9 @@
 
         <!-- Sticky Navigation Footer -->
         <div class="nav-bar">
-          <button class="btn" id="btnPrev">← Zurück</button>
+          <button class="btn" id="btnPrev" title="Vorherige Frage (Pfeil links)">← Zurück</button>
           <span class="srs-nav-info" id="srsNavInfo" hidden></span>
-          <button class="btn btn-primary" id="btnNext">Weiter →</button>
+          <button class="btn btn-primary" id="btnNext" title="Nächste Frage (Pfeil rechts)">Weiter →</button>
         </div>
       </article>
 
@@ -431,7 +431,7 @@
 
       <!-- Collapsible Global Exam & Plan Editor (chronological rows: Klausur · Datum · Puffer · Note) -->
       <details class="plan-settings-details" id="planSettingsBox">
-        <summary class="plan-settings-summary">
+        <summary class="plan-settings-summary" title="Klausuren und Lernplan ein- oder ausklappen">
           <span id="planSettingsSummaryTxt">Klausuren &amp; Lernplan anpassen</span>
           <span class="chevron" aria-hidden="true">▾</span>
         </summary>
@@ -448,7 +448,7 @@
           <div class="plan-settings-footer">
             <div class="plan-settings-meta">
               <div class="btn-row">
-                <button type="button" class="btn btn-sm" id="btnAddMyExam">+ Klausur hinzufügen</button>
+                <button type="button" class="btn btn-sm" id="btnAddMyExam" title="Weitere Klausur zum Lernplan hinzufügen">+ Klausur hinzufügen</button>
               </div>
               <label class="check-row plan-auto-grade-row" style="margin-top:0.35rem;">
                 <input type="checkbox" id="planAutoGrade">
@@ -467,7 +467,7 @@
       <div class="card-head session-card-head">
         <h2 class="section-title">Sitzungen</h2>
         <div class="session-head-cta">
-          <button type="button" class="btn btn-sm btn-primary" id="btnOpenExamModal">+ Neue Sitzung</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnOpenExamModal" title="Neue Übung oder Klausursimulation starten">+ Neue Sitzung</button>
           <button type="button" class="btn btn-sm btn-danger-outline" id="btnClearSessions" hidden>Verlauf leeren</button>
         </div>
       </div>
@@ -581,7 +581,7 @@
 <dialog class="modal modal-md" id="examSetupModal" aria-labelledby="examSetupModalTitle">
   <div class="modal-head">
     <h2 id="examSetupModalTitle">Neue Sitzung</h2>
-    <button type="button" class="btn btn-sm" id="btnCloseExamModal">✕</button>
+    <button type="button" class="btn btn-sm" id="btnCloseExamModal" aria-label="Schließen" title="Schließen">✕</button>
   </div>
   <div class="modal-body">
     <div class="session-mode-grid" id="sessionModeGrid" role="radiogroup" aria-label="Sitzungsmodus auswählen">
@@ -598,7 +598,7 @@
     <div class="exam-scope-row">
       <span class="field-label" style="margin:0;">Prüfung / Modul</span>
       <details class="multi-select multi-select-popover" id="msExamSetup">
-        <summary class="ms-trigger">
+        <summary class="ms-trigger" title="Prüfung / Modul auswählen">
           <span class="ms-label" id="msExamSetupLabel">Allg. Pharma (5. Sem.)</span>
           <span class="ms-caret" aria-hidden="true">▾</span>
         </summary>
@@ -687,7 +687,7 @@
 <dialog class="modal modal-settings" id="settingsModal" aria-labelledby="settingsModalTitle">
   <div class="modal-head">
     <h2 id="settingsModalTitle">Einstellungen</h2>
-    <button type="button" class="btn btn-sm" id="btnCloseSettings" aria-label="Schließen">✕</button>
+    <button type="button" class="btn btn-sm" id="btnCloseSettings" aria-label="Schließen" title="Schließen">✕</button>
   </div>
   <div class="modal-body settings-modal-body">
     <div class="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
@@ -767,7 +767,7 @@
             </div>
             <div class="sync-code-box">
               <code id="syncCodeDisplay"></code>
-              <button type="button" class="btn btn-sm" id="btnSyncCopy">
+              <button type="button" class="btn btn-sm" id="btnSyncCopy" title="Sync-Code in die Zwischenablage kopieren">
                 <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <span id="syncCopyLbl">Kopieren</span>
               </button>
@@ -780,11 +780,11 @@
         <div class="section-title">Anki-Deck (Spaced Repetition)</div>
         <p class="muted-sm">Alle 1.085 Übungsfragen (Hauptsammlung, Dosierungen &amp; Wechselwirkungen) nach Klausuren &amp; Dellas-Kapiteln – optional inkl. deinem Website-Lernstand (FSRS &amp; ★-Markierungen).</p>
         <div class="btn-row">
-          <button type="button" class="btn btn-sm btn-primary" id="btnSettingsAnkiProgress">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSettingsAnkiProgress" title="Anki-Deck (.apkg) inklusive deinem aktuellen Lernstand herunterladen">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Anki-Deck mit meinem Stand</span>
           </button>
-          <a class="btn btn-sm" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg">
+          <a class="btn btn-sm" href="/downloads/pharma_gesamt_anki.apkg" download="Pharma_MLU_Halle_Anki.apkg" title="Anki-Deck (.apkg) ohne persönlichen Lernstand herunterladen">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Neutrales Deck</span>
           </a>
@@ -799,11 +799,11 @@
         <div class="section-title">JSON-Backup</div>
         <p class="muted-sm">Lernstand manuell als Datei sichern oder auf ein anderes Gerät übertragen.</p>
         <div class="btn-row">
-          <button type="button" class="btn btn-sm" id="btnExportState">
+          <button type="button" class="btn btn-sm" id="btnExportState" title="Lernstand als JSON-Datei exportieren">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Backup exportieren</span>
           </button>
-          <label class="btn btn-sm" for="importStateFile">
+          <label class="btn btn-sm" for="importStateFile" title="Gespeichertes JSON-Backup importieren">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span>Backup importieren</span>
           </label>
@@ -837,7 +837,7 @@
 <dialog class="modal" id="feedbackModal" aria-labelledby="feedbackModalTitle">
   <div class="modal-head">
     <h2 id="feedbackModalTitle">Feedback</h2>
-    <button type="button" class="btn btn-sm" id="btnCloseFeedback" aria-label="Schließen">✕</button>
+    <button type="button" class="btn btn-sm" id="btnCloseFeedback" aria-label="Schließen" title="Schließen">✕</button>
   </div>
   <form class="modal-body" id="feedbackForm" novalidate>
     <div class="fb-ctx-chip" id="feedbackSelectionCtx" hidden>
@@ -890,7 +890,7 @@
 <dialog class="modal modal-sm" id="syncJoinModal" aria-labelledby="syncJoinModalTitle">
   <div class="modal-head">
     <h2 id="syncJoinModalTitle">Sync-Richtung wählen</h2>
-    <button type="button" class="btn btn-sm" id="btnCloseSyncJoin" aria-label="Schließen">✕</button>
+    <button type="button" class="btn btn-sm" id="btnCloseSyncJoin" aria-label="Schließen" title="Schließen">✕</button>
   </div>
   <div class="modal-body">
     <p class="muted-sm">Auf diesem Gerät und in der Cloud gibt es bereits Lernstände. Wähle aus, wie synchronisiert werden soll. Vorher wird automatisch ein lokales Sicherungs-Backup angelegt.</p>
@@ -929,7 +929,7 @@
   <form method="dialog" class="app-dialog-form" id="appDialogForm">
     <div class="modal-head">
       <h2 id="appDialogTitle">Bestätigen</h2>
-      <button type="button" class="btn btn-sm" id="btnCloseAppDialog" aria-label="Schließen">✕</button>
+      <button type="button" class="btn btn-sm" id="btnCloseAppDialog" aria-label="Schließen" title="Schließen">✕</button>
     </div>
     <div class="modal-body app-dialog-body">
       <p class="app-dialog-msg" id="appDialogMessage"></p>
@@ -949,7 +949,7 @@
 <dialog class="modal modal-md" id="legalModal" aria-labelledby="legalModalTitle">
   <div class="modal-head">
     <h2 id="legalModalTitle">Rechtliche Hinweise</h2>
-    <button type="button" class="btn btn-sm" id="btnCloseLegal" aria-label="Schließen">✕</button>
+    <button type="button" class="btn btn-sm" id="btnCloseLegal" aria-label="Schließen" title="Schließen">✕</button>
   </div>
   <div class="modal-body legal-modal-body">
     <div class="legal-tabs" role="tablist" aria-label="Rechtliche Abschnitte">
@@ -1008,6 +1008,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=151"></script>
+<script type="module" src="/app.js?v=153"></script>
 </body>
 </html>
