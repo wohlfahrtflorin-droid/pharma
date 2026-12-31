@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=145">
+  <link rel="stylesheet" href="/styles.css?v=146">
 </head>
 <body>
 
@@ -727,34 +727,53 @@
 
     <div class="settings-panel" id="settingsPanelSync" role="tabpanel" aria-labelledby="settingsTabSync" hidden>
       <div class="settings-section" id="secSync">
-        <div class="section-title">Geräte-Sync (Handy, Tablet &amp; Laptop)</div>
-        <div id="syncOff">
-          <p class="muted-sm">Lernstand ohne Konto per geheimem Sync-Code zwischen deinen Geräten abgleichen.</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-sm btn-primary" id="btnSyncCreate">Neuen Sync-Code erstellen</button>
-          </div>
+        <div class="sync-head">
+          <div class="section-title">Geräte-Sync</div>
+          <span class="sync-badge" id="syncBadge" data-state="off">
+            <span class="sync-badge-dot" aria-hidden="true"></span>
+            <span id="syncBadgeTxt">Aus</span>
+          </span>
+        </div>
+
+        <div id="syncOff" class="sync-stack">
+          <p class="muted-sm">Lernstand ohne Konto auf Handy, Tablet &amp; Laptop abgleichen.</p>
+          <button type="button" class="btn btn-sm btn-primary sync-create-btn" id="btnSyncCreate">Neuen Sync-Code erstellen</button>
+          <div class="sync-divider" aria-hidden="true"><span>oder vorhandenen Code eingeben</span></div>
           <div class="sync-join-row">
-            <input type="text" id="syncCodeInput" class="modal-text-input sync-code-input" placeholder="Vorhandenen Code eingeben (z. B. ABCD-EFGH-…)" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+            <input type="text" id="syncCodeInput" class="modal-text-input sync-code-input" placeholder="ABCD-EFGH-JKLM-…" aria-label="Vorhandenen Sync-Code eingeben" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
             <button type="button" class="btn btn-sm" id="btnSyncJoin">Verbinden</button>
           </div>
         </div>
-        <div id="syncOn" hidden>
-          <p class="muted-sm">Code auf dem anderen Gerät unter „Einstellungen → Sync &amp; Export“ eingeben:</p>
-          <div class="sync-code-box">
-            <code id="syncCodeDisplay"></code>
-            <button type="button" class="btn btn-sm" id="btnSyncCopy">Kopieren</button>
+
+        <div id="syncOn" class="sync-stack" hidden>
+          <div class="sync-code-card">
+            <div class="sync-code-meta">
+              <span class="sync-code-label">Sync-Code</span>
+              <span class="muted-sm">Auf weiterem Gerät eingeben</span>
+            </div>
+            <div class="sync-code-box">
+              <code id="syncCodeDisplay"></code>
+              <button type="button" class="btn btn-sm" id="btnSyncCopy">
+                <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="syncCopyLbl">Kopieren</span>
+              </button>
+            </div>
           </div>
-          <p class="muted-sm" id="syncStatusTxt"></p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-sm" id="btnSyncNow">Jetzt synchronisieren</button>
-            <button type="button" class="btn btn-sm btn-danger-outline" id="btnSyncDisconnect">Sync trennen</button>
+          <div class="sync-footer">
+            <p class="muted-sm sync-status-txt" id="syncStatusTxt"></p>
+            <div class="sync-actions-row">
+              <button type="button" class="btn btn-sm" id="btnSyncNow">
+                <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Jetzt synchronisieren</span>
+              </button>
+              <button type="button" class="btn btn-sm btn-danger-outline" id="btnSyncDisconnect">Trennen</button>
+            </div>
           </div>
         </div>
+
         <div class="sync-undo-box" id="syncUndoBox" hidden>
           <p class="muted-sm" id="syncUndoTxt"></p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-sm" id="btnSyncUndo">Vorherigen Stand wiederherstellen</button>
-          </div>
+          <button type="button" class="btn btn-sm" id="btnSyncUndo">Wiederherstellen</button>
         </div>
       </div>
 
@@ -990,6 +1009,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=145"></script>
+<script type="module" src="/app.js?v=146"></script>
 </body>
 </html>

@@ -7856,18 +7856,36 @@ function renderSyncSettings() {
     tabDot.classList.toggle('is-error', syncStatus.kind === 'error');
     tabDot.title = syncStatus.kind === 'error' ? 'Sync-Fehler' : 'Geräte-Sync aktiv';
   }
+  const badge = document.getElementById('syncBadge');
+  const badgeTxt = document.getElementById('syncBadgeTxt');
+  if (badge && badgeTxt) {
+    const state = !code ? 'off' : (syncStatus.kind === 'off' ? 'ok' : syncStatus.kind);
+    badge.dataset.state = state;
+    const labels = {
+      off: 'Aus',
+      ok: 'Aktiv',
+      syncing: 'Synchronisiere…',
+      offline: 'Offline',
+      error: 'Fehler',
+    };
+    badgeTxt.textContent = labels[state] || 'Aktiv';
+  }
   const codeEl = document.getElementById('syncCodeDisplay');
   if (codeEl) codeEl.textContent = code;
   const btnNow = document.getElementById('btnSyncNow');
-  if (btnNow) btnNow.disabled = syncStatus.kind === 'syncing';
+  if (btnNow) {
+    const isSyncing = syncStatus.kind === 'syncing';
+    btnNow.disabled = isSyncing;
+    btnNow.classList.toggle('is-syncing', isSyncing);
+  }
   const statusEl = document.getElementById('syncStatusTxt');
   if (statusEl) {
     const meta = loadSyncMeta();
     let txt;
     if (syncStatus.kind === 'syncing') txt = 'Synchronisiere…';
-    else if (syncStatus.kind === 'error') txt = `⚠ Sync fehlgeschlagen: ${syncStatus.message}`;
+    else if (syncStatus.kind === 'error') txt = `Sync fehlgeschlagen: ${syncStatus.message}`;
     else if (syncStatus.kind === 'offline') txt = syncStatus.message;
-    else txt = `✓ Zuletzt synchronisiert: ${formatSyncTime(meta.lastSyncAt)}`;
+    else txt = `Zuletzt synchronisiert: ${formatSyncTime(meta.lastSyncAt)}`;
     statusEl.textContent = txt;
     statusEl.classList.toggle('sync-status-error', syncStatus.kind === 'error');
   }
@@ -7880,7 +7898,7 @@ function renderSyncSettings() {
       const when = backup.savedAt
         ? new Date(backup.savedAt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })
         : '';
-      undoTxt.textContent = `Sicherungs-Snapshot vor letztem Sync (${when}, ${backup.answersCount || 0} Antworten)`;
+      undoTxt.textContent = `Stand vor Sync (${when}, ${backup.answersCount || 0} Antworten)`;
     }
   }
 }
@@ -7934,11 +7952,18 @@ function bindSyncEvents() {
     await runSync();
     if (syncStatus.kind === 'ok') showToast('Lernstand synchronisiert.');
   });
+  let copyResetTimer = null;
   document.getElementById('btnSyncCopy')?.addEventListener('click', async () => {
     const code = getSyncCode();
     try {
       await navigator.clipboard.writeText(code);
       showToast('Sync-Code kopiert.');
+      const lbl = document.getElementById('syncCopyLbl');
+      if (lbl) {
+        lbl.textContent = 'Kopiert ✓';
+        clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => { lbl.textContent = 'Kopieren'; }, 1800);
+      }
     } catch (_) {
       await appPrompt({
         title: 'Sync-Code kopieren',
