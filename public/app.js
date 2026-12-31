@@ -1,4 +1,4 @@
-import { getDiagram, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=155';
+import { getDiagram, DIAGRAM_CATEGORIES, getAllDiagramEntries, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=156';
 
 const APP_VERSION = 'v133';
 
@@ -126,7 +126,7 @@ const STATUS_OPTIONS = [
   { value: 'UNCERTAIN', label: 'Unsichere (*)' },
 ];
 const STATUS_LABEL_MAP = new Map(STATUS_OPTIONS.map((o) => [o.value, o.label]));
-const VALID_VIEWS = new Set(['learn', 'quiz', 'stats']);
+const VALID_VIEWS = new Set(['learn', 'quiz', 'reference', 'stats']);
 
 let ALL_QUESTIONS = [];
 let CATALOG_DRUGS = [];
@@ -540,6 +540,7 @@ function getPreferredInitialView() {
 function highlightNavTab(view) {
   if (els.tabLearn) els.tabLearn.classList.toggle('active', view === 'learn');
   els.tabQuiz.classList.toggle('active', view === 'quiz');
+  if (els.tabReference) els.tabReference.classList.toggle('active', view === 'reference');
   els.tabStats.classList.toggle('active', view === 'stats');
 }
 
@@ -601,10 +602,19 @@ const els = {
   loadingBanner: $('loadingBanner'),
   viewLearn: $('viewLearn'),
   viewQuiz: $('viewQuiz'),
+  viewReference: $('viewReference'),
   viewStats: $('viewStats'),
   tabLearn: $('tabLearn'),
   tabQuiz: $('tabQuiz'),
+  tabReference: $('tabReference'),
   tabStats: $('tabStats'),
+  refCountBadge: $('refCountBadge'),
+  refSearch: $('refSearch'),
+  btnRefToggleAll: $('btnRefToggleAll'),
+  refCatTabs: $('refCatTabs'),
+  refList: $('refList'),
+  refEmpty: $('refEmpty'),
+  btnRefReset: $('btnRefReset'),
   btnMobileFilters: $('btnMobileFilters'),
   btnSidebarEdgeTab: $('btnSidebarEdgeTab'),
   btnCloseFilters: $('btnCloseFilters'),
@@ -691,6 +701,7 @@ const els = {
   statementsList: $('statementsList'),
   tableWrap: $('tableWrap'),
   formulaHintBox: $('formulaHintBox'),
+  formulaHintSummary: $('formulaHintSummary'),
   formulaHintBody: $('formulaHintBody'),
   calcNotesBox: $('calcNotesBox'),
   calcNotesBadge: $('calcNotesBadge'),
@@ -4684,6 +4695,7 @@ function switchView(view, { persist = true } = {}) {
   }
   if (els.viewLearn) els.viewLearn.hidden = nextView !== 'learn';
   els.viewQuiz.hidden = nextView !== 'quiz';
+  if (els.viewReference) els.viewReference.hidden = nextView !== 'reference';
   els.viewStats.hidden = nextView !== 'stats';
 
   highlightNavTab(nextView);
@@ -4692,8 +4704,194 @@ function switchView(view, { persist = true } = {}) {
   if (nextView !== 'quiz') setDrawerOpen(false);
 
   if (nextView === 'learn') renderLearnView();
+  if (nextView === 'reference') renderReferenceView();
   if (nextView === 'stats') renderStatsView();
   if (nextView === 'quiz') renderQuestion();
+}
+
+// Central reference view ("Formeln & Übersichten")
+let refCategory = 'all';
+let refSearchQuery = '';
+const refOpenIds = new Set(['pk-formeln', 'dosierung-formeln']);
+let refSearchCache = null;
+
+function getReferenceSearchIndex() {
+  if (refSearchCache) return refSearchCache;
+  refSearchCache = getAllDiagramEntries().map((entry) => {
+    const plainSvg = String(entry.svg || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&[a-z0-9#]+;/gi, ' ')
+      .replace(/\s+/g, ' ');
+    const searchBlob = [entry.title, entry.shortTitle, entry.chapters, entry.caption, plainSvg]
+      .join(' ')
+      .toLowerCase();
+    return { entry, searchBlob };
+  });
+  return refSearchCache;
+}
+
+function getQuestionsForDiagram(diagramId) {
+  return QUESTIONS.filter((q) => Array.isArray(q.diagrams) && q.diagrams.includes(diagramId));
+}
+
+function startQuizForDiagram(entry) {
+  const qs = getQuestionsForDiagram(entry.id);
+  if (qs.length === 0) {
+    showToast('Keine Fragen für diese Übersicht hinterlegt.');
+    return;
+  }
+  const ids = qs.map((q) => q.id);
+  startNewSession({
+    title: `Übersicht: ${entry.shortTitle || entry.title}`,
+    questionIds: ids,
+    scopeKey: `diagram:${entry.id}`,
+    scopeLabel: entry.chapters || 'Formeln & Übersichten',
+  });
+  switchView('quiz');
+  showToast(`${ids.length} passende ${ids.length === 1 ? 'Frage' : 'Fragen'} geladen`);
+}
+
+function updateRefToggleAllBtn(visibleIds) {
+  if (!els.btnRefToggleAll) return;
+  const allOpen = visibleIds.length > 0 && visibleIds.every((id) => refOpenIds.has(id));
+  els.btnRefToggleAll.textContent = allOpen ? 'Alle zuklappen' : 'Alle aufklappen';
+  els.btnRefToggleAll.dataset.mode = allOpen ? 'collapse' : 'expand';
+}
+
+function renderReferenceView() {
+  if (!els.viewReference || !els.refList) return;
+  const indexed = getReferenceSearchIndex();
+  const qNorm = refSearchQuery.trim().toLowerCase();
+  const tokens = qNorm ? qNorm.split(/\s+/).filter(Boolean) : [];
+
+  const matchesSearch = (item) =>
+    tokens.length === 0 || tokens.every((tok) => item.searchBlob.includes(tok));
+
+  // Category counts (reflecting active search query)
+  const searchMatched = indexed.filter(matchesSearch);
+  if (els.refCatTabs) {
+    els.refCatTabs.innerHTML = '';
+    for (const cat of DIAGRAM_CATEGORIES) {
+      const count =
+        cat.id === 'all'
+          ? searchMatched.length
+          : searchMatched.filter((x) => x.entry.category === cat.id).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-sm ref-cat-btn' + (refCategory === cat.id ? ' btn-active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(refCategory === cat.id));
+      btn.textContent = `${cat.label} (${count})`;
+      btn.addEventListener('click', () => {
+        refCategory = cat.id;
+        renderReferenceView();
+      });
+      els.refCatTabs.appendChild(btn);
+    }
+  }
+
+  const visible = searchMatched.filter(
+    (x) => refCategory === 'all' || x.entry.category === refCategory
+  );
+
+  if (els.refCountBadge) {
+    els.refCountBadge.textContent = `${visible.length} / ${indexed.length}`;
+  }
+
+  els.refList.innerHTML = '';
+  if (visible.length === 0) {
+    if (els.refEmpty) els.refEmpty.hidden = false;
+    updateRefToggleAllBtn([]);
+    return;
+  }
+  if (els.refEmpty) els.refEmpty.hidden = true;
+
+  const visibleIds = visible.map((x) => x.entry.id);
+  const frag = document.createDocumentFragment();
+
+  for (const { entry } of visible) {
+    const qMatches = getQuestionsForDiagram(entry.id);
+    const card = document.createElement('details');
+    card.className = 'diag-card ref-card';
+    card.dataset.did = entry.id;
+    const shouldOpen = tokens.length > 0 || refOpenIds.has(entry.id);
+    if (shouldOpen) card.open = true;
+
+    card.addEventListener('toggle', () => {
+      if (tokens.length > 0) return;
+      if (card.open) refOpenIds.add(entry.id);
+      else refOpenIds.delete(entry.id);
+      updateRefToggleAllBtn(visibleIds);
+    });
+
+    const sum = document.createElement('summary');
+    sum.className = 'diag-head ref-head';
+
+    const titleWrap = document.createElement('span');
+    titleWrap.className = 'ref-title-wrap';
+    const icon = entry.category === 'formula' ? '📐' : entry.category === 'mechanism' ? '🧬' : '📋';
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'diag-head-title';
+    titleSpan.innerHTML = `${icon} ${formatPharmaHtml(entry.title)}`;
+    titleWrap.appendChild(titleSpan);
+
+    if (entry.chapters) {
+      const chBadge = document.createElement('span');
+      chBadge.className = 'ref-chapter-pill';
+      chBadge.textContent = entry.chapters;
+      titleWrap.appendChild(chBadge);
+    }
+
+    const actionsWrap = document.createElement('span');
+    actionsWrap.className = 'ref-head-actions';
+    if (qMatches.length > 0) {
+      const quizBtn = document.createElement('button');
+      quizBtn.type = 'button';
+      quizBtn.className = 'btn btn-sm ref-quiz-btn';
+      quizBtn.textContent = `${qMatches.length} Fragen kreuzen →`;
+      quizBtn.title = `Alle ${qMatches.length} Fragen zu „${entry.shortTitle || entry.title}“ direkt kreuzen`;
+      quizBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        startQuizForDiagram(entry);
+      });
+      actionsWrap.appendChild(quizBtn);
+    }
+
+    sum.append(titleWrap, actionsWrap);
+
+    const body = document.createElement('div');
+    body.className = 'diag-body';
+    body.innerHTML = entry.svg;
+
+    const drugNodes = body.querySelectorAll('.ov-drug[data-drug]');
+    drugNodes.forEach((el) => {
+      const rawDrug = el.getAttribute('data-drug') || '';
+      const drugLower = rawDrug.toLowerCase();
+      if (tokens.length > 0 && tokens.some((tok) => tok.length >= 2 && drugLower.includes(tok))) {
+        el.classList.add('is-match');
+      }
+      const info = rawDrug ? getDrugInfo(rawDrug) : null;
+      if (info) {
+        el.setAttribute('data-glossary-tip', '1');
+        el.setAttribute('data-kind', 'drug');
+        el.setAttribute('data-full', info);
+        el.title = info;
+      }
+    });
+    annotateGlossaryInElement(body);
+
+    const cap = document.createElement('div');
+    cap.className = 'diag-caption';
+    cap.innerHTML = formatPharmaHtml(entry.caption);
+    body.appendChild(cap);
+
+    card.append(sum, body);
+    frag.appendChild(card);
+  }
+
+  els.refList.appendChild(frag);
+  updateRefToggleAllBtn(visibleIds);
 }
 
 // Filters init & multi-select helpers
@@ -5463,7 +5661,14 @@ function renderQuestion() {
 
   // Optional formula hint before answering on calculation questions (not in exam mode)
   const qDiagrams = Array.isArray(q.diagrams) ? q.diagrams : [];
-  const isCalcQuestion = qDiagrams.includes('pk-formeln') || q.type === 'numeric';
+  const formulaCardId = qDiagrams.includes('dosierung-formeln')
+    ? 'dosierung-formeln'
+    : qDiagrams.includes('pk-formeln')
+      ? 'pk-formeln'
+      : q.type === 'numeric'
+        ? 'dosierung-formeln'
+        : null;
+  const isCalcQuestion = Boolean(formulaCardId) || q.type === 'numeric';
   const questionContextKey = `${examSession ? 'exam:' + examSession.seed : srsSession ? 'srs:' + srsSession.doneCount : activeSess ? 'sess:' + activeSess.id : freshRound ? 'fresh:' + freshRound.id : 'learn'}:${q.id}`;
   const showFormulaHint =
     state.showDiagrams !== false &&
@@ -5472,9 +5677,15 @@ function renderQuestion() {
     isCalcQuestion;
 
   if (showFormulaHint) {
-    const fDiag = getDiagram('pk-formeln');
+    const fDiag = getDiagram(formulaCardId || 'pk-formeln');
     if (fDiag) {
       els.formulaHintBox.hidden = false;
+      if (els.formulaHintSummary) {
+        els.formulaHintSummary.textContent =
+          formulaCardId === 'dosierung-formeln'
+            ? '📐 Formelkarte Dosierung & Verdünnung einblenden (Rechenhilfe)'
+            : '📐 Formelkarte Pharmakokinetik einblenden (Rechenhilfe)';
+      }
       if (lastFormulaHintKey !== questionContextKey) {
         setDetailsOpen(els.formulaHintBox, Boolean(state.formulaHintOpen));
         els.formulaHintBody.innerHTML = `${fDiag.svg}<div class="diag-caption">${formatPharmaHtml(fDiag.caption)}</div>`;
@@ -5757,15 +5968,15 @@ function renderQuestion() {
         body.className = 'diag-body';
         body.innerHTML = d.svg;
 
-        // Highlight drugs mentioned in the current question inside overview tiles & attach drug/term tooltips
+        // Highlight drugs relevant to the question stem, correct answer & explanation (not distractors)
         const drugNodes = body.querySelectorAll('.ov-drug[data-drug]');
         if (drugNodes.length > 0) {
+          const correctOpt = typeof q.correct === 'number' && q.options ? q.options[q.correct] : '';
           const hay = [
             q.text || '',
             ...(q.statements || []),
-            ...(q.options || []),
+            correctOpt || '',
             q.explanation || '',
-            ...(q.drugs || []),
           ]
             .join(' ')
             .toLowerCase();
@@ -8478,7 +8689,38 @@ function initSidebarResize() {
 function bindEvents() {
   if (els.tabLearn) els.tabLearn.addEventListener('click', () => switchView('learn'));
   els.tabQuiz.addEventListener('click', () => switchView('quiz'));
+  if (els.tabReference) els.tabReference.addEventListener('click', () => switchView('reference'));
   els.tabStats.addEventListener('click', () => switchView('stats'));
+
+  if (els.refSearch) {
+    els.refSearch.addEventListener('input', () => {
+      refSearchQuery = els.refSearch.value;
+      renderReferenceView();
+    });
+  }
+  if (els.btnRefToggleAll) {
+    els.btnRefToggleAll.addEventListener('click', () => {
+      const cards = Array.from(els.refList?.querySelectorAll('details.ref-card') || []);
+      const collapse = els.btnRefToggleAll.dataset.mode === 'collapse';
+      for (const c of cards) {
+        const did = c.dataset.did;
+        c.open = !collapse;
+        if (did) {
+          if (collapse) refOpenIds.delete(did);
+          else refOpenIds.add(did);
+        }
+      }
+      updateRefToggleAllBtn(cards.map((c) => c.dataset.did).filter(Boolean));
+    });
+  }
+  if (els.btnRefReset) {
+    els.btnRefReset.addEventListener('click', () => {
+      refCategory = 'all';
+      refSearchQuery = '';
+      if (els.refSearch) els.refSearch.value = '';
+      renderReferenceView();
+    });
+  }
 
   if (els.btnOpenExamModal) els.btnOpenExamModal.addEventListener('click', () => openExamSetupModal());
   if (els.btnCloseExamModal && els.examSetupModal) {
@@ -9523,8 +9765,8 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=155'),
-      fetch('/data/drugs.json?v=155'),
+      fetch('/data/questions.json?v=156'),
+      fetch('/data/drugs.json?v=156'),
       startupSync,
     ]);
     if (!qRes.ok || !dRes.ok) throw new Error('Fragendaten konnten nicht geladen werden.');

@@ -1047,6 +1047,50 @@ export const DIAGRAMS = {
 </div>`,
   },
 
+  'dosierung-formeln': {
+    title: 'Formelkarte Dosierung, Verdünnung & Infusionen',
+    caption: 'Klinik- & Pädiatrie-Rechenformeln auf einen Blick: Prozentlösung (x % = x · 10 mg/mL), Verdünnung, Perfusorrate, Elektrolyte & Henderson-Hasselbalch.',
+    defaultOpen: true,
+    svg: `
+<div class="pk-grid" role="region" aria-label="Formelkarte Dosierung, Verdünnung und Infusionen">
+  <div class="pk-card">
+    <div class="pk-title pk-primary">Prozentlösungen (% m/V)</div>
+    <div class="pk-eq">${mv('x')} %${eqOp}${mv('x')} · ${qty('10', 'mg', 'mL')}</div>
+    <div class="pk-note">1 % = 1 g / 100 mL = 10 mg/mL<br>0,01 % = 0,1 mg/mL = 100 µg/mL</div>
+  </div>
+
+  <div class="pk-card">
+    <div class="pk-title pk-primary">Volumen aus Zieldosis</div>
+    <div class="pk-eq">${mv('V')}${eqOp}${frac(`${mv('D')}<sub>gesamt</sub>`, mv('c'))}</div>
+    <div class="pk-note">Einheiten angleichen (1 g = 1000 mg)<br>Kind: ${mv('D')}<sub>gesamt</sub> = Dosis/kg · ${V.KG}</div>
+  </div>
+
+  <div class="pk-card">
+    <div class="pk-title pk-primary">Verdünnungsformel</div>
+    <div class="pk-eq">${mv('c')}<sub>1</sub> · ${mv('V')}<sub>1</sub>${eqOp}${mv('c')}<sub>2</sub> · ${mv('V')}<sub>2</sub></div>
+    <div class="pk-note">Stammlösung: ${mv('V')}<sub>1</sub> = (${mv('c')}<sub>2</sub> · ${mv('V')}<sub>2</sub>) / ${mv('c')}<sub>1</sub><br>Auffüllen mit Lösungsmittel auf ${mv('V')}<sub>2</sub></div>
+  </div>
+
+  <div class="pk-card">
+    <div class="pk-title pk-success">Perfusor / Infusionsrate</div>
+    <div class="pk-eq">Rate${eqOp}${frac(`${mv('c')} · Fluss (mL/h)`, `60 min/h · ${V.KG}`)}</div>
+    <div class="pk-note">Ergebnis z. B. in µg/(kg·min)<br>Tagesmenge = Fluss · 24 h · ${mv('c')}</div>
+  </div>
+
+  <div class="pk-card">
+    <div class="pk-title pk-success">Elektrolyte &amp; Wirkstoffanteil</div>
+    <div class="pk-eq">${mv('n')}${eqOp}${mv('c')} · ${mv('V')} · Wertigkeit</div>
+    <div class="pk-note">Na<sub>3</sub>PO<sub>4</sub> liefert <strong>3 Na<sup>+</sup></strong> pro Molekül!<br>Salz/Komplex: Dosis × Wirkstoffanteil</div>
+  </div>
+
+  <div class="pk-card">
+    <div class="pk-title pk-warn">Henderson-Hasselbalch (Base)</div>
+    <div class="pk-eq">${frac('[BH<sup>+</sup>]', '[B]')}${eqOp}10<sup>${V.pKa} − ${V.pH}</sup></div>
+    <div class="pk-note">Ungeladen [B] = 1 / (1 + 10<sup>${V.pKa} − ${V.pH}</sup>)<br>Saures Gewebe → LA stärker ionisiert → wirkt schlechter</div>
+  </div>
+</div>`,
+  },
+
   'raas-schema': {
     title: 'RAAS-Kaskade & pharmakologische Angriffspunkte (Dellas Kap. 3)',
     caption:
@@ -2226,7 +2270,345 @@ export const DIAGRAMS = {
   </div>
 </div>`,
   },
+
+  'glucocorticoide-schema': {
+    title: 'Kurzübersicht: Glucocorticoide (Dellas Kap. 9.2)',
+    caption: 'Genomische Wirkung über intrazelluläre Rezeptoren & GRE (NF-κB ↓, Lipocortin ↑ → PLA₂ ↓) tritt verzögert ein. Nach > 2 Wochen systemischer Therapie immer ausschleichen (HPA-Achse / Addison-Krise!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Glucocorticoide-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Wirkstärken &amp; Mineralokortikoid-Effekt</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Hydrocortison">Hydrocortison</span> (<span class="ov-drug" data-drug="Cortisol">Cortisol</span>): Stärke <strong>1×</strong>, Mineralo <strong>1×</strong> → Substitution (NNR-Insuffizienz)</li>
+      <li><span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> / <span class="ov-drug" data-drug="Prednison">Prednison</span>: Stärke <strong>4×</strong>, Mineralo 0,6× → Standard systemisch; <span class="ov-drug" data-drug="Methylprednisolon">Methylprednisolon</span> (5×)</li>
+      <li><span class="ov-drug" data-drug="Dexamethason">Dexamethason</span>: Stärke <strong>30×</strong>, <strong>keine</strong> Mineralo-Wirkung (0×), lang wirksam → Hirnödem, CINV, Lungenreife</li>
+      <li><span class="ov-drug" data-drug="Fludrocortison">Fludrocortison</span>: extrem stark mineralokortikoid (125×) → Morbus Addison (mit Hydrocortison)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Wirkmechanismus &amp; Topische Präparate</div>
+    <ul class="ov-list">
+      <li><strong>Genomisch:</strong> Bindung an zytosolischen Rezeptor → Translokation in Kern → Bindung an ${abbrHtml('GRE', 'Glucocorticoid Response Element')}</li>
+      <li><strong>Antiinflammatorisch:</strong> Lipocortin-1 ↑ → ${abbrHtml('PLA2', 'Phospholipase A₂')} ↓ (Prostaglandine + Leukotriene ↓) &amp; NF-κB ↓ (Zytokine ↓)</li>
+      <li><strong>Inhalativ/topisch (hoher First-Pass):</strong> <span class="ov-drug" data-drug="Budesonid">Budesonid</span>, <span class="ov-drug" data-drug="Fluticason">Fluticason</span>, <span class="ov-drug" data-drug="Beclometason">Beclometason</span>, <span class="ov-drug" data-drug="Mometason">Mometason</span></li>
+      <li><strong>Synthesehemmer (Cushing):</strong> <span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span>, <span class="ov-drug" data-drug="Metyrapon">Metyrapon</span> (hemmen NNR-Steroidsynthese)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Typische UAW (Cushing-Syndrom)</div>
+    <ul class="ov-list">
+      <li><strong>Metabolisch:</strong> Hyperglykämie (Steroiddiabetes), Stammfettsucht, Vollmondgesicht, Striae rubrae</li>
+      <li><strong>Bewegungsapparat:</strong> <strong>Osteoporose</strong> (Osteoblasten ↓, Ca<sup>2+</sup>-Resorption ↓), <strong>Hüftkopfnekrose</strong>, Myopathie</li>
+      <li><strong>Haut &amp; Augen:</strong> Pergamenthaut, Wundheilungsstörung, <strong>Hirsutismus</strong> (nicht Hypotrichose!), Katarakt, Glaukom</li>
+      <li><strong>Sonstige:</strong> Hypertonie/Ödeme (Na<sup>+</sup>-Retention), Ulkus (v. a. + NSAR), Infektanfälligkeit, Psychosen</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Ausschleichen &amp; Klinische Merksätze</div>
+    <ul class="ov-list">
+      <li><strong>HPA-Suppression:</strong> plötzliches Absetzen nach Langzeittherapie → <strong>sekundäre NNR-Insuffizienz / Addison-Krise</strong>!</li>
+      <li><strong>Zirkadiane Gabe:</strong> morgens (6–8 Uhr) einnehmen → schont endogene ACTH-Sekretion</li>
+      <li><strong>Rheumatoide Arthritis:</strong> wirken schnell symptomatisch (Bridging), bremsen aber allein nicht so zuverlässig wie DMARDs</li>
+      <li><strong>Onkologie:</strong> lymphozytolytisch → fester Bestandteil bei ALL &amp; Lymphomen</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'sexualhormone-schema': {
+    title: 'Kurzübersicht: Sexualhormone & Hormontherapie (Dellas Kap. 9.1)',
+    caption: 'Östrogene steigern das venöse Thromboembolie- und (ohne Gestagen) Endometriumkarzinom-Risiko. Hormonabhängige Tumoren (Mamma, Prostata) werden gezielt über Rezeptorblocker oder Synthesehemmer behandelt. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Sexualhormone-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Östrogene, Gestagene &amp; Kontrazeption</div>
+    <ul class="ov-list">
+      <li><strong>Östrogene:</strong> <span class="ov-drug" data-drug="Estradiol">Estradiol</span>, <span class="ov-drug" data-drug="Ethinylestradiol">Ethinylestradiol</span> → UAW: <strong>Thromboembolie (VTE)</strong>, Hypertonie, Cholestase, Endometrium-Ca (bei ungeschützter Monotherapie)</li>
+      <li><strong>Gestagene:</strong> <span class="ov-drug" data-drug="Levonorgestrel">Levonorgestrel</span> (geringstes VTE-Risiko), <span class="ov-drug" data-drug="Desogestrel">Desogestrel</span>, <span class="ov-drug" data-drug="Drospirenon">Drospirenon</span> (antiandrogen)</li>
+      <li><strong>Antigestagen:</strong> <span class="ov-drug" data-drug="Mifepriston">Mifepriston</span> (RU-486, Progesteronrezeptor-Antagonist → medikamentöser Schwangerschaftsabbruch)</li>
+      <li><strong>Ovulationsinduktion:</strong> <span class="ov-drug" data-drug="Clomifen">Clomifen</span> (antiöstrogen am Hypothalamus → GnRH/FSH/LH ↑)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Mammakarzinom (ER-positiv)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Tamoxifen">Tamoxifen</span> (<strong>SERM</strong>): Antagonist an Brustdrüse, <strong>Agonist an Endometrium &amp; Knochen</strong> → 1. Wahl prämenopausal; UAW: Endometrium-Ca, VTE, Hitzewallungen</li>
+      <li><span class="ov-drug" data-drug="Raloxifen">Raloxifen</span> (SERM): Antagonist an Brust <strong>und</strong> Endometrium, Agonist am Knochen → Osteoporose</li>
+      <li><strong>Aromatasehemmer</strong> (postmenopausal): <span class="ov-drug" data-drug="Anastrozol">Anastrozol</span>, <span class="ov-drug" data-drug="Letrozol">Letrozol</span>, <span class="ov-drug" data-drug="Exemestan">Exemestan</span> (hemmen Östrogensynthese aus Androgenen → Osteoporose!)</li>
+      <li><span class="ov-drug" data-drug="Fulvestrant">Fulvestrant</span> (SERD): reiner Östrogenrezeptor-Antagonist/Degrader (i.m.)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Prostatakarzinom &amp; BPH / Alopezie</div>
+    <ul class="ov-list">
+      <li><strong>Androgenrezeptor-Blocker:</strong> <span class="ov-drug" data-drug="Flutamid">Flutamid</span>, <span class="ov-drug" data-drug="Bicalutamid">Bicalutamid</span>, <span class="ov-drug" data-drug="Cyproteronacetat">Cyproteronacetat</span> → Prostatakarzinom (verhindern initiales Flare-up unter GnRH-Analoga)</li>
+      <li><strong>GnRH-Analoga (Dauergabe):</strong> <span class="ov-drug" data-drug="Leuprorelin">Leuprorelin</span>, <span class="ov-drug" data-drug="Goserelin">Goserelin</span> → Rezeptor-Downregulation → chemische Kastration (Testosteron ↓↓)</li>
+      <li><strong>5α-Reduktase-Hemmer:</strong> <span class="ov-drug" data-drug="Finasterid">Finasterid</span>, <span class="ov-drug" data-drug="Dutasterid">Dutasterid</span> → Testosteron → <strong>DHT ↓</strong> → BPH &amp; androgenetische Alopezie</li>
+      <li><strong>Merke:</strong> <span class="ov-drug" data-drug="Tamoxifen">Tamoxifen</span> gehört zum Mamma-, <strong>nicht</strong> zum Prostatakarzinom!</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Anabole Steroide &amp; Interaktionen</div>
+    <ul class="ov-list">
+      <li><strong>Anabolika-Missbrauch:</strong> <strong>Lebertumoren / Peliosis hepatis</strong>, Cholestase, Hodenatrophie (LH/FSH ↓), Gynäkomastie, vorzeitiger Epiphysenschluss, Dyslipidämie</li>
+      <li><strong>CYP-Induktoren &amp; Pille:</strong> Rifampicin, Carbamazepin, Phenytoin, <span class="ov-drug" data-drug="Johanniskraut">Johanniskraut</span> → <strong>Wirkverlust oraler Kontrazeptiva!</strong></li>
+      <li><strong>Tamoxifen + CYP2D6:</strong> Tamoxifen ist ein Prodrug (Aktivierung zu Endoxifen über CYP2D6) → starke CYP2D6-Hemmer (z. B. Paroxetin, Fluoxetin) meiden!</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'histamin-migraene-schema': {
+    title: 'Kurzübersicht: Histamin, Anaphylaxie & Migräne (Dellas Kap. 10 & 42)',
+    caption: 'H₁-Blocker 1. Gen. sind ZNS-gängig (sedierend + anticholinerg), 2. Gen. nicht sedierend. Bei Anaphylaxie zählt Adrenalin i.m. sofort – H₁-Blocker & Glucocorticoide sind nur Ergänzung. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Histamin-, Anaphylaxie- und Migräne-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">H<sub>1</sub>-Antihistaminika (1. vs. 2. Gen.)</div>
+    <ul class="ov-list">
+      <li><strong>1. Generation (ZNS-gängig):</strong> <span class="ov-drug" data-drug="Diphenhydramin">Diphenhydramin</span>, <span class="ov-drug" data-drug="Dimenhydrinat">Dimenhydrinat</span>, <span class="ov-drug" data-drug="Doxylamin">Doxylamin</span>, <span class="ov-drug" data-drug="Clemastin">Clemastin</span>, <span class="ov-drug" data-drug="Promethazin">Promethazin</span></li>
+      <li><strong>UAW 1. Gen.:</strong> starke <strong>Sedierung</strong>, <strong>anticholinerg</strong> (Mundtrockenheit, Mydriasis, Harnverhalt, Delir) → Einsatz auch als Schlafmittel / Antiemetikum (Kinetose)</li>
+      <li><strong>2. Generation (kaum ZNS-gängig):</strong> <span class="ov-drug" data-drug="Cetirizin">Cetirizin</span>, <span class="ov-drug" data-drug="Levocetirizin">Levocetirizin</span>, <span class="ov-drug" data-drug="Loratadin">Loratadin</span>, <span class="ov-drug" data-drug="Desloratadin">Desloratadin</span>, <span class="ov-drug" data-drug="Bilastin">Bilastin</span></li>
+      <li><span class="ov-drug" data-drug="Fexofenadin">Fexofenadin</span>: aktiver Metabolit von Terfenadin (nicht kardiotoxisch / keine QT-Verlängerung, nicht sedierend)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Anaphylaxie-Notfall (Stufentherapie)</div>
+    <ul class="ov-list">
+      <li><strong>1. Wahl SOFORT:</strong> <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span> <strong>i.m.</strong> (0,3–0,5 mg Oberschenkel): α<sub>1</sub> → Vasokonstriktion/RR↑, β<sub>2</sub> → Bronchodilatation &amp; Mastzellstabilisierung</li>
+      <li><strong>Begleitend (kein Ersatz!):</strong> Volumen (kristalloid), O<sub>2</sub>, inhalatives <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span> bei Bronchospasmus</li>
+      <li><strong>Sekundär:</strong> H<sub>1</sub>-Blocker (<span class="ov-drug" data-drug="Clemastin">Clemastin</span> / <span class="ov-drug" data-drug="Dimetinden">Dimetinden</span>) + Glucocorticoid (<span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> / <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span> i.v.) gegen Spätreaktion</li>
+      <li><strong>Rezeptor-Merke:</strong> H<sub>1</sub> (G<sub>q</sub>: Allergie, Juckreiz, Ödem, Bronchokonstriktion) · H<sub>2</sub> (G<sub>s</sub>: Magensäure)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Migräne – Akuttherapie</div>
+    <ul class="ov-list">
+      <li><strong>Leichte Attacken:</strong> <span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span>, <span class="ov-drug" data-drug="Acetylsalicylsäure">ASS</span>, <span class="ov-drug" data-drug="Naproxen">Naproxen</span>, <span class="ov-drug" data-drug="Paracetamol">Paracetamol</span> (+ <span class="ov-drug" data-drug="Metoclopramid">MCP</span> gegen Übelkeit)</li>
+      <li><strong>Triptane (5-HT<sub>1B/1D</sub>-Agonisten):</strong> <span class="ov-drug" data-drug="Sumatriptan">Sumatriptan</span> (s.c./nasal/p.o.), <span class="ov-drug" data-drug="Rizatriptan">Rizatriptan</span>, <span class="ov-drug" data-drug="Zolmitriptan">Zolmitriptan</span>, <span class="ov-drug" data-drug="Naratriptan">Naratriptan</span> (längste HWZ)</li>
+      <li><strong>Wirkung Triptane:</strong> kraniale Vasokonstriktion &amp; Hemmung der CGRP-/Substanz-P-Freisetzung (trigeminovaskulär)</li>
+      <li><strong>KI Triptane:</strong> <strong>KHK</strong>, Z. n. Infarkt/Schlaganfall, unkontrollierte Hypertonie, pAVK · <span class="ov-drug" data-drug="Ergotamin">Ergotamin</span> obsolet (Ergotismus)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Migräne – Prophylaxe &amp; Med.-Kopfschmerz</div>
+    <ul class="ov-list">
+      <li><strong>1. Wahl Prophylaxe:</strong> Betablocker (<span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Propranolol">Propranolol</span>), <span class="ov-drug" data-drug="Topiramat">Topiramat</span>, <span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>, <span class="ov-drug" data-drug="Flunarizin">Flunarizin</span></li>
+      <li><strong>CGRP-Antikörper:</strong> <span class="ov-drug" data-drug="Erenumab">Erenumab</span> (Rezeptor-AK) u. a. s.c. bei therapierefraktärer Migräne</li>
+      <li><strong>Achtung MOH:</strong> Triptane/Analgetika an &lt; 10 Tagen/Monat einnehmen → sonst <strong>Medikamentenübergebrauchskopfschmerz</strong></li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'anaesthetika-schema': {
+    title: 'Kurzübersicht: Lokalanästhetika, Narkotika & Muskelrelaxanzien (Dellas Kap. 17)',
+    caption: 'Lokalanästhetika blockieren spannungsabhängige Na⁺-Kanäle von intrazellulär (zuerst dünne marklose C-/Aδ-Schmerzfasern). Bupivacain ist am kardiotoxischsten (Antidot: Lipidemulsion). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Anästhetika- und Muskelrelaxanzien-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Lokalanästhetika (Na<sup>+</sup>-Kanal-Block)</div>
+    <ul class="ov-list">
+      <li><strong>Säureamide (2 „i“):</strong> <span class="ov-drug" data-drug="Lidocain">Lidocain</span>, <span class="ov-drug" data-drug="Bupivacain">Bupivacain</span> (lang, stark <strong>kardiotoxisch</strong>!), <span class="ov-drug" data-drug="Ropivacain">Ropivacain</span>, <span class="ov-drug" data-drug="Mepivacain">Mepivacain</span>, <span class="ov-drug" data-drug="Articain">Articain</span>, <span class="ov-drug" data-drug="Prilocain">Prilocain</span> (Met-Hb!)</li>
+      <li><strong>Ester (1 „i“):</strong> <span class="ov-drug" data-drug="Procain">Procain</span>, <span class="ov-drug" data-drug="Tetracain">Tetracain</span> → rasche Spaltung durch Plasmacholinesterase (Allergie über PABA!)</li>
+      <li><strong>Schwache Basen (pK<sub>a</sub> 7,7–9):</strong> im sauren Entzündungsgewebe stärker ionisiert → schlechte Membranpassage → geringere Wirkung</li>
+      <li><strong>Systemische Toxizität (LAST):</strong> ZNS-Krampfanfälle, Herzstillstand → Antidot: <span class="ov-drug" data-drug="Lipidemulsion">Lipidemulsion</span> 20 % i.v.</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Injektionsnarkotika (i.v.)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Propofol">Propofol</span> (GABA<sub>A</sub>): Standard zur <strong>Einleitung &amp; TIVA-Aufrechterhaltung</strong>; antiemetisch; UAW: RR↓, Atemdepression, PRIS</li>
+      <li><span class="ov-drug" data-drug="Ketamin">Ketamin</span> / <span class="ov-drug" data-drug="Esketamin">Esketamin</span> (<strong>NMDA-Antagonist</strong>): stark <strong>analgetisch</strong> + dissoziative Anästhesie + Amnesie, Kreislauf/Atmung stabil (RR↑, Albträume → + Midazolam)</li>
+      <li><span class="ov-drug" data-drug="Thiopental">Thiopental</span> (Barbiturat): schneller Wirkeintritt, rasches Erwachen durch <strong>Umverteilung</strong> (Hirn → Muskel → Fett), Kumulation bei Dauerinfusion</li>
+      <li><span class="ov-drug" data-drug="Etomidat">Etomidat</span>: kreislaufstabil, aber <strong>NNR-Suppression</strong> (11β-Hydroxylase ↓) → keine Dauerinfusion!</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Inhalationsnarkotika &amp; Maligne Hyperthermie</div>
+    <ul class="ov-list">
+      <li><strong>Volatile Anästhetika:</strong> <span class="ov-drug" data-drug="Sevofluran">Sevofluran</span>, <span class="ov-drug" data-drug="Desfluran">Desfluran</span>, <span class="ov-drug" data-drug="Isofluran">Isofluran</span> → niedrige Blut-Gas-Löslichkeit = schnelleres An-/Abfluten; Potenz = 1/MAC</li>
+      <li><span class="ov-drug" data-drug="Lachgas">Lachgas</span> (N<sub>2</sub>O): gut analgetisch, geringe Potenz (MAC &gt; 100 %), diffundiert in luftgefüllte Hohlräume, hemmt Vit.-B<sub>12</sub>-Stoffwechsel</li>
+      <li><strong>Maligne Hyperthermie:</strong> Trigger = <strong>volatile Anästhetika + <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span></strong> (RYR1-Mutation → Ca<sup>2+</sup>-Flut, Rigor, CO<sub>2</sub>↑↑, Fieber)</li>
+      <li><strong>Antidot MH:</strong> <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span> i.v. (hemmt Ryanodin-Rezeptor RYR1 im sarkoplasmatischen Retikulum!)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Muskelrelaxanzien (N<sub>M</sub>-Rezeptor)</div>
+    <ul class="ov-list">
+      <li><strong>Depolarisierend:</strong> <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span> (<span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span>): Blitzintubation (sehr kurz, Faszikulationen) → UAW: <strong>Hyperkaliämie</strong>, MH, Bradykardie/Tachykardie</li>
+      <li><strong>Nicht-depolarisierend (kompetitiv):</strong> <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span> / <span class="ov-drug" data-drug="Cisatracurium">Cisatracurium</span> (Hofmann-Elimination!)</li>
+      <li><strong>Antagonisierung:</strong> <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span> (+ Atropin) oder gezielt <span class="ov-drug" data-drug="Sugammadex">Sugammadex</span> (verkapselt Rocuronium/Vecuronium)</li>
+      <li><strong>Verstärkung der Blockade:</strong> <strong>Aminoglykoside</strong> (<span class="ov-drug" data-drug="Gentamicin">Gentamicin</span>), Magnesium, volatile Anästhetika</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'sedativa-hypnotika-schema': {
+    title: 'Kurzübersicht: Benzodiazepine, Z-Substanzen & Barbiturate (Dellas Kap. 18)',
+    caption: 'Benzodiazepine steigern die Öffnungsfrequenz des GABA-A-Cl⁻-Kanals (nur bei vorhandenem GABA → hohe therapeutische Breite), Barbiturate verlängern die Öffnungsdauer (direkt aktivierend → Atemstillstand!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Benzodiazepine- und Hypnotika-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Wirkmechanismus &amp; 5 Effekte</div>
+    <ul class="ov-list">
+      <li><strong>GABA<sub>A</sub>-Rezeptor (Cl<sup>−</sup>-Kanal):</strong> allosterische Bindung → <strong>Öffnungsfrequenz ↑</strong> → Cl<sup>−</sup>-Einstrom ↑ → Hyperpolarisation</li>
+      <li><strong>5 Hauptwirkungen:</strong> anxiolytisch, sedierend/hypnotisch, antikonvulsiv, zentral muskelrelaxierend, <strong>anterograde Amnesie</strong> (aber <strong>nicht</strong> antipsychotisch &amp; nicht analgetisch!)</li>
+      <li><strong>Z-Substanzen:</strong> <span class="ov-drug" data-drug="Zolpidem">Zolpidem</span>, <span class="ov-drug" data-drug="Zopiclon">Zopiclon</span> → binden selektiver an α<sub>1</sub>-Untereinheit (v. a. hypnotisch; ebenfalls Suchtgefahr!)</li>
+      <li><strong>Alternative (ohne Sucht):</strong> <span class="ov-drug" data-drug="Buspiron">Buspiron</span> (5-HT<sub>1A</sub>-Partialagonist, Anxiolyse verzögert, nicht sedierend)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Wirkdauer &amp; Klinische Auswahl</div>
+    <ul class="ov-list">
+      <li><strong>Sehr kurz/kurz:</strong> <span class="ov-drug" data-drug="Midazolam">Midazolam</span> (Sedierung bei Endoskopie, Prämedikation, Status epilepticus)</li>
+      <li><strong>Mittellang (v. a. Glucuronidierung):</strong> <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span> (Angst, Status, Geriatrie: 0,5 mg abends), <span class="ov-drug" data-drug="Oxazepam">Oxazepam</span>, <span class="ov-drug" data-drug="Temazepam">Temazepam</span>, <span class="ov-drug" data-drug="Alprazolam">Alprazolam</span></li>
+      <li><strong>Lang (aktive Metabolite → Kumulation!):</strong> <span class="ov-drug" data-drug="Diazepam">Diazepam</span> (Desmethyldiazepam, HWZ &gt; 50 h!), <span class="ov-drug" data-drug="Clonazepam">Clonazepam</span>, <span class="ov-drug" data-drug="Flunitrazepam">Flunitrazepam</span></li>
+      <li><strong>Merke „LOT“ (Leber/Alter):</strong> <strong>L</strong>orazepam, <strong>O</strong>xazepam, <strong>T</strong>emazepam werden direkt glucuronidiert (keine CYP-Phase-I-Metabolite!)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Barbiturate &amp; Abgrenzung</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span> (Epilepsie-Reserve), <span class="ov-drug" data-drug="Thiopental">Thiopental</span> (Narkose)</li>
+      <li><strong>Mechanismus:</strong> verlängern <strong>Öffnungsdauer</strong> des GABA<sub>A</sub>-Kanals &amp; öffnen ihn hochdosiert auch <strong>ohne GABA</strong> → hohe Gefahr der <strong>Atemdepression</strong>!</li>
+      <li><strong>CYP-Induktor:</strong> Phenobarbital induziert massiv CYP-Enzyme &amp; UGT (Wirkverlust anderer Medikamente)</li>
+      <li><strong>Intoxikation Barbiturate:</strong> schwache Säuren → <strong>Harnalkalisierung</strong> (NaHCO<sub>3</sub>) beschleunigt renale Elimination (Ion trapping)!</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">UAW, Abhängigkeit &amp; Antidot</div>
+    <ul class="ov-list">
+      <li><strong>Abhängigkeit &amp; Toleranz:</strong> bereits nach 2–4 Wochen; abruptes Absetzen → Rebound-Schlaflosigkeit, Unruhe, Krampfanfälle (langsam ausschleichen!)</li>
+      <li><strong>Weitere Risiken:</strong> Sturzgefahr &amp; paradoxe Erregung im Alter, <strong>Atemdepression v. a. mit Alkohol/Opioiden</strong>, neonatales Entzugssyndrom („Floppy Infant“)</li>
+      <li><strong>Antidot Benzodiazepine/Z-Drugs:</strong> <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span> i.v. (kompetitiver Antagonist; <strong>kurze HWZ ~1 h</strong> → Re-Sedierung überwachen!; unwirksam bei Barbituraten!)</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'parkinson-schema': {
+    title: 'Kurzübersicht: Antiparkinsonmittel (Dellas Kap. 22)',
+    caption: 'Therapieziel ist der Ausgleich des striatalen Dopaminmangels (und relativen ACh-Überschusses). L-DOPA immer mit peripherem Decarboxylasehemmer kombinieren und getrennt von eiweißreichen Mahlzeiten einnehmen! Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Antiparkinsonmittel-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">L-DOPA + Decarboxylasehemmer (Goldstandard)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Levodopa">Levodopa</span> (L-DOPA) passiert die ${abbrHtml('BHS', 'Blut-Hirn-Schranke')} über den ${abbrHtml('LNAA', 'Large Neutral Amino Acid Transporter')}-Transporter → <strong>eiweißreiche Mahlzeiten hemmen Resorption &amp; ZNS-Aufnahme!</strong></li>
+      <li><strong>Fixe Kombi (immer!):</strong> + <span class="ov-drug" data-drug="Carbidopa">Carbidopa</span> oder <span class="ov-drug" data-drug="Benserazid">Benserazid</span> (periphere ${abbrHtml('DDC', 'DOPA-Decarboxylase')}-Hemmer, nicht BHS-gängig → periphere UAW ↓, ZNS-Verfügbarkeit ↑)</li>
+      <li><strong>Akute UAW:</strong> Übelkeit (Therapie: <span class="ov-drug" data-drug="Domperidon">Domperidon</span>, NIE MCP!), <strong>orthostatische Hypotonie</strong>, Psychosen/Halluzinationen</li>
+      <li><strong>Langzeit-UAW:</strong> Wirkfluktuationen (<strong>Wearing-off, On-Off</strong>) &amp; Dyskinesien (nach 3–5 Jahren)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Dopaminagonisten (D<sub>2</sub>/D<sub>3</sub>)</div>
+    <ul class="ov-list">
+      <li><strong>Nicht-ergolin (1. Wahl):</strong> <span class="ov-drug" data-drug="Ropinirol">Ropinirol</span>, <span class="ov-drug" data-drug="Pramipexol">Pramipexol</span>, <span class="ov-drug" data-drug="Rotigotin">Rotigotin</span> (Pflaster) · <span class="ov-drug" data-drug="Apomorphin">Apomorphin</span> (s.c. bei Off-Phasen; stark emetogen)</li>
+      <li><strong>Ergolin (Reserve!):</strong> <span class="ov-drug" data-drug="Bromocriptin">Bromocriptin</span>, <span class="ov-drug" data-drug="Cabergolin">Cabergolin</span> → Risiko <strong>Herzklappen- &amp; Retroperitonealfibrose</strong> (5-HT<sub>2B</sub>)!</li>
+      <li><strong>Vorteil:</strong> längere HWZ → weniger Fluktuationen/Dyskinesien als L-DOPA (oft initial bei jüngeren Patienten)</li>
+      <li><strong>UAW:</strong> Tagesmüdigkeit/Schlafattacken, <strong>Impulskontrollstörungen</strong> (Spielsucht, Hypersexualität), Halluzinationen, Orthostase</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Abbauhemmer (MAO-B &amp; COMT)</div>
+    <ul class="ov-list">
+      <li><strong>MAO-B-Hemmer (zentral):</strong> <span class="ov-drug" data-drug="Selegilin">Selegilin</span>, <span class="ov-drug" data-drug="Rasagilin">Rasagilin</span>, <span class="ov-drug" data-drug="Safinamid">Safinamid</span> → bremsen Dopaminabbau im ZNS (Monotherapie früh oder Add-on)</li>
+      <li><strong>COMT-Hemmer (nur mit L-DOPA!):</strong> <span class="ov-drug" data-drug="Entacapon">Entacapon</span>, <span class="ov-drug" data-drug="Opicapon">Opicapon</span> (peripher, verlängern L-DOPA-HWZ → gegen Wearing-off; Urin orange)</li>
+      <li><span class="ov-drug" data-drug="Tolcapon">Tolcapon</span> (zentral + peripher): nur Reserve wegen Gefahr <strong>tödlicher Hepatitiden</strong> (Leberwerte kontrollieren!)</li>
+      <li><strong>Interaktion:</strong> MAO-B-Hemmer nicht unbedacht mit SSRI/SNRI/Pethidin kombinieren (Serotonin-Syndrom)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Weitere Ansätze &amp; Kontraindikationen</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Amantadin">Amantadin</span> (NMDA-Antagonist): wirksam bei <strong>L-DOPA-Dyskinesien</strong> &amp; akinetischer Krise (i.v.); UAW: Livedo reticularis, QT↑</li>
+      <li><span class="ov-drug" data-drug="Biperiden">Biperiden</span> (zentrales Anticholinergikum): bessert v. a. <strong>Tremor</strong> &amp; Neuroleptika-Frühdyskinesie (<strong>nicht</strong> gegen Hypokinese!; Delir/Demenz-Risiko)</li>
+      <li><strong>Streng kontraindiziert bei Parkinson:</strong> klassische D<sub>2</sub>-Blocker (<span class="ov-drug" data-drug="Haloperidol">Haloperidol</span>, <span class="ov-drug" data-drug="Metoclopramid">MCP</span>) → bei Psychose nur Clozapin/Quetiapin!</li>
+    </ul>
+  </div>
+</div>`,
+  },
 };
+
+export const DIAGRAM_CATEGORIES = [
+  { id: 'all', label: 'Alle' },
+  { id: 'formula', label: 'Formeln & Kurven' },
+  { id: 'mechanism', label: 'Mechanismen & Kaskaden' },
+  { id: 'drugs', label: 'Wirkstoffgruppen' },
+];
+
+export const DIAGRAM_META = {
+  'pk-formeln': { category: 'formula', shortTitle: 'Formelkarte Pharmakokinetik', chapters: 'Kap. 01' },
+  'dosierung-formeln': { category: 'formula', shortTitle: 'Formelkarte Dosierung & Verdünnung', chapters: 'Kap. 01 · Dosierungen' },
+  'dosis-wirkung': { category: 'formula', shortTitle: 'Dosis-Wirkungs-Kurve', chapters: 'Kap. 01' },
+  'steady-state': { category: 'formula', shortTitle: 'Steady-State-Anflutung', chapters: 'Kap. 01' },
+  'kinetik-ordnung': { category: 'formula', shortTitle: 'Eliminationskinetik (1. vs. 0. Ordnung)', chapters: 'Kap. 01' },
+  'auc-bioverfuegbarkeit': { category: 'formula', shortTitle: 'Bioverfügbarkeit (AUC / Cmax / tmax)', chapters: 'Kap. 01' },
+  'raas-schema': { category: 'mechanism', shortTitle: 'RAAS-Kaskade', chapters: 'Kap. 03 · 26 · 27' },
+  'gerinnung-schema': { category: 'mechanism', shortTitle: 'Gerinnungskaskade & Antikoagulanzien', chapters: 'Kap. 06 · 29' },
+  'nephron-diuretika': { category: 'mechanism', shortTitle: 'Nephron & Diuretika-Angriffspunkte', chapters: 'Kap. 07 · 31' },
+  'adrenozeptor-schema': { category: 'mechanism', shortTitle: 'Adrenozeptoren (α₁/α₂/β₁/β₂)', chapters: 'Kap. 02' },
+  'betablocker-schema': { category: 'drugs', shortTitle: 'Betablocker', chapters: 'Kap. 02 · 05 · 26 · 27' },
+  'parasympathikus-schema': { category: 'drugs', shortTitle: 'Parasympathikus & Muskelrelaxanzien', chapters: 'Kap. 02 · 17' },
+  'vasodilatatoren-schema': { category: 'drugs', shortTitle: 'Calciumkanalblocker & Vasodilatatoren', chapters: 'Kap. 04 · 26 · 28' },
+  'antiarrhythmika-schema': { category: 'drugs', shortTitle: 'Antiarrhythmika (Vaughan-Williams)', chapters: 'Kap. 05' },
+  'asthma-copd-schema': { category: 'drugs', shortTitle: 'Asthma & COPD', chapters: 'Kap. 14 · 33' },
+  'gi-trakt-schema': { category: 'drugs', shortTitle: 'GI-Trakt & Antiemetika', chapters: 'Kap. 15 · 34' },
+  'antidiabetika-schema': { category: 'drugs', shortTitle: 'Antidiabetika & Insuline', chapters: 'Kap. 11 · 37' },
+  'schilddruese-schema': { category: 'drugs', shortTitle: 'Schilddrüse & Thyreostatika', chapters: 'Kap. 12.2 · 35' },
+  'glucocorticoide-schema': { category: 'drugs', shortTitle: 'Glucocorticoide', chapters: 'Kap. 09.2' },
+  'sexualhormone-schema': { category: 'drugs', shortTitle: 'Sexualhormone & Hormontherapie', chapters: 'Kap. 09.1' },
+  'lipide-gicht-schema': { category: 'drugs', shortTitle: 'Lipidsenker & Gichttherapie', chapters: 'Kap. 13 · 38' },
+  'histamin-migraene-schema': { category: 'drugs', shortTitle: 'Histamin, Anaphylaxie & Migräne', chapters: 'Kap. 10 · 42' },
+  'analgetika-schema': { category: 'drugs', shortTitle: 'Analgetika (NSAR & Opioide)', chapters: 'Kap. 16 · 39' },
+  'anaesthetika-schema': { category: 'drugs', shortTitle: 'Lokalanästhetika, Narkotika & Relaxanzien', chapters: 'Kap. 17' },
+  'sedativa-hypnotika-schema': { category: 'drugs', shortTitle: 'Benzodiazepine, Z-Drugs & Barbiturate', chapters: 'Kap. 18' },
+  'neuroleptika-schema': { category: 'drugs', shortTitle: 'Neuroleptika (Antipsychotika)', chapters: 'Kap. 19' },
+  'antidepressiva-schema': { category: 'drugs', shortTitle: 'Antidepressiva & Phasenprophylaxe', chapters: 'Kap. 20 · 43' },
+  'antiepileptika-schema': { category: 'drugs', shortTitle: 'Antiepileptika', chapters: 'Kap. 21 · 42' },
+  'parkinson-schema': { category: 'drugs', shortTitle: 'Antiparkinsonmittel', chapters: 'Kap. 22' },
+  'antibiotika-schema': { category: 'drugs', shortTitle: 'Antibiotika & Tuberkulostatika', chapters: 'Kap. 23 · 41' },
+  'antimykotika-virostatika-schema': { category: 'drugs', shortTitle: 'Antimykotika, Virustatika & Parasiten', chapters: 'Kap. 23' },
+  'zytostatika-schema': { category: 'drugs', shortTitle: 'Zytostatika & Tumortherapie', chapters: 'Kap. 24' },
+  'immunsuppressiva-schema': { category: 'drugs', shortTitle: 'Immunsuppressiva & DMARDs', chapters: 'Kap. 25 · 40' },
+  'antidote-schema': { category: 'drugs', shortTitle: 'Toxikologie & Antidote', chapters: 'Kap. 46' },
+};
+
+export function getAllDiagramEntries() {
+  return Object.keys(DIAGRAM_META)
+    .filter((id) => Boolean(DIAGRAMS[id]))
+    .map((id) => ({
+      id,
+      ...DIAGRAMS[id],
+      ...(DIAGRAM_META[id] || { category: 'drugs', shortTitle: DIAGRAMS[id].title, chapters: '' }),
+    }));
+}
 
 export function getDiagram(id) {
   return DIAGRAMS[id] || null;
@@ -2649,6 +3031,126 @@ export const SOLUTION_FORMULAS = {
         formula: `${V.DL} = ${V.Cziel} · ${V.Vd}`,
         plugged: `${V.DL} = ${qty('4', 'mg', 'L')} · 40 L`,
         result: `${V.DL} = 160 mg`,
+      },
+    ],
+  },
+
+  2035: {
+    steps: [
+      {
+        title: 'Kaliummenge aus Stammlösung',
+        formula: `${mv('n')}<sub>K<sup>+</sup></sub> = ${mv('c')}<sub>K<sup>+</sup></sub> · ${mv('V')}`,
+        plugged: `${mv('n')}<sub>K<sup>+</sup></sub> = ${qty('4,4', 'mmol', 'mL')} · 4 mL`,
+        result: `${mv('n')}<sub>K<sup>+</sup></sub> = 17,6 mmol`,
+      },
+    ],
+    note: 'Die Phosphatkonzentration (3 mmol/mL) ist für die gesuchte Kaliummenge nicht relevant.',
+  },
+
+  2036: {
+    steps: [
+      {
+        title: '1. Konzentration einer 1 %-Lösung',
+        formula: `${mv('c')} = ${frac('1 g', '100 mL')}`,
+        plugged: `${mv('c')} = ${qty('10', 'mg', 'mL')} = ${qty('0,01', 'g', 'mL')}`,
+        result: `${mv('c')} = ${qty('0,01', 'g', 'mL')}`,
+      },
+      {
+        title: '2. Gesamtmenge Propofol in 24 h',
+        formula: `${mv('m')} = ${mv('c')} · Fluss · ${mv('t')}`,
+        plugged: `${mv('m')} = ${qty('0,01', 'g', 'mL')} · ${qty('1', 'mL', 'h')} · 24 h`,
+        result: `${mv('m')} = 0,24 g (= 240 mg)`,
+      },
+    ],
+  },
+
+  2037: {
+    steps: [
+      {
+        title: '1. Konzentration (0,01 %-Lösung)',
+        formula: `${mv('c')} = ${frac('0,01 g', '100 mL')}`,
+        plugged: `${mv('c')} = ${qty('0,1', 'mg', 'mL')} = ${qty('100', 'µg', 'mL')}`,
+        result: `${mv('c')} = ${qty('100', 'µg', 'mL')}`,
+      },
+      {
+        title: '2. Gewichtsbezogene Infusionsrate',
+        formula: `Rate = ${frac(`${mv('c')} · Fluss`, `60 min/h · ${V.KG}`)}`,
+        plugged: `Rate = ${frac(`${qty('100', 'µg', 'mL')} · ${qty('3,96', 'mL', 'h')}`, '60 min/h · 22 kg')} = ${frac(qty('6,6', 'µg', 'min'), '22 kg')}`,
+        result: `Rate = ${qty('0,3', 'µg', 'kg·min')}`,
+      },
+    ],
+  },
+
+  2038: {
+    steps: [
+      {
+        title: '1. Benötigte Gesamtdosis Fosphenytoin',
+        formula: `${mv('D')}<sub>gesamt</sub> = Dosis/kg · ${V.KG}`,
+        plugged: `${mv('D')}<sub>gesamt</sub> = ${qty('18', 'mg', 'kg')} · 15 kg`,
+        result: `${mv('D')}<sub>gesamt</sub> = 270 mg`,
+      },
+      {
+        title: '2. Infusionsvolumen',
+        formula: `${mv('V')} = ${frac(`${mv('D')}<sub>gesamt</sub>`, mv('c'))}`,
+        plugged: `${mv('V')} = ${frac('270 mg', qty('50', 'mg', 'mL'))}`,
+        result: `${mv('V')} = 5,4 mL`,
+      },
+    ],
+  },
+
+  2039: {
+    steps: [
+      {
+        title: 'Volumen Magnesiumsulfat (1,5 g = 1500 mg)',
+        formula: `${mv('V')} = ${frac(`${mv('D')}<sub>gesamt</sub>`, mv('c'))}`,
+        plugged: `${mv('V')} = ${frac('1500 mg', qty('500', 'mg', 'mL'))}`,
+        result: `${mv('V')} = 3 mL`,
+      },
+    ],
+  },
+
+  2040: {
+    steps: [
+      {
+        title: 'Verdünnungsformel (Stammlösung → Endlösung)',
+        formula: `${mv('V')}<sub>1</sub> = ${frac(`${mv('c')}<sub>2</sub> · ${mv('V')}<sub>2</sub>`, `${mv('c')}<sub>1</sub>`)}`,
+        plugged: `${mv('V')}<sub>1</sub> = ${frac(`${qty('1', 'mg', 'mL')} · 5 mL`, qty('4', 'mg', 'mL'))}`,
+        result: `${mv('V')}<sub>1</sub> = 1,25 mL Stammlösung`,
+      },
+    ],
+    note: 'Die 1,25 mL Stammlösung werden mit 3,75 mL Lösungsmittel auf insgesamt 5 mL aufgefüllt.',
+  },
+
+  2041: {
+    steps: [
+      {
+        title: '1. Gesamtkonzentration an Na⁺-Ionen (Na₃PO₄ liefert 3 Na⁺!)',
+        formula: `${mv('c')}<sub>Na<sup>+</sup></sub> = ${mv('c')}<sub>NaCl</sub> + 3 · ${mv('c')}<sub>Na<sub>3</sub>PO<sub>4</sub></sub>`,
+        plugged: `${mv('c')}<sub>Na<sup>+</sup></sub> = ${qty('40', 'mmol', 'L')} + 3 · ${qty('20', 'mmol', 'L')}`,
+        result: `${mv('c')}<sub>Na<sup>+</sup></sub> = ${qty('100', 'mmol', 'L')}`,
+      },
+      {
+        title: '2. Na⁺-Menge in 24 h (30 mL/h · 24 h = 720 mL = 0,72 L)',
+        formula: `${mv('n')}<sub>Na<sup>+</sup></sub> = ${mv('c')}<sub>Na<sup>+</sup></sub> · ${mv('V')}<sub>24 h</sub>`,
+        plugged: `${mv('n')}<sub>Na<sup>+</sup></sub> = ${qty('100', 'mmol', 'L')} · 0,72 L`,
+        result: `${mv('n')}<sub>Na<sup>+</sup></sub> = 72 mmol`,
+      },
+    ],
+  },
+
+  2042: {
+    steps: [
+      {
+        title: '1. Gesamtdosis Aminophyllin',
+        formula: `${mv('D')}<sub>Amino</sub> = Dosis/kg · ${V.KG}`,
+        plugged: `${mv('D')}<sub>Amino</sub> = ${qty('6', 'mg', 'kg')} · 5 kg`,
+        result: `${mv('D')}<sub>Amino</sub> = 30 mg Aminophyllin`,
+      },
+      {
+        title: '2. Reiner Theophyllin-Anteil (80 %)',
+        formula: `${mv('D')}<sub>Theo</sub> = ${mv('D')}<sub>Amino</sub> · 0,8`,
+        plugged: `${mv('D')}<sub>Theo</sub> = 30 mg · 0,8`,
+        result: `${mv('D')}<sub>Theo</sub> = 24 mg Theophyllin`,
       },
     ],
   },

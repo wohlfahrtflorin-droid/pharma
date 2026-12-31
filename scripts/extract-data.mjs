@@ -280,183 +280,329 @@ const SUBTOPIC_ORDER = {
 
 const PK_CALC_IDS = new Set([
   3, 4, 5, 26, 31, 33, 252, 258, 331, 333, 361, 362, 363, 364, 371, 435,
-  505, 565, 566, 588, 600, 771, 772, 773, 833, 884, 885, 942, 955, 979, 990,
-  2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042,
+  505, 565, 566, 588, 600, 771, 772, 773, 884, 885, 942, 955, 990,
 ]);
 
-function getDiagramsForQuestion(q, mapped, haystack) {
-  const ds = [];
-  const add = (id) => {
-    if (!ds.includes(id)) ds.push(id);
+const DOSIERUNG_CALC_IDS = new Set([
+  200, 833, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042,
+]);
+
+const SCHEMA_RULES = [
+  {
+    id: 'raas-schema',
+    homeChapters: ['03', '26', '27'],
+    alwaysInHome: ['03'],
+    re: /\b(raas|renin|angiotensin|ace-?hemmer|sartan\w*|bradykinin|aldosteron|captopril|enalapril|ramipril|lisinopril|fosinopril|losartan|valsartan|candesartan|aliskiren|spironolacton|eplerenon|sacubitril)\b/gi,
+  },
+  {
+    id: 'gerinnung-schema',
+    homeChapters: ['06', '29'],
+    alwaysInHome: ['06', '29'],
+    re: /\b(heparin|enoxaparin|dalteparin|nadroparin|tinzaparin|certoparin|fondaparinux|danaparoid|rivaroxaban|apixaban|edoxaban|dabigatran|hirudin|lepirudin|bivalirudin|argatroban|phenprocoumon|warfarin|dicumarol|cumarin\w*|protamin|alteplase|reteplase|tenecteplase|streptokinase|urokinase|tranexamsäure|thrombin|faktor\s*xa|antithrombin|aptt|inr|quick|fibrinoly\w*|antikoagul\w*|thrombozytenaggregat\w*|clopidogrel|prasugrel|ticagrelor)\b/gi,
+  },
+  {
+    id: 'nephron-diuretika',
+    homeChapters: ['07', '31'],
+    alwaysInHome: ['07'],
+    re: /\b(furosemid|torasemid|hydrochlorothiazid|hct|chlorthalidon|indapamid|xipamid|acetazolamid|mannit|mannitol|amilorid|triamteren|spironolacton|eplerenon|diuretik\w*|schleifendiuretik\w*|thiazid\w*|carboanhydrase\w*|nkcc2|ncc|enac)\b/gi,
+  },
+  {
+    id: 'betablocker-schema',
+    homeChapters: ['02', '03', '05', '26', '27'],
+    alwaysInHome: [],
+    re: /\b(betablocker\w*|beta-?blocker\w*|β-?blocker\w*|β1-?blocker\w*|β2-?blocker\w*|β-?adrenozeptor-?antagonist\w*|metoprolol\w*|bisoprolol\w*|atenolol|nebivolol|esmolol|propranolol|carvedilol|sotalol|timolol|pindolol|oxprenolol|celiprolol|labetalol|nadolol|betaxolol)\b/gi,
+  },
+  {
+    id: 'adrenozeptor-schema',
+    homeChapters: ['02'],
+    alwaysInHome: [],
+    re: /\b(adrenozeptor\w*|adrenerg\w*|α[12]-?(?:rezeptor\w*|agonist\w*|antagonist\w*|blocker\w*)|β[12]-?(?:rezeptor\w*|agonist\w*|sympathomimetik\w*)|sympathomimetik\w*|sympathikolytik\w*|katecholamin\w*|phenylephrin|xylometazolin|oxymetazolin|etilefrin|prazosin|doxazosin|urapidil|tamsulosin|phentolamin|phenoxybenzamin|clonidin|moxonidin|methyldopa|brimonidin|yohimbin|dobutamin|isoprenalin|orciprenalin|noradrenalin|adrenalin|dopamin|ephedrin|amphetamin|tyramin|kokain)\b/gi,
+  },
+  {
+    id: 'parasympathikus-schema',
+    homeChapters: ['02'],
+    alwaysInHome: [],
+    re: /\b(parasympathomimetik\w*|parasympatholytik\w*|anticholinerg\w*|cholinerg\w*|muskarin\w*|acetylcholin\w*|carbachol|pilocarpin|bethanechol|neostigmin|pyridostigmin|edrophonium|physostigmin|donepezil|rivastigmin|galantamin|atropin|scopolamin|butylscopolamin|trospium|ipratropium|tiotropium|tropicamid|oxybutynin|ache-?hemmer\w*|cholinesterasehemmer\w*)\b/gi,
+  },
+  {
+    id: 'antibiotika-schema',
+    homeChapters: ['23', '41'],
+    alwaysInHome: ['41'],
+    re: /\b(antibiotik\w*|tuberkulostatik\w*|β-?lactam\w*|beta-?lactam\w*|penicillin\w*|flucloxacillin|amoxicillin|ampicillin|piperacillin|cephalosporin\w*|cefazolin|cefuroxim|ceftriaxon|ceftazidim|cefotaxim|cefepim|carbapenem\w*|imipenem|meropenem|glykopeptid\w*|vancomycin|teicoplanin|aminoglykosid\w*|gentamicin|amikacin|streptomycin|tobramycin|tetracyclin\w*|doxycyclin|makrolid\w*|erythromycin|clarithromycin|azithromycin|clindamycin|linezolid|chloramphenicol|bacitracin|fluorchinolon\w*|gyrasehemmer\w*|ciprofloxacin|levofloxacin|moxifloxacin|metronidazol|rifampicin|trimethoprim|sulfamethoxazol|cotrimoxazol|isoniazid|pyrazinamid|ethambutol|fosfomycin|nitrofurantoin|clavulansäure|sulbactam|tazobactam|bakteriurie)\b/gi,
+  },
+  {
+    id: 'antiarrhythmika-schema',
+    homeChapters: ['05', '27'],
+    alwaysInHome: ['05'],
+    re: /\b(antiarrhythmik\w*|vaughan-?williams|chinidin|ajmalin|procainamid|mexiletin|flecainid|propafenon|amiodaron|dronedaron|sotalol|adenosin|ivabradin|digoxin|digitoxin|digitalis|herzglykosid\w*|milrinon|levosimendan|pimobendan|torsades|vorhofflimmern|avnrt|kammerflimmern|arrhythmi\w*)\b/gi,
+  },
+  {
+    id: 'asthma-copd-schema',
+    homeChapters: ['14', '33'],
+    alwaysInHome: ['14', '33'],
+    re: /\b(asthma\w*|copd|bronchodilat\w*|bronchospasm\w*|saba|laba|sama|lama|ics|salbutamol|fenoterol|terbutalin|formoterol|salmeterol|indacaterol|ipratropium|tiotropium|aclidinium|glycopyrronium|budesonid|fluticason|beclometason|montelukast|omalizumab|mepolizumab|theophyllin|roflumilast)\b/gi,
+  },
+  {
+    id: 'antidiabetika-schema',
+    homeChapters: ['11', '37'],
+    alwaysInHome: ['11', '37'],
+    re: /\b(antidiabetik\w*|diabetes|metformin|pioglitazon|glitazon\w*|sglt-?2|empagliflozin|dapagliflozin|glp-?1|semaglutid|liraglutid|exenatid|dpp-?4|sitagliptin|vildagliptin|saxagliptin|sulfonylharnstoff\w*|glibenclamid|glimepirid|glinid\w*|repaglinid|acarbose|glucosidase\w*|insulin\w*|lispro|aspart|glulisin|glargin|detemir|degludec)\b/gi,
+  },
+  {
+    id: 'analgetika-schema',
+    homeChapters: ['16', '39'],
+    alwaysInHome: ['16', '39'],
+    re: /\b(analgetik\w*|nsar|nsaid\w*|coxib\w*|cox-?[12]|ibuprofen|diclofenac|naproxen|indometacin|acetylsalicylsäure|celecoxib|etoricoxib|paracetamol|metamizol|opioid\w*|tramadol|tilidin|codein|morphin|hydromorphon|oxycodon|fentanyl|buprenorphin|methadon|levomethadon|pethidin|naloxon)\b/gi,
+  },
+  {
+    id: 'vasodilatatoren-schema',
+    homeChapters: ['04', '26', '28'],
+    alwaysInHome: ['04', '28'],
+    re: /\b(calciumkanalblocker\w*|kalziumkanalblocker\w*|calciumantagonist\w*|dihydropyridin\w*|amlodipin|felodipin|lercanidipin|nifedipin|isradipin|nitrendipin|nimodipin|verapamil|diltiazem|nitrogly[cz]erin|isosorbid\w*|molsidomin|nitroprussid\w*|minoxidil|diazoxid|hydralazin|dihydralazin|sildenafil|tadalafil|vardenafil|bosentan|nitrattoleranz|vasodilatator\w*)\b/gi,
+  },
+  {
+    id: 'zytostatika-schema',
+    homeChapters: ['24'],
+    alwaysInHome: ['24'],
+    re: /\b(zytostatik\w*|alkylanzi\w*|cyclophosphamid|ifosfamid|mesna|busulfan|chlorambucil|melphalan|temozolomid|cisplatin|carboplatin|oxaliplatin|fluorouracil|5-fu|capecitabin|mercaptopurin|cytarabin|gemcitabin|vincristin|vinblastin|vinorelbin|paclitaxel|docetaxel|etoposid|irinotecan|topotecan|doxorubicin|daunorubicin|epirubicin|bleomycin|dactinomycin|mitomycin|asparaginase|imatinib|trastuzumab|bevacizumab|cetuximab|bortezomib|anthrazyklin\w*|spindelgift\w*|topoisomerase)\b/gi,
+  },
+  {
+    id: 'gi-trakt-schema',
+    homeChapters: ['15', '34'],
+    alwaysInHome: ['15', '34'],
+    re: /\b(protonenpumpen\w*|omeprazol|pantoprazol|esomeprazol|lansoprazol|rabeprazol|h2-?(?:blocker|antagonist|rezeptor)\w*|famotidin|ranitidin|cimetidin|sucralfat|misoprostol|pirenzepin|antiemetik\w*|ondansetron|granisetron|aprepitant|metoclopramid|domperidon|dimenhydrinat|laxan\w*|macrogol|lactulose|bisacodyl|natriumpicosulfat|sennesblätter|rizinusöl|antidiarrhoik\w*|loperamid|mesalazin|ursodeoxycholsäure|prokinetik\w*)\b/gi,
+  },
+  {
+    id: 'antimykotika-virostatika-schema',
+    homeChapters: ['23'],
+    alwaysInHome: [],
+    homeSubtopic: 'Virustatika, Antimykotika & Antiparasitäre',
+    re: /\b(antimykotik\w*|amphotericin|nystatin|fluconazol|itraconazol|voriconazol|ketoconazol|clotrimazol|caspofungin|flucytosin|terbinafin|griseofulvin|ergosterol|virostatik\w*|virustatik\w*|aciclovir|valaciclovir|famciclovir|ganciclovir|valganciclovir|foscarnet|oseltamivir|zanamivir|ribavirin|zidovudin|lamivudin|emtricitabin|tenofovir|abacavir|didanosin|stavudin|efavirenz|nevirapin|ritonavir|atazanavir|saquinavir|indinavir|lopinavir|nelfinavir|raltegravir|dolutegravir|enfuvirtid|anthelminthik\w*|praziquantel|niclosamid|albendazol|mebendazol|pyrantel|ivermectin|primaquin|mefloquin|pyrimethamin|pentamidin|artemether|antimalaria\w*)\b/gi,
+  },
+  {
+    id: 'antidote-schema',
+    homeChapters: ['46'],
+    alwaysInHome: ['46'],
+    re: /\b(antidot\w*|intoxikation\w*|vergiftung\w*|überdosier\w*|fomepizol|obidoxim|pralidoxim|pralidoxin|deferoxamin|dimercaprol|dmps|dmsa|succimer|4-dmap|hydroxocobalamin|natriumthiosulfat|methylenblau|toluidinblau|aktivkohle|flumazenil|naloxon|acetylcystein|protamin|lipidemulsion|silymarin|dantrolen)\b/gi,
+  },
+  {
+    id: 'antiepileptika-schema',
+    homeChapters: ['21', '42'],
+    alwaysInHome: ['21'],
+    homeSubtopic: 'Epilepsie-Therapie',
+    re: /\b(antiepileptik\w*|antikonvulsiv\w*|epilepsie|status\s+epilepticus|absencen?|phenytoin|carbamazepin|oxcarbazepin|lamotrigin|lacosamid|valproat|valproinsäure|levetiracetam|topiramat|ethosuximid|gabapentin|pregabalin|vigabatrin|tiagabin)\b/gi,
+  },
+  {
+    id: 'immunsuppressiva-schema',
+    homeChapters: ['25', '40'],
+    alwaysInHome: ['25', '40'],
+    re: /\b(immunsuppress\w*|dmard\w*|calcineurin\w*|ciclosporin|cyclosporin|tacrolimus|sirolimus|everolimus|mycophenolat|azathioprin|leflunomid|sulfasalazin|infliximab|adalimumab|etanercept|rituximab|tocilizumab|basiliximab|hydroxychloroquin|rheumatoid\w*\s+arthritis|tnf-?α-?blocker|tnf-?alpha)\b/gi,
+  },
+  {
+    id: 'lipide-gicht-schema',
+    homeChapters: ['13', '38'],
+    alwaysInHome: ['13', '38'],
+    re: /\b(lipidsenker\w*|statin\w*|atorvastatin|simvastatin|rosuvastatin|pravastatin|fluvastatin|lovastatin|ezetimib|alirocumab|evolocumab|pcsk9|colestyramin|fibrat\w*|fenofibrat|bezafibrat|gemfibrozil|niacin|nikotinsäure|nicotinsäure|hyperlipoproteinämie|hypercholesterinämie|gicht\w*|harnsäure\w*|hyperurikämie|urikostatik\w*|urikosurik\w*|allopurinol|febuxostat|probenecid|benzbromaron|colchicin|rasburicase|xanthinoxidase)\b/gi,
+  },
+  {
+    id: 'schilddruese-schema',
+    homeChapters: ['12.2', '35'],
+    alwaysInHome: ['12.2', '35'],
+    re: /\b(schilddrüse\w*|thyreostatik\w*|hyperthyreose|hypothyreose|thyreotoxi\w*|basedow|struma|levothyroxin|l-thyroxin|thyroxin|liothyronin|thiamazol|methimazol|carbimazol|propylthiouracil|perchlorat|kaliumiodid|radioiod|¹³¹i|wolff-chaikoff|plummerung|thyreoperoxidase)\b/gi,
+  },
+  {
+    id: 'neuroleptika-schema',
+    homeChapters: ['19'],
+    alwaysInHome: ['19'],
+    re: /\b(neuroleptik\w*|antipsychotik\w*|schizophren\w*|haloperidol|benperidol|fluphenazin|chlorpromazin|melperon|pipamperon|promethazin|clozapin|olanzapin|quetiapin|risperidon|aripiprazol|amisulprid|ziprasidon|paliperidon|thioridazin|malignes\s+neuroleptisches|frühdyskinesie|spätdyskinesie|akathisie|epms)\b/gi,
+  },
+  {
+    id: 'antidepressiva-schema',
+    homeChapters: ['20', '43'],
+    alwaysInHome: ['20', '43'],
+    re: /\b(antidepressiv\w*|ssri|snri|trizyklik\w*|mao-?hemmer|mao-?inhibitor\w*|fluoxetin|sertralin|citalopram|escitalopram|paroxetin|fluvoxamin|venlafaxin|duloxetin|amitriptylin|imipramin|clomipramin|doxepin|nortriptylin|trimipramin|mirtazapin|bupropion|trazodon|moclobemid|tranylcypromin|johanniskraut|lithium|phasenprophylax\w*|serotonin-?syndrom|cheese-?effekt)\b/gi,
+  },
+  {
+    id: 'glucocorticoide-schema',
+    homeChapters: ['09.2'],
+    alwaysInHome: ['09.2'],
+    re: /\b(glucocorticoid\w*|glukokortikoid\w*|kortikosteroid\w*|corticosteroid\w*|hydrocortison|cortisol|prednisolon|prednison|methylprednisolon|dexamethason|triamcinolon|fludrocortison|mometason|metyrapon|cushing|addison|hüftkopfnekrose|glucocorticoid\s+response\s+element)\b/gi,
+  },
+  {
+    id: 'sexualhormone-schema',
+    homeChapters: ['09.1'],
+    alwaysInHome: ['09.1'],
+    re: /\b(sexualhormon\w*|östrogen\w*|estradiol|ethinylestradiol|gestagen\w*|levonorgestrel|desogestrel|drospirenon|kontrazept\w*|tamoxifen|raloxifen|anastrozol|letrozol|exemestan|fulvestrant|aromatasehemmer\w*|finasterid|dutasterid|flutamid|bicalutamid|cyproteron\w*|leuprorelin|goserelin|antiandrogen\w*|anabol\w*\s+steroid\w*|mifepriston|clomifen|prostatakarzinom|prostatacarzinom|mammakarzinom)\b/gi,
+  },
+  {
+    id: 'histamin-migraene-schema',
+    homeChapters: ['10', '42'],
+    alwaysInHome: ['10'],
+    homeSubtopic: 'Migräne-Therapie',
+    re: /\b(antihistaminik\w*|h1-?(?:blocker|antagonist|rezeptor)\w*|diphenhydramin|doxylamin|clemastin|dimetinden|cetirizin|levocetirizin|loratadin|desloratadin|fexofenadin|terfenadin|bilastin|anaphylax\w*|anaphylaktisch\w*|heuschnupfen|urtikaria|migräne\w*|triptan\w*|sumatriptan|rizatriptan|zolmitriptan|naratriptan|ergotamin|erenumab)\b/gi,
+  },
+  {
+    id: 'anaesthetika-schema',
+    homeChapters: ['17'],
+    alwaysInHome: ['17'],
+    re: /\b(lokalanästhetik\w*|narkotik\w*|inhalationsanästhetik\w*|lidocain|bupivacain|ropivacain|mepivacain|articain|prilocain|procain|tetracain|propofol|ketamin|esketamin|thiopental|etomidat|sevofluran|desfluran|isofluran|lachgas|maligne\s+hyperthermie|muskelrelaxan\w*|succinylcholin|suxamethonium|rocuronium|vecuronium|pancuronium|atracurium|cisatracurium|sugammadex)\b/gi,
+  },
+  {
+    id: 'sedativa-hypnotika-schema',
+    homeChapters: ['18'],
+    alwaysInHome: ['18'],
+    re: /\b(benzodiazepin\w*|hypnotik\w*|sedativ\w*|diazepam|lorazepam|oxazepam|temazepam|midazolam|alprazolam|clonazepam|flunitrazepam|zolpidem|zopiclon|barbiturat\w*|phenobarbital|flumazenil|buspiron|anterograde\s+amnesie|gaba-?a)\b/gi,
+  },
+  {
+    id: 'parkinson-schema',
+    homeChapters: ['22', '42'],
+    alwaysInHome: ['22'],
+    re: /\b(parkinson\w*|antiparkinson\w*|l-?dopa|levodopa|carbidopa|benserazid|ropinirol|pramipexol|rotigotin|apomorphin|bromocriptin|cabergolin|selegilin|rasagilin|safinamid|entacapon|tolcapon|opicapon|amantadin|biperiden|decarboxylasehemmer\w*|comt-?hemmer\w*|mao-?b-?hemmer\w*)\b/gi,
+  },
+];
+
+function countUniqueMatches(re, str) {
+  if (!str) return 0;
+  re.lastIndex = 0;
+  const found = new Set();
+  let m;
+  while ((m = re.exec(str)) !== null) {
+    found.add(m[0].toLowerCase());
+    if (found.size >= 4) break;
+  }
+  return found.size;
+}
+
+function getDiagramsForQuestion(q, mapped, parts) {
+  const stemText = parts.stemText || '';
+  const correctText = parts.correctText || '';
+  const explanationText = parts.explanationText || '';
+  const focusText = `${stemText} ${correctText} ${explanationText}`;
+
+  const core = [];
+  const addCore = (id) => {
+    if (!core.includes(id)) core.push(id);
   };
 
-  if (mapped.code === '01') {
+  const isPkCalc = PK_CALC_IDS.has(q.id);
+  const isDosCalc = DOSIERUNG_CALC_IDS.has(q.id);
+
+  // 1. Formula cards & PK/PD curves (strictly focused on stem + correct answer + explanation)
+  if (isDosCalc) {
+    addCore('dosierung-formeln');
+  } else if (isPkCalc) {
+    addCore('pk-formeln');
+  }
+
+  if (mapped.code === '01' || isPkCalc) {
     if (
       [476, 580, 601, 810, 943, 944].includes(q.id) ||
-      /\b(ec50|efficacy|effizienz|potenz|partiell\w*\s+agonist|kompetitiv\w*\s+antagonist|dosis-wirkungs)/i.test(haystack)
+      /\b(ec50|efficacy|effizienz|potenz|partiell\w*\s+agonist|kompetitiv\w*\s+antagonist|dosis-wirkungs)/i.test(focusText)
     ) {
-      add('dosis-wirkung');
+      addCore('dosis-wirkung');
     }
     if (
       [3, 5, 26, 565, 588, 600, 772, 884, 942].includes(q.id) ||
-      /\b(steady[- ]?state|gleichgewichtskonzentration|gleichgewichtsplasmakonzentration|dauerinfusion)\b/i.test(haystack)
+      (!isDosCalc && /\b(steady[- ]?state|gleichgewichtskonzentration|gleichgewichtsplasmakonzentration|dauerinfusion)\b/i.test(focusText))
     ) {
-      add('steady-state');
+      addCore('steady-state');
     }
     if (
       [31, 252, 362, 371, 566, 773, 885, 997].includes(q.id) ||
-      /\b(kinetik\s+(nullter|0\.|erster|1\.)\s+ordnung|halbwerts?zeit)\b/i.test(haystack)
+      (!isDosCalc && /\b(kinetik\s+(nullter|0\.|erster|1\.)\s+ordnung|halbwerts?zeit)\b/i.test(focusText))
     ) {
-      add('kinetik-ordnung');
+      addCore('kinetik-ordnung');
     }
     if (
       [4, 505, 599, 941].includes(q.id) ||
-      /\b(bioverfügbarkeit|auc|cmax|tmax)\b/i.test(haystack)
+      /\b(bioverfügbarkeit|auc|cmax|tmax)\b/i.test(focusText)
     ) {
-      add('auc-bioverfuegbarkeit');
+      addCore('auc-bioverfuegbarkeit');
     }
-    if (PK_CALC_IDS.has(q.id)) {
-      add('pk-formeln');
-    }
-  } else if (mapped.code === '03' || mapped.code === '26' || mapped.code === '27') {
-    if (
-      /\b(raas|renin|angiotensin|ace-?hemmer|sartan|bradykinin|aldosteron|captopril|enalapril|ramipril|lisinopril|fosinopril|losartan|valsartan|candesartan|aliskiren|spironolacton|eplerenon)\b/i.test(haystack)
-    ) {
-      add('raas-schema');
-    }
-  } else if (mapped.code === '06' || mapped.code === '29') {
-    if (
-      /\b(heparin|enoxaparin|dalteparin|nadroparin|tinzaparin|certoparin|fondaparinux|danaparoid|rivaroxaban|apixaban|edoxaban|dabigatran|hirudin|lepirudin|bivalirudin|argatroban|phenprocoumon|warfarin|protamin|alteplase|reteplase|tenecteplase|streptokinase|urokinase|tranexamsäure|thrombin|faktor\s*xa|antithrombin|aptt|inr|quick|fibrinoly)/i.test(haystack)
-    ) {
-      add('gerinnung-schema');
-    }
-  } else if (mapped.code === '07') {
-    add('nephron-diuretika');
-  } else if (mapped.code === '31') {
-    if (/\b(furosemid|torasemid|hydrochlorothiazid|chlorthalidon|acetazolamid|mannit|mannitol|amilorid|triamteren|spironolacton|diuretik)/i.test(haystack)) {
-      add('nephron-diuretika');
-    }
-  } else if (PK_CALC_IDS.has(q.id)) {
-    add('pk-formeln');
   }
 
-  // Drug-group overview tiles (Kacheln in solutions, cross-chapter)
-  if (
-    /\b(betablocker\w*|beta-?blocker\w*|β-?blocker\w*|β1-?blocker\w*|β2-?blocker\w*|β-?adrenozeptor-?antagonist\w*|metoprolol|bisoprolol|atenolol|nebivolol|esmolol|propranolol|carvedilol|sotalol|timolol|pindolol|oxprenolol|celiprolol|labetalol|nadolol|betaxolol)\b/i.test(haystack)
-  ) {
-    add('betablocker-schema');
-  }
-  if (
-    /\b(adrenozeptor\w*|α[12]-?(rezeptor\w*|agonist\w*|antagonist\w*|blocker\w*)|β[12]-?(rezeptor\w*|agonist\w*|sympathomimetik\w*)|sympathomimetik\w*|sympathikolytik\w*|katecholamin\w*|phenylephrin|xylometazolin|oxymetazolin|etilefrin|prazosin|doxazosin|urapidil|tamsulosin|phentolamin|phenoxybenzamin|clonidin|moxonidin|methyldopa|brimonidin|mirtazapin|yohimbin|dobutamin|salbutamol|fenoterol|terbutalin|formoterol|salmeterol|isoprenalin|noradrenalin|adrenalin|dopamin|ephedrin|amphetamin|tyramin|kokain)\b/i.test(haystack)
-  ) {
-    add('adrenozeptor-schema');
-  }
-  if (
-    /\b(parasympathomimetik\w*|parasympatholytik\w*|anticholinerg\w*|cholinerg\w*|muskarin\w*|acetylcholin\w*|carbachol|pilocarpin|bethanechol|neostigmin|pyridostigmin|edrophonium|physostigmin|donepezil|rivastigmin|galantamin|obidoxim|atropin|scopolamin|biperiden|butylscopolamin|trospium|ipratropium|tiotropium|tropicamid|oxybutynin|suxamethonium|succinylcholin|rocuronium|pancuronium|vecuronium|atracurium|sugammadex|muskelrelaxan\w*|ache-?hemmer\w*|cholinesterasehemmer\w*)\b/i.test(haystack)
-  ) {
-    add('parasympathikus-schema');
-  }
-  if (
-    /\b(antibiotik\w*|β-?lactam\w*|beta-?lactam\w*|penicillin\w*|flucloxacillin|amoxicillin|ampicillin|piperacillin|cephalosporin\w*|cefazolin|cefuroxim|ceftriaxon|ceftazidim|cefotaxim|cefepim|carbapenem\w*|imipenem|meropenem|glykopeptid\w*|vancomycin|teicoplanin|aminoglykosid\w*|gentamicin|amikacin|streptomycin|tobramycin|tetracyclin\w*|doxycyclin|makrolid\w*|erythromycin|clarithromycin|azithromycin|clindamycin|linezolid|fluorchinolon\w*|gyrasehemmer\w*|ciprofloxacin|levofloxacin|moxifloxacin|metronidazol|rifampicin|trimethoprim|sulfamethoxazol|cotrimoxazol|isoniazid|pyrazinamid|ethambutol|fosfomycin|nitrofurantoin|clavulansäure|sulbactam|tazobactam)\b/i.test(haystack)
-  ) {
-    add('antibiotika-schema');
-  }
-  if (
-    /\b(antiarrhythmik\w*|vaughan-?williams|chinidin|ajmalin|procainamid|lidocain|mexiletin|flecainid|propafenon|verapamil|diltiazem|amiodaron|dronedaron|sotalol|adenosin|ivabradin|digoxin|digitoxin|digitalis|herzglykosid\w*|torsades|vorhofflimmern|avnrt|kammerflimmern)\b/i.test(haystack)
-  ) {
-    add('antiarrhythmika-schema');
-  }
-  if (
-    /\b(asthma\w*|copd|bronchodilat\w*|bronchospasm\w*|saba|laba|sama|lama|ics|salbutamol|fenoterol|terbutalin|formoterol|salmeterol|indacaterol|ipratropium|tiotropium|aclidinium|glycopyrronium|budesonid|fluticason|beclometason|montelukast|omalizumab|mepolizumab|theophyllin|roflumilast)\b/i.test(haystack)
-  ) {
-    add('asthma-copd-schema');
-  }
-  if (
-    /\b(antidiabetik\w*|diabetes|metformin|pioglitazon|glitazon\w*|sglt-?2|empagliflozin|dapagliflozin|glp-?1|semaglutid|liraglutid|exenatid|dpp-?4|sitagliptin|vildagliptin|saxagliptin|sulfonylharnstoff\w*|glibenclamid|glimepirid|glinid\w*|repaglinid|acarbose|glucosidase\w*|insulin\w*|lispro|aspart|glulisin|glargin|detemir|degludec)\b/i.test(haystack)
-  ) {
-    add('antidiabetika-schema');
-  }
-  if (
-    /\b(analgetik\w*|nsar|nsaid\w*|coxib\w*|cox-?[12]|ibuprofen|diclofenac|naproxen|indometacin|acetylsalicylsäure|ass|celecoxib|etoricoxib|paracetamol|metamizol|opioid\w*|tramadol|tilidin|codein|morphin|hydromorphon|oxycodon|fentanyl|buprenorphin|methadon|levomethadon|pethidin|naloxon)\b/i.test(haystack)
-  ) {
-    add('analgetika-schema');
-  }
-  if (
-    mapped.code === '04' ||
-    mapped.code === '28' ||
-    /\b(calciumkanalblocker\w*|kalziumkanalblocker\w*|calciumantagonist\w*|dihydropyridin\w*|amlodipin|felodipin|lercanidipin|nifedipin|isradipin|nitrendipin|nimodipin|verapamil|diltiazem|nitrogly[cz]erin|isosorbid\w*|molsidomin|nitroprussid\w*|minoxidil|diazoxid|hydralazin|dihydralazin|sildenafil|tadalafil|vardenafil|bosentan|nitrattoleranz|vasodilatator\w*)\b/i.test(haystack)
-  ) {
-    add('vasodilatatoren-schema');
-  }
-  if (
-    mapped.code === '24' ||
-    /\b(zytostatik\w*|alkylanzi\w*|cyclophosphamid|ifosfamid|mesna|busulfan|chlorambucil|melphalan|temozolomid|cisplatin|carboplatin|oxaliplatin|fluorouracil|5-fu|capecitabin|mercaptopurin|cytarabin|gemcitabin|vincristin|vinblastin|vinorelbin|paclitaxel|docetaxel|etoposid|irinotecan|topotecan|doxorubicin|daunorubicin|epirubicin|bleomycin|dactinomycin|mitomycin|asparaginase|imatinib|trastuzumab|bevacizumab|cetuximab|bortezomib|anthrazyklin\w*|spindelgift\w*|topoisomerase)\b/i.test(haystack) ||
-    (mapped.code !== '25' && mapped.code !== '40' && /\bmethotrexat\b/i.test(haystack))
-  ) {
-    add('zytostatika-schema');
-  }
-  if (
-    mapped.code === '15' ||
-    mapped.code === '34' ||
-    /\b(protonenpumpen\w*|omeprazol|pantoprazol|esomeprazol|lansoprazol|rabeprazol|h2-?(?:blocker|antagonist|rezeptor)\w*|famotidin|ranitidin|cimetidin|sucralfat|misoprostol|pirenzepin|antiemetik\w*|ondansetron|granisetron|aprepitant|metoclopramid|domperidon|dimenhydrinat|laxan\w*|macrogol|lactulose|bisacodyl|natriumpicosulfat|sennesblätter|rizinusöl|antidiarrhoik\w*|loperamid|butylscopolamin|mesalazin|ursodeoxycholsäure|prokinetik\w*)\b/i.test(haystack)
-  ) {
-    add('gi-trakt-schema');
-  }
-  if (
-    (mapped.code === '23' && mapped.subtopic === 'Virustatika, Antimykotika & Antiparasitäre') ||
-    /\b(antimykotik\w*|amphotericin|nystatin|fluconazol|itraconazol|voriconazol|ketoconazol|clotrimazol|caspofungin|flucytosin|terbinafin|griseofulvin|ergosterol|virostatik\w*|virustatik\w*|aciclovir|valaciclovir|famciclovir|ganciclovir|valganciclovir|foscarnet|oseltamivir|zanamivir|ribavirin|zidovudin|lamivudin|emtricitabin|tenofovir|abacavir|didanosin|stavudin|efavirenz|nevirapin|ritonavir|atazanavir|saquinavir|indinavir|lopinavir|nelfinavir|raltegravir|dolutegravir|enfuvirtid|anthelminthik\w*|praziquantel|niclosamid|albendazol|mebendazol|pyrantel|ivermectin|primaquin|mefloquin|pyrimethamin|pentamidin|artemether|antimalaria\w*)\b/i.test(haystack)
-  ) {
-    add('antimykotika-virostatika-schema');
-  }
-  if (
-    mapped.code === '46' ||
-    /\b(antidot\w*|intoxikation\w*|vergiftung\w*|überdosier\w*|fomepizol|obidoxim|pralidoxim|pralidoxin|deferoxamin|dimercaprol|dmps|dmsa|succimer|4-dmap|hydroxocobalamin|natriumthiosulfat|methylenblau|toluidinblau|aktivkohle|flumazenil|naloxon|acetylcystein|protamin|lipidemulsion|silymarin|dantrolen|physostigmin)\b/i.test(haystack)
-  ) {
-    add('antidote-schema');
-  }
-  if (
-    mapped.code === '21' ||
-    (mapped.code === '42' && mapped.subtopic === 'Epilepsie-Therapie') ||
-    /\b(antiepileptik\w*|antikonvulsiv\w*|epilepsie|status\s+epilepticus|absencen?|phenytoin|carbamazepin|oxcarbazepin|lamotrigin|lacosamid|valproat|valproinsäure|levetiracetam|topiramat|ethosuximid|gabapentin|pregabalin|vigabatrin|tiagabin|phenobarbital|clonazepam)\b/i.test(haystack)
-  ) {
-    add('antiepileptika-schema');
-  }
-  if (
-    mapped.code === '25' ||
-    mapped.code === '40' ||
-    /\b(immunsuppress\w*|dmard\w*|calcineurin\w*|ciclosporin|cyclosporin|tacrolimus|sirolimus|everolimus|mycophenolat|azathioprin|leflunomid|sulfasalazin|infliximab|adalimumab|etanercept|rituximab|tocilizumab|basiliximab|hydroxychloroquin|rheumatoid\w*\s+arthritis|tnf-?α-?blocker|tnf-?alpha)\b/i.test(haystack)
-  ) {
-    add('immunsuppressiva-schema');
-  }
-  if (
-    mapped.code === '13' ||
-    mapped.code === '38' ||
-    /\b(lipidsenker\w*|statin\w*|atorvastatin|simvastatin|rosuvastatin|pravastatin|fluvastatin|lovastatin|ezetimib|alirocumab|evolocumab|pcsk9|colestyramin|fibrat\w*|fenofibrat|bezafibrat|gemfibrozil|niacin|nikotinsäure|nicotinsäure|hyperlipoproteinämie|hypercholesterinämie|gicht\w*|harnsäure\w*|hyperurikämie|urikostatik\w*|urikosurik\w*|allopurinol|febuxostat|probenecid|benzbromaron|colchicin|rasburicase|xanthinoxidase)\b/i.test(haystack)
-  ) {
-    add('lipide-gicht-schema');
-  }
-  if (
-    mapped.code === '12.2' ||
-    mapped.code === '35' ||
-    /\b(schilddrüse\w*|thyreostatik\w*|hyperthyreose|hypothyreose|thyreotoxi\w*|basedow|struma|levothyroxin|l-thyroxin|thyroxin|liothyronin|thiamazol|methimazol|carbimazol|propylthiouracil|perchlorat|kaliumiodid|radioiod|¹³¹i|wolff-chaikoff|plummerung|thyreoperoxidase)\b/i.test(haystack)
-  ) {
-    add('schilddruese-schema');
-  }
-  if (
-    mapped.code === '19' ||
-    /\b(neuroleptik\w*|antipsychotik\w*|schizophren\w*|haloperidol|benperidol|fluphenazin|chlorpromazin|melperon|pipamperon|promethazin|clozapin|olanzapin|quetiapin|risperidon|aripiprazol|amisulprid|ziprasidon|paliperidon|thioridazin|malignes\s+neuroleptisches|frühdyskinesie|spätdyskinesie|akathisie|epms)\b/i.test(haystack)
-  ) {
-    add('neuroleptika-schema');
-  }
-  if (
-    mapped.code === '20' ||
-    mapped.code === '43' ||
-    /\b(antidepressiv\w*|ssri|snri|trizyklik\w*|mao-?hemmer|mao-?inhibitor\w*|fluoxetin|sertralin|citalopram|escitalopram|paroxetin|fluvoxamin|venlafaxin|duloxetin|amitriptylin|imipramin|clomipramin|doxepin|nortriptylin|trimipramin|mirtazapin|bupropion|trazodon|moclobemid|tranylcypromin|johanniskraut|lithium|phasenprophylax\w*|serotonin-?syndrom|cheese-?effekt)\b/i.test(haystack)
-  ) {
-    add('antidepressiva-schema');
+  // Pure Kap. 01 calculation questions: keep only the formula card + at most 1 matching PK curve (no distracting drug-group tiles)
+  if ((isPkCalc || isDosCalc) && mapped.code === '01') {
+    return core.slice(0, 2);
   }
 
-  return ds;
+  // 2. Score mechanism & drug-group overview tiles strictly against focusText (NO wrong distractors!) + home chapter
+  const scored = [];
+  for (const rule of SCHEMA_RULES) {
+    // Special guard: Methotrexat belongs to zytostatika only outside rheumatology/immunosuppression chapters
+    const hitsCorrect = countUniqueMatches(rule.re, correctText);
+    const hitsStem = countUniqueMatches(rule.re, stemText);
+    const hitsExpl = countUniqueMatches(rule.re, explanationText);
+    let totalHits = hitsCorrect + hitsStem + hitsExpl;
+
+    if (
+      rule.id === 'zytostatika-schema' &&
+      mapped.code !== '25' &&
+      mapped.code !== '40' &&
+      /\bmethotrexat\b/i.test(focusText)
+    ) {
+      totalHits += 1;
+    }
+
+    const isHome = rule.homeChapters.includes(mapped.code);
+    const isSubtopicHome = Boolean(rule.homeSubtopic && mapped.subtopic === rule.homeSubtopic);
+    const isAlwaysHome = rule.alwaysInHome.includes(mapped.code) || isSubtopicHome;
+
+    if (totalHits === 0 && !isAlwaysHome) continue;
+
+    let score = 0;
+    if (hitsCorrect > 0) score += 10;
+    if (hitsStem > 0) score += 7;
+    if (hitsExpl > 0) score += 4;
+    score += Math.min(3, totalHits);
+    if (isAlwaysHome) {
+      score += 12;
+    } else if (isHome && totalHits > 0) {
+      score += 8;
+    }
+
+    scored.push({
+      id: rule.id,
+      score,
+      direct: hitsCorrect > 0 || hitsStem > 0 || isAlwaysHome,
+      inCorrect: hitsCorrect > 0,
+      isHome: isHome || isAlwaysHome,
+    });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+
+  // 3. Assemble final concise list: max 2 tiles total, only the most relevant ones
+  const result = [...core.slice(0, 2)];
+  const isInteraction = q.collection === 'wechselwirkungen';
+
+  for (const cand of scored) {
+    if (result.length >= 2) break;
+    if (result.includes(cand.id)) continue;
+
+    if (result.length === 0) {
+      result.push(cand.id);
+      continue;
+    }
+
+    // Second slot: only include if genuinely important (e.g. second drug in interaction, or strong direct hit alongside primary)
+    if (core.length > 0) {
+      // Already have a formula card or PK curve; add 1 matching clinical tile only if it's a strong home/correct hit
+      if (cand.isHome || cand.inCorrect) {
+        result.push(cand.id);
+      }
+      continue;
+    }
+
+    const topScore = scored[0].score;
+    if (isInteraction && cand.score >= 5) {
+      result.push(cand.id);
+    } else if (cand.direct && cand.score >= Math.max(10, topScore * 0.6)) {
+      result.push(cand.id);
+    }
+  }
+
+  return result;
 }
 
 const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -766,8 +912,14 @@ for (const q of allRaw) {
     }
   }
 
-  // 7. Attach relevant didactic SVG diagrams
-  const diagrams = getDiagramsForQuestion(q, mapped, haystack);
+  // 7. Attach only the most relevant didactic SVG diagrams & overview tiles (based on stem, correct answer & explanation)
+  const stemText = [text, ...(statements || [])].join(' ');
+  const correctText = typeof q.correct === 'number' && options[q.correct] ? options[q.correct] : '';
+  const diagrams = getDiagramsForQuestion(q, mapped, {
+    stemText,
+    correctText,
+    explanationText: explanation,
+  });
 
   const out = {
     id: q.id,

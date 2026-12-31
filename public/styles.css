@@ -4759,3 +4759,102 @@ body {
   font-size: 0.92rem;
   margin-left: auto;
 }
+
+/* Central Reference View (Formelsammlung & Übersichten) */
+.ref-toolbar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+}
+
+.ref-toolbar-head {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.ref-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.ref-search-wrap {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.ref-cat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ref-cat-btn.btn-active {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ref-head {
+  gap: 0.65rem;
+}
+
+.ref-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.ref-chapter-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.ref-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.ref-quiz-btn {
+  padding: 0.24rem 0.62rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.ref-quiz-btn:hover {
+  background: var(--primary-light);
+}
+
+@media (max-width: 640px) {
+  .ref-head {
+    flex-wrap: wrap;
+  }
+  .ref-head-actions {
+    margin-left: auto;
+  }
+}

@@ -774,6 +774,28 @@ const DRUG_ENTRIES = [
   ['Silymarin', 'Mariendistel-Extrakt (Silibinin, hemmt OATP-Aufnahme in Hepatozyten) · Antidot bei Knollenblätterpilz-Vergiftung (Amanitin)'],
   ['Vitamin K', 'Phytomenadion (Vitamin K₁) · Kofaktor der γ-Carboxylierung der Gerinnungsfaktoren II, VII, IX, X; Antidot bei Vitamin-K-Antagonisten (Phenprocoumon/Warfarin, Wirkeintritt verzögert)', ['Phytomenadion']],
   ['Latanoprost', 'Prostaglandin-F₂α-Analogon (Augentropfen) · 1. Wahl bei Offenwinkelglaukom (steigert uveoskleralen Kammerwasserabfluss); UAW: Iris-Pigmentierung, Wimpernwachstum'],
+
+  // Ergänzungen für Endokrinologie, Histamin/Migräne, Anästhesie & Parkinson
+  ['Mometason', 'Topisches/inhalatives Glucocorticoid mit sehr hohem First-Pass-Effekt · allergische Rhinitis, Asthma & Dermatosen (geringe systemische Bioverfügbarkeit)'],
+  ['Metyrapon', '11β-Hydroxylase-Hemmer (CYP11B1 ↓) · hemmt Cortisolsynthese bei Cushing-Syndrom & im Metyrapon-Test'],
+  ['Drospirenon', 'Gestagen mit antimineralokortikoider & antiandrogener Wirkung (Spironolacton-Derivat) · kombinierte orale Kontrazeptiva; leicht erhöhtes VTE-Risiko'],
+  ['Exemestan', 'Irreversibler steroidaler Aromatasehemmer (Typ I) · adjuvante Therapie des ER-positiven Mammakarzinoms nach der Menopause'],
+  ['Fulvestrant', 'Selektiver Östrogenrezeptor-Degrader (SERD, reiner Antagonist, i.m.) · fortgeschrittenes hormonrezeptorpositives Mammakarzinom'],
+  ['Dutasterid', 'Dualer 5α-Reduktase-Hemmer (Typ 1 & 2) · senkt DHT stärker als Finasterid; benigne Prostatahyperplasie (BPH)'],
+  ['Bicalutamid', 'Nicht-steroidaler Androgenrezeptor-Antagonist · Prostatakarzinom (v. a. zur Flare-up-Prophylaxe bei GnRH-Analoga)'],
+  ['Cyproteronacetat', 'Steroidales Antiandrogen mit gestagener Wirkung · Prostatakarzinom & schwere Androgenisierung; UAW: Hepatotoxizität, Meningeom-Risiko'],
+  ['Clomifen', 'Selektiver Östrogenrezeptor-Modulator (SERM, hypothalamisch antiöstrogen → FSH/LH ↑) · Ovulationsinduktion bei Kinderwunsch'],
+  ['Levocetirizin', 'H₁-Antihistaminikum 2. Generation (aktives Enantiomer von Cetirizin) · allergische Rhinitis & Urtikaria, kaum sedierend'],
+  ['Bilastin', 'Modernes H₁-Antihistaminikum 2. Generation · nicht sedierend, kaum CYP-Interaktionen (nüchtern einnehmen!)'],
+  ['Zolmitriptan', '5-HT₁B/1D-Agonist (Triptan) · akute Migräneattacke (auch als Nasenspray); KI: KHK, unkontrollierte Hypertonie, Schlaganfall'],
+  ['Naratriptan', '5-HT₁B/1D-Agonist (Triptan mit langer HWZ) · sanfterer, länger anhaltender Effekt bei Migräneattacken; KI: KHK'],
+  ['Erenumab', 'Monoklonaler CGRP-Rezeptor-Antikörper (s.c., 1×/Monat) · moderne, gut verträgliche Migräneprophylaxe'],
+  ['Dimetinden', 'H₁-Antihistaminikum 1. Generation (i.v./p.o./topisch) · allergische Reaktionen, Pruritus & Ergänzung bei Anaphylaxie; UAW: Sedierung'],
+  ['Flunarizin', 'Zentraler Calciumkanalblocker · Migräneprophylaxe (Reserve); UAW: Gewichtszunahme, Sedierung, Depression, Parkinsonoid'],
+  ['Lachgas', 'Distickstoffmonoxid (N₂O, Inhalationsanästhetikum) · stark analgetisch, geringe narkotische Potenz (MAC > 100 %); inaktiviert Vitamin B₁₂ (Methioninsynthase ↓)', ['N2O', 'Distickstoffmonoxid']],
+  ['Rotigotin', 'Nicht-ergoliner D₂/D₃-Dopaminagonist als transdermales Pflaster · kontinuierliche dopaminerge Stimulation bei Morbus Parkinson & Restless-Legs-Syndrom'],
+  ['Safinamid', 'Reversibler, selektiver MAO-B-Hemmer (zusätzlich Glutamatfreisetzung ↓) · Add-on zu L-DOPA bei Wirkfluktuationen des Morbus Parkinson'],
+  ['Opicapon', 'Peripherer COMT-Hemmer der 3. Generation (1×/Tag) · verlängert L-DOPA-Wirkdauer bei Morbus Parkinson ohne relevante Hepatotoxizität'],
 ];
 
 export const PHARMA_DRUGS = [];
