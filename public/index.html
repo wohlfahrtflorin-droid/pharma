@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=147">
+  <link rel="stylesheet" href="/styles.css?v=148">
 </head>
 <body>
 
@@ -730,12 +730,12 @@
         <div class="sync-head">
           <div class="sync-head-left">
             <div class="section-title">Geräte-Sync</div>
-            <span class="sync-badge" id="syncBadge" data-state="off">
+            <span class="sync-badge" id="syncBadge" data-state="off" hidden>
               <span class="sync-badge-dot" aria-hidden="true"></span>
-              <span id="syncBadgeTxt">Aus</span>
+              <span id="syncBadgeTxt"></span>
             </span>
           </div>
-          <div class="sync-head-actions" id="syncHeadActions" hidden>
+          <div class="sync-head-actions">
             <button type="button" class="btn sync-mini-btn" id="btnSyncNow" title="Jetzt synchronisieren" hidden>
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               <span>Sync</span>
@@ -744,16 +744,16 @@
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
               <span>Wiederherstellen</span>
             </button>
-            <button type="button" class="btn sync-mini-btn btn-danger-outline" id="btnSyncDisconnect" title="Sync auf diesem Gerät trennen" hidden>Trennen</button>
+            <button type="button" class="sync-switch" id="btnSyncToggle" role="switch" aria-checked="false" aria-label="Geräte-Sync ein- oder ausschalten" title="Geräte-Sync aktivieren">
+              <span class="sync-switch-thumb" aria-hidden="true"></span>
+            </button>
           </div>
         </div>
 
         <div id="syncOff" class="sync-stack">
-          <p class="muted-sm">Lernstand ohne Konto auf Handy, Tablet &amp; Laptop abgleichen.</p>
-          <button type="button" class="btn btn-sm btn-primary sync-create-btn" id="btnSyncCreate">Neuen Sync-Code erstellen</button>
-          <div class="sync-divider" aria-hidden="true"><span>oder vorhandenen Code eingeben</span></div>
+          <p class="muted-sm">Lernstand ohne Konto auf Handy, Tablet &amp; Laptop abgleichen – oben aktivieren oder vorhandenen Code eingeben:</p>
           <div class="sync-join-row">
-            <input type="text" id="syncCodeInput" class="modal-text-input sync-code-input" placeholder="ABCD-EFGH-JKLM-…" aria-label="Vorhandenen Sync-Code eingeben" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+            <input type="text" id="syncCodeInput" class="modal-text-input sync-code-input" placeholder="Code eingeben (ABCD-EFGH-…)" aria-label="Vorhandenen Sync-Code eingeben" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
             <button type="button" class="btn btn-sm" id="btnSyncJoin">Verbinden</button>
           </div>
         </div>
@@ -1008,6 +1008,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=147"></script>
+<script type="module" src="/app.js?v=148"></script>
 </body>
 </html>

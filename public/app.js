@@ -7705,9 +7705,9 @@ async function connectSync(rawCode, { isNew = false } = {}) {
     });
     if (!ok) return false;
   }
-  const btnCreate = document.getElementById('btnSyncCreate');
+  const btnToggle = document.getElementById('btnSyncToggle');
   const btnJoin = document.getElementById('btnSyncJoin');
-  if (btnCreate) btnCreate.disabled = true;
+  if (btnToggle) btnToggle.disabled = true;
   if (btnJoin) btnJoin.disabled = true;
   try {
     if (!isNew) {
@@ -7810,7 +7810,7 @@ async function connectSync(rawCode, { isNew = false } = {}) {
     showToast(`Sync-Verbindung fehlgeschlagen: ${err?.message || err}`);
     return false;
   } finally {
-    if (btnCreate) btnCreate.disabled = false;
+    if (btnToggle) btnToggle.disabled = false;
     if (btnJoin) btnJoin.disabled = false;
   }
 }
@@ -7856,25 +7856,29 @@ function renderSyncSettings() {
     tabDot.classList.toggle('is-error', syncStatus.kind === 'error');
     tabDot.title = syncStatus.kind === 'error' ? 'Sync-Fehler' : 'Geräte-Sync aktiv';
   }
+  const state = !code ? 'off' : (syncStatus.kind === 'off' ? 'ok' : syncStatus.kind);
   const badge = document.getElementById('syncBadge');
   const badgeTxt = document.getElementById('syncBadgeTxt');
   if (badge && badgeTxt) {
-    const state = !code ? 'off' : (syncStatus.kind === 'off' ? 'ok' : syncStatus.kind);
+    const showBadge = Boolean(code) && (state === 'syncing' || state === 'offline' || state === 'error');
+    badge.hidden = !showBadge;
     badge.dataset.state = state;
     const labels = {
-      off: 'Aus',
-      ok: 'Aktiv',
       syncing: 'Synchronisiere…',
       offline: 'Offline',
       error: 'Fehler',
     };
-    badgeTxt.textContent = labels[state] || 'Aktiv';
+    badgeTxt.textContent = labels[state] || '';
+  }
+  const btnToggle = document.getElementById('btnSyncToggle');
+  if (btnToggle) {
+    btnToggle.setAttribute('aria-checked', code ? 'true' : 'false');
+    btnToggle.dataset.state = state;
+    btnToggle.title = code ? 'Geräte-Sync trennen' : 'Geräte-Sync aktivieren (neuen Code erstellen)';
   }
   const codeEl = document.getElementById('syncCodeDisplay');
   if (codeEl) codeEl.textContent = code;
   const backup = loadPreSyncBackup();
-  const headActions = document.getElementById('syncHeadActions');
-  if (headActions) headActions.hidden = !code && !backup;
   const btnNow = document.getElementById('btnSyncNow');
   if (btnNow) {
     const isSyncing = syncStatus.kind === 'syncing';
@@ -7882,8 +7886,6 @@ function renderSyncSettings() {
     btnNow.disabled = isSyncing;
     btnNow.classList.toggle('is-syncing', isSyncing);
   }
-  const btnDisconnect = document.getElementById('btnSyncDisconnect');
-  if (btnDisconnect) btnDisconnect.hidden = !code;
   const btnUndo = document.getElementById('btnSyncUndo');
   if (btnUndo) {
     btnUndo.hidden = !backup;
@@ -7934,8 +7936,9 @@ function formatSyncCodeInput(el) {
 }
 
 function bindSyncEvents() {
-  document.getElementById('btnSyncCreate')?.addEventListener('click', () => {
-    connectSync(generateSyncCode(), { isNew: true });
+  document.getElementById('btnSyncToggle')?.addEventListener('click', () => {
+    if (getSyncCode()) disconnectSync();
+    else connectSync(generateSyncCode(), { isNew: true });
   });
   const input = document.getElementById('syncCodeInput');
   const join = async () => {
@@ -7980,7 +7983,6 @@ function bindSyncEvents() {
       });
     }
   });
-  document.getElementById('btnSyncDisconnect')?.addEventListener('click', disconnectSync);
   els.btnSettings?.addEventListener('click', renderSyncSettings);
 
   document.addEventListener('visibilitychange', () => {
