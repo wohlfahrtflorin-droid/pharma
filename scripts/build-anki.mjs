@@ -1287,6 +1287,6 @@ buildApkg({
   modelName: 'Pharma Kreuztrainer (MLU Halle)',
   parentDeckId: 1766790300000,
   guidPrefix: 'pharma_gesamt_mlu',
-  desc: 'Alle 1.085 bereinigten Pharmakologie-Übungsfragen (Hauptsammlung, Dosierungen & Wechselwirkungen; MLU Halle / Dellas) – gegliedert in Klausur-Unterdecks (01 Allg. Pharma 5. Sem., 02–07 Modulklausuren, 08 ZNS/Weitere) und Dellas-Kapitel als Unter-Unterdecks, inkl. pruefung::*-Tags für Mehrfach-Kapitel. Erstellt für pharma.gartensklave.de.',
+  desc: 'Alle 1.085 bereinigten Pharmakologie-Übungsfragen (Hauptsammlung, Dosierungen & Wechselwirkungen; MLU Halle / Dellas) – gegliedert in Klausur-Unterdecks (01 Allg. Pharma 5. Sem., 02–07 Modulklausuren, 08 ZNS/Weitere) und Dellas-Kapitel als Unter-Unterdecks, inkl. pruefung::*-Tags für Mehrfach-Kapitel.',
   filterFn: () => true,
 });
