@@ -2909,8 +2909,17 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  margin-left: auto;
   flex-shrink: 0;
+}
+
+.sync-head-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-left: auto;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .sync-mini-btn {
@@ -3098,7 +3107,7 @@ kbd {
 }
 
 .sync-status-txt {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   font-size: 0.74rem;
   line-height: 1.3;
