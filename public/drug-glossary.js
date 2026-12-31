@@ -242,9 +242,12 @@ const DRUG_ENTRIES = [
 
   // Schilddrüse & Knochen
   ['Levothyroxin', 'Synthetisches Schilddrüsenhormon (L-Thyroxin / T₄) · Substitution bei Hypothyreose (nüchtern 30 min vor Frühstück); lange HWZ (~7 Tage)'],
+  ['Liothyronin', 'Synthetisches Triiodthyronin (T₃) · rascher Wirkeintritt, kurze HWZ (~1 Tag); Reserve z. B. bei Myxödemkoma (nicht für Routine-Substitution)'],
   ['Thiamazol', 'Thyreostatikum (Thioamid, aktiver Metabolit von Carbimazol) · hemmt Thyreoperoxidase (TPO); UAW: Agranulozytose (Fieber/Halsschmerzen!), Cholestase; 1. Wahl außer 1. Trimenon', ['Methimazol', 'Metimazol']],
   ['Carbimazol', 'Thyreostatikum (Prodrug → Thiamazol) · hemmt Schilddrüsenperoxidase (TPO); UAW: Agranulozytose, Exanthem'],
   ['Propylthiouracil', 'Thyreostatikum (PTU) · hemmt TPO UND periphere T₄→T₃-Konversion; bevorzugt im 1. Trimenon der Schwangerschaft & bei thyreotoxischer Krise; Risiko schwerer Hepatotoxizität'],
+  ['Perchlorat', 'Iodisationsblocker (Natriumperchlorat) · hemmt kompetitiv den Natrium-Iodid-Symporter (NIS) in Thyreozyten; Schilddrüsenblockade vor iodhaltigem Kontrastmittel', ['Natriumperchlorat']],
+  ['Kaliumiodid', 'Anorganisches Iodid · niedrig dosiert zur Strumaprophylaxe; hochdosiert zur kurzfristigen Hormonfreisetzungshemmung (Wolff-Chaikoff-Effekt / Plummerung präoperativ)'],
   ['Alendronat', 'Bisphosphonat (p.o.) · hemmt Osteoklasten (Osteoporose-Basistherapie); nüchtern mit Wasser & 30 min aufrecht bleiben (Ösophagitis!), selten Kieferosteonekrose'],
   ['Zoledronat', 'Hochpotentes Bisphosphonat (1×/Jahr i.v.) · Osteoporose, Knochenmetastasen, Tumorhyperkalzämie; UAW: Akute-Phase-Reaktion, Kieferosteonekrose'],
   ['Denosumab', 'Monoklonaler RANKL-Antikörper (s.c. alle 6 Mon.) · hemmt Osteoklastenreifung (Osteoporose, Knochenmetastasen); Rebound-Frakturen nach Absetzen!'],
@@ -489,6 +492,7 @@ const DRUG_ENTRIES = [
   ['Trimipramin', 'Stark sedierendes trizyklisches Antidepressivum · Schlafstörungen & Depression'],
   ['Moclobemid', 'Reversibler, selektiver MAO-A-Inhibitor · antriebssteigerndes Antidepressivum; kaum „Cheese-Effekt“ (Tyramin), aber KI: Kombination mit SSRI/SNRI/Pethidin (Serotonin-Syndrom!)'],
   ['Tranylcypromin', 'Irreversibler, nicht-selektiver MAO-A/B-Inhibitor · therapieresistente Depression; streng tyraminarme Diät (hypertensive Krise / „Cheese-Effekt“!), 2 Wochen Auswaschphase vor SSRI'],
+  ['Johanniskraut', 'Pflanzliches Antidepressivum (Hypericum perforatum) · leichte bis mittelschwere Depression; starker CYP3A4- & P-gp-Induktor (Wirkverlust von Pille, Ciclosporin, DOAK!) & Photosensibilisierung'],
   ['Lithium', 'Phasenprophylaktikum (1. Wahl bei bipolarer Störung, antisuizidal) · rein renal eliminiert, extrem enge therapeutische Breite (0,6–0,8 mmol/l); UAW: Tremor, Polyurie (nephrogener Diabetes insipidus), Hypothyreose; Spiegel ↑ durch NSAR, Thiazide, ACE-Hemmer!'],
   ['Donepezil', 'Zentraler reversibler AChE-Hemmer · symptomatische Therapie der Alzheimer-Demenz; UAW: Übelkeit, Bradykardie'],
   ['Rivastigmin', 'Zentraler AChE- & BuChE-Hemmer (auch als Pflaster) · Alzheimer- & Parkinson-Demenz'],
@@ -643,6 +647,8 @@ const DRUG_ENTRIES = [
   ['Amprenavir', 'Älterer HIV-Proteaseinhibitor (Sulfonamid-Struktur)'],
   ['Fosamprenavir', 'Prodrug von Amprenavir (HIV-Proteaseinhibitor)'],
   ['Enfuvirtid', 'HIV-Fusionsinhibitor (bindet virales gp41, s.c.) · Reserve bei multiresistentem HIV'],
+  ['Raltegravir', 'HIV-Integrasehemmer (INSTI) · hemmt Einbau viraler DNA ins Wirtsgenom; gut verträglich, kaum CYP-Interaktionen'],
+  ['Dolutegravir', 'HIV-Integrasehemmer (INSTI, 1. Wahl in der ART) · hohe Resistenzbarriere, kaum Interaktionen'],
 
   // Antiparasitäre / Anthelminthika / Antimalariamittel
   ['Chloroquin', '4-Aminochinolin · Malaria (schizontozid, hemmt Häm-Polymerisation; hohe P.-falciparum-Resistenz) & SLE/Rheuma; UAW: Retinopathie!'],
@@ -766,6 +772,7 @@ const DRUG_ENTRIES = [
   ['Aktivkohle', 'Adsorbens (große innere Oberfläche, p.o.) · primäre Giftentfernung bei vielen oralen Intoxikationen (unwirksam bei Alkoholen, Metallen/Eisen, Lithium, Säuren/Laugen)'],
   ['Lipidemulsion', 'Intravenöse Fettemulsion (Lipid-Rescue) · Antidot bei schwerer systemischer Lokalanästhetika-Intoxikation (v. a. Bupivacain-Kardiotoxizität)'],
   ['Silymarin', 'Mariendistel-Extrakt (Silibinin, hemmt OATP-Aufnahme in Hepatozyten) · Antidot bei Knollenblätterpilz-Vergiftung (Amanitin)'],
+  ['Vitamin K', 'Phytomenadion (Vitamin K₁) · Kofaktor der γ-Carboxylierung der Gerinnungsfaktoren II, VII, IX, X; Antidot bei Vitamin-K-Antagonisten (Phenprocoumon/Warfarin, Wirkeintritt verzögert)', ['Phytomenadion']],
   ['Latanoprost', 'Prostaglandin-F₂α-Analogon (Augentropfen) · 1. Wahl bei Offenwinkelglaukom (steigert uveoskleralen Kammerwasserabfluss); UAW: Iris-Pigmentierung, Wimpernwachstum'],
 ];
 

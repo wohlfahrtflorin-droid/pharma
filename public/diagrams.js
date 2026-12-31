@@ -1698,6 +1698,534 @@ export const DIAGRAMS = {
   </div>
 </div>`,
   },
+
+  'vasodilatatoren-schema': {
+    title: 'Kurzübersicht: Calciumkanalblocker & Vasodilatatoren',
+    caption: 'Dihydropyridine wirken primär an arteriellen Gefäßen (Reflextachykardie!), Verapamil/Diltiazem zusätzlich am Herzen (AV-Knoten-Bremse). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Calciumkanalblocker- und Vasodilatatoren-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Ca<sup>2+</sup>-Kanalblocker – Dihydropyridine (Gefäß-Typ)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Amlodipin">Amlodipin</span>, <span class="ov-drug" data-drug="Felodipin">Felodipin</span>, <span class="ov-drug" data-drug="Lercanidipin">Lercanidipin</span> (langwirksam, 1. Wahl Hypertonie)</li>
+      <li><span class="ov-drug" data-drug="Nifedipin">Nifedipin</span> (kurzwirksam → starke <strong>Reflextachykardie</strong>; KI akuter ${abbrHtml('MI', 'Myokardinfarkt')}/instab. ${abbrHtml('AP', 'Angina pectoris')})</li>
+      <li><strong>Wirkung:</strong> L-Typ-Ca<sup>2+</sup>-Kanäle an Arteriolen↓ → Nachlast↓, kaum Herzwirkung</li>
+      <li><strong>UAW:</strong> Knöchelödeme (arterioläre Dilatation), Flush, Kopfschmerz, Gingivahyperplasie</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Ca<sup>2+</sup>-Kanalblocker – Herz-Typ (Non-DHP)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Verapamil">Verapamil</span> (Phenylalkylamin, kardioselektiv) &amp; <span class="ov-drug" data-drug="Diltiazem">Diltiazem</span> (Benzothiazepin, intermediär)</li>
+      <li><strong>Wirkung:</strong> AV-Leitung↓, negativ inotrop/chronotrop/dromotrop + Vasodilatation</li>
+      <li><strong>Indikation:</strong> SVT, Frequenzkontrolle ${abbrHtml('VHF', 'Vorhofflimmern')}, stabile ${abbrHtml('KHK', 'Koronare Herzkrankheit')}, Hypertonie</li>
+      <li><strong>Wichtig:</strong> <strong>nie</strong> i.v. mit β-Blocker (AV-Block/Asystolie!); KI systol. ${abbrHtml('HI', 'Herzinsuffizienz')}; UAW: <strong>Obstipation</strong></li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">NO-Donatoren (Nitrate, Molsidomin &amp; Nitroprussid)</div>
+    <ul class="ov-list">
+      <li><strong>Nitrate:</strong> <span class="ov-drug" data-drug="Nitroglycerin">Nitroglycerin</span> (akuter ${abbrHtml('AP', 'Angina pectoris')}-Anfall), <span class="ov-drug" data-drug="Isosorbiddinitrat">ISDN</span>, <span class="ov-drug" data-drug="Isosorbidmononitrat">ISMN</span> → venöse Vorlast↓ (<strong>Nitrattoleranz</strong> → nitratfreies Intervall!)</li>
+      <li><span class="ov-drug" data-drug="Molsidomin">Molsidomin</span>: Prodrug → direkte ${abbrHtml('NO', 'Stickstoffmonoxid')}-Freisetzung (ohne SH-Gruppen → <strong>keine</strong> Toleranz)</li>
+      <li><span class="ov-drug" data-drug="Nitroprussid">Nitroprussid</span>: i.v. hypertensiver Notfall (arteriell + venös); Risiko: <strong>Cyanid-Toxizität</strong></li>
+      <li><strong>KI Nitrate/Molsidomin:</strong> <span class="ov-drug" data-drug="Sildenafil">Sildenafil</span>/PDE-5-Hemmer → lebensbedrohlicher RR-Abfall!</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">K<sup>+</sup>-Kanal-Öffner &amp; weitere Vasodilatatoren</div>
+    <ul class="ov-list">
+      <li><strong>K<sub>ATP</sub>-Öffner:</strong> <span class="ov-drug" data-drug="Minoxidil">Minoxidil</span> (Reserve-Hypertonie, <strong>Hypertrichose</strong>) &amp; <span class="ov-drug" data-drug="Diazoxid">Diazoxid</span> (Insulinom, <strong>Hyperglykämie</strong>)</li>
+      <li><strong>Typische Gegenregulation:</strong> Arteriolen-Dilatation → Reflextachykardie + Na<sup>+</sup>/H<sub>2</sub>O-Retention (Kombi mit β-Blocker + Diuretikum)</li>
+      <li><span class="ov-drug" data-drug="Hydralazin">Hydralazin</span> / <span class="ov-drug" data-drug="Dihydralazin">Dihydralazin</span>: Schwangerschaftshypertonie, UAW: <strong>Lupus-like-Syndrom</strong></li>
+      <li><strong>Pulmonale Hypertonie (${abbrHtml('PAH', 'Pulmonal-arterielle Hypertonie')}):</strong> <span class="ov-drug" data-drug="Sildenafil">Sildenafil</span> (PDE-5↓), <span class="ov-drug" data-drug="Bosentan">Bosentan</span> (ET-Antagonist)</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'zytostatika-schema': {
+    title: 'Kurzübersicht: Zytostatika & typische Organtoxizitäten',
+    caption: 'Fast alle Zytostatika verursachen Myelosuppression, Mukositis, Alopezie & Übelkeit – Ausnahmen (kaum Myelosuppression: Vincristin, Bleomycin) und Organtoxizitäten sind Klausurklassiker. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Zytostatika-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Alkylanzien &amp; Platin (DNA-Quervernetzung)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Cyclophosphamid">Cyclophosphamid</span>, <span class="ov-drug" data-drug="Ifosfamid">Ifosfamid</span>: Metabolit Acrolein → <strong>hämorrhag. Zystitis</strong> → Prophylaxe: <span class="ov-drug" data-drug="Mesna">Mesna</span>!</li>
+      <li><span class="ov-drug" data-drug="Busulfan">Busulfan</span>: <strong>Lungenfibrose</strong> (Busulfan-Lunge), Myeloablation</li>
+      <li><span class="ov-drug" data-drug="Cisplatin">Cisplatin</span>: <strong>stark emetogen</strong>, nephro-, oto- &amp; neurotoxisch (Hydratation + Antiemese!)</li>
+      <li><span class="ov-drug" data-drug="Carboplatin">Carboplatin</span> (v. a. myelotoxisch), <span class="ov-drug" data-drug="Oxaliplatin">Oxaliplatin</span> (Kälte-Polyneuropathie)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Antimetabolite (S-Phase-spezifisch)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Methotrexat">Methotrexat</span>: DHFR↓ (Folsäure-Antag.) → Rescue mit <span class="ov-drug" data-drug="Folinsäure">Folinsäure</span> (Leucovorin), Mukositis/Leber/Niere</li>
+      <li><span class="ov-drug" data-drug="Fluorouracil">5-Fluorouracil</span> (<span class="ov-drug" data-drug="5-FU">5-FU</span>): Thymidylatsynthase↓ (Hand-Fuß-Syndrom, Diarrhö, DPD-Mangel!)</li>
+      <li><span class="ov-drug" data-drug="Mercaptopurin">6-Mercaptopurin</span>: Purin-Analog, Xanthinoxidase-Abbau → <strong>Interaktion mit <span class="ov-drug" data-drug="Allopurinol">Allopurinol</span>!</strong></li>
+      <li><span class="ov-drug" data-drug="Cytarabin">Cytarabin</span> (AML, ZNS-Ataxie), <span class="ov-drug" data-drug="Gemcitabin">Gemcitabin</span> (Pankreas/Lunge)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Spindelgifte &amp; Topoisomerase-Hemmer</div>
+    <ul class="ov-list">
+      <li><strong>Vinca-Alkaloide (Polymerisation↓):</strong> <span class="ov-drug" data-drug="Vincristin">Vincristin</span> (<strong>periphere Neuropathie</strong>/Ileus, kaum Myelosuppr.!), <span class="ov-drug" data-drug="Vinblastin">Vinblastin</span> (myelotoxisch)</li>
+      <li><strong>Taxane (Depolymerisation↓):</strong> <span class="ov-drug" data-drug="Paclitaxel">Paclitaxel</span>, <span class="ov-drug" data-drug="Docetaxel">Docetaxel</span> (Hypersensitivität, Neuropathie)</li>
+      <li><strong>Topoisomerase II↓:</strong> <span class="ov-drug" data-drug="Etoposid">Etoposid</span> (Strangbrüche, Sekundär-AML)</li>
+      <li><strong>Topoisomerase I↓:</strong> <span class="ov-drug" data-drug="Irinotecan">Irinotecan</span> (akutes cholinerges Syndrom → Atropin; späte Diarrhö → Loperamid)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Antibiotika, Enzyme &amp; Targeted Therapy</div>
+    <ul class="ov-list">
+      <li><strong>Anthrazykline:</strong> <span class="ov-drug" data-drug="Doxorubicin">Doxorubicin</span>, <span class="ov-drug" data-drug="Daunorubicin">Daunorubicin</span> → <strong>Kardiotoxizität</strong> (kumulativ, freie Radikale; roter Urin)</li>
+      <li><span class="ov-drug" data-drug="Bleomycin">Bleomycin</span>: DNA-Strangbrüche → <strong>Lungenfibrose</strong> (kaum Myelosuppression!)</li>
+      <li><span class="ov-drug" data-drug="Asparaginase">L-Asparaginase</span> (ALL): Pankreatitis, Thrombosen/Blutungen, Allergie</li>
+      <li><strong>Zielgerichtet:</strong> <span class="ov-drug" data-drug="Imatinib">Imatinib</span> (BCR-ABL, CML), <span class="ov-drug" data-drug="Trastuzumab">Trastuzumab</span> (HER2, Kardiotox.), <span class="ov-drug" data-drug="Bortezomib">Bortezomib</span> (Proteasom)</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'gi-trakt-schema': {
+    title: 'Kurzübersicht: Magen-Darm-Pharmaka & Antiemetika',
+    caption: 'PPI sind irreversibel wirksame Prodrugs im sauren Canaliculus; bei Chemotherapie-Emesis kombiniert man 5-HT₃-, NK₁-Antagonisten und Dexamethason. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Magen-Darm- und Antiemetika-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Säurehemmung &amp; Ulkusprophylaxe</div>
+    <ul class="ov-list">
+      <li><strong>PPI (H<sup>+</sup>/K<sup>+</sup>-ATPase irrevers.↓):</strong> <span class="ov-drug" data-drug="Omeprazol">Omeprazol</span> (CYP2C19↓), <span class="ov-drug" data-drug="Pantoprazol">Pantoprazol</span>, <span class="ov-drug" data-drug="Esomeprazol">Esomeprazol</span> (UAW: B<sub>12</sub>/Mg<sup>2+</sup>↓, C. diff., Osteoporose)</li>
+      <li><strong>H<sub>2</sub>-Blocker:</strong> <span class="ov-drug" data-drug="Famotidin">Famotidin</span>, <span class="ov-drug" data-drug="Ranitidin">Ranitidin</span>, <span class="ov-drug" data-drug="Cimetidin">Cimetidin</span> (starker CYP-Hemmer, Antiandrogen → Gynäkomastie)</li>
+      <li><span class="ov-drug" data-drug="Sucralfat">Sucralfat</span>: Schutzfilm auf Ulkus im sauren Milieu (nicht mit PPI/Antazida kombinieren)</li>
+      <li><span class="ov-drug" data-drug="Misoprostol">Misoprostol</span>: PGE<sub>1</sub>-Analogon (NSAR-Ulkus), <strong>KI Schwangerschaft</strong> (Wehen/Abort!)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Antiemetika (nach Rezeptor)</div>
+    <ul class="ov-list">
+      <li><strong>5-HT<sub>3</sub>-Antagonisten:</strong> <span class="ov-drug" data-drug="Ondansetron">Ondansetron</span> (Chemo/PONV, UAW: Kopfschmerz, Obstipation, QT↑)</li>
+      <li><strong>NK<sub>1</sub>-Antagonist:</strong> <span class="ov-drug" data-drug="Aprepitant">Aprepitant</span> (verzögerte Chemo-Emesis, CYP3A4-Interaktion) + <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></li>
+      <li><strong>D<sub>2</sub>-Antagonisten:</strong> <span class="ov-drug" data-drug="Metoclopramid">Metoclopramid</span> (ZNS-gängig → <strong>EPMS</strong>/Frühdyskinesie!), <span class="ov-drug" data-drug="Domperidon">Domperidon</span> (kaum ZNS, QT↑)</li>
+      <li><strong>Kinetose/Vestibulär:</strong> <span class="ov-drug" data-drug="Dimenhydrinat">Dimenhydrinat</span>/<span class="ov-drug" data-drug="Diphenhydramin">Diphenhydramin</span> (H<sub>1</sub>, sedierend), <span class="ov-drug" data-drug="Scopolamin">Scopolamin</span> (M-Antag., Pflaster)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Laxanzien &amp; Prokinetika</div>
+    <ul class="ov-list">
+      <li><strong>Osmotisch (1. Wahl):</strong> <span class="ov-drug" data-drug="Macrogol">Macrogol</span> (PEG), <span class="ov-drug" data-drug="Lactulose">Lactulose</span> (auch hepat. Enzephalopathie → pH↓, NH<sub>4</sub><sup>+</sup>-Falle)</li>
+      <li><strong>Stimulierend:</strong> <span class="ov-drug" data-drug="Bisacodyl">Bisacodyl</span>, <span class="ov-drug" data-drug="Natriumpicosulfat">Natriumpicosulfat</span> (Abusus → <strong>Hypokaliämie</strong> → Obstipation↑)</li>
+      <li><strong>Prokinetika:</strong> <span class="ov-drug" data-drug="Metoclopramid">Metoclopramid</span> (D<sub>2</sub>↓/5-HT<sub>4</sub>↑), <span class="ov-drug" data-drug="Erythromycin">Erythromycin</span> (Motilin-Agonist)</li>
+      <li><strong>Opioid-Obstipation:</strong> keine Toleranz → immer prophylaktisch Laxans (ggf. Methylnaltrexon)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Antidiarrhoika, Spasmolytika &amp; CED</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Loperamid">Loperamid</span>: peripherer μ-Opioid-Agonist (P-gp verhindert ZNS-Wirkung), <strong>KI:</strong> blutige/fieberhafte Diarrhö</li>
+      <li><span class="ov-drug" data-drug="Butylscopolamin">Butylscopolamin</span>: quartäres Anticholinergikum (Bauchkrämpfe, kaum ZNS-gängig)</li>
+      <li><strong>CED-Basis:</strong> <span class="ov-drug" data-drug="Mesalazin">Mesalazin</span> (5-ASA, Colitis ulcerosa), <span class="ov-drug" data-drug="Budesonid">Budesonid</span> (topisch, hoher First-Pass)</li>
+      <li><strong>Merke Diarrhö:</strong> Wichtigste Maßnahme bleibt die orale Rehydratation (WHO-Glucose-Elektrolyt-Lösung)</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'antimykotika-virostatika-schema': {
+    title: 'Kurzübersicht: Antimykotika, Virostatika & Antiparasitika',
+    caption: 'Pilzzellmembranen enthalten Ergosterol (Polyene/Azole), Viren nutzen eigene Polymerasen/Proteasen (Aciclovir/HIV-ART). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Antimykotika-, Virostatika- und Antiparasitika-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Antimykotika (Ergosterol, Zellwand &amp; DNA)</div>
+    <ul class="ov-list">
+      <li><strong>Polyene (Poren in Ergosterol):</strong> <span class="ov-drug" data-drug="Amphotericin B">Amphotericin B</span> (system. Reserve, <strong>nephrotoxisch</strong>, Hypokaliämie), <span class="ov-drug" data-drug="Nystatin">Nystatin</span> (nur topisch/oral)</li>
+      <li><strong>Azole (Ergosterolsynthese↓):</strong> <span class="ov-drug" data-drug="Fluconazol">Fluconazol</span> (Candida/ZNS), <span class="ov-drug" data-drug="Itraconazol">Itraconazol</span>, <span class="ov-drug" data-drug="Voriconazol">Voriconazol</span> (Aspergillus), <span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span> (starke CYP-Hemmer!)</li>
+      <li><strong>Echinocandine (β-1,3-Glucan↓):</strong> <span class="ov-drug" data-drug="Caspofungin">Caspofungin</span> (Candida/Aspergillus, i.v.)</li>
+      <li><strong>Spezial:</strong> <span class="ov-drug" data-drug="Flucytosin">Flucytosin</span> (+ AmB bei Kryptokokken), <span class="ov-drug" data-drug="Terbinafin">Terbinafin</span> (Squalenepoxidase), <span class="ov-drug" data-drug="Griseofulvin">Griseofulvin</span> (Mitose, Dermatophyten)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Herpes- &amp; Influenza-Virostatika</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Aciclovir">Aciclovir</span> (HSV/VZV): Aktivierung durch virale <strong>Thymidinkinase</strong> → DNA-Polymerase↓ (Kristall-Nephropathie → hydrieren!)</li>
+      <li><span class="ov-drug" data-drug="Ganciclovir">Ganciclovir</span> (CMV): starke <strong>Myelosuppression</strong> (Neutropenie)</li>
+      <li><span class="ov-drug" data-drug="Foscarnet">Foscarnet</span>: direkter Polymerase-Hemmer (auch bei Kinase-Resistenz!), <strong>nephrotoxisch</strong> &amp; Hypokalzämie</li>
+      <li><strong>Influenza:</strong> <span class="ov-drug" data-drug="Oseltamivir">Oseltamivir</span> (Neuraminidase↓, &lt; 48 h); <span class="ov-drug" data-drug="Amantadin">Amantadin</span> (M2-Kanal, hohe Resistenz)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Antiretrovirale HIV-Therapie (ART)</div>
+    <ul class="ov-list">
+      <li><strong>NRTI (Kettenabbruch):</strong> <span class="ov-drug" data-drug="Zidovudin">Zidovudin</span> (Anämie/Myelosuppr.), <span class="ov-drug" data-drug="Lamivudin">Lamivudin</span>, <span class="ov-drug" data-drug="Tenofovir">Tenofovir</span> (Niere/Knochen), <span class="ov-drug" data-drug="Didanosin">Didanosin</span> (Pankreatitis/PNP)</li>
+      <li><strong>NNRTI (alloster. RT↓):</strong> <span class="ov-drug" data-drug="Efavirenz">Efavirenz</span> (ZNS-UAW/Albträume, CYP-Induktor)</li>
+      <li><strong>Proteasehemmer (PI):</strong> <span class="ov-drug" data-drug="Ritonavir">Ritonavir</span> (starker <strong>CYP3A4-Booster</strong>!, Lipodystrophie)</li>
+      <li><strong>Integrasehemmer (INSTI, 1. Wahl):</strong> <span class="ov-drug" data-drug="Dolutegravir">Dolutegravir</span>, <span class="ov-drug" data-drug="Raltegravir">Raltegravir</span></li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Anthelminthika &amp; Antimalariamittel</div>
+    <ul class="ov-list">
+      <li><strong>Saug-/Bandwürmer:</strong> <span class="ov-drug" data-drug="Praziquantel">Praziquantel</span> (Ca<sup>2+</sup>-Einstrom → Paralyse, Bilharziose/Zestoden), <span class="ov-drug" data-drug="Niclosamid">Niclosamid</span> (Bandwürmer)</li>
+      <li><strong>Nematoden (Rundwürmer):</strong> <span class="ov-drug" data-drug="Albendazol">Albendazol</span>/<span class="ov-drug" data-drug="Mebendazol">Mebendazol</span> (Mikrotubuli↓, Echinokokkose), <span class="ov-drug" data-drug="Pyrantel">Pyrantel</span> (depolaris. Block)</li>
+      <li><span class="ov-drug" data-drug="Ivermectin">Ivermectin</span>: Cl<sup>−</sup>-Kanal-Öffner (Onchozerkose, Strongyloides, Skabies)</li>
+      <li><strong>Malaria:</strong> <span class="ov-drug" data-drug="Chloroquin">Chloroquin</span> (Häm-Polymerisation↓, Retinopathie; P.-falciparum-Resistenz → Artemisinin-Kombi)</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'antidote-schema': {
+    title: 'Kurzübersicht: Vergiftungen & spezifische Antidote',
+    caption: 'Gift → Antidot-Zuordnungen sind klassische Prüfungsfragen. Bei Aktivkohle stets Ausnahmen merken (unwirksam bei Alkoholen, Metallen/Eisen, Lithium, Säuren/Laugen). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Antidote- und Vergiftungen-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Analgetika, Sedativa &amp; ZNS</div>
+    <ul class="ov-list">
+      <li><strong>Paracetamol:</strong> <span class="ov-drug" data-drug="Acetylcystein">N-Acetylcystein</span> (Glutathion-Ersatz gg. NAPQI-Lebernekrose, ideal &lt; 8 h)</li>
+      <li><strong>Opioide:</strong> <span class="ov-drug" data-drug="Naloxon">Naloxon</span> (μ-Antagonist; kurze HWZ → <em>Re-Morphinisierung</em> beachten!)</li>
+      <li><strong>Benzodiazepine:</strong> <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span> (GABA<sub>A</sub>-Antag.; Krampfgefahr bei Mischintox./TZA!)</li>
+      <li><strong>Trizyklika (<span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>):</strong> Na-Hydrogencarbonat bei QRS↑, <strong>kein</strong> Physostigmin!</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Vegetativum &amp; Herz-Kreislauf</div>
+    <ul class="ov-list">
+      <li><strong>Organophosphate (E605):</strong> <span class="ov-drug" data-drug="Atropin">Atropin</span> (M-Block) + <span class="ov-drug" data-drug="Obidoxim">Obidoxim</span>/<span class="ov-drug" data-drug="Pralidoxim">Pralidoxim</span> (AChE-Reaktivierung)</li>
+      <li><strong>Anticholinerges Syndrom:</strong> <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span> (ZNS-gängiger AChE-Hemmer)</li>
+      <li><strong>Digitalis (<span class="ov-drug" data-drug="Digoxin">Digoxin</span>):</strong> Digoxin-Fab-Antikörper (<strong>nie</strong> Ca<sup>2+</sup> i.v.!; Digitoxin nicht renal forcierbar)</li>
+      <li><strong>β-Blocker:</strong> <span class="ov-drug" data-drug="Glucagon">Glucagon</span> (cAMP↑) · <strong>Heparin:</strong> <span class="ov-drug" data-drug="Protamin">Protamin</span> · <strong>VKA:</strong> <span class="ov-drug" data-drug="Vitamin K">Vitamin K</span></li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Alkohole, Cyanid, Met-Hb &amp; Narkose</div>
+    <ul class="ov-list">
+      <li><strong>Methanol / Ethylenglykol:</strong> <span class="ov-drug" data-drug="Fomepizol">Fomepizol</span> (1. Wahl) oder <span class="ov-drug" data-drug="Ethanol">Ethanol</span> (ADH-Hemmung → keine tox. Säuren)</li>
+      <li><strong>Cyanid (Blausäure):</strong> <span class="ov-drug" data-drug="Hydroxocobalamin">Hydroxocobalamin</span> (1. Wahl) oder <span class="ov-drug" data-drug="4-DMAP">4-DMAP</span> + <span class="ov-drug" data-drug="Natriumthiosulfat">Natriumthiosulfat</span></li>
+      <li><strong>Methämoglobinämie:</strong> <span class="ov-drug" data-drug="Methylenblau">Methylenblau</span> / Toluidinblau (Fe<sup>3+</sup>→Fe<sup>2+</sup>; KI: G6PD-Mangel!)</li>
+      <li><strong>Maligne Hyperthermie:</strong> <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span> (RyR1-Ca<sup>2+</sup>-Freisetzung↓)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Schwermetalle &amp; Dekontamination</div>
+    <ul class="ov-list">
+      <li><strong>Eisen:</strong> <span class="ov-drug" data-drug="Deferoxamin">Deferoxamin</span> (Fe<sup>3+</sup>-Chelator) · <strong>Blei:</strong> <span class="ov-drug" data-drug="EDTA">Ca-Na<sub>2</sub>-EDTA</span> / <span class="ov-drug" data-drug="DMSA">DMSA</span></li>
+      <li><strong>Quecksilber / Arsen:</strong> <span class="ov-drug" data-drug="DMPS">DMPS</span>, <span class="ov-drug" data-drug="Dimercaprol">Dimercaprol</span> (BAL) · <strong>Kupfer (M. Wilson):</strong> <span class="ov-drug" data-drug="Penicillamin">Penicillamin</span></li>
+      <li><strong>Primär-Dekontamination:</strong> <span class="ov-drug" data-drug="Aktivkohle">Aktivkohle</span> (&lt; 1 h, unwirksam bei Alkoholen, Metallen, Lithium, Säuren/Laugen)</li>
+      <li><strong>Salicylate (ASS):</strong> Harnalkalisierung (Ion-Trapping) / Dialyse; <strong>LA-Intox.:</strong> Lipidemulsion</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'antiepileptika-schema': {
+    title: 'Kurzübersicht: Antiepileptika zum Einsortieren',
+    caption: 'Fokale Anfälle sprechen v. a. auf Na⁺-Kanalblocker & Levetiracetam an; reine Absencen auf Ethosuximid/Valproat (Carbamazepin/Phenytoin verschlechtern Absencen!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Antiepileptika-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Na<sup>+</sup>-Kanalblocker (fokal &amp; tonisch-klonisch)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Phenytoin">Phenytoin</span>: <strong>Sättigungskinetik (0. Ordnung)</strong>!, Gingivahyperplasie, Ataxie/Nystagmus, CYP-Induktor</li>
+      <li><span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span>: auch Trigeminusneuralgie, CYP-Induktor, <strong>Hyponatriämie (SIADH)</strong>, verschlechtert Absencen!</li>
+      <li><span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span>: fokal + generalisiert + bipolar; langsam aufdosieren → <strong>SJS/TEN-Risiko!</strong></li>
+      <li><span class="ov-drug" data-drug="Oxcarbazepin">Oxcarbazepin</span> (weniger CYP, mehr Hyponatriämie), <span class="ov-drug" data-drug="Lacosamid">Lacosamid</span></li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Breitband &amp; SV2A (generalisiert + fokal)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Valproat">Valproat</span> (<span class="ov-drug" data-drug="Valproinsäure">Valproinsäure</span>): Na<sup>+</sup>/Ca<sup>2+</sup>↓ + GABA↑, 1. Wahl gen. Anfälle, <strong>CYP-Inhibitor</strong></li>
+      <li><strong>Valproat-UAW:</strong> <strong>hoch teratogen</strong> (Neuralrohrdefekte!), Hepatotoxizität, Gewicht↑, Haarausfall</li>
+      <li><span class="ov-drug" data-drug="Levetiracetam">Levetiracetam</span>: bindet <strong>SV2A</strong>-Vesikelprotein, kaum Interaktionen (UAW: Reizbarkeit)</li>
+      <li><span class="ov-drug" data-drug="Topiramat">Topiramat</span>: Breitband + Migräneprophylaxe (UAW: Gewichtsverlust, Nierensteine, Wortfindung↓)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">T-Typ-Ca<sup>2+</sup>-Blocker &amp; α<sub>2</sub>δ-Liganden</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Ethosuximid">Ethosuximid</span>: selektiver <strong>T-Typ-Ca<sup>2+</sup>-Kanalblocker</strong> im Thalamus → <strong>1. Wahl bei reinen Absencen</strong></li>
+      <li><strong>Wichtig Ethosuximid:</strong> <strong>unwirksam</strong> bei fokalen &amp; tonisch-klonischen Anfällen!</li>
+      <li><span class="ov-drug" data-drug="Gabapentin">Gabapentin</span> &amp; <span class="ov-drug" data-drug="Pregabalin">Pregabalin</span>: binden α<sub>2</sub>δ-Untereinheit von Ca<sup>2+</sup>-Kanälen (Glutamat↓)</li>
+      <li><strong>Einsatz α<sub>2</sub>δ:</strong> v. a. neuropathische Schmerzen &amp; Add-on fokal (rein renal eliminiert)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">GABAerge Antiepileptika &amp; Status epilepticus</div>
+    <ul class="ov-list">
+      <li><strong>Status epilepticus (1. Wahl):</strong> <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span> i.v. / <span class="ov-drug" data-drug="Diazepam">Diazepam</span> / Midazolam (GABA<sub>A</sub>-Öffnungsfrequenz↑)</li>
+      <li><span class="ov-drug" data-drug="Clonazepam">Clonazepam</span>: Myoklonien &amp; Status epilepticus (Toleranzentwicklung!)</li>
+      <li><span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span>: GABA<sub>A</sub>-Öffnungsdauer↑, starker <strong>CYP-Induktor</strong>, ausgeprägte Sedierung</li>
+      <li><span class="ov-drug" data-drug="Vigabatrin">Vigabatrin</span> (GABA-Transaminase↓ → <strong>Gesichtsfeldausfälle!</strong>), <span class="ov-drug" data-drug="Tiagabin">Tiagabin</span> (GAT-1↓)</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'immunsuppressiva-schema': {
+    title: 'Kurzübersicht: Immunsuppressiva & Rheuma-DMARDs',
+    caption: 'Calcineurinhemmer blockieren IL-2 (nephrotoxisch!), Antimetabolite hemmen Lymphozyten-Proliferation, Biologika neutralisieren gezielt Zytokine. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Immunsuppressiva- und DMARD-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Calcineurin- &amp; mTOR-Hemmer (Transplantation)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Ciclosporin">Ciclosporin</span> (Cyclophilin) &amp; <span class="ov-drug" data-drug="Tacrolimus">Tacrolimus</span> (FKBP-12) → Calcineurin↓ → <strong>IL-2-Transkription↓</strong></li>
+      <li><strong>CNI-UAW:</strong> <strong>Nephrotoxizität</strong>, Hypertonie, Hyperkaliämie, Tremor, CYP3A4-Interaktionen</li>
+      <li><strong>Unterschied:</strong> Ciclosporin → <strong>Gingivahyperplasie</strong>/Hirsutismus · Tacrolimus → Diabetes</li>
+      <li><strong>mTOR-Hemmer:</strong> <span class="ov-drug" data-drug="Sirolimus">Sirolimus</span>, <span class="ov-drug" data-drug="Everolimus">Everolimus</span> (IL-2-Signal↓, kaum nephrotox., Wundheilungsstörung)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Antimetabolite &amp; konventionelle DMARDs</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Methotrexat">Methotrexat</span>: <strong>1. Wahl Rheumatoide Arthritis</strong> (<strong>1×/Woche!</strong> + Folsäure 24 h später; Leber/Lunge/BB)</li>
+      <li><span class="ov-drug" data-drug="Azathioprin">Azathioprin</span>: Prodrug → <span class="ov-drug" data-drug="Mercaptopurin">Mercaptopurin</span> → <strong>nie mit <span class="ov-drug" data-drug="Allopurinol">Allopurinol</span></strong> (Panzytopenie!)</li>
+      <li><span class="ov-drug" data-drug="Mycophenolat">Mycophenolat</span> (IMPDH↓ → selektiv Lymphozyten), <span class="ov-drug" data-drug="Leflunomid">Leflunomid</span> (Pyrimidin↓, extrem lange HWZ, teratogen)</li>
+      <li><span class="ov-drug" data-drug="Sulfasalazin">Sulfasalazin</span> (RA/CED), <span class="ov-drug" data-drug="Hydroxychloroquin">Hydroxychloroquin</span> (SLE/RA → <strong>Retinopathie</strong>-Kontrolle!)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Biologika (bDMARDs – Antikörper &amp; Fusionsproteine)</div>
+    <ul class="ov-list">
+      <li><strong>TNF-α-Blocker:</strong> <span class="ov-drug" data-drug="Infliximab">Infliximab</span> (chimär, i.v.), <span class="ov-drug" data-drug="Adalimumab">Adalimumab</span> (human, s.c.), <span class="ov-drug" data-drug="Etanercept">Etanercept</span> (lösl. TNF-Rezeptor)</li>
+      <li><strong>Vor TNF-α zwingend:</strong> <strong>Tuberkulose- &amp; Hepatitis-B-Screening</strong> (Reaktivierungsgefahr!)</li>
+      <li><span class="ov-drug" data-drug="Rituximab">Rituximab</span> (Anti-CD20 → B-Zell-Depletion, RA/Lymphome), <span class="ov-drug" data-drug="Tocilizumab">Tocilizumab</span> (Anti-IL-6-Rezeptor)</li>
+      <li><span class="ov-drug" data-drug="Basiliximab">Basiliximab</span> (Anti-CD25 / IL-2-Rezeptor, Transplant-Induktion)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Glucocorticoide &amp; Klassenrisiken</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> / <span class="ov-drug" data-drug="Prednison">Prednison</span>: schnelle Schub-/Überbrückungstherapie (NF-κB↓)</li>
+      <li><strong>Cushing-UAW:</strong> Osteoporose, Steroiddiabetes, Hypertonie, Infekte, NNR-Atrophie (ausschleichen!)</li>
+      <li><strong>Immunsuppressiva allgemein:</strong> opportunistische Infekte, Hauttumoren/Lymphome</li>
+      <li><strong>Impfregel:</strong> unter relevanter Immunsuppression/Biologika <strong>keine Lebendimpfungen!</strong></li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'lipide-gicht-schema': {
+    title: 'Kurzübersicht: Lipidsenker & Gichttherapie',
+    caption: 'Statine sind 1. Wahl zur LDL-Senkung; bei Gicht wird strikt zwischen akuter Entzündungshemmung und langfristiger Harnsäuresenkung getrennt. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Lipidsenker- und Gicht-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">LDL-Senker (Statine, Ezetimib &amp; PCSK9)</div>
+    <ul class="ov-list">
+      <li><strong>Statine (HMG-CoA-Reduktase↓):</strong> <span class="ov-drug" data-drug="Atorvastatin">Atorvastatin</span>, <span class="ov-drug" data-drug="Simvastatin">Simvastatin</span>, <span class="ov-drug" data-drug="Rosuvastatin">Rosuvastatin</span>, <span class="ov-drug" data-drug="Pravastatin">Pravastatin</span>, <span class="ov-drug" data-drug="Lovastatin">Lovastatin</span> → LDL-R↑</li>
+      <li><strong>Statin-UAW:</strong> Myopathie / <strong>Rhabdomyolyse</strong> (CK↑; Risiko↑ mit <span class="ov-drug" data-drug="Gemfibrozil">Gemfibrozil</span> &amp; CYP3A4-Hemmern!)</li>
+      <li><span class="ov-drug" data-drug="Ezetimib">Ezetimib</span>: hemmt intestinale Cholesterinaufnahme (NPC1L1) → Standard-Add-on zu Statin</li>
+      <li><strong>PCSK9-Ak:</strong> <span class="ov-drug" data-drug="Alirocumab">Alirocumab</span>, <span class="ov-drug" data-drug="Evolocumab">Evolocumab</span> (LDL-R-Abbau↓; unwirksam bei fehlendem LDL-Rezeptor)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Triglyceride, Gallensäuren &amp; Niacin</div>
+    <ul class="ov-list">
+      <li><strong>Fibrate (PPARα↑):</strong> <span class="ov-drug" data-drug="Fenofibrat">Fenofibrat</span>, <span class="ov-drug" data-drug="Gemfibrozil">Gemfibrozil</span> → LPL↑, <strong>Triglyceride↓↓</strong>, HDL↑ (UAW: Gallensteine, Myopathie)</li>
+      <li><strong>Anionenaustauscher:</strong> <span class="ov-drug" data-drug="Colestyramin">Colestyramin</span> (bindet Gallensäuren im Darm → LDL↓; hemmt Resorption fettlösl. Vit./Medikamente)</li>
+      <li><span class="ov-drug" data-drug="Niacin">Niacin</span> (Vit. B<sub>3</sub>): Lipolyse↓, HDL↑; klassische UAW: <strong>Flush</strong> (PGD<sub>2</sub> → ASS mildert), <strong>Hyperurikämie</strong>, Hyperglykämie</li>
+      <li><strong>Kombination:</strong> <span class="ov-drug" data-drug="Gemfibrozil">Gemfibrozil</span> + Statin vermeiden (hohes Rhabdomyolyse-Risiko!)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Gicht – Akuter Anfall (Entzündung↓)</div>
+    <ul class="ov-list">
+      <li><strong>1. Wahl:</strong> NSAR (<span class="ov-drug" data-drug="Indometacin">Indometacin</span>, <span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span>) oder Glucocorticoide (<span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>)</li>
+      <li><strong>Kein ASS:</strong> niedrigdosiertes ASS hemmt die renale Harnsäureausscheidung!</li>
+      <li><span class="ov-drug" data-drug="Colchicin">Colchicin</span>: bindet Tubulin → Granulozyten-Migration↓; enge therap. Breite (UAW: <strong>starke Diarrhö</strong>, Myelosuppr.)</li>
+      <li><strong>Merksatz:</strong> Harnsäuresenker im akuten Anfall <strong>nicht neu ansetzen</strong> (laufende Therapie fortführen)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Gicht – Dauertherapie (Harnsäure↓)</div>
+    <ul class="ov-list">
+      <li><strong>Urikostatika (1. Wahl):</strong> <span class="ov-drug" data-drug="Allopurinol">Allopurinol</span> (Xanthinoxidase↓, Prodrug → Oxypurinol) &amp; <span class="ov-drug" data-drug="Febuxostat">Febuxostat</span></li>
+      <li><strong>Allopurinol-Interaktion:</strong> hemmt Abbau von <span class="ov-drug" data-drug="Azathioprin">Azathioprin</span> / <span class="ov-drug" data-drug="Mercaptopurin">Mercaptopurin</span> → schwere Panzytopenie!</li>
+      <li><strong>Urikosurika (URAT1↓):</strong> <span class="ov-drug" data-drug="Probenecid">Probenecid</span>, <span class="ov-drug" data-drug="Benzbromaron">Benzbromaron</span> (Harnsäureausscheidung↑; KI: Uratsteine, Niereninsuff.)</li>
+      <li><strong>Tumorlysesyndrom:</strong> <span class="ov-drug" data-drug="Rasburicase">Rasburicase</span> (rekombinante Uratoxidase → wasserlösliches Allantoin)</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'schilddruese-schema': {
+    title: 'Kurzübersicht: Schilddrüsenpharmaka',
+    caption: 'Thionamide hemmen nur die Neusynthese (Wirkeintritt nach Wochen!), Iodid hemmt rasch die Freisetzung, und Propranolol bremst zusätzlich die periphere T₄→T₃-Konversion. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Schilddrüsenpharmaka-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Hypothyreose – Hormonsubstitution</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Levothyroxin">Levothyroxin</span> (L-T<sub>4</sub>): Prodrug mit langer HWZ (~6–7 d), periphere Deiodinase → aktives T<sub>3</sub></li>
+      <li><strong>Einnahme:</strong> morgens nüchtern, 30 min vor Frühstück (Resorption↓ durch Ca<sup>2+</sup>, Fe<sup>2+</sup>, PPI, <span class="ov-drug" data-drug="Colestyramin">Colestyramin</span>)</li>
+      <li><strong>Dosierung:</strong> bei Älteren/${abbrHtml('KHK', 'Koronare Herzkrankheit')} einschleichend („start low, go slow“, z. B. 25 µg)</li>
+      <li><span class="ov-drug" data-drug="Liothyronin">Liothyronin</span> (T<sub>3</sub>): schneller Wirkeintritt, kurze HWZ (~1 d; nicht Routine)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Thyreostatika (Synthese- &amp; Aufnahmehemmer)</div>
+    <ul class="ov-list">
+      <li><strong>Thionamide (TPO↓):</strong> <span class="ov-drug" data-drug="Thiamazol">Thiamazol</span> (=<span class="ov-drug" data-drug="Methimazol">Methimazol</span>), <span class="ov-drug" data-drug="Carbimazol">Carbimazol</span> (Prodrug → Thiamazol) – 1. Wahl</li>
+      <li><span class="ov-drug" data-drug="Propylthiouracil">Propylthiouracil</span> (PTU): TPO↓ <strong>+ periphere T<sub>4</sub>→T<sub>3</sub>-Konversion↓</strong> (1. Trimenon SS &amp; Krise; hepatotoxisch)</li>
+      <li><strong>Merke Thionamide:</strong> volle Wirkung erst nach <strong>Wochen</strong> (Kolloidspeicher!); UAW: <strong>Agranulozytose</strong>!</li>
+      <li><span class="ov-drug" data-drug="Perchlorat">Perchlorat</span>: blockiert kompetitiv den NIS (Iodidaufnahme↓, z. B. vor iodhaltigem Kontrastmittel)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Iodid, Radioiod &amp; thyreotoxische Krise</div>
+    <ul class="ov-list">
+      <li><strong>Plummerung:</strong> hochdosiertes <span class="ov-drug" data-drug="Kaliumiodid">Kaliumiodid</span> → <strong>Wolff-Chaikoff-Effekt</strong> (rasche Freisetzungshemmung, präoperativ)</li>
+      <li><strong>Radioiod (<sup>131</sup>I):</strong> β-Strahler zerstört autonomes Schilddrüsengewebe (<strong>KI:</strong> Schwangerschaft/Stillzeit!)</li>
+      <li><strong>Thyreotoxische Krise:</strong> <span class="ov-drug" data-drug="Thiamazol">Thiamazol</span>/<span class="ov-drug" data-drug="Propylthiouracil">PTU</span> + <span class="ov-drug" data-drug="Propranolol">Propranolol</span> + <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span> (Konversion↓)</li>
+      <li><strong>Morbus Basedow:</strong> TRAK aktivieren TSH-Rezeptor → Hyperthyreose + endokrine Orbitopathie</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Symptomatik &amp; Medikamenten-Interaktionen</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Propranolol">Propranolol</span>: dämpft Tachykardie/Tremor <strong>und</strong> hemmt T<sub>4</sub>→T<sub>3</sub>-Konversion (<span class="ov-drug" data-drug="Esmolol">Esmolol</span> i.v. im Notfall)</li>
+      <li><span class="ov-drug" data-drug="Amiodaron">Amiodaron</span>: extrem iodreich → kann sowohl <strong>Hyper-</strong> als auch <strong>Hypothyreose</strong> auslösen</li>
+      <li><span class="ov-drug" data-drug="Rifampicin">Rifampicin</span> / Phenytoin: Enzyminduktion → beschleunigter T<sub>4</sub>-Abbau (Dosisbedarf↑)</li>
+      <li><span class="ov-drug" data-drug="Lithium">Lithium</span>: hemmt Hormonfreisetzung → Hypothyreose &amp; Struma</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'neuroleptika-schema': {
+    title: 'Kurzübersicht: Neuroleptika (Antipsychotika)',
+    caption: 'Hochpotente typische Antipsychotika machen v. a. EPMS, niederpotente sedieren (H₁/α₁/M₁), atypische (v. a. Olanzapin/Clozapin) wirken stark metabolisch. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Neuroleptika-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">Typisch – hochpotent (starker D<sub>2</sub>-Block)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Haloperidol">Haloperidol</span>, <span class="ov-drug" data-drug="Benperidol">Benperidol</span>, <span class="ov-drug" data-drug="Fluphenazin">Fluphenazin</span>: stark antipsychotisch (Positivsymptome), kaum sedierend</li>
+      <li><strong>Haupt-UAW:</strong> ausgeprägte <strong>EPMS</strong> (Frühdyskinesie, Parkinsonoid, Akathisie, Spätdyskinesie)</li>
+      <li><strong>Endokrin:</strong> <strong>Hyperprolaktinämie</strong> (tuberoinfundibulär → Galaktorrhö, Amenorrhö)</li>
+      <li><strong>Therapie Frühdyskinesie:</strong> <span class="ov-drug" data-drug="Biperiden">Biperiden</span> i.v./p.o. (zentrales Anticholinergikum)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Typisch – niederpotent (H<sub>1</sub>/α<sub>1</sub>/M<sub>1</sub>-Block)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Melperon">Melperon</span>, <span class="ov-drug" data-drug="Pipamperon">Pipamperon</span>, <span class="ov-drug" data-drug="Promethazin">Promethazin</span>, <span class="ov-drug" data-drug="Chlorpromazin">Chlorpromazin</span></li>
+      <li><strong>Einsatz:</strong> Sedierung, Unruhe, Schlafstörungen, geriatrisches Delir (wenig antipsychotisch, wenig EPMS)</li>
+      <li><strong>UAW:</strong> starke Sedierung (H<sub>1</sub>), <strong>Orthostase</strong> (α<sub>1</sub>), anticholinerge UAW (M<sub>1</sub>: Mundtrockenheit, Harnverhalt, Delir)</li>
+      <li><strong>Vorsicht:</strong> QT-Verlängerung &amp; Senkung der Krampfschwelle</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">Atypische Antipsychotika (5-HT<sub>2A</sub> + D<sub>2</sub>)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Clozapin">Clozapin</span>: wirksamstes Reservemittel, <strong>fast keine EPMS</strong>, aber <strong>Agranulozytose</strong> (BB!), Myokarditis, Krampfschwelle↓, Speichelfluss</li>
+      <li><span class="ov-drug" data-drug="Olanzapin">Olanzapin</span>, <span class="ov-drug" data-drug="Quetiapin">Quetiapin</span>: ausgeprägtes <strong>metabolisches Syndrom</strong> (Gewicht↑, Diabetes, Dyslipidämie)</li>
+      <li><span class="ov-drug" data-drug="Risperidon">Risperidon</span>: dosisabhängig EPMS &amp; Prolaktin↑ (relativ „typisch“ unter den Atypika)</li>
+      <li><span class="ov-drug" data-drug="Aripiprazol">Aripiprazol</span>: D<sub>2</sub>-Partialagonist (kaum Gewicht/Prolaktin, aber Akathisie)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Notfälle &amp; wichtige Kontraindikationen</div>
+    <ul class="ov-list">
+      <li><strong>Malignes neuroleptisches Syndrom (MNS):</strong> Rigor, Fieber, <strong>CK↑↑</strong>, autonome Entgleisung</li>
+      <li><strong>MNS-Therapie:</strong> sofort absetzen + Intensivtherapie + <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span> / <span class="ov-drug" data-drug="Bromocriptin">Bromocriptin</span></li>
+      <li><strong>Parkinson-Psychose:</strong> D<sub>2</sub>-Blocker kontraindiziert → nur <span class="ov-drug" data-drug="Clozapin">Clozapin</span> oder <span class="ov-drug" data-drug="Quetiapin">Quetiapin</span>!</li>
+      <li><strong>Kardial:</strong> QT-Verlängerung (v. a. Haloperidol, Quetiapin, Chlorpromazin) → EKG-Kontrolle</li>
+    </ul>
+  </div>
+</div>`,
+  },
+
+  'antidepressiva-schema': {
+    title: 'Kurzübersicht: Antidepressiva & Phasenprophylaktika',
+    caption: 'Antidepressive Wirkung tritt erst nach 2–4 Wochen ein (anfangs teils Antriebssteigerung → Suizidrisiko!). SSRI/SNRI/TZA nie mit MAO-Hemmern kombinieren (Serotonin-Syndrom!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    defaultOpen: true,
+    svg: `
+<div class="ov-grid" role="region" aria-label="Antidepressiva- und Phasenprophylaktika-Kurzübersicht">
+  <div class="ov-card">
+    <div class="ov-title pk-primary">SSRI &amp; SNRI (1. Wahl)</div>
+    <ul class="ov-list">
+      <li><strong>SSRI (SERT↓):</strong> <span class="ov-drug" data-drug="Fluoxetin">Fluoxetin</span> (sehr lange HWZ), <span class="ov-drug" data-drug="Sertralin">Sertralin</span>, <span class="ov-drug" data-drug="Citalopram">Citalopram</span>, <span class="ov-drug" data-drug="Escitalopram">Escitalopram</span>, <span class="ov-drug" data-drug="Paroxetin">Paroxetin</span></li>
+      <li><strong>SNRI (5-HT + NA↑):</strong> <span class="ov-drug" data-drug="Venlafaxin">Venlafaxin</span> (RR↑), <span class="ov-drug" data-drug="Duloxetin">Duloxetin</span> (auch neuropath. Schmerz)</li>
+      <li><strong>UAW:</strong> Übelkeit, sexuelle Dysfunktion, Unruhe, Hyponatriämie (SIADH), Blutungen (Thrombozyten-5-HT↓)</li>
+      <li><strong>QT-Risiko:</strong> v. a. <span class="ov-drug" data-drug="Citalopram">Citalopram</span> &amp; <span class="ov-drug" data-drug="Escitalopram">Escitalopram</span> (dosisabhängig)</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-success">Trizyklika (TZA), α<sub>2</sub>-Blocker &amp; NDRI</div>
+    <ul class="ov-list">
+      <li><strong>TZA:</strong> <span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span> (sedierend, Schmerz/Migräne), <span class="ov-drug" data-drug="Imipramin">Imipramin</span>, <span class="ov-drug" data-drug="Clomipramin">Clomipramin</span> (Zwang), <span class="ov-drug" data-drug="Doxepin">Doxepin</span></li>
+      <li><strong>TZA-UAW:</strong> anticholinerg (M<sub>1</sub>), Orthostase (α<sub>1</sub>), Sedierung (H<sub>1</sub>), <strong>Kardiotoxizität</strong> (QRS↑, tödl. Überdosierung!)</li>
+      <li><span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span> (α<sub>2</sub>-Antagonist): stark sedierend + Gewicht↑ (kaum sexuelle UAW)</li>
+      <li><span class="ov-drug" data-drug="Bupropion">Bupropion</span> (NDRI: NA/DA↑): antriebssteigernd, Raucherentwöhnung, Krampfschwelle↓ · <span class="ov-drug" data-drug="Trazodon">Trazodon</span></li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title pk-warn">MAO-Hemmer &amp; Serotonin-Syndrom</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Tranylcypromin">Tranylcypromin</span>: <strong>irreversibler</strong> MAO-A/B-Hemmer → <strong>Cheese-Effekt</strong> (Tyramin-Diät! sonst hypertensive Krise)</li>
+      <li><span class="ov-drug" data-drug="Moclobemid">Moclobemid</span>: reversibler MAO-A-Hemmer (kaum Cheese-Effekt)</li>
+      <li><span class="ov-drug" data-drug="Johanniskraut">Johanniskraut</span>: starker <strong>CYP3A4-Induktor</strong> (Wirkverlust Pille/Ciclosporin/DOAK!)</li>
+      <li><strong>Serotonin-Syndrom:</strong> <strong>nie</strong> MAO-Hemmer + SSRI/SNRI/TZA (2 Wochen Pause!) → Fieber, Myoklonien, Agitiertheit</li>
+    </ul>
+  </div>
+
+  <div class="ov-card">
+    <div class="ov-title ov-danger">Phasenprophylaxe (Bipolare Störung)</div>
+    <ul class="ov-list">
+      <li><span class="ov-drug" data-drug="Lithium">Lithium</span>: 1. Wahl Prophylaxe &amp; <strong>antisuizidal</strong>; extrem enge Breite (0,6–0,8 mmol/L, ${abbrHtml('TDM', 'Therapeutisches Drug Monitoring')})</li>
+      <li><strong>Lithium-UAW:</strong> feinschlägiger Tremor, <strong>nephrogener Diabetes insipidus</strong> (Polyurie), Hypothyreose/Struma, Gewicht↑</li>
+      <li><strong>Lithium-Intox.:</strong> Na<sup>+</sup>-Mangel, <strong>NSAR</strong>, <strong>Thiazide</strong> &amp; <strong>ACE-Hemmer</strong> erhöhen den Lithiumspiegel!</li>
+      <li><strong>Alternativen:</strong> <span class="ov-drug" data-drug="Valproat">Valproat</span> (Manie), <span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span> (depressive Episoden), <span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span></li>
+    </ul>
+  </div>
+</div>`,
+  },
 };
 
 export function getDiagram(id) {
