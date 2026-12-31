@@ -7972,7 +7972,7 @@ function exportStateBackup() {
   const payload = {
     version: 2,
     exportedAt: new Date().toISOString(),
-    source: 'pharma.gartensklave.de',
+    source: location.host || 'pharma-kreuztrainer',
     state,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
