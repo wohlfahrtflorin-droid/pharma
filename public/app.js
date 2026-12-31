@@ -178,7 +178,7 @@ let state = {
 
 const DEFAULT_SEC_PER_QUESTION = 35;
 const PACE_MIN_SEC = 2;
-const PACE_MAX_SEC = 240;
+const PACE_MAX_SEC = 180;
 const PACE_MAX_SAMPLES = 80;
 const PACE_MIN_SAMPLES = 5;
 const ERROR_RATE_PRIOR_WEIGHT = 12;
@@ -201,8 +201,22 @@ function normalizePaceSamples(raw) {
 function getAvgSecPerQuestion() {
   const samples = Array.isArray(state.paceSamples) ? state.paceSamples : [];
   if (samples.length < PACE_MIN_SAMPLES) return DEFAULT_SEC_PER_QUESTION;
-  const sum = samples.reduce((acc, v) => acc + v, 0);
-  return Math.max(5, Math.min(PACE_MAX_SEC, Math.round(sum / samples.length)));
+  const sorted = [...samples].sort((a, b) => a - b);
+  // 10% trimmed mean so occasional long reading pauses don't skew typical pace
+  const trim = sorted.length >= 10 ? Math.floor(sorted.length * 0.1) : 0;
+  const core = trim > 0 ? sorted.slice(trim, sorted.length - trim) : sorted;
+  const sum = core.reduce((acc, v) => acc + v, 0);
+  return Math.max(5, Math.min(PACE_MAX_SEC, Math.round(sum / core.length)));
+}
+
+function getPaceSecondsByType() {
+  const baseSec = getAvgSecPerQuestion();
+  return {
+    newCards: baseSec,
+    young: Math.max(10, Math.round(baseSec * 0.65)),
+    mature: Math.max(8, Math.round(baseSec * 0.5)),
+    relearn: Math.max(8, Math.round(baseSec * 0.55)),
+  };
 }
 
 function hasMeasuredPace() {
@@ -248,8 +262,23 @@ function getExpectedAttemptsPerCard() {
 function formatEstTimeShort(questionCount, opts = null) {
   const n = Math.max(0, Number(questionCount) || 0);
   if (n <= 0) return '0 Min.';
-  const multiplier = opts && opts.includeRetries ? getExpectedAttemptsPerCard() : 1;
-  const totalSec = n * multiplier * getAvgSecPerQuestion();
+  const secByType = getPaceSecondsByType();
+  let totalSec;
+  if (opts && (typeof opts.newCount === 'number' || typeof opts.reviewCount === 'number')) {
+    const newCnt = Math.max(0, Number(opts.newCount) || 0);
+    const revCnt = Math.max(0, Number(opts.reviewCount) || 0);
+    const newErr = opts.includeRetries ? getPersonalErrorRate(DEFAULT_ERROR_RATE) : 0;
+    const targetR = Math.min(0.98, Math.max(0.5, Number(opts.targetRetention) || 0.88));
+    const revLapse = opts.includeRetries ? Math.max(0.04, Math.min(0.35, 1 - targetR)) : 0;
+    totalSec =
+      newCnt * (secByType.newCards + newErr * secByType.relearn) +
+      revCnt * (secByType.young + revLapse * secByType.relearn);
+  } else if (opts && opts.includeRetries) {
+    const errRate = getPersonalErrorRate(DEFAULT_ERROR_RATE);
+    totalSec = n * (secByType.newCards + errRate * secByType.relearn);
+  } else {
+    totalSec = n * secByType.newCards;
+  }
   if (totalSec < 45) return '< 1 Min.';
   const totalMin = Math.round(totalSec / 60);
   if (totalMin < 60) return `~${totalMin} Min.`;
@@ -1518,15 +1547,72 @@ function getDaysUntilExam(examDateStr) {
   return Math.round((examStart - todayStart) / MS_PER_DAY);
 }
 
+// Official Anki FSRS-6 default parameters (21 weights, w0..w20)
+const FSRS6_W = [
+  0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001,
+  1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014,
+  1.8729, 0.5425, 0.0912, 0.0658, 0.1542,
+];
+const FSRS6_DECAY = -FSRS6_W[20];
+const FSRS6_FACTOR = Math.pow(0.9, 1 / FSRS6_DECAY) - 1;
+
+function fsrsClampD(d) {
+  return Math.min(10, Math.max(1, d));
+}
+
+function fsrsInitD(rating) {
+  return fsrsClampD(FSRS6_W[4] - Math.exp(FSRS6_W[5] * (rating - 1)) + 1);
+}
+
+function fsrsNextD(prevD, rating) {
+  const deltaD = -FSRS6_W[6] * (rating - 3);
+  const damped = prevD + deltaD * ((10 - prevD) / 9);
+  const d0Easy = fsrsInitD(4);
+  return fsrsClampD(FSRS6_W[7] * d0Easy + (1 - FSRS6_W[7]) * damped);
+}
+
+function fsrsNextRecallStability(d, s, r, rating = 3) {
+  const safeS = Math.max(0.1, s || FSRS6_W[0]);
+  const mult = rating === 2 ? FSRS6_W[15] : rating === 4 ? FSRS6_W[16] : 1;
+  const gain =
+    1 +
+    Math.exp(FSRS6_W[8]) *
+      (11 - d) *
+      Math.pow(safeS, -FSRS6_W[9]) *
+      (Math.exp(FSRS6_W[10] * (1 - r)) - 1) *
+      mult;
+  return Math.max(0.1, safeS * gain);
+}
+
+function fsrsNextForgetStability(d, s, r) {
+  const safeS = Math.max(0.1, s || FSRS6_W[0]);
+  const sf =
+    FSRS6_W[11] *
+    Math.pow(d, -FSRS6_W[12]) *
+    (Math.pow(safeS + 1, FSRS6_W[13]) - 1) *
+    Math.exp(FSRS6_W[14] * (1 - r));
+  return Math.min(safeS, Math.max(0.1, sf));
+}
+
+function fsrsShortTermStability(s, rating) {
+  const safeS = Math.max(0.1, s || FSRS6_W[0]);
+  let inc =
+    Math.exp(FSRS6_W[17] * (rating - 3 + FSRS6_W[18])) *
+    Math.pow(safeS, -FSRS6_W[19]);
+  if (rating >= 3) inc = Math.max(1, inc);
+  return Math.max(0.1, safeS * inc);
+}
+
 function srsRetrievability(elapsedDays, stability) {
-  const s = Math.max(0.2, stability || 0.4);
+  const s = Math.max(0.1, stability || FSRS6_W[0]);
   const t = Math.max(0, elapsedDays || 0);
-  return 1 / (1 + t / (9 * s));
+  return Math.pow(1 + (FSRS6_FACTOR * t) / s, FSRS6_DECAY);
 }
 
 function srsIntervalForRetention(stability, retention) {
-  const r = Math.min(0.98, Math.max(0.5, retention || 0.88));
-  return 9 * Math.max(0.2, stability) * (1 / r - 1);
+  const s = Math.max(0.1, stability || FSRS6_W[0]);
+  const r = Math.min(0.99, Math.max(0.5, retention || 0.88));
+  return (s / FSRS6_FACTOR) * (Math.pow(r, 1 / FSRS6_DECAY) - 1);
 }
 
 function formatSrsInterval(days) {
@@ -1560,14 +1646,14 @@ function seedSrsFromExistingAnswers() {
     const q = QUESTION_BY_ID.get(qid);
     if (!q) continue;
     if (ansIdx === q.correct) {
-      const stab = 3.0;
+      const stab = Number(FSRS6_W[2].toFixed(2));
       let intDays = Math.max(1, Math.round(srsIntervalForRetention(stab, gradeCfg.retention)));
       if (daysLeft != null && daysLeft >= 2) {
         intDays = Math.min(intDays, Math.max(1, Math.min(4, daysLeft - 1)));
       }
       state.srs[qid] = {
         stability: stab,
-        difficulty: 4.8,
+        difficulty: Number(fsrsInitD(3).toFixed(2)),
         reps: 1,
         lapses: 0,
         interval: intDays,
@@ -1577,8 +1663,8 @@ function seedSrsFromExistingAnswers() {
       };
     } else {
       state.srs[qid] = {
-        stability: 0.4,
-        difficulty: 7.2,
+        stability: Number(FSRS6_W[0].toFixed(2)),
+        difficulty: Number(fsrsInitD(1).toFixed(2)),
         reps: 0,
         lapses: 1,
         interval: 0,
@@ -1599,14 +1685,29 @@ function computeSrsNext(card, isCorrect, plan = getSrsPlan(), now = Date.now()) 
   const daysUntilExam = getDaysUntilExam(plan.examDate);
 
   if (!isCorrect) {
-    const prevS = card ? card.stability || 0.4 : 0.4;
-    const prevD = card ? card.difficulty || 5.5 : 5.5;
-    const nextS = Math.max(0.4, Number((0.35 * Math.pow(prevS, 0.6)).toFixed(2)));
-    const nextD = Math.min(10, Math.max(1, Number((prevD + 1.2).toFixed(2))));
+    let nextS;
+    let nextD;
+    if (!card) {
+      nextS = FSRS6_W[0];
+      nextD = fsrsInitD(1);
+    } else {
+      const prevS = Math.max(0.1, card.stability || FSRS6_W[0]);
+      const prevD = fsrsClampD(card.difficulty || fsrsInitD(3));
+      const lastTs = card.lastReview || now;
+      const elapsed = Math.max(0, (now - lastTs) / MS_PER_DAY);
+      const isSameDay = elapsed < 0.5 || getLocalDayKey(new Date(lastTs)) === getLocalDayKey(new Date(now));
+      nextD = fsrsNextD(prevD, 1);
+      if (card.state === 'learning' || card.state === 'relearning' || isSameDay) {
+        nextS = fsrsShortTermStability(prevS, 1);
+      } else {
+        const R = srsRetrievability(Math.max(1, elapsed), prevS);
+        nextS = fsrsNextForgetStability(nextD, prevS, R);
+      }
+    }
     const intDays = 10 / (24 * 60); // 10 minutes
     return {
-      stability: nextS,
-      difficulty: nextD,
+      stability: Number(nextS.toFixed(2)),
+      difficulty: Number(nextD.toFixed(2)),
       reps: card ? card.reps || 0 : 0,
       lapses: (card ? card.lapses || 0 : 0) + 1,
       interval: intDays,
@@ -1618,18 +1719,22 @@ function computeSrsNext(card, isCorrect, plan = getSrsPlan(), now = Date.now()) 
 
   let nextS;
   let nextD;
-  if (!card || !card.reps) {
-    nextS = 2.8;
-    nextD = 4.8;
+  if (!card) {
+    nextS = FSRS6_W[2];
+    nextD = fsrsInitD(3);
   } else {
-    const prevS = Math.max(0.4, card.stability || 1);
-    const prevD = Math.min(10, Math.max(1, card.difficulty || 5));
-    const elapsed = Math.max(0.1, (now - (card.lastReview || now)) / MS_PER_DAY);
-    const R = srsRetrievability(elapsed, prevS);
-    nextD = Math.min(10, Math.max(1, Number((prevD - 0.25 + 0.08 * (5 - prevD)).toFixed(2))));
-    const fsrsGain =
-      1 + Math.exp(0.92) * (11 - nextD) * Math.pow(prevS, -0.22) * (Math.exp(0.82 * (1 - R)) - 1);
-    nextS = Number(Math.max(prevS * 1.65, prevS * fsrsGain).toFixed(2));
+    const prevS = Math.max(0.1, card.stability || FSRS6_W[0]);
+    const prevD = fsrsClampD(card.difficulty || fsrsInitD(3));
+    const lastTs = card.lastReview || now;
+    const elapsed = Math.max(0, (now - lastTs) / MS_PER_DAY);
+    const isSameDay = elapsed < 0.5 || getLocalDayKey(new Date(lastTs)) === getLocalDayKey(new Date(now));
+    nextD = fsrsNextD(prevD, 3);
+    if (isSameDay) {
+      nextS = fsrsShortTermStability(prevS, 3);
+    } else {
+      const R = srsRetrievability(Math.max(1, elapsed), prevS);
+      nextS = fsrsNextRecallStability(nextD, prevS, R, 3);
+    }
   }
 
   let intDays = Math.max(1, Math.round(srsIntervalForRetention(nextS, targetR)));
@@ -1641,8 +1746,8 @@ function computeSrsNext(card, isCorrect, plan = getSrsPlan(), now = Date.now()) 
   }
 
   return {
-    stability: nextS,
-    difficulty: nextD,
+    stability: Number(nextS.toFixed(2)),
+    difficulty: Number(nextD.toFixed(2)),
     reps: (card ? card.reps || 0 : 0) + 1,
     lapses: card ? card.lapses || 0 : 0,
     interval: intDays,
@@ -2096,7 +2201,15 @@ function renderLearnView() {
 
     const metaEl = document.createElement('div');
     metaEl.className = 'chapter-meta';
-    const estPart = remainingTotal > 0 ? ` · ${formatEstTimeShort(remainingTotal, { includeRetries: true })}` : '';
+    const estPart =
+      remainingTotal > 0
+        ? ` · ${formatEstTimeShort(remainingTotal, {
+            includeRetries: true,
+            newCount: s.todayNewIds.length,
+            reviewCount: totalDueIds.length,
+            targetRetention: gradeCfg.retention,
+          })}`
+        : '';
     const gradeShort = gradeCfg.label.split(' (')[0];
     const isAheadOrDone = (remainingTotal === 0 && !hasRunningSrs) || Boolean(hasRunningSrs && srsSession?.endless);
     const donePart = isAheadOrDone ? `${doneForDisplay} heute erledigt` : `${doneForDisplay}/${totalTodayPlan} erledigt`;
@@ -2446,6 +2559,7 @@ function formatHoursDE(hours) {
 function simulateSrsForecast(s, rangeOpt = 'exam') {
   const { pool, plan, gradeCfg, daysLeft, bufferDays, dailyNewTarget, newIds, todayNewIds } = s;
   const startToday = getStartOfDayMs(0);
+  const endToday = getEndOfDayMs(0);
   const hasExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
   const examDays = hasExam ? Math.min(730, Math.max(1, daysLeft)) : 90;
 
@@ -2455,7 +2569,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   else horizonDays = examDays;
   horizonDays = Math.max(1, Math.min(730, horizonDays));
 
-  // Day-indexed queues for fast O(reviews) deterministic FSRS forward simulation
+  // Day-indexed queues for fast O(reviews) deterministic FSRS-6 forward simulation
   const dayQueues = Array.from({ length: horizonDays + 1 }, () => []);
   const daily = Array.from({ length: horizonDays + 1 }, () => ({
     mature: 0,
@@ -2467,13 +2581,13 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   for (const q of pool) {
     const c = state.srs[q.id];
     if (!c) continue;
-    const dueOffset = c.due <= getEndOfDayMs(0)
+    const dueOffset = c.due <= endToday
       ? 0
       : Math.max(0, Math.floor((c.due - startToday) / MS_PER_DAY));
     if (dueOffset <= horizonDays) {
       dayQueues[dueOffset].push({
-        stability: c.stability || 1,
-        difficulty: c.difficulty || 5,
+        stability: Math.max(0.1, c.stability || FSRS6_W[0]),
+        difficulty: fsrsClampD(c.difficulty || fsrsInitD(3)),
         reps: c.reps || 0,
         lapses: c.lapses || 0,
         interval: c.interval || 0,
@@ -2484,57 +2598,95 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   }
 
   const targetR = gradeCfg.retention || 0.88;
-  const baseLapse = Math.max(0.04, Math.min(0.32, 1 - targetR));
-  const lapseRate = Math.max(0.04, Math.min(0.45, getPersonalErrorRate(baseLapse)));
+  // First-contact error rate applies only to unseen new questions; review lapses use per-card FSRS-6 (1 - R)
+  const newErrorRate = Math.max(0.05, Math.min(0.45, getPersonalErrorRate(DEFAULT_ERROR_RATE)));
   let lapseAcc = 0;
   let newErrAcc = 0;
   let remNew = newIds.length;
   const lastNewDay = hasExam ? Math.max(0, examDays - bufferDays) : horizonDays;
+  let simReviewChecks = 0;
+  let simReviewLapses = 0;
 
   for (let d = 0; d <= horizonDays; d++) {
     const simNow = startToday + d * MS_PER_DAY + 12 * 3600000;
     const simDaysLeft = hasExam ? Math.max(0, examDays - d) : null;
-    const dayPlan = {
-      ...plan,
-      examDate: hasExam ? plan.examDate : '',
-    };
 
     // 1. Process scheduled reviews due on day d
     const dueToday = dayQueues[d];
     for (let i = 0; i < dueToday.length; i++) {
       const card = dueToday[i];
-      lapseAcc += lapseRate;
+      const prevS = Math.max(0.1, card.stability || FSRS6_W[0]);
+      const prevD = fsrsClampD(card.difficulty || fsrsInitD(3));
+      const elapsedFromTs = (simNow - (card.lastReview || startToday)) / MS_PER_DAY;
+      const elapsed = Math.max(0, Number.isFinite(elapsedFromTs) ? elapsedFromTs : card.interval || 1);
+
+      // Cards already in learning/relearning need one same-day pass to graduate back into review
+      if (card.state === 'learning' || card.state === 'relearning') {
+        daily[d].relearn += 1;
+        const nextD = fsrsNextD(prevD, 3);
+        const nextS =
+          elapsed < 1
+            ? fsrsShortTermStability(prevS, 3)
+            : fsrsNextRecallStability(nextD, prevS, srsRetrievability(elapsed, prevS), 3);
+        let intDays = Math.max(1, Math.round(srsIntervalForRetention(nextS, targetR)));
+        if (simDaysLeft != null && simDaysLeft >= 2) {
+          const rAtExam = srsRetrievability(simDaysLeft, nextS);
+          if (rAtExam < targetR) intDays = Math.min(intDays, Math.max(1, simDaysLeft - 1));
+        }
+        const nextDay = d + intDays;
+        if (nextDay <= horizonDays) {
+          dayQueues[nextDay].push({
+            stability: Number(nextS.toFixed(2)),
+            difficulty: Number(nextD.toFixed(2)),
+            reps: (card.reps || 0) + 1,
+            lapses: card.lapses || 0,
+            interval: intDays,
+            lastReview: simNow,
+            state: 'review',
+          });
+        }
+        continue;
+      }
+
+      const effElapsed = Math.max(0.5, elapsed || card.interval || 1);
+      const R = srsRetrievability(effElapsed, prevS);
+      const pFail = Math.max(0.01, Math.min(0.85, 1 - R));
+      simReviewChecks += 1;
+      lapseAcc += pFail;
       const isLapse = lapseAcc >= 1;
       if (isLapse) {
         lapseAcc -= 1;
-        // Simulate re-learning: fails once then passes on same day (2 attempts), shorter next interval
+        simReviewLapses += 1;
+        // Lapsed review: 1 failed recall + 1 same-day relearning pass -> FSRS-6 post-lapse stability
         daily[d].relearn += 2;
-        const failed = {
-          stability: Number(Math.max(0.4, (card.stability || 1) * 0.45).toFixed(2)),
-          difficulty: Math.min(10, Number(((card.difficulty || 5) + 0.6).toFixed(2))),
-          reps: card.reps || 0,
-          lapses: (card.lapses || 0) + 1,
-          interval: 1,
-          lastReview: simNow,
-          state: 'relearning',
-        };
-        const nextDay = d + 1;
-        if (nextDay <= horizonDays) dayQueues[nextDay].push(failed);
+        const nextD = fsrsNextD(prevD, 1);
+        const forgetS = fsrsNextForgetStability(nextD, prevS, R);
+        const relearnPassS = fsrsShortTermStability(forgetS, 3);
+        let intDays = Math.max(1, Math.round(srsIntervalForRetention(relearnPassS, targetR)));
+        if (simDaysLeft != null && simDaysLeft >= 2) {
+          const rAtExam = srsRetrievability(simDaysLeft, relearnPassS);
+          if (rAtExam < targetR) intDays = Math.min(intDays, Math.max(1, simDaysLeft - 1));
+        }
+        const nextDay = d + intDays;
+        if (nextDay <= horizonDays) {
+          dayQueues[nextDay].push({
+            stability: Number(relearnPassS.toFixed(2)),
+            difficulty: Number(nextD.toFixed(2)),
+            reps: (card.reps || 0) + 1,
+            lapses: (card.lapses || 0) + 1,
+            interval: intDays,
+            lastReview: simNow,
+            state: 'review',
+          });
+        }
         continue;
       }
 
       if ((card.interval || 0) >= 21) daily[d].mature += 1;
       else daily[d].young += 1;
 
-      // Compute next FSRS interval at day d
-      const prevS = Math.max(0.4, card.stability || 1);
-      const prevD = Math.min(10, Math.max(1, card.difficulty || 5));
-      const elapsed = Math.max(0.5, card.interval || 1);
-      const R = srsRetrievability(elapsed, prevS);
-      const nextD = Math.min(10, Math.max(1, Number((prevD - 0.25 + 0.08 * (5 - prevD)).toFixed(2))));
-      const fsrsGain =
-        1 + Math.exp(0.92) * (11 - nextD) * Math.pow(prevS, -0.22) * (Math.exp(0.82 * (1 - R)) - 1);
-      const nextS = Number(Math.max(prevS * 1.65, prevS * fsrsGain).toFixed(2));
+      const nextD = fsrsNextD(prevD, 3);
+      const nextS = fsrsNextRecallStability(nextD, prevS, R, 3);
       let intDays = Math.max(1, Math.round(srsIntervalForRetention(nextS, targetR)));
       if (simDaysLeft != null && simDaysLeft >= 2) {
         const rAtExam = srsRetrievability(simDaysLeft, nextS);
@@ -2545,8 +2697,8 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
       const nextDay = d + intDays;
       if (nextDay <= horizonDays) {
         dayQueues[nextDay].push({
-          stability: nextS,
-          difficulty: nextD,
+          stability: Number(nextS.toFixed(2)),
+          difficulty: Number(nextD.toFixed(2)),
           reps: (card.reps || 0) + 1,
           lapses: card.lapses || 0,
           interval: intDays,
@@ -2560,51 +2712,87 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
     if (d <= lastNewDay && remNew > 0 && dailyNewTarget > 0) {
       const take = d === 0 ? Math.min(remNew, todayNewIds.length) : Math.min(remNew, dailyNewTarget);
       if (take > 0) {
-        daily[d].newCards += take;
-        newErrAcc += take * (lapseRate / (1 - lapseRate));
-        const newExtraRetries = Math.floor(newErrAcc);
-        if (newExtraRetries > 0) {
-          newErrAcc -= newExtraRetries;
-          daily[d].relearn += newExtraRetries;
-        }
         remNew -= take;
-        const firstStab = 2.4;
-        let firstInt = Math.max(1, Math.round(srsIntervalForRetention(firstStab, targetR)));
-        if (simDaysLeft != null && simDaysLeft >= 2) {
-          const rAtExam = srsRetrievability(simDaysLeft, firstStab);
-          if (rAtExam < targetR) firstInt = Math.min(firstInt, Math.max(1, simDaysLeft - 1));
+        daily[d].newCards += take;
+        newErrAcc += take * newErrorRate;
+        const failCount = Math.min(take, Math.floor(newErrAcc));
+        newErrAcc -= failCount;
+        const passCount = take - failCount;
+
+        // Passed new cards: FSRS-6 S0(Good) & D0(Good)
+        if (passCount > 0) {
+          const goodS = FSRS6_W[2];
+          const goodD = Number(fsrsInitD(3).toFixed(2));
+          let goodInt = Math.max(1, Math.round(srsIntervalForRetention(goodS, targetR)));
+          if (simDaysLeft != null && simDaysLeft >= 2) {
+            const rAtExam = srsRetrievability(simDaysLeft, goodS);
+            if (rAtExam < targetR) goodInt = Math.min(goodInt, Math.max(1, simDaysLeft - 1));
+          }
+          const nextDay = d + goodInt;
+          if (nextDay <= horizonDays) {
+            for (let k = 0; k < passCount; k++) {
+              dayQueues[nextDay].push({
+                stability: Number(goodS.toFixed(2)),
+                difficulty: goodD,
+                reps: 1,
+                lapses: 0,
+                interval: goodInt,
+                lastReview: simNow,
+                state: 'review',
+              });
+            }
+          }
         }
-        const nextDay = d + firstInt;
-        if (nextDay <= horizonDays) {
-          for (let k = 0; k < take; k++) {
-            dayQueues[nextDay].push({
-              stability: firstStab,
-              difficulty: 4.8,
-              reps: 1,
-              lapses: 0,
-              interval: firstInt,
-              lastReview: simNow,
-              state: 'review',
-            });
+
+        // Failed new cards: 1 same-day relearn retry, then FSRS-6 S0(Again) -> short-term pass -> next day
+        if (failCount > 0) {
+          daily[d].relearn += failCount;
+          const failS = fsrsShortTermStability(FSRS6_W[0], 3);
+          const failD = Number(fsrsInitD(1).toFixed(2));
+          let failInt = Math.max(1, Math.round(srsIntervalForRetention(failS, targetR)));
+          if (simDaysLeft != null && simDaysLeft >= 2) {
+            const rAtExam = srsRetrievability(simDaysLeft, failS);
+            if (rAtExam < targetR) failInt = Math.min(failInt, Math.max(1, simDaysLeft - 1));
+          }
+          const nextDay = d + failInt;
+          if (nextDay <= horizonDays) {
+            for (let k = 0; k < failCount; k++) {
+              dayQueues[nextDay].push({
+                stability: Number(failS.toFixed(2)),
+                difficulty: failD,
+                reps: 1,
+                lapses: 1,
+                interval: failInt,
+                lastReview: simNow,
+                state: 'review',
+              });
+            }
           }
         }
       }
     }
-    void dayPlan;
   }
 
   // True daily bars up to 120 days; only for > 4 months group by week using daily average (never inflated multi-day sums)
+  const secByType = getPaceSecondsByType();
   const binSize = horizonDays <= 120 ? 1 : 7;
   const bins = [];
   let cumulative = 0;
+  let cumulativeSec = 0;
   let totalDays = horizonDays + 1;
   let activeDays = 0;
   let totalReviews = 0;
+  let totalSec = 0;
 
   for (let d = 0; d <= horizonDays; d++) {
     const tot = daily[d].mature + daily[d].young + daily[d].relearn + daily[d].newCards;
     if (tot > 0) activeDays++;
     totalReviews += tot;
+    totalSec +=
+      daily[d].mature * secByType.mature +
+      daily[d].young * secByType.young +
+      daily[d].relearn * secByType.relearn +
+      daily[d].newCards * secByType.newCards;
   }
 
   for (let startD = 0; startD <= horizonDays; startD += binSize) {
@@ -2621,12 +2809,19 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
       newCardsSum += daily[d].newCards;
     }
     const sumTotal = matureSum + youngSum + relearnSum + newCardsSum;
+    const sumSec =
+      matureSum * secByType.mature +
+      youngSum * secByType.young +
+      relearnSum * secByType.relearn +
+      newCardsSum * secByType.newCards;
     cumulative += sumTotal;
+    cumulativeSec += sumSec;
     const mature = binSize === 1 ? matureSum : matureSum / spanDays;
     const young = binSize === 1 ? youngSum : youngSum / spanDays;
     const relearn = binSize === 1 ? relearnSum : relearnSum / spanDays;
     const newCards = binSize === 1 ? newCardsSum : newCardsSum / spanDays;
     const total = binSize === 1 ? sumTotal : sumTotal / spanDays;
+    const totalBinSec = binSize === 1 ? sumSec : sumSec / spanDays;
     const dtStart = new Date(startToday + startD * MS_PER_DAY);
     const dtEnd = new Date(startToday + endD * MS_PER_DAY);
     const fmt = (dt) =>
@@ -2639,10 +2834,15 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
       relearn,
       newCards,
       total,
+      totalSec: totalBinSec,
       cumulative,
+      cumulativeSec,
       dateLabel: startD === endD ? fmt(dtStart) : `${fmt(dtStart)} – ${fmt(dtEnd)} (Ø/Tag)`,
     });
   }
+
+  const reviewLapseRate =
+    simReviewChecks > 0 ? simReviewLapses / simReviewChecks : Math.max(0.02, 1 - targetR);
 
   return {
     bins,
@@ -2653,7 +2853,10 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
     totalDays,
     activeDays,
     totalReviews,
-    lapseRate,
+    totalSec,
+    secByType,
+    reviewLapseRate,
+    newErrorRate,
     bufferDays,
   };
 }
@@ -2693,8 +2896,11 @@ function renderPlanAnalytics(summaryArg = null) {
   }
 
   const sim = simulateSrsForecast(s, forecastRange);
-  const secPerCard = getAvgSecPerQuestion();
-  const toVal = (count) => (forecastTimeMode ? (count * secPerCard) / 3600 : count);
+  const secByType = sim.secByType || getPaceSecondsByType();
+  const toVal = (count, type = 'newCards') =>
+    forecastTimeMode ? (count * (secByType[type] || secByType.newCards)) / 3600 : count;
+  const binTotalVal = (b) => (forecastTimeMode ? b.totalSec / 3600 : b.total);
+  const binCumVal = (b) => (forecastTimeMode ? b.cumulativeSec / 3600 : b.cumulative);
 
   if (els.statsForecastTitle) {
     els.statsForecastTitle.textContent = 'Prognose';
@@ -2716,8 +2922,11 @@ function renderPlanAnalytics(summaryArg = null) {
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
-    const maxBarRaw = Math.max(forecastTimeMode ? 0.1 : 1, ...sim.bins.map((b) => toVal(b.total)));
-    const maxCumRaw = Math.max(forecastTimeMode ? 0.1 : 1, toVal(sim.totalReviews));
+    const maxBarRaw = Math.max(forecastTimeMode ? 0.1 : 1, ...sim.bins.map((b) => binTotalVal(b)));
+    const maxCumRaw = Math.max(
+      forecastTimeMode ? 0.1 : 1,
+      forecastTimeMode ? sim.totalSec / 3600 : sim.totalReviews
+    );
     const leftScale = niceAxisScale(maxBarRaw, 4, forecastTimeMode);
     const rightScale = niceAxisScale(maxCumRaw, 4, forecastTimeMode);
 
@@ -2731,7 +2940,7 @@ function renderPlanAnalytics(summaryArg = null) {
     // Cumulative area + line coordinates
     const cumPoints = sim.bins.map((b, i) => {
       const cx = padL + (i + 0.5) * slotW;
-      const cy = yRight(toVal(b.cumulative));
+      const cy = yRight(binCumVal(b));
       return [cx, cy];
     });
     let cumAreaPath = '';
@@ -2803,10 +3012,10 @@ function renderPlanAnalytics(summaryArg = null) {
       const bx = slotX + (slotW - barW) / 2;
       let curBottom = padT + plotH;
       const segs = [
-        { cls: 'anki-bar-mature', val: toVal(b.mature) },
-        { cls: 'anki-bar-young', val: toVal(b.young) },
-        { cls: 'anki-bar-relearn', val: toVal(b.relearn) },
-        { cls: 'anki-bar-new', val: toVal(b.newCards) },
+        { cls: 'anki-bar-mature', val: toVal(b.mature, 'mature') },
+        { cls: 'anki-bar-young', val: toVal(b.young, 'young') },
+        { cls: 'anki-bar-relearn', val: toVal(b.relearn, 'relearn') },
+        { cls: 'anki-bar-new', val: toVal(b.newCards, 'newCards') },
       ];
       let rects = `<rect class="anki-bar-hit" x="${slotX.toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${plotH}" />`;
       for (const seg of segs) {
@@ -2849,22 +3058,23 @@ function renderPlanAnalytics(summaryArg = null) {
         const b = sim.bins[idx];
         if (!b) return;
         const showTip = () => {
-          const fmtV = (c) => (forecastTimeMode ? formatHoursDE(toVal(c)) : Math.round(c).toLocaleString('de-DE'));
+          const fmtV = (c, type) =>
+            forecastTimeMode ? formatHoursDE(toVal(c, type)) : Math.round(c).toLocaleString('de-DE');
           const totalTxt = forecastTimeMode
-            ? formatHoursDE(toVal(b.total))
+            ? formatHoursDE(binTotalVal(b))
             : `${Math.round(b.total).toLocaleString('de-DE')} Wdh`;
           const cumTxt = forecastTimeMode
-            ? formatHoursDE(toVal(b.cumulative))
+            ? formatHoursDE(binCumVal(b))
             : b.cumulative.toLocaleString('de-DE');
           tipEl.innerHTML =
             `<strong>${b.dateLabel}</strong><br>` +
             `Gesamt: <strong>${totalTxt}</strong> · Aufsummiert: ${cumTxt}<br>` +
-            `Reif: ${fmtV(b.mature)} · Jung: ${fmtV(b.young)} · Erneut: ${fmtV(b.relearn)} · Neu: ${fmtV(b.newCards)}`;
+            `Reif: ${fmtV(b.mature, 'mature')} · Jung: ${fmtV(b.young, 'young')} · Erneut: ${fmtV(b.relearn, 'relearn')} · Neu: ${fmtV(b.newCards, 'newCards')}`;
           const wrapRect = els.planForecastChart.getBoundingClientRect();
           const gRect = g.getBoundingClientRect();
           const relX = gRect.left + gRect.width / 2 - wrapRect.left;
           const clampedX = Math.max(96, Math.min(wrapRect.width - 96, relX));
-          const topBarY = padT + plotH - (toVal(b.total) / leftScale.top) * plotH;
+          const topBarY = padT + plotH - (binTotalVal(b) / leftScale.top) * plotH;
           const relY = Math.max(36, (topBarY / H) * wrapRect.height);
           tipEl.style.left = `${clampedX}px`;
           tipEl.style.top = `${relY}px`;
@@ -2881,15 +3091,17 @@ function renderPlanAnalytics(summaryArg = null) {
 
   // Compact inline summary KPIs below the chart
   if (els.statsForecastSummary) {
-    const avgAllVal = sim.totalDays ? sim.totalReviews / sim.totalDays : 0;
+    const totalHours = sim.totalSec / 3600;
+    const avgDailyHours = sim.totalDays ? totalHours / sim.totalDays : 0;
+    const avgDailyReps = sim.totalDays ? sim.totalReviews / sim.totalDays : 0;
     const totalStr = forecastTimeMode
-      ? `${formatHoursDE(toVal(sim.totalReviews))} gesamt`
+      ? `${formatHoursDE(totalHours)} gesamt`
       : `${sim.totalReviews.toLocaleString('de-DE')} gesamt`;
     const avgStr = forecastTimeMode
-      ? `Ø ${formatHoursDE(toVal(avgAllVal))}/Tag`
-      : `Ø ${Math.round(avgAllVal).toLocaleString('de-DE')} / Tag`;
-    const paceStr = `~${secPerCard} s/Antwort`;
-    const errStr = `~${Math.round((sim.lapseRate || 0) * 100)} % Fehler`;
+      ? `Ø ${formatHoursDE(avgDailyHours)}/Tag`
+      : `Ø ${Math.round(avgDailyReps).toLocaleString('de-DE')} / Tag`;
+    const paceStr = `~${secByType.young} s Wdh · ~${secByType.newCards} s Neu`;
+    const errStr = `FSRS-6 · ~${Math.round((sim.reviewLapseRate || 0) * 100)} % Lapse`;
     const items = [
       avgStr,
       totalStr,
