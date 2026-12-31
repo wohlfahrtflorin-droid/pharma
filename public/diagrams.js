@@ -1053,68 +1053,81 @@ export const DIAGRAMS = {
       'ACE baut neben der Bildung von Angiotensin II auch Bradykinin ab → ACE-Hemmer erhöhen Bradykinin (trockener Reizhusten & Angioödem), Sartane (AT1-Blocker) dagegen kaum.',
     defaultOpen: false,
     svg: `
-<svg viewBox="0 0 640 262" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen und Aldosteron-Antagonisten">
-  <!-- Main cascade boxes -->
-  <rect x="18" y="34" width="128" height="44" rx="8" class="svg-box"/>
-  <text x="82" y="54" text-anchor="middle" class="svg-lbl-bold">Angiotensinogen</text>
-  <text x="82" y="69" text-anchor="middle" class="svg-mini">(Leber)</text>
+<svg viewBox="0 0 640 364" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen und Aldosteron-Antagonisten">
+  <!-- Column headers -->
+  <text x="130" y="16" text-anchor="middle" class="svg-axis-title">RAAS-Kaskade</text>
+  <text x="469" y="16" text-anchor="middle" class="svg-axis-title">Pharmakologische Hemmung</text>
 
-  <line x1="146" y1="56" x2="210" y2="56" class="svg-axis"/>
-  <polygon points="214,56 206,51 206,61" class="svg-fill-text"/>
-  <text x="180" y="47" text-anchor="middle" class="svg-lbl-primary">Renin</text>
+  <!-- Main vertical cascade (left column: x=14..246, center=130) -->
+  <rect x="14" y="26" width="232" height="38" rx="8" class="svg-box"/>
+  <text x="130" y="49" text-anchor="middle" class="svg-lbl-bold">Angiotensinogen <tspan class="svg-mini" font-weight="400">(Leber)</tspan></text>
 
-  <rect x="216" y="34" width="114" height="44" rx="8" class="svg-box"/>
-  <text x="273" y="61" text-anchor="middle" class="svg-lbl-bold">Angiotensin I</text>
+  <!-- Arrow 1 + Renin pill -->
+  <line x1="130" y1="64" x2="130" y2="100" class="svg-axis"/>
+  <polygon points="130,105 125,97 135,97" class="svg-fill-text"/>
+  <rect x="96" y="74" width="68" height="22" rx="11" class="svg-box-primary"/>
+  <text x="130" y="89" text-anchor="middle" class="svg-lbl-primary">Renin</text>
 
-  <line x1="330" y1="56" x2="394" y2="56" class="svg-axis"/>
-  <polygon points="398,56 390,51 390,61" class="svg-fill-text"/>
-  <text x="364" y="47" text-anchor="middle" class="svg-lbl-primary">${sAbbr('ACE', 'Angiotensin-Converting Enzyme')}</text>
+  <rect x="14" y="107" width="232" height="34" rx="8" class="svg-box"/>
+  <text x="130" y="128" text-anchor="middle" class="svg-lbl-bold">Angiotensin I</text>
 
-  <rect x="400" y="34" width="118" height="44" rx="8" class="svg-box-primary"/>
-  <text x="459" y="61" text-anchor="middle" class="svg-lbl-primary">Angiotensin II</text>
+  <!-- Arrow 2 + ACE pill -->
+  <line x1="130" y1="141" x2="130" y2="177" class="svg-axis"/>
+  <polygon points="130,182 125,174 135,174" class="svg-fill-text"/>
+  <rect x="100" y="152" width="60" height="22" rx="11" class="svg-box-primary"/>
+  <text x="130" y="167" text-anchor="middle" class="svg-lbl-primary">${sAbbr('ACE', 'Angiotensin-Converting Enzyme')}</text>
 
-  <!-- Arrow down from Ang II to AT1 -->
-  <line x1="459" y1="78" x2="459" y2="122" class="svg-axis"/>
-  <polygon points="459,126 454,118 464,118" class="svg-fill-text"/>
+  <rect x="14" y="184" width="232" height="34" rx="8" class="svg-box-primary"/>
+  <text x="130" y="205" text-anchor="middle" class="svg-lbl-primary">Angiotensin II</text>
 
-  <rect x="380" y="128" width="158" height="44" rx="8" class="svg-box"/>
-  <text x="459" y="148" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`AT${sSub('1')}`, 'Angiotensin-II-Rezeptor Subtyp 1')}-Rezeptor</text>
-  <text x="459" y="163" text-anchor="middle" class="svg-mini">Vasokonstriktion · ${sAbbr('RR', 'Blutdruck nach Riva-Rocci')} ↑</text>
+  <!-- Arrow 3 to AT1 -->
+  <line x1="130" y1="218" x2="130" y2="241" class="svg-axis"/>
+  <polygon points="130,246 125,238 135,238" class="svg-fill-text"/>
 
-  <!-- Arrow down to Aldosterone -->
-  <line x1="459" y1="172" x2="459" y2="204" class="svg-axis"/>
-  <polygon points="459,208 454,200 464,200" class="svg-fill-text"/>
+  <rect x="14" y="248" width="232" height="44" rx="8" class="svg-box"/>
+  <text x="130" y="267" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`AT${sSub('1')}`, 'Angiotensin-II-Rezeptor Subtyp 1')}-Rezeptor</text>
+  <text x="130" y="282" text-anchor="middle" class="svg-mini">Vasokonstriktion · ${sAbbr('RR', 'Blutdruck nach Riva-Rocci')} ↑</text>
 
-  <rect x="366" y="210" width="186" height="40" rx="8" class="svg-box"/>
-  <text x="459" y="228" text-anchor="middle" class="svg-lbl-bold">Aldosteron (${sAbbr('NNR', 'Nebennierenrinde')})</text>
-  <text x="459" y="242" text-anchor="middle" class="svg-mini">Na${sSup('+')} / H${sSub('2')}O-Retention ↑ · K${sSup('+')}-Verlust ↑</text>
+  <!-- Arrow 4 to Aldosterone -->
+  <line x1="130" y1="292" x2="130" y2="307" class="svg-axis"/>
+  <polygon points="130,312 125,304 135,304" class="svg-fill-text"/>
 
-  <!-- Drug blockers (red callouts) -->
-  <!-- Beta1-Blocker & Aliskiren -->
-  <rect x="112" y="102" width="136" height="44" rx="7" class="svg-box-danger"/>
-  <text x="180" y="121" text-anchor="middle" class="svg-lbl-danger">⊖ β${sSub('1')}-Blocker / ${sDrug('Aliskiren')}</text>
-  <text x="180" y="136" text-anchor="middle" class="svg-mini">Renin-Freisetzung / -Aktivität ↓</text>
-  <line x1="180" y1="102" x2="180" y2="64" class="svg-curve-danger svg-dashed-thin"/>
+  <rect x="14" y="314" width="232" height="44" rx="8" class="svg-box"/>
+  <text x="130" y="333" text-anchor="middle" class="svg-lbl-bold">Aldosteron (${sAbbr('NNR', 'Nebennierenrinde')})</text>
+  <text x="130" y="348" text-anchor="middle" class="svg-mini">Na${sSup('+')} / H${sSub('2')}O-Retention ↑ · K${sSup('+')}-Verlust ↑</text>
 
-  <!-- ACE-Hemmer + Bradykinin -->
-  <rect x="260" y="102" width="108" height="44" rx="7" class="svg-box-danger"/>
-  <text x="314" y="121" text-anchor="middle" class="svg-lbl-danger">⊖ ACE-Hemmer</text>
-  <text x="314" y="136" text-anchor="middle" class="svg-mini">-pril (${sDrug('Ramipril')} …)</text>
-  <line x1="336" y1="102" x2="360" y2="64" class="svg-curve-danger svg-dashed-thin"/>
+  <!-- Drug blockers (right column: x=312..626, width=314, center=469) -->
+  <!-- 1. Beta1-Blocker & Aliskiren -->
+  <rect x="312" y="62" width="314" height="46" rx="8" class="svg-box-danger"/>
+  <text x="469" y="81" text-anchor="middle" class="svg-lbl-danger">⊖ β${sSub('1')}-Blocker / ${sDrug('Aliskiren')}</text>
+  <text x="469" y="97" text-anchor="middle" class="svg-mini">Renin-Freisetzung / -Aktivität ↓</text>
+  <line x1="312" y1="85" x2="170" y2="85" class="svg-curve-danger svg-dashed-thin"/>
+  <line x1="170" y1="79" x2="170" y2="91" class="svg-curve-danger"/>
 
-  <rect x="18" y="168" width="230" height="44" rx="7" class="svg-box-warn"/>
-  <text x="133" y="187" text-anchor="middle" class="svg-lbl-warn">Bradykinin ↑ unter ACE-Hemmern</text>
-  <text x="133" y="202" text-anchor="middle" class="svg-mini">→ Reizhusten &amp; Angioödem (bei Sartanen selten)</text>
+  <!-- 2. ACE-Hemmer + Bradykinin -->
+  <rect x="312" y="138" width="314" height="44" rx="8" class="svg-box-danger"/>
+  <text x="469" y="156" text-anchor="middle" class="svg-lbl-danger">⊖ ACE-Hemmer (-pril, z. B. ${sDrug('Ramipril')})</text>
+  <text x="469" y="172" text-anchor="middle" class="svg-mini">hemmt Ang-II-Bildung &amp; Bradykinin-Abbau</text>
+  <line x1="312" y1="163" x2="166" y2="163" class="svg-curve-danger svg-dashed-thin"/>
+  <line x1="166" y1="157" x2="166" y2="169" class="svg-curve-danger"/>
 
-  <!-- Sartane -->
-  <rect x="546" y="128" width="84" height="44" rx="7" class="svg-box-danger"/>
-  <text x="588" y="147" text-anchor="middle" class="svg-lbl-danger">⊖ Sartane</text>
-  <text x="588" y="162" text-anchor="middle" class="svg-mini">AT${sSub('1')}-Blocker</text>
+  <rect x="312" y="188" width="314" height="38" rx="7" class="svg-box-warn"/>
+  <text x="469" y="204" text-anchor="middle" class="svg-lbl-warn">Bradykinin ↑ unter ACE-Hemmern</text>
+  <text x="469" y="218" text-anchor="middle" class="svg-mini">→ Reizhusten &amp; Angioödem (bei Sartanen selten)</text>
 
-  <!-- MRA -->
-  <rect x="18" y="218" width="286" height="32" rx="7" class="svg-box-danger"/>
-  <text x="161" y="238" text-anchor="middle" class="svg-lbl-danger">⊖ ${sDrug('Spironolacton')} / ${sDrug('Eplerenon')} (${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} → K${sSup('+')} ↑)</text>
-  <line x1="304" y1="234" x2="364" y2="234" class="svg-curve-danger svg-dashed-thin"/>
+  <!-- 3. Sartane -->
+  <rect x="312" y="248" width="314" height="44" rx="8" class="svg-box-danger"/>
+  <text x="469" y="266" text-anchor="middle" class="svg-lbl-danger">⊖ Sartane (AT${sSub('1')}-Blocker)</text>
+  <text x="469" y="282" text-anchor="middle" class="svg-mini">-sartan (z. B. ${sDrug('Candesartan')}, ${sDrug('Losartan')})</text>
+  <line x1="312" y1="270" x2="252" y2="270" class="svg-curve-danger svg-dashed-thin"/>
+  <line x1="252" y1="264" x2="252" y2="276" class="svg-curve-danger"/>
+
+  <!-- 4. MRA -->
+  <rect x="312" y="314" width="314" height="44" rx="8" class="svg-box-danger"/>
+  <text x="469" y="332" text-anchor="middle" class="svg-lbl-danger">⊖ ${sDrug('Spironolacton')} / ${sDrug('Eplerenon')} (${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')})</text>
+  <text x="469" y="348" text-anchor="middle" class="svg-mini">Aldosteron-Antagonisten · K${sSup('+')} ↑</text>
+  <line x1="312" y1="336" x2="252" y2="336" class="svg-curve-danger svg-dashed-thin"/>
+  <line x1="252" y1="330" x2="252" y2="342" class="svg-curve-danger"/>
 </svg>`,
   },
 
