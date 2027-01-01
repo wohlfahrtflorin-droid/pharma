@@ -3021,12 +3021,38 @@ function renderPlanAnalytics(summaryArg = null) {
       barsSvg += `<g class="anki-bar-group" data-bin="${i}">${rects}</g>`;
     });
 
-    // Exam vertical marker line when exam falls inside selected horizon
-    let examMarkerSvg = '';
-    if (hasExam && sim.examDays <= sim.horizonDays) {
-      const exX = padL + (sim.examDays / Math.max(1, sim.horizonDays)) * plotW;
-      examMarkerSvg = `<line class="anki-exam-marker" x1="${exX.toFixed(1)}" y1="${padT}" x2="${exX.toFixed(1)}" y2="${padT + plotH}" />`;
+    const examMarkersByDate = new Map();
+    for (const exam of getMyExamsSorted()) {
+      const days = getDaysUntilExam(exam.examDate);
+      if (days == null || days < 0 || days > sim.horizonDays) continue;
+      const scope = EXAM_SCOPE_MAP.get(exam.scopeId);
+      const label = scope ? (scope.id === 'allg' ? 'Allg.' : scope.pill) : exam.scopeId;
+      const marker = examMarkersByDate.get(exam.examDate) || {
+        days,
+        labels: [],
+        isSelected: false,
+      };
+      if (!marker.labels.includes(label)) marker.labels.push(label);
+      marker.isSelected ||= (state.examScopes || []).includes(exam.scopeId);
+      examMarkersByDate.set(exam.examDate, marker);
     }
+    if (hasExam && !examMarkersByDate.has(plan.examDate) && sim.examDays <= sim.horizonDays) {
+      examMarkersByDate.set(plan.examDate, {
+        days: sim.examDays,
+        labels: [getScopeSummary().short],
+        isSelected: true,
+      });
+    }
+    const examMarkerSvg = [...examMarkersByDate.entries()]
+      .map(([date, marker]) => {
+        const x = padL + (marker.days / Math.max(1, sim.horizonDays)) * plotW;
+        const markerClass = marker.isSelected
+          ? 'anki-exam-marker'
+          : 'anki-exam-marker anki-exam-marker-other';
+        const title = escapeHtml(`Klausur: ${marker.labels.join(' / ')} · ${formatIsoDateDE(date)}`);
+        return `<line class="${markerClass}" x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}"><title>${title}</title></line>`;
+      })
+      .join('');
 
     els.planForecastChart.innerHTML = `
       <svg class="anki-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prognostizierte Wiederholungen bis zur Klausur">
@@ -3084,24 +3110,33 @@ function renderPlanAnalytics(summaryArg = null) {
     const totalHours = sim.totalSec / 3600;
     const avgDailyHours = sim.totalDays ? totalHours / sim.totalDays : 0;
     const avgDailyReps = sim.totalDays ? sim.totalReviews / sim.totalDays : 0;
-    const totalStr = forecastTimeMode
-      ? `${formatHoursDE(totalHours)} gesamt`
-      : `${sim.totalReviews.toLocaleString('de-DE')} gesamt`;
-    const avgStr = forecastTimeMode
-      ? `Ø ${formatHoursDE(avgDailyHours)}/Tag`
-      : `Ø ${Math.round(avgDailyReps).toLocaleString('de-DE')} / Tag`;
-    const paceStr = `~${secByType.young} s Wdh · ~${secByType.newCards} s Neu`;
-    const errStr = `FSRS-6 · ~${Math.round((sim.reviewLapseRate || 0) * 100)} % Lapse`;
-    const items = [
-      avgStr,
-      totalStr,
-      ...(sim.activeDays < sim.totalDays ? [`${sim.activeDays}/${sim.totalDays} Lerntage`] : []),
-      paceStr,
-      errStr,
-    ];
-    els.statsForecastSummary.innerHTML = items
-      .map((txt) => `<span class="anki-sum-pill">${txt}</span>`)
-      .join('');
+    const avgValue = forecastTimeMode
+      ? formatHoursDE(avgDailyHours)
+      : Math.round(avgDailyReps).toLocaleString('de-DE');
+    const totalValue = forecastTimeMode
+      ? formatHoursDE(totalHours)
+      : sim.totalReviews.toLocaleString('de-DE');
+    const paceValue = `~${secByType.young} s`;
+    const lapseValue = `${Math.round((sim.reviewLapseRate || 0) * 100)} %`;
+
+    els.statsForecastSummary.innerHTML = `
+      <div class="anki-sum-item">
+        <strong>${avgValue}</strong>
+        <span>Ø pro Tag</span>
+      </div>
+      <div class="anki-sum-item">
+        <strong>${totalValue}</strong>
+        <span>${forecastTimeMode ? 'gesamte Lernzeit' : 'gesamt'}</span>
+      </div>
+      <div class="anki-sum-item anki-sum-pace">
+        <strong>${paceValue} Wdh · ~${secByType.newCards} s Neu</strong>
+        <span>geschätzte Dauer</span>
+      </div>
+      <div class="anki-sum-item">
+        <strong>FSRS-6 · ${lapseValue}</strong>
+        <span>Lapse-Prognose</span>
+      </div>
+    `;
   }
 }
 
