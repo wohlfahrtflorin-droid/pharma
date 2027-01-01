@@ -1144,77 +1144,93 @@ export const DIAGRAMS = {
     caption: '',
     defaultOpen: false,
     svg: `
-<svg viewBox="0 0 640 298" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen und Aldosteron-Antagonisten">
+<svg viewBox="0 0 680 300" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen und Aldosteron-Antagonisten">
   <!-- Column headers -->
-  <text x="132" y="14" text-anchor="middle" class="svg-axis-title">RAAS-Kaskade</text>
-  <text x="284" y="14" text-anchor="start" class="svg-axis-title">Pharmakologische Hemmung</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">RAAS-Kaskade</text>
+  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Pharmakologische Hemmung</text>
+  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
 
-  <!-- Main vertical cascade (left column: x=12..252, center=132) -->
-  <rect x="12" y="24" width="240" height="26" rx="7" class="svg-box"/>
-  <text x="132" y="41" text-anchor="middle" class="svg-lbl-bold">Angiotensinogen <tspan class="svg-mini" font-weight="400">(Leber)</tspan></text>
+  <!-- Main vertical cascade (left column: x=12..226, center=119) -->
+  <rect x="12" y="24" width="214" height="28" rx="7" class="svg-box"/>
+  <text x="119" y="42" text-anchor="middle" class="svg-lbl-bold">Angiotensinogen <tspan class="svg-mini" font-weight="400">(Leber)</tspan></text>
 
   <!-- Arrow 1 + Renin pill -->
-  <line x1="132" y1="50" x2="132" y2="82" class="svg-axis"/>
-  <polygon points="132,87 127.5,80 136.5,80" class="svg-fill-text"/>
-  <rect x="98" y="57" width="68" height="20" rx="10" class="svg-box-primary"/>
-  <text x="132" y="71" text-anchor="middle" class="svg-lbl-primary">Renin</text>
+  <line x1="119" y1="52" x2="119" y2="83" class="svg-axis"/>
+  <polygon points="119,88 115,81 123,81" class="svg-fill-muted"/>
+  <rect x="85" y="58" width="68" height="20" rx="10" class="svg-pill-primary"/>
+  <text x="119" y="72" text-anchor="middle" class="svg-lbl-primary">Renin</text>
 
-  <rect x="12" y="88" width="240" height="26" rx="7" class="svg-box"/>
-  <text x="132" y="105" text-anchor="middle" class="svg-lbl-bold">Angiotensin I</text>
+  <rect x="12" y="89" width="214" height="28" rx="7" class="svg-box"/>
+  <text x="119" y="107" text-anchor="middle" class="svg-lbl-bold">Angiotensin I</text>
 
   <!-- Arrow 2 + ACE pill -->
-  <line x1="132" y1="114" x2="132" y2="146" class="svg-axis"/>
-  <polygon points="132,151 127.5,144 136.5,144" class="svg-fill-text"/>
-  <rect x="104" y="121" width="56" height="20" rx="10" class="svg-box-primary"/>
-  <text x="132" y="135" text-anchor="middle" class="svg-lbl-primary">${sAbbr('ACE', 'Angiotensin-Converting Enzyme')}</text>
+  <line x1="119" y1="117" x2="119" y2="148" class="svg-axis"/>
+  <polygon points="119,153 115,146 123,146" class="svg-fill-muted"/>
+  <rect x="89" y="123" width="60" height="20" rx="10" class="svg-pill-primary"/>
+  <text x="119" y="137" text-anchor="middle" class="svg-lbl-primary">${sAbbr('ACE', 'Angiotensin-Converting Enzyme')}</text>
 
-  <rect x="12" y="152" width="240" height="28" rx="7" class="svg-box-primary"/>
-  <text x="132" y="170" text-anchor="middle" class="svg-lbl-primary">Angiotensin II</text>
+  <rect x="12" y="154" width="214" height="29" rx="7" class="svg-box-primary"/>
+  <text x="119" y="173" text-anchor="middle" class="svg-lbl-primary">Angiotensin II</text>
 
   <!-- Arrow 3 to AT1 -->
-  <line x1="132" y1="180" x2="132" y2="195" class="svg-axis"/>
-  <polygon points="132,200 127.5,193 136.5,193" class="svg-fill-text"/>
+  <line x1="119" y1="183" x2="119" y2="196" class="svg-axis"/>
+  <polygon points="119,201 115,194 123,194" class="svg-fill-muted"/>
 
-  <rect x="12" y="201" width="240" height="36" rx="7" class="svg-box"/>
-  <text x="132" y="216" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`AT${sSub('1')}`, 'Angiotensin-II-Rezeptor Subtyp 1')}-Rezeptor</text>
-  <text x="132" y="230" text-anchor="middle" class="svg-mini">Vasokonstriktion · ${sAbbr('RR', 'Blutdruck nach Riva-Rocci')} ↑</text>
+  <rect x="12" y="202" width="214" height="38" rx="7" class="svg-box"/>
+  <text x="119" y="218" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`AT${sSub('1')}`, 'Angiotensin-II-Rezeptor Subtyp 1')}-Rezeptor</text>
+  <text x="119" y="232" text-anchor="middle" class="svg-mini">Vasokonstriktion · ${sAbbr('RR', 'Blutdruck nach Riva-Rocci')} ↑</text>
 
   <!-- Arrow 4 to Aldosterone -->
-  <line x1="132" y1="237" x2="132" y2="250" class="svg-axis"/>
-  <polygon points="132,255 127.5,248 136.5,248" class="svg-fill-text"/>
+  <line x1="119" y1="240" x2="119" y2="250" class="svg-axis"/>
+  <polygon points="119,255 115,248 123,248" class="svg-fill-muted"/>
 
-  <rect x="12" y="256" width="240" height="36" rx="7" class="svg-box"/>
-  <text x="132" y="271" text-anchor="middle" class="svg-lbl-bold">Aldosteron (${sAbbr('NNR', 'Nebennierenrinde')})</text>
-  <text x="132" y="285" text-anchor="middle" class="svg-mini">Na${sSup('+')}/H${sSub('2')}O-Retention ↑ · K${sSup('+')}-Verlust ↑</text>
+  <rect x="12" y="256" width="214" height="38" rx="7" class="svg-box"/>
+  <text x="119" y="272" text-anchor="middle" class="svg-lbl-bold">Aldosteron (${sAbbr('NNR', 'Nebennierenrinde')})</text>
+  <text x="119" y="286" text-anchor="middle" class="svg-mini">Na${sSup('+')}/H${sSub('2')}O-Retention ↑ · K${sSup('+')}-Verlust ↑</text>
 
-  <!-- Drug blockers (right column: x=284..628, width=344) -->
-  <!-- 1. Beta1-Blocker & Aliskiren -->
-  <rect x="284" y="48" width="344" height="38" rx="7" class="svg-box-danger"/>
-  <text x="296" y="64" text-anchor="start" class="svg-lbl-danger">⊖ β${sSub('1')}-Blocker · ${sDrug('Aliskiren')}</text>
-  <text x="296" y="78" text-anchor="start" class="svg-mini">Renin-Freisetzung / -Aktivität ↓</text>
-  <line x1="284" y1="67" x2="172" y2="67" class="svg-curve-danger svg-dashed-thin"/>
-  <line x1="172" y1="62" x2="172" y2="72" class="svg-curve-danger"/>
+  <!-- Right blocker cards (x=256..668, divider at x=468) -->
+  <!-- 1. Beta1-Blocker & Reninhemmer -->
+  <line x1="256" y1="68" x2="159" y2="68" class="svg-conn"/>
+  <line x1="159" y1="63" x2="159" y2="73" class="svg-tbar-danger"/>
+  <rect x="256" y="48" width="412" height="40" rx="7" class="svg-card"/>
+  <rect x="256" y="48" width="3.5" height="40" rx="1.5" class="svg-accent-danger"/>
+  <line x1="468" y1="48" x2="468" y2="88" class="svg-divider"/>
+  <text x="268" y="64" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> β${sSub('1')}-Blocker · Reninhemmer</text>
+  <text x="268" y="79" text-anchor="start" class="svg-mini">Renin-Freisetzung / -Aktivität ↓</text>
+  <text x="480" y="64" text-anchor="start" class="svg-drug-lbl">${sDrug('Metoprolol')}, ${sDrug('Bisoprolol')}</text>
+  <text x="480" y="79" text-anchor="start" class="svg-drug-lbl">${sDrug('Aliskiren')}</text>
 
   <!-- 2. ACE-Hemmer -->
-  <rect x="284" y="112" width="344" height="38" rx="7" class="svg-box-danger"/>
-  <text x="296" y="128" text-anchor="start" class="svg-lbl-danger">⊖ ACE-Hemmer (-pril: ${sDrug('Ramipril')}, ${sDrug('Enalapril')})</text>
-  <text x="296" y="142" text-anchor="start" class="svg-mini">ACE-Hemmung · Ang II ↓ · Bradykinin-Abbau ↓</text>
-  <line x1="284" y1="131" x2="166" y2="131" class="svg-curve-danger svg-dashed-thin"/>
-  <line x1="166" y1="126" x2="166" y2="136" class="svg-curve-danger"/>
+  <line x1="256" y1="133" x2="155" y2="133" class="svg-conn"/>
+  <line x1="155" y1="128" x2="155" y2="138" class="svg-tbar-danger"/>
+  <rect x="256" y="113" width="412" height="40" rx="7" class="svg-card"/>
+  <rect x="256" y="113" width="3.5" height="40" rx="1.5" class="svg-accent-danger"/>
+  <line x1="468" y1="113" x2="468" y2="153" class="svg-divider"/>
+  <text x="268" y="129" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> ACE-Hemmer (-pril)</text>
+  <text x="268" y="144" text-anchor="start" class="svg-mini">Ang II ↓ · Bradykinin-Abbau ↓</text>
+  <text x="480" y="129" text-anchor="start" class="svg-drug-lbl">${sDrug('Ramipril')}, ${sDrug('Enalapril')}</text>
+  <text x="480" y="144" text-anchor="start" class="svg-drug-lbl">${sDrug('Lisinopril')}, ${sDrug('Captopril')}</text>
 
   <!-- 3. Sartane -->
-  <rect x="284" y="200" width="344" height="38" rx="7" class="svg-box-danger"/>
-  <text x="296" y="216" text-anchor="start" class="svg-lbl-danger">⊖ Sartane (${sDrug('Candesartan')}, ${sDrug('Losartan')}, ${sDrug('Valsartan')})</text>
-  <text x="296" y="230" text-anchor="start" class="svg-mini">kompetitive AT${sSub('1')}-Rezeptor-Blockade</text>
-  <line x1="284" y1="219" x2="258" y2="219" class="svg-curve-danger svg-dashed-thin"/>
-  <line x1="258" y1="214" x2="258" y2="224" class="svg-curve-danger"/>
+  <line x1="256" y1="221" x2="232" y2="221" class="svg-conn"/>
+  <line x1="232" y1="216" x2="232" y2="226" class="svg-tbar-danger"/>
+  <rect x="256" y="201" width="412" height="40" rx="7" class="svg-card"/>
+  <rect x="256" y="201" width="3.5" height="40" rx="1.5" class="svg-accent-danger"/>
+  <line x1="468" y1="201" x2="468" y2="241" class="svg-divider"/>
+  <text x="268" y="217" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Sartane (-sartan)</text>
+  <text x="268" y="232" text-anchor="start" class="svg-mini">kompetitive AT${sSub('1')}-Blockade</text>
+  <text x="480" y="217" text-anchor="start" class="svg-drug-lbl">${sDrug('Candesartan')}, ${sDrug('Losartan')}</text>
+  <text x="480" y="232" text-anchor="start" class="svg-drug-lbl">${sDrug('Valsartan')}</text>
 
   <!-- 4. MRA -->
-  <rect x="284" y="255" width="344" height="38" rx="7" class="svg-box-danger"/>
-  <text x="296" y="271" text-anchor="start" class="svg-lbl-danger">⊖ ${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} (${sDrug('Spironolacton')}, ${sDrug('Eplerenon')})</text>
-  <text x="296" y="285" text-anchor="start" class="svg-mini">Aldosteron-Rezeptor-Antagonismus (Sammelrohr)</text>
-  <line x1="284" y1="274" x2="258" y2="274" class="svg-curve-danger svg-dashed-thin"/>
-  <line x1="258" y1="269" x2="258" y2="279" class="svg-curve-danger"/>
+  <line x1="256" y1="275" x2="232" y2="275" class="svg-conn"/>
+  <line x1="232" y1="270" x2="232" y2="280" class="svg-tbar-danger"/>
+  <rect x="256" y="255" width="412" height="40" rx="7" class="svg-card"/>
+  <rect x="256" y="255" width="3.5" height="40" rx="1.5" class="svg-accent-danger"/>
+  <line x1="468" y1="255" x2="468" y2="295" class="svg-divider"/>
+  <text x="268" y="271" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> ${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} (Sammelrohr)</text>
+  <text x="268" y="286" text-anchor="start" class="svg-mini">Aldosteron-Antagonismus</text>
+  <text x="480" y="279" text-anchor="start" class="svg-drug-lbl">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
 </svg>`,
   },
 
@@ -1223,69 +1239,87 @@ export const DIAGRAMS = {
     caption: '',
     defaultOpen: false,
     svg: `
-<svg viewBox="0 0 640 332" class="ph-svg" role="img" aria-label="Gerinnungskaskade mit Angriffspunkten von Vitamin-K-Antagonisten, Heparin, NMH, Fondaparinux, DOAKs und Fibrinolytika">
+<svg viewBox="0 0 680 334" class="ph-svg" role="img" aria-label="Gerinnungskaskade mit Angriffspunkten von Vitamin-K-Antagonisten, Heparin, NMH, Fondaparinux, DOAKs und Fibrinolytika">
   <!-- Column headers -->
-  <text x="132" y="14" text-anchor="middle" class="svg-axis-title">Gerinnungskaskade</text>
-  <text x="284" y="14" text-anchor="start" class="svg-axis-title">Pharmakologische Angriffspunkte</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">Gerinnungskaskade</text>
+  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Pharmakologische Hemmung</text>
+  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
 
   <!-- Pre-cascade hepatic synthesis banner (VKA) -->
-  <rect x="12" y="23" width="616" height="40" rx="7" class="svg-box-warn"/>
-  <text x="24" y="39" text-anchor="start" class="svg-lbl-warn">⊖ Vit.-K-Antagonisten (Synthesehemmung in der Leber)</text>
-  <text x="24" y="54" text-anchor="start" class="svg-mini">${sDrug('Phenprocoumon')}, ${sDrug('Warfarin')} → Faktoren II, VII, IX, X ↓ · Kontrolle: Quick / ${sAbbr('INR', 'International Normalized Ratio')}</text>
+  <rect x="12" y="23" width="656" height="40" rx="7" class="svg-card"/>
+  <rect x="12" y="23" width="3.5" height="40" rx="1.5" class="svg-accent-warn"/>
+  <line x1="468" y1="23" x2="468" y2="63" class="svg-divider"/>
+  <text x="26" y="39" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-warn">⊖</tspan> Vit.-K-Antagonisten (Leber-Synthesehemmung)</text>
+  <text x="26" y="54" text-anchor="start" class="svg-mini">Faktoren II, VII, IX, X ↓ · Kontrolle: Quick / ${sAbbr('INR', 'International Normalized Ratio')}</text>
+  <text x="480" y="47" text-anchor="start" class="svg-drug-lbl">${sDrug('Phenprocoumon')}, ${sDrug('Warfarin')}</text>
 
-  <!-- Left column: Coagulation cascade (x=12..252, center=132) -->
-  <rect x="12" y="76" width="114" height="40" rx="7" class="svg-box"/>
-  <text x="69" y="93" text-anchor="middle" class="svg-lbl-bold">Intrinsisch</text>
-  <text x="69" y="107" text-anchor="middle" class="svg-mini">XII→XI→IX · ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')}</text>
+  <!-- Left column: Coagulation cascade (x=12..226, center=119) -->
+  <rect x="12" y="76" width="102" height="40" rx="7" class="svg-box"/>
+  <text x="63" y="93" text-anchor="middle" class="svg-lbl-bold">Intrinsisch</text>
+  <text x="63" y="107" text-anchor="middle" class="svg-mini">XII→XI→IX · ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')}</text>
 
-  <rect x="138" y="76" width="114" height="40" rx="7" class="svg-box"/>
-  <text x="195" y="93" text-anchor="middle" class="svg-lbl-bold">Extrinsisch</text>
-  <text x="195" y="107" text-anchor="middle" class="svg-mini">${sAbbr('TF', 'Tissue Factor (Gewebefaktor)')} + VIIa · ${sAbbr('INR', 'International Normalized Ratio')}</text>
+  <rect x="124" y="76" width="102" height="40" rx="7" class="svg-box"/>
+  <text x="175" y="93" text-anchor="middle" class="svg-lbl-bold">Extrinsisch</text>
+  <text x="175" y="107" text-anchor="middle" class="svg-mini">${sAbbr('TF', 'Tissue Factor (Gewebefaktor)')} + VIIa · ${sAbbr('INR', 'International Normalized Ratio')}</text>
 
   <!-- Orthogonal convergence to Xa -->
-  <path d="M 69 116 L 69 128 L 195 128 L 195 116" class="svg-axis"/>
-  <line x1="132" y1="128" x2="132" y2="142" class="svg-axis"/>
-  <polygon points="132,147 127.5,140 136.5,140" class="svg-fill-text"/>
+  <path d="M 63 116 L 63 128 L 175 128 L 175 116" class="svg-axis"/>
+  <line x1="119" y1="128" x2="119" y2="142" class="svg-axis"/>
+  <polygon points="119,147 115,140 123,140" class="svg-fill-muted"/>
 
-  <rect x="44" y="148" width="176" height="36" rx="7" class="svg-box-primary"/>
-  <text x="132" y="170" text-anchor="middle" class="svg-lbl-primary">Faktor Xa</text>
+  <rect x="34" y="148" width="170" height="36" rx="7" class="svg-box-primary"/>
+  <text x="119" y="170" text-anchor="middle" class="svg-lbl-primary">Faktor Xa</text>
 
-  <line x1="132" y1="184" x2="132" y2="206" class="svg-axis"/>
-  <polygon points="132,211 127.5,204 136.5,204" class="svg-fill-text"/>
+  <line x1="119" y1="184" x2="119" y2="206" class="svg-axis"/>
+  <polygon points="119,211 115,204 123,204" class="svg-fill-muted"/>
 
-  <rect x="44" y="212" width="176" height="36" rx="7" class="svg-box-primary"/>
-  <text x="132" y="234" text-anchor="middle" class="svg-lbl-primary">Thrombin (IIa)</text>
+  <rect x="34" y="212" width="170" height="36" rx="7" class="svg-box-primary"/>
+  <text x="119" y="234" text-anchor="middle" class="svg-lbl-primary">Thrombin (IIa)</text>
 
-  <line x1="132" y1="248" x2="132" y2="270" class="svg-axis"/>
-  <polygon points="132,275 127.5,268 136.5,268" class="svg-fill-text"/>
+  <line x1="119" y1="248" x2="119" y2="270" class="svg-axis"/>
+  <polygon points="119,275 115,268 123,268" class="svg-fill-muted"/>
 
-  <rect x="22" y="276" width="220" height="40" rx="7" class="svg-box"/>
-  <text x="132" y="293" text-anchor="middle" class="svg-lbl-bold">Fibrinogen → Fibrin</text>
-  <text x="132" y="308" text-anchor="middle" class="svg-mini">stabiles Fibrin-Gerinnsel</text>
+  <rect x="16" y="276" width="206" height="44" rx="7" class="svg-box"/>
+  <text x="119" y="294" text-anchor="middle" class="svg-lbl-bold">Fibrinogen → Fibrin</text>
+  <text x="119" y="310" text-anchor="middle" class="svg-mini">stabiles Fibrin-Gerinnsel</text>
 
-  <!-- Right column: Drug targets (x=284..628, width=344) -->
+  <!-- Right column: Drug targets (x=256..668, divider at x=468) -->
   <!-- 1. Xa-Hemmer -->
-  <rect x="284" y="138" width="344" height="56" rx="7" class="svg-box-danger"/>
-  <text x="296" y="155" text-anchor="start" class="svg-lbl-danger">⊖ Faktor-Xa-Hemmer</text>
-  <text x="296" y="171" text-anchor="start" class="svg-mini">Direkt (-xaban): ${sDrug('Rivaroxaban')}, ${sDrug('Apixaban')}, ${sDrug('Edoxaban')}</text>
-  <text x="296" y="185" text-anchor="start" class="svg-mini">Indirekt (${sAbbr('AT III', 'Antithrombin III')}): ${sAbbr('NMH', 'Niedermolekulares Heparin')}, ${sDrug('Fondaparinux')}, ${sAbbr('UFH', 'Unfraktioniertes Heparin')}</text>
-  <line x1="284" y1="166" x2="226" y2="166" class="svg-curve-danger svg-dashed-thin"/>
-  <line x1="226" y1="161" x2="226" y2="171" class="svg-curve-danger"/>
+  <line x1="256" y1="166" x2="210" y2="166" class="svg-conn"/>
+  <line x1="210" y1="161" x2="210" y2="171" class="svg-tbar-danger"/>
+  <rect x="256" y="138" width="412" height="56" rx="7" class="svg-card"/>
+  <rect x="256" y="138" width="3.5" height="56" rx="1.5" class="svg-accent-danger"/>
+  <line x1="468" y1="138" x2="468" y2="194" class="svg-divider"/>
+  <text x="268" y="155" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Faktor-Xa-Hemmer</text>
+  <text x="268" y="171" text-anchor="start" class="svg-mini">Direkt (-xaban)</text>
+  <text x="268" y="185" text-anchor="start" class="svg-mini">Indirekt (über ${sAbbr('AT III', 'Antithrombin III')})</text>
+  <text x="480" y="160" text-anchor="start" class="svg-drug-lbl">${sDrug('Rivaroxaban')}, ${sDrug('Apixaban')},</text>
+  <text x="480" y="173" text-anchor="start" class="svg-drug-lbl">${sDrug('Edoxaban')}</text>
+  <text x="480" y="187" text-anchor="start" class="svg-mini">${sAbbr('NMH', 'Niedermolekulares Heparin')}, ${sDrug('Fondaparinux')}, ${sAbbr('UFH', 'Unfraktioniertes Heparin')}</text>
 
   <!-- 2. Thrombin-Hemmer -->
-  <rect x="284" y="204" width="344" height="56" rx="7" class="svg-box-danger"/>
-  <text x="296" y="221" text-anchor="start" class="svg-lbl-danger">⊖ Thrombin-Hemmer (IIa)</text>
-  <text x="296" y="237" text-anchor="start" class="svg-mini">Direkt: ${sDrug('Dabigatran')}, ${sDrug('Argatroban')}, ${sDrug('Hirudin')}</text>
-  <text x="296" y="251" text-anchor="start" class="svg-mini">Indirekt (${sAbbr('AT III', 'Antithrombin III')}): ${sAbbr('UFH', 'Unfraktioniertes Heparin')} (Kontrolle: ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')})</text>
-  <line x1="284" y1="230" x2="226" y2="230" class="svg-curve-danger svg-dashed-thin"/>
-  <line x1="226" y1="225" x2="226" y2="235" class="svg-curve-danger"/>
+  <line x1="256" y1="230" x2="210" y2="230" class="svg-conn"/>
+  <line x1="210" y1="225" x2="210" y2="235" class="svg-tbar-danger"/>
+  <rect x="256" y="202" width="412" height="56" rx="7" class="svg-card"/>
+  <rect x="256" y="202" width="3.5" height="56" rx="1.5" class="svg-accent-danger"/>
+  <line x1="468" y1="202" x2="468" y2="258" class="svg-divider"/>
+  <text x="268" y="219" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Thrombin-Hemmer (IIa)</text>
+  <text x="268" y="235" text-anchor="start" class="svg-mini">Direkt</text>
+  <text x="268" y="249" text-anchor="start" class="svg-mini">Indirekt (${sAbbr('AT III', 'Antithrombin III')} · ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')})</text>
+  <text x="480" y="229" text-anchor="start" class="svg-drug-lbl">${sDrug('Dabigatran')}, ${sDrug('Argatroban')},</text>
+  <text x="480" y="242" text-anchor="start" class="svg-drug-lbl">${sDrug('Hirudin')}</text>
+  <text x="480" y="253" text-anchor="start" class="svg-mini">${sAbbr('UFH', 'Unfraktioniertes Heparin')}</text>
 
   <!-- 3. Fibrinolyse -->
-  <rect x="284" y="274" width="344" height="44" rx="7" class="svg-box-success"/>
-  <text x="296" y="292" text-anchor="start" class="svg-lbl-success">Fibrinolyse: ${sDrug('Alteplase')} (${sAbbr('rt-PA', 'Rekombinanter Gewebe-Plasminogenaktivator')}) → Plasmin</text>
-  <text x="296" y="307" text-anchor="start" class="svg-mini">⊖ Antifibrinolytikum: ${sDrug('Tranexamsäure')}</text>
-  <line x1="284" y1="296" x2="253" y2="296" class="svg-curve-success svg-dashed-thin"/>
-  <polygon points="247,296 254,292 254,300" class="svg-fill-success"/>
+  <line x1="256" y1="296" x2="233" y2="296" class="svg-conn"/>
+  <polygon points="227,296 234,292 234,300" class="svg-fill-success"/>
+  <rect x="256" y="272" width="412" height="48" rx="7" class="svg-card"/>
+  <rect x="256" y="272" width="3.5" height="48" rx="1.5" class="svg-accent-success"/>
+  <line x1="468" y1="272" x2="468" y2="320" class="svg-divider"/>
+  <text x="268" y="292" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-success">+</tspan> Fibrinolyse (→ Plasmin)</text>
+  <text x="268" y="308" text-anchor="start" class="svg-mini">⊖ Antifibrinolytikum</text>
+  <text x="480" y="292" text-anchor="start" class="svg-drug-lbl">${sDrug('Alteplase')} (${sAbbr('rt-PA', 'Rekombinanter Gewebe-Plasminogenaktivator')})</text>
+  <text x="480" y="308" text-anchor="start" class="svg-drug-lbl">${sDrug('Tranexamsäure')}</text>
 </svg>`,
   },
 
@@ -1294,77 +1328,87 @@ export const DIAGRAMS = {
     caption: '',
     defaultOpen: false,
     svg: `
-<svg viewBox="0 0 640 322" class="ph-svg" role="img" aria-label="Nephron-Schema mit Angriffspunkten von Carboanhydrasehemmern, Schleifendiuretika, Thiaziden, kaliumsparenden Diuretika und Vaptanen">
+<svg viewBox="0 0 680 310" class="ph-svg" role="img" aria-label="Nephron-Schema mit Angriffspunkten von Carboanhydrasehemmern, Schleifendiuretika, Thiaziden, kaliumsparenden Diuretika und Vaptanen">
   <!-- Column headers -->
-  <text x="132" y="14" text-anchor="middle" class="svg-axis-title">Nephron-Abschnitte</text>
-  <text x="284" y="14" text-anchor="start" class="svg-axis-title">Diuretika &amp; Angriffspunkte</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">Nephron-Abschnitte</text>
+  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Diuretika &amp; Mechanismus</text>
+  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
 
-  <!-- Stylized nephron (left column: x=12..252) -->
-  <circle cx="42" cy="70" r="20" class="svg-box-primary"/>
-  <text x="42" y="74" text-anchor="middle" class="svg-mini">Glom.</text>
+  <!-- Stylized nephron (left column: x=12..226) -->
+  <circle cx="38" cy="70" r="19" class="svg-box-primary"/>
+  <text x="38" y="74" text-anchor="middle" class="svg-mini">Glom.</text>
 
   <!-- Tubule path -->
-  <path d="M 62 70 L 122 70 L 122 246 C 122 266, 166 266, 166 246 L 166 70 L 222 70 L 222 278" fill="none" stroke="var(--border)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 62 70 L 122 70 L 122 246 C 122 266, 166 266, 166 246 L 166 70 L 222 70 L 222 278" fill="none" stroke="var(--surface-alt)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 57 70 L 112 70 L 112 236 C 112 256, 154 256, 154 236 L 154 70 L 206 70 L 206 268" fill="none" stroke="var(--border)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 57 70 L 112 70 L 112 236 C 112 256, 154 256, 154 236 L 154 70 L 206 70 L 206 268" fill="none" stroke="var(--surface)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- Segment labels -->
-  <text x="95" y="48" text-anchor="middle" class="svg-mini">Prox. Tubulus</text>
-  <text x="144" y="280" text-anchor="middle" class="svg-mini">Henle-Schleife</text>
-  <text x="194" y="48" text-anchor="middle" class="svg-mini">Dist. Tubulus</text>
-  <text x="222" y="298" text-anchor="middle" class="svg-mini">Sammelrohr</text>
+  <text x="86" y="47" text-anchor="middle" class="svg-mini">Prox. Tubulus</text>
+  <text x="133" y="270" text-anchor="middle" class="svg-mini">Henle-Schleife</text>
+  <text x="180" y="47" text-anchor="middle" class="svg-mini">Dist. Tubulus</text>
+  <text x="206" y="288" text-anchor="middle" class="svg-mini">Sammelrohr</text>
 
-  <!-- Numbered site markers on nephron -->
-  <circle cx="95" cy="70" r="9" class="svg-dot-warn"/>
-  <text x="95" y="73.5" text-anchor="middle" class="svg-badge-num">1</text>
+  <!-- Calm uniform numbered markers on nephron -->
+  <circle cx="86" cy="70" r="9" class="svg-num-ring"/>
+  <text x="86" y="73.5" text-anchor="middle" class="svg-num-txt">1</text>
 
-  <circle cx="166" cy="162" r="9" class="svg-dot-danger"/>
-  <text x="166" y="165.5" text-anchor="middle" class="svg-badge-num">2</text>
+  <circle cx="154" cy="156" r="9" class="svg-num-ring"/>
+  <text x="154" y="159.5" text-anchor="middle" class="svg-num-txt">2</text>
 
-  <circle cx="194" cy="70" r="9" class="svg-dot-primary"/>
-  <text x="194" y="73.5" text-anchor="middle" class="svg-badge-num">3</text>
+  <circle cx="180" cy="70" r="9" class="svg-num-ring"/>
+  <text x="180" y="73.5" text-anchor="middle" class="svg-num-txt">3</text>
 
-  <circle cx="222" cy="178" r="9" class="svg-dot-success"/>
-  <text x="222" y="181.5" text-anchor="middle" class="svg-badge-num">4</text>
+  <circle cx="206" cy="168" r="9" class="svg-num-ring"/>
+  <text x="206" y="171.5" text-anchor="middle" class="svg-num-txt">4</text>
 
-  <circle cx="222" cy="240" r="9" class="svg-dot-muted"/>
-  <text x="222" y="243.5" text-anchor="middle" class="svg-badge-num">5</text>
+  <circle cx="206" cy="226" r="9" class="svg-num-ring-muted"/>
+  <text x="206" y="229.5" text-anchor="middle" class="svg-num-txt-muted">5</text>
 
-  <!-- Right column: 5 aligned drug cards (x=284..628, width=344) -->
-  <!-- 1. Carboanhydrasehemmer -->
-  <rect x="284" y="26" width="344" height="50" rx="7" class="svg-box-warn"/>
-  <circle cx="302" cy="51" r="9" class="svg-dot-warn"/>
-  <text x="302" y="54.5" text-anchor="middle" class="svg-badge-num">1</text>
-  <text x="320" y="45" text-anchor="start" class="svg-lbl-warn">Carboanhydrasehemmer</text>
-  <text x="320" y="61" text-anchor="start" class="svg-mini">${sDrug('Acetazolamid')} · ⊖ CA (HCO${sSub('3')}${sSup('−')} ↓) · prox. Tubulus</text>
+  <!-- Right unified table card (x=256..668, vertical divider at x=468) -->
+  <rect x="256" y="24" width="412" height="276" rx="8" class="svg-card"/>
+  <line x1="468" y1="24" x2="468" y2="300" class="svg-divider"/>
+  <line x1="256" y1="76" x2="668" y2="76" class="svg-divider"/>
+  <line x1="256" y1="128" x2="668" y2="128" class="svg-divider"/>
+  <line x1="256" y1="180" x2="668" y2="180" class="svg-divider"/>
+  <line x1="256" y1="246" x2="668" y2="246" class="svg-divider"/>
 
-  <!-- 2. Schleifendiuretika -->
-  <rect x="284" y="85" width="344" height="50" rx="7" class="svg-box-danger"/>
-  <circle cx="302" cy="110" r="9" class="svg-dot-danger"/>
-  <text x="302" y="113.5" text-anchor="middle" class="svg-badge-num">2</text>
-  <text x="320" y="104" text-anchor="start" class="svg-lbl-danger">Schleifendiuretika</text>
-  <text x="320" y="120" text-anchor="start" class="svg-mini">${sDrug('Furosemid')}, ${sDrug('Torasemid')} · ⊖ ${sAbbr('NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2')} (Henle)</text>
+  <!-- Row 1: Carboanhydrasehemmer -->
+  <circle cx="275" cy="50" r="9" class="svg-num-ring-soft"/>
+  <text x="275" y="53.5" text-anchor="middle" class="svg-num-txt">1</text>
+  <text x="293" y="45" text-anchor="start" class="svg-lbl-bold">Carboanhydrasehemmer</text>
+  <text x="293" y="61" text-anchor="start" class="svg-mini">⊖ CA (HCO${sSub('3')}${sSup('−')} ↓) · prox. Tubulus</text>
+  <text x="480" y="54" text-anchor="start" class="svg-drug-lbl">${sDrug('Acetazolamid')}</text>
 
-  <!-- 3. Thiazide -->
-  <rect x="284" y="144" width="344" height="50" rx="7" class="svg-box-primary"/>
-  <circle cx="302" cy="169" r="9" class="svg-dot-primary"/>
-  <text x="302" y="172.5" text-anchor="middle" class="svg-badge-num">3</text>
-  <text x="320" y="163" text-anchor="start" class="svg-lbl-primary">Thiazide</text>
-  <text x="320" y="179" text-anchor="start" class="svg-mini">${sAbbr('HCT', 'Hydrochlorothiazid')}, ${sDrug('Chlortalidon')} · ⊖ ${sAbbr('NCC', 'Na⁺-Cl⁻-Cotransporter')} (frühdistal)</text>
+  <!-- Row 2: Schleifendiuretika -->
+  <circle cx="275" cy="102" r="9" class="svg-num-ring-soft"/>
+  <text x="275" y="105.5" text-anchor="middle" class="svg-num-txt">2</text>
+  <text x="293" y="97" text-anchor="start" class="svg-lbl-bold">Schleifendiuretika</text>
+  <text x="293" y="113" text-anchor="start" class="svg-mini">⊖ ${sAbbr('NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2')} · Henle-Schleife</text>
+  <text x="480" y="106" text-anchor="start" class="svg-drug-lbl">${sDrug('Furosemid')}, ${sDrug('Torasemid')}</text>
 
-  <!-- 4. K+-Sparer -->
-  <rect x="284" y="203" width="344" height="58" rx="7" class="svg-box-success"/>
-  <circle cx="302" cy="232" r="9" class="svg-dot-success"/>
-  <text x="302" y="235.5" text-anchor="middle" class="svg-badge-num">4</text>
-  <text x="320" y="220" text-anchor="start" class="svg-lbl-success">K${sSup('+')}-Sparer (Sammelrohr)</text>
-  <text x="320" y="236" text-anchor="start" class="svg-mini">${sDrug('Amilorid')}, ${sDrug('Triamteren')} (⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')})</text>
-  <text x="320" y="250" text-anchor="start" class="svg-mini">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')} (Aldosteron-Antagonisten)</text>
+  <!-- Row 3: Thiazide -->
+  <circle cx="275" cy="154" r="9" class="svg-num-ring-soft"/>
+  <text x="275" y="157.5" text-anchor="middle" class="svg-num-txt">3</text>
+  <text x="293" y="149" text-anchor="start" class="svg-lbl-bold">Thiazide</text>
+  <text x="293" y="165" text-anchor="start" class="svg-mini">⊖ ${sAbbr('NCC', 'Na⁺-Cl⁻-Cotransporter')} · frühdist. Tubulus</text>
+  <text x="480" y="149" text-anchor="start" class="svg-drug-lbl">${sAbbr('HCT', 'Hydrochlorothiazid')}, ${sDrug('Chlortalidon')}</text>
+  <text x="480" y="165" text-anchor="start" class="svg-drug-lbl">${sDrug('Indapamid')}</text>
 
-  <!-- 5. Vaptane -->
-  <rect x="284" y="270" width="344" height="44" rx="7" class="svg-box"/>
-  <circle cx="302" cy="292" r="9" class="svg-dot-muted"/>
-  <text x="302" y="295.5" text-anchor="middle" class="svg-badge-num">5</text>
-  <text x="320" y="287" text-anchor="start" class="svg-lbl-bold">Vaptane (${sDrug('Tolvaptan')})</text>
-  <text x="320" y="302" text-anchor="start" class="svg-mini">⊖ ${sAbbr(`V${sSub('2')}`, 'Vasopressin-V₂-Rezeptor')}-Rezeptor (${sAbbr('AQP2', 'Aquaporin 2')}) · Sammelrohr</text>
+  <!-- Row 4: K+-Sparer -->
+  <circle cx="275" cy="213" r="9" class="svg-num-ring-soft"/>
+  <text x="275" y="216.5" text-anchor="middle" class="svg-num-txt">4</text>
+  <text x="293" y="199" text-anchor="start" class="svg-lbl-bold">K${sSup('+')}-Sparer (Sammelrohr)</text>
+  <text x="293" y="215" text-anchor="start" class="svg-mini">⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')}</text>
+  <text x="293" y="231" text-anchor="start" class="svg-mini">Aldosteron-Antagonisten</text>
+  <text x="480" y="215" text-anchor="start" class="svg-drug-lbl">${sDrug('Amilorid')}, ${sDrug('Triamteren')}</text>
+  <text x="480" y="231" text-anchor="start" class="svg-drug-lbl">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
+
+  <!-- Row 5: Vaptane -->
+  <circle cx="275" cy="273" r="9" class="svg-num-ring-muted"/>
+  <text x="275" y="276.5" text-anchor="middle" class="svg-num-txt-muted">5</text>
+  <text x="293" y="268" text-anchor="start" class="svg-lbl-bold">Vaptane</text>
+  <text x="293" y="284" text-anchor="start" class="svg-mini">⊖ ${sAbbr(`V${sSub('2')}`, 'Vasopressin-V₂-Rezeptor')}-Rezeptor (${sAbbr('AQP2', 'Aquaporin 2')})</text>
+  <text x="480" y="277" text-anchor="start" class="svg-drug-lbl">${sDrug('Tolvaptan')}</text>
 </svg>`,
   },
 
