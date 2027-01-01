@@ -3015,8 +3015,11 @@ function renderPlanAnalytics(summaryArg = null) {
       barsSvg += `<g class="anki-bar-group" data-bin="${i}">${rects}</g>`;
     });
 
+    const selectedScopes = Array.isArray(state.examScopes) ? state.examScopes : [];
+    const selectedScopeSet = selectedScopes.length > 0 ? new Set(selectedScopes) : null;
     const examMarkersByDate = new Map();
     for (const exam of getMyExamsSorted()) {
+      if (selectedScopeSet && !selectedScopeSet.has(exam.scopeId)) continue;
       const days = getDaysUntilExam(exam.examDate);
       if (days == null || days < 0 || days > sim.horizonDays) continue;
       const scope = EXAM_SCOPE_MAP.get(exam.scopeId);
@@ -3024,27 +3027,21 @@ function renderPlanAnalytics(summaryArg = null) {
       const marker = examMarkersByDate.get(exam.examDate) || {
         days,
         labels: [],
-        isSelected: false,
       };
       if (!marker.labels.includes(label)) marker.labels.push(label);
-      marker.isSelected ||= (state.examScopes || []).includes(exam.scopeId);
       examMarkersByDate.set(exam.examDate, marker);
     }
     if (hasExam && !examMarkersByDate.has(plan.examDate) && sim.examDays <= sim.horizonDays) {
       examMarkersByDate.set(plan.examDate, {
         days: sim.examDays,
         labels: [getScopeSummary().short],
-        isSelected: true,
       });
     }
     const examMarkerSvg = [...examMarkersByDate.entries()]
       .map(([date, marker]) => {
         const x = padL + (marker.days / Math.max(1, sim.horizonDays)) * plotW;
-        const markerClass = marker.isSelected
-          ? 'anki-exam-marker'
-          : 'anki-exam-marker anki-exam-marker-other';
         const title = escapeHtml(`Klausur: ${marker.labels.join(' / ')} · ${formatIsoDateDE(date)}`);
-        return `<line class="${markerClass}" x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}"><title>${title}</title></line>`;
+        return `<line class="anki-exam-marker" x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}"><title>${title}</title></line>`;
       })
       .join('');
 
