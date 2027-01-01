@@ -2539,6 +2539,20 @@ function formatHoursDE(hours) {
   return formatDurationSec(Math.max(0, Number(hours) || 0) * 3600);
 }
 
+function fsrsFuzzRange(rawInterval) {
+  if (rawInterval < 2.5) {
+    const rounded = Math.max(1, Math.round(rawInterval));
+    return [rounded, rounded];
+  }
+  let delta = 1.0;
+  delta += 0.15 * Math.min(rawInterval - 2.5, 4.5);
+  if (rawInterval > 7.0) delta += 0.1 * Math.min(rawInterval - 7.0, 13.0);
+  if (rawInterval > 20.0) delta += 0.05 * (rawInterval - 20.0);
+  const minIvl = Math.max(2, Math.round(rawInterval - delta));
+  const maxIvl = Math.max(minIvl, Math.round(rawInterval + delta));
+  return [minIvl, maxIvl];
+}
+
 function simulateSrsForecast(s, rangeOpt = 'exam') {
   const { pool, plan, gradeCfg, daysLeft, bufferDays, dailyNewTarget, newIds, todayNewIds } = s;
   const startToday = getStartOfDayMs(0);
@@ -2585,10 +2599,67 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   const newErrorRate = Math.max(0.05, Math.min(0.45, getPersonalErrorRate(DEFAULT_ERROR_RATE)));
   let lapseAcc = 0;
   let newErrAcc = 0;
+  let fracAcc = 0;
   let remNew = newIds.length;
   const lastNewDay = hasExam ? Math.max(0, examDays - bufferDays) : horizonDays;
   let simReviewChecks = 0;
   let simReviewLapses = 0;
+
+  // Anki-style load-balanced FSRS-6 fuzzing prevents artificial resonance waves and exam-eve pileups
+  const pickFuzzedInterval = (d, nextS, simDaysLeft) => {
+    const rawInt = Math.max(1, srsIntervalForRetention(nextS, targetR));
+    let minIvl;
+    let maxIvl;
+    if (rawInt < 2.5) {
+      const lo = Math.max(1, Math.floor(rawInt));
+      const hi = Math.max(lo, Math.ceil(rawInt));
+      if (lo === hi) {
+        minIvl = lo;
+        maxIvl = lo;
+      } else {
+        fracAcc += rawInt - lo;
+        if (fracAcc >= 1) {
+          fracAcc -= 1;
+          minIvl = hi;
+          maxIvl = hi;
+        } else {
+          minIvl = lo;
+          maxIvl = lo;
+        }
+      }
+    } else {
+      [minIvl, maxIvl] = fsrsFuzzRange(rawInt);
+    }
+
+    if (simDaysLeft != null && simDaysLeft >= 2) {
+      const rAtExam = srsRetrievability(simDaysLeft, nextS);
+      if (rAtExam < targetR) {
+        const examCap = Math.max(1, simDaysLeft - 1);
+        maxIvl = Math.min(maxIvl, examCap);
+        minIvl = Math.min(minIvl, maxIvl);
+      }
+    }
+
+    if (minIvl === maxIvl) return minIvl;
+    const remHorizon = horizonDays - d;
+    if (rawInt > remHorizon) return Math.round(rawInt);
+
+    const searchMax = Math.min(maxIvl, remHorizon);
+    if (searchMax <= minIvl) return minIvl;
+
+    let bestIvl = Math.min(searchMax, Math.max(minIvl, Math.round(rawInt)));
+    let bestScore = Infinity;
+    for (let ivl = minIvl; ivl <= searchMax; ivl++) {
+      const load = dayQueues[d + ivl].length;
+      const distPenalty = Math.abs(ivl - rawInt) * 0.25;
+      const score = load + distPenalty;
+      if (score < bestScore) {
+        bestScore = score;
+        bestIvl = ivl;
+      }
+    }
+    return bestIvl;
+  };
 
   for (let d = 0; d <= horizonDays; d++) {
     const simNow = startToday + d * MS_PER_DAY + 12 * 3600000;
@@ -2611,11 +2682,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
           elapsed < 1
             ? fsrsShortTermStability(prevS, 3)
             : fsrsNextRecallStability(nextD, prevS, srsRetrievability(elapsed, prevS), 3);
-        let intDays = Math.max(1, Math.round(srsIntervalForRetention(nextS, targetR)));
-        if (simDaysLeft != null && simDaysLeft >= 2) {
-          const rAtExam = srsRetrievability(simDaysLeft, nextS);
-          if (rAtExam < targetR) intDays = Math.min(intDays, Math.max(1, simDaysLeft - 1));
-        }
+        const intDays = pickFuzzedInterval(d, nextS, simDaysLeft);
         const nextDay = d + intDays;
         if (nextDay <= horizonDays) {
           dayQueues[nextDay].push({
@@ -2640,16 +2707,12 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
       if (isLapse) {
         lapseAcc -= 1;
         simReviewLapses += 1;
-        // Lapsed review: 1 failed recall + 1 same-day relearning pass -> FSRS-6 post-lapse stability
-        daily[d].relearn += 2;
+        // Count each lapsed card once in relearn (no double-counting same-day retry in bar height)
+        daily[d].relearn += 1;
         const nextD = fsrsNextD(prevD, 1);
         const forgetS = fsrsNextForgetStability(nextD, prevS, R);
         const relearnPassS = fsrsShortTermStability(forgetS, 3);
-        let intDays = Math.max(1, Math.round(srsIntervalForRetention(relearnPassS, targetR)));
-        if (simDaysLeft != null && simDaysLeft >= 2) {
-          const rAtExam = srsRetrievability(simDaysLeft, relearnPassS);
-          if (rAtExam < targetR) intDays = Math.min(intDays, Math.max(1, simDaysLeft - 1));
-        }
+        const intDays = pickFuzzedInterval(d, relearnPassS, simDaysLeft);
         const nextDay = d + intDays;
         if (nextDay <= horizonDays) {
           dayQueues[nextDay].push({
@@ -2670,13 +2733,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
 
       const nextD = fsrsNextD(prevD, 3);
       const nextS = fsrsNextRecallStability(nextD, prevS, R, 3);
-      let intDays = Math.max(1, Math.round(srsIntervalForRetention(nextS, targetR)));
-      if (simDaysLeft != null && simDaysLeft >= 2) {
-        const rAtExam = srsRetrievability(simDaysLeft, nextS);
-        if (rAtExam < targetR) {
-          intDays = Math.min(intDays, Math.max(1, simDaysLeft - 1));
-        }
-      }
+      const intDays = pickFuzzedInterval(d, nextS, simDaysLeft);
       const nextDay = d + intDays;
       if (nextDay <= horizonDays) {
         dayQueues[nextDay].push({
@@ -2706,14 +2763,10 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
         if (passCount > 0) {
           const goodS = FSRS6_W[2];
           const goodD = Number(fsrsInitD(3).toFixed(2));
-          let goodInt = Math.max(1, Math.round(srsIntervalForRetention(goodS, targetR)));
-          if (simDaysLeft != null && simDaysLeft >= 2) {
-            const rAtExam = srsRetrievability(simDaysLeft, goodS);
-            if (rAtExam < targetR) goodInt = Math.min(goodInt, Math.max(1, simDaysLeft - 1));
-          }
-          const nextDay = d + goodInt;
-          if (nextDay <= horizonDays) {
-            for (let k = 0; k < passCount; k++) {
+          for (let k = 0; k < passCount; k++) {
+            const goodInt = pickFuzzedInterval(d, goodS, simDaysLeft);
+            const nextDay = d + goodInt;
+            if (nextDay <= horizonDays) {
               dayQueues[nextDay].push({
                 stability: Number(goodS.toFixed(2)),
                 difficulty: goodD,
@@ -2727,19 +2780,14 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
           }
         }
 
-        // Failed new cards: 1 same-day relearn retry, then FSRS-6 S0(Again) -> short-term pass -> next day
+        // Failed new cards: already counted in newCards today; graduate via short-term stability
         if (failCount > 0) {
-          daily[d].relearn += failCount;
           const failS = fsrsShortTermStability(FSRS6_W[0], 3);
           const failD = Number(fsrsInitD(1).toFixed(2));
-          let failInt = Math.max(1, Math.round(srsIntervalForRetention(failS, targetR)));
-          if (simDaysLeft != null && simDaysLeft >= 2) {
-            const rAtExam = srsRetrievability(simDaysLeft, failS);
-            if (rAtExam < targetR) failInt = Math.min(failInt, Math.max(1, simDaysLeft - 1));
-          }
-          const nextDay = d + failInt;
-          if (nextDay <= horizonDays) {
-            for (let k = 0; k < failCount; k++) {
+          for (let k = 0; k < failCount; k++) {
+            const failInt = pickFuzzedInterval(d, failS, simDaysLeft);
+            const nextDay = d + failInt;
+            if (nextDay <= horizonDays) {
               dayQueues[nextDay].push({
                 stability: Number(failS.toFixed(2)),
                 difficulty: failD,
