@@ -54,7 +54,11 @@ const DRUG_ENTRIES = [
   ['Atropin', 'Parasympatholytikum (kompetitiver M-Rezeptor-Antagonist, tertiär/ZNS-gängig) · Bradykardie/AV-Block, Antidot bei Organophosphat-Vergiftung; UAW: Mydriasis, Tachykardie, Mundtrockenheit, Harnverhalt'],
   ['Scopolamin', 'Parasympatholytikum (M-Antagonist, stark ZNS-gängig) · Kinetose-Prophylaxe (transdermales Pflaster) & präoperative Sekretionshemmung'],
   ['Butylscopolamin', 'Quartäres Parasympatholytikum (nicht ZNS-gängig, schlechte p.o.-Resorption) · Spasmolytikum bei Abdominal- & Gallenkoliken'],
+  ['Trospium', 'Quartäres Parasympatholytikum (nicht ZNS-gängig, M-Antagonist) · überaktive Blase / Dranginkontinenz (günstiger bei älteren Patienten als tertiäre Spasmolytika)', ['Trospiumchlorid']],
+  ['Oxybutynin', 'Tertiäres Parasympatholytikum (M₃-Antagonist, ZNS-gängig) · überaktive Blase / Dranginkontinenz; UAW: Mundtrockenheit, Obstipation, Verwirrtheit (bes. im Alter)'],
   ['Tropicamid', 'Kurzwirksames Parasympatholytikum (M-Antagonist) · diagnostische Mydriasis & Zykloplegie für die Funduskopie'],
+  ['Nikotin', 'Agonist an neuronalen Nikotinrezeptoren (Nₙ in vegetativen Ganglien, Nebennierenmark & ZNS) · Raucherentwöhnung (Ersatztherapie); in hoher Dosis Depolarisationsblock', ['Nicotin']],
+  ['Vareniclin', 'Partialagonist an zentralen α₄β₂-Nikotinrezeptoren (Nₙ) · Tabakentwöhnung (mildert Entzug & dämpft Belohnungseffekt von Nikotin)'],
 
   // =========================================================================
   // 2. RAAS, Gefäßwirksame Pharmaka & Herzinsuffizienz

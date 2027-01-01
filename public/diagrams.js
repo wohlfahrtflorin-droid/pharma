@@ -1457,49 +1457,94 @@ export const DIAGRAMS = {
 
   'parasympathikus-schema': {
     title: 'Kurzübersicht: Parasympathikus (M- & N-Rezeptoren)',
-    caption: 'Quartäre Amine sind nicht ZNS-gängig, tertiäre (Atropin, Physostigmin, Scopolamin) passieren die Blut-Hirn-Schranke. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: 'Matrix nach Rezeptor/Angriffspunkt (Zeilen) und Wirkprinzip (Spalten). Quartäre Amine sind nicht ZNS-gängig, tertiäre (Atropin, Scopolamin, Physostigmin) passieren die Blut-Hirn-Schranke. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
     defaultOpen: true,
     svg: `
-<div class="ov-grid" role="region" aria-label="Parasympathikus-Kurzübersicht">
-  <div class="ov-card">
-    <div class="ov-title pk-primary">Direkte Parasympathomimetika (M-Agonisten)</div>
-    <ul class="ov-list">
-      <li><span class="ov-drug" data-drug="Acetylcholin">Acetylcholin</span> (sofort durch AChE gespalten, kaum therap.)</li>
-      <li><span class="ov-drug" data-drug="Carbachol">Carbachol</span> (AChE-stabil · M + N · Glaukom-AT)</li>
-      <li><span class="ov-drug" data-drug="Pilocarpin">Pilocarpin</span> (Glaukom · Xerostomie/Sjögren, Schwitzen↑)</li>
-      <li><span class="ov-drug" data-drug="Bethanechol">Bethanechol</span> (selektiv M · Blasen-/Darmatonie)</li>
-    </ul>
-  </div>
-
-  <div class="ov-card">
-    <div class="ov-title pk-success">Indirekte (AChE-Hemmer)</div>
-    <ul class="ov-list">
-      <li><strong>Peripher (quartär):</strong> <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span>, <span class="ov-drug" data-drug="Pyridostigmin">Pyridostigmin</span> (Myasthenia gravis, Ileus), <span class="ov-drug" data-drug="Edrophonium">Edrophonium</span></li>
-      <li><strong>${abbrHtml('ZNS', 'Zentralnervensystem')}-gängig (tertiär):</strong> <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span> (Antidot anticholinerges Syndrom)</li>
-      <li><strong>Alzheimer:</strong> <span class="ov-drug" data-drug="Donepezil">Donepezil</span>, <span class="ov-drug" data-drug="Rivastigmin">Rivastigmin</span>, <span class="ov-drug" data-drug="Galantamin">Galantamin</span></li>
-      <li><strong>Irreversibel:</strong> Organophosphate (E605) → Antidot <span class="ov-drug" data-drug="Atropin">Atropin</span> + <span class="ov-drug" data-drug="Obidoxim">Obidoxim</span></li>
-    </ul>
-  </div>
-
-  <div class="ov-card">
-    <div class="ov-title pk-warn">Parasympatholytika (M-Antagonisten)</div>
-    <ul class="ov-list">
-      <li><strong>${abbrHtml('ZNS', 'Zentralnervensystem')}-gängig:</strong> <span class="ov-drug" data-drug="Atropin">Atropin</span> (Bradykardie, Antidot), <span class="ov-drug" data-drug="Scopolamin">Scopolamin</span> (Kinetose), <span class="ov-drug" data-drug="Biperiden">Biperiden</span> (EPMS)</li>
-      <li><strong>Peripher (quartär):</strong> <span class="ov-drug" data-drug="Butylscopolamin">Butylscopolamin</span> (Spasmolytikum), <span class="ov-drug" data-drug="Trospium">Trospium</span></li>
-      <li><strong>Bronchien:</strong> <span class="ov-drug" data-drug="Ipratropium">Ipratropium</span> (kurz), <span class="ov-drug" data-drug="Tiotropium">Tiotropium</span> (lang, ${abbrHtml('COPD', 'Chronisch obstruktive Lungenerkrankung')})</li>
-      <li><strong>Auge / Blase:</strong> <span class="ov-drug" data-drug="Tropicamid">Tropicamid</span> (Mydriasis), <span class="ov-drug" data-drug="Oxybutynin">Oxybutynin</span> · <strong>KI:</strong> Engwinkelglaukom, ${abbrHtml('BPH', 'Benigne Prostatahyperplasie')}</li>
-    </ul>
-  </div>
-
-  <div class="ov-card">
-    <div class="ov-title ov-danger">N<sub>M</sub>-Rezeptor – Muskelrelaxanzien</div>
-    <ul class="ov-list">
-      <li><strong>Depolarisierend:</strong> <span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span> / <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span> (Blitzintubation, Faszikulationen)</li>
-      <li><strong>KI Suxamethonium:</strong> Hyperkaliämie, Verbrennung, Immobilisation, maligne Hyperthermie</li>
-      <li><strong>Nicht-depolarisierend:</strong> <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Pancuronium">Pancuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span></li>
-      <li><strong>Antagonisierung:</strong> <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span> (ACh↑) bzw. <span class="ov-drug" data-drug="Sugammadex">Sugammadex</span> (für Rocuronium)</li>
-    </ul>
-  </div>
+<div class="ov-matrix-wrap" role="region" aria-label="Parasympathikus-Kurzübersicht">
+  <table class="ov-matrix">
+    <thead>
+      <tr>
+        <th scope="col">Rezeptor &amp; Selektivität</th>
+        <th scope="col" class="pk-success">Agonisten (+) · Cholinergika</th>
+        <th scope="col" class="ov-danger">Antagonisten (−) · Blocker</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-primary">M</span><span class="ov-badge is-sel">selektiv</span></div>
+            <div class="ov-sub">M<sub>1</sub> ZNS · M<sub>2</sub> Herz (G<sub>i</sub>) · M<sub>3</sub> Drüsen/glatte Musk. (G<sub>q</sub>)</div>
+          </div>
+        </th>
+        <td>
+          <strong>Direkt:</strong> <span class="ov-drug" data-drug="Pilocarpin">Pilocarpin</span> (Glaukom · Xerostomie/Sjögren, Schwitzen↑), <span class="ov-drug" data-drug="Bethanechol">Bethanechol</span> (selektiv M · Blasen-/Darmatonie)
+        </td>
+        <td>
+          <strong>Tertiär (${abbrHtml('ZNS', 'Zentralnervensystem')}):</strong> <span class="ov-drug" data-drug="Atropin">Atropin</span> (Bradykardie, Antidot), <span class="ov-drug" data-drug="Scopolamin">Scopolamin</span> (Kinetose), <span class="ov-drug" data-drug="Biperiden">Biperiden</span> (${abbrHtml('EPMS', 'Extrapyramidal-motorische Störungen')})<br>
+          <strong>Quartär (peripher):</strong> <span class="ov-drug" data-drug="Butylscopolamin">Butylscopolamin</span> (Spasmolytikum), <span class="ov-drug" data-drug="Trospium">Trospium</span><br>
+          <strong>Inhalativ / Auge / Blase:</strong> <span class="ov-drug" data-drug="Ipratropium">Ipratropium</span> (kurz), <span class="ov-drug" data-drug="Tiotropium">Tiotropium</span> (lang, ${abbrHtml('COPD', 'Chronisch obstruktive Lungenerkrankung')}), <span class="ov-drug" data-drug="Tropicamid">Tropicamid</span> (Mydriasis), <span class="ov-drug" data-drug="Oxybutynin">Oxybutynin</span> · <strong>KI:</strong> Engwinkelglaukom, ${abbrHtml('BPH', 'Benigne Prostatahyperplasie')}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-primary">M + N</span><span class="ov-badge is-unsel">direkt</span></div>
+            <div class="ov-sub">unselektive ACh-Ester</div>
+          </div>
+        </th>
+        <td>
+          <span class="ov-drug" data-drug="Acetylcholin">Acetylcholin</span> (sofort durch AChE gespalten, kaum therap.)<br>
+          <span class="ov-drug" data-drug="Carbachol">Carbachol</span> (AChE-stabil · Glaukom-AT)
+        </td>
+        <td class="ov-muted">kein klinischer Einsatz</td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-success">M + N</span><span class="ov-badge is-unsel">indirekt</span></div>
+            <div class="ov-sub">Synaptischer Spalt · ACh↑ / Freisetzung↓</div>
+          </div>
+        </th>
+        <td>
+          <strong>AChE-Hemmer · quartär (peripher):</strong> <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span>, <span class="ov-drug" data-drug="Pyridostigmin">Pyridostigmin</span> (Myasthenia gravis, Ileus), <span class="ov-drug" data-drug="Edrophonium">Edrophonium</span><br>
+          <strong>AChE-Hemmer · tertiär (${abbrHtml('ZNS', 'Zentralnervensystem')}):</strong> <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span> (Antidot anticholinerges Syndrom); <strong>Alzheimer:</strong> <span class="ov-drug" data-drug="Donepezil">Donepezil</span>, <span class="ov-drug" data-drug="Rivastigmin">Rivastigmin</span>, <span class="ov-drug" data-drug="Galantamin">Galantamin</span><br>
+          <strong>Irreversibel:</strong> Organophosphate (E605) → Antidot <span class="ov-drug" data-drug="Atropin">Atropin</span> + <span class="ov-drug" data-drug="Pralidoxim">Pralidoxim</span> / <span class="ov-drug" data-drug="Obidoxim">Obidoxim</span>
+        </td>
+        <td>
+          <strong>ACh-Freisetzung↓ (präsynapt.):</strong> <span class="ov-drug" data-drug="Botulinumtoxin">Botulinumtoxin</span> (hemmt SNARE-vermittelte Exozytose · Dystonie, Spastik, Hyperhidrose)
+        </td>
+      </tr>
+      <tr class="ov-row-group">
+        <th scope="row">
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="ov-danger">N<sub>M</sub></span><span class="ov-badge is-sel">selektiv</span></div>
+            <div class="ov-sub">Motorische Endplatte · Skelettmuskel</div>
+          </div>
+        </th>
+        <td>
+          <strong>Depolarisierend:</strong> <span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span> / <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span> (Blitzintubation, Faszikulationen → Dauerdepolarisation)<br>
+          <strong>KI:</strong> Hyperkaliämie, Verbrennung, Immobilisation, ${abbrHtml('MH', 'Maligne Hyperthermie')}
+        </td>
+        <td>
+          <strong>Nicht-depolarisierend:</strong> <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Pancuronium">Pancuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span><br>
+          <strong>Antagonisierung:</strong> <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span> (ACh↑) bzw. <span class="ov-drug" data-drug="Sugammadex">Sugammadex</span> (für Rocuronium)
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <div class="ov-rowhead">
+            <div class="ov-rec"><span class="pk-warn">N<sub>N</sub></span><span class="ov-badge is-sel">selektiv</span></div>
+            <div class="ov-sub">Veg. Ganglien · Nebennierenmark · ZNS</div>
+          </div>
+        </th>
+        <td>
+          <span class="ov-drug" data-drug="Nikotin">Nikotin</span> (Ganglien- &amp; ZNS-Stimulation, Tabakentwöhnung), <span class="ov-drug" data-drug="Vareniclin">Vareniclin</span> (α<sub>4</sub>β<sub>2</sub>-Partialagonist)
+        </td>
+        <td class="ov-muted">Ganglienblocker (historisch, starke Orthostase)</td>
+      </tr>
+    </tbody>
+  </table>
 </div>`,
   },
 
