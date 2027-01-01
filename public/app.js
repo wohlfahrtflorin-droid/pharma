@@ -2197,7 +2197,7 @@ function renderLearnView() {
     const gradeShort = gradeCfg.label.split(' (')[0];
     const isAheadOrDone = (remainingTotal === 0 && !hasRunningSrs) || Boolean(hasRunningSrs && srsSession?.endless);
     const donePart = isAheadOrDone ? `${doneForDisplay} heute erledigt` : `${doneForDisplay}/${totalTodayPlan} erledigt`;
-    metaEl.textContent = `${donePart} · ${totalDueIds.length} fällig · ${s.todayNewIds.length} neu${estPart} · Ziel ${gradeShort} · Prognose ~${s.expectedExamPct}%`;
+    metaEl.textContent = `${donePart}${estPart} · Ziel ${gradeShort}`;
 
     top.append(nameEl, metaEl);
 
@@ -6750,25 +6750,21 @@ function renderStatsView() {
     {
       val: acc,
       lbl: 'Trefferquote',
-      sub: answered ? `${correct} richtig · ${wrong} falsch` : 'Noch keine Antworten',
       cls: answered ? (correct / answered >= 0.6 ? 'ok' : 'err') : '',
     },
     {
       val: `~${srsSummary.expectedExamPct}%`,
       lbl: 'Klausur-Prognose',
-      sub: `Ziel ≥ ${gradeCfg.minPct}% (${gradeCfg.label.split(' (')[0]})`,
       cls: srsSummary.expectedExamPct >= gradeCfg.minPct ? 'ok' : '',
     },
     {
       val: `${srsSummary.examReadyCount} / ${srsSummary.totalPool}`,
       lbl: 'Klausur-reif',
-      sub: `${srsSummary.newIds.length} neu · ${srsSummary.learningCount} in Wh.`,
       cls: srsSummary.examReadyCount > 0 ? 'ok' : '',
     },
     {
       val: String(marked),
       lbl: 'Markiert (★)',
-      sub: uncertain ? `${uncertain} unsichere (*)` : 'Zur gezielten Wiederholung',
       cls: '',
     },
   ];
@@ -6783,10 +6779,7 @@ function renderStatsView() {
     const l = document.createElement('div');
     l.className = 'stats-tile-lbl';
     l.textContent = t.lbl;
-    const sub = document.createElement('div');
-    sub.className = 'stats-tile-sub';
-    sub.textContent = t.sub;
-    tile.append(v, l, sub);
+    tile.append(v, l);
     els.statsKpiRow.appendChild(tile);
   }
 
