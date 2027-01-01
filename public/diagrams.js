@@ -757,343 +757,341 @@ const halfN = `(½)<sup>${mv('n')}</sup>`;
 export const DIAGRAMS = {
   'dosis-wirkung': {
     title: 'Dosis-Wirkungs-Kurve (Potenz vs. Efficacy – log vs. linear)',
-    caption:
-      'Links (log-Dosis-Achse, Standard): Sigmoidkurve mit klar ablesbarer Potenz (kleine EC50 = hohe Potenz) und Parallelverschiebung nach rechts durch kompetitive Antagonisten (Emax bleibt). Rechts (lineare Dosis-Achse): gleiche Kurven als Hyperbel (steiler Anfangsanstieg, Sättigung gegen Emax). Partieller Agonist & nicht-kompetitiver Antagonist senken Emax in beiden Darstellungen.',
+    caption: '',
     defaultOpen: true,
     svg: `
-<svg viewBox="0 0 640 330" class="ph-svg" role="img" aria-label="Vergleich der Dosis-Wirkungs-Kurve mit logarithmischer (sigmoidal) und linearer X-Achse (Hyperbel) für Vollagonist, kompetitiven Antagonist, partiellen Agonist und nicht-kompetitiven Antagonist">
+<svg viewBox="0 0 680 328" class="ph-svg" role="img" aria-label="Vergleich der Dosis-Wirkungs-Kurve mit logarithmischer (sigmoidal) und linearer X-Achse (Hyperbel) für Vollagonist, kompetitiven Antagonist, partiellen Agonist und nicht-kompetitiven Antagonist">
   <!-- Panel 1: Logarithmic X-axis (sigmoidal) -->
-  <rect x="10" y="10" width="302" height="248" rx="10" class="svg-box"/>
-  <text x="161" y="30" text-anchor="middle" class="svg-lbl-bold">Logarithmische X-Achse (sigmoidal)</text>
-  <text x="161" y="45" text-anchor="middle" class="svg-mini">Standard · Potenz &amp; Parallelverschiebung</text>
+  <rect x="8" y="8" width="326" height="248" rx="9" class="svg-card"/>
+  <text x="171" y="29" text-anchor="middle" class="svg-lbl-bold">Logarithmische X-Achse (sigmoidal)</text>
+  <text x="171" y="44" text-anchor="middle" class="svg-mini">Standard · Potenz (EC${sSub('50')}) &amp; Parallelverschiebung</text>
 
   <!-- Axes & guides (Panel 1) -->
-  <line x1="58" y1="58" x2="58" y2="204" class="svg-axis"/>
-  <line x1="58" y1="204" x2="298" y2="204" class="svg-axis"/>
-  <line x1="58" y1="68" x2="294" y2="68" class="svg-grid"/>
-  <line x1="58" y1="136" x2="294" y2="136" class="svg-grid-strong"/>
-  <text x="52" y="71" text-anchor="end" class="svg-mini">100 %</text>
-  <text x="52" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
-  <text x="52" y="207" text-anchor="end" class="svg-mini">0 %</text>
+  <line x1="60" y1="58" x2="60" y2="204" class="svg-axis"/>
+  <line x1="60" y1="204" x2="318" y2="204" class="svg-axis"/>
+  <line x1="60" y1="68" x2="314" y2="68" class="svg-grid"/>
+  <line x1="60" y1="136" x2="314" y2="136" class="svg-grid-strong"/>
+  <text x="53" y="71" text-anchor="end" class="svg-mini">100 %</text>
+  <text x="53" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
+  <text x="53" y="207" text-anchor="end" class="svg-mini">0 %</text>
   <text x="20" y="136" text-anchor="middle" transform="rotate(-90 20 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
-  <text x="178" y="246" text-anchor="middle" class="svg-axis-title">log [Konzentration / Dosis] →</text>
-  <text x="294" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
+  <text x="189" y="244" text-anchor="middle" class="svg-axis-title">log [Konzentration / Dosis] →</text>
+  <text x="314" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
 
   <!-- Full agonist (Panel 1) -->
-  <path d="M 64 202 C 92 202, 110 184, 128 136 C 146 88, 164 70, 200 68 L 294 68" class="svg-curve-primary"/>
-  <line x1="128" y1="136" x2="128" y2="204" class="svg-drop-primary"/>
-  <circle cx="128" cy="136" r="4" class="svg-dot-primary"/>
-  <text x="128" y="221" text-anchor="middle" class="svg-lbl-primary">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
+  <path d="M 66 202 C 96 202, 114 184, 134 136 C 154 88, 174 70, 212 68 L 314 68" class="svg-curve-text"/>
+  <line x1="134" y1="136" x2="134" y2="204" class="svg-drop-muted"/>
+  <circle cx="134" cy="136" r="4" class="svg-dot-text"/>
+  <text x="134" y="221" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
 
   <!-- Competitive antagonist (Panel 1) -->
-  <path d="M 140 202 C 168 202, 186 184, 204 136 C 222 88, 240 70, 276 68 L 294 68" class="svg-curve-primary svg-dashed"/>
-  <line x1="204" y1="136" x2="204" y2="204" class="svg-drop-muted"/>
-  <circle cx="204" cy="136" r="3.8" class="svg-dot-primary"/>
-  <text x="204" y="221" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
+  <path d="M 148 202 C 178 202, 196 184, 216 136 C 236 88, 256 70, 294 68 L 314 68" class="svg-curve-muted svg-dashed"/>
+  <line x1="216" y1="136" x2="216" y2="204" class="svg-drop-muted"/>
+  <circle cx="216" cy="136" r="3.8" class="svg-dot-muted"/>
+  <text x="216" y="221" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
 
   <!-- Right shift arrow (Panel 1) -->
-  <line x1="144" y1="114" x2="203" y2="114" class="svg-arrow-muted"/>
-  <polygon points="207,114 200,110.5 200,117.5" class="svg-fill-muted"/>
-  <text x="179" y="106" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
+  <line x1="150" y1="114" x2="212" y2="114" class="svg-arrow-muted"/>
+  <polygon points="216,114 209,110.5 209,117.5" class="svg-fill-muted"/>
+  <text x="184" y="106" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
 
   <!-- Partial agonist (Panel 1, Emax = 62%) -->
-  <path d="M 68 202 C 98 202, 116 190, 138 161 C 160 134, 180 122, 218 120 L 294 120" class="svg-curve-warn"/>
-  <text x="294" y="113" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100 %</text>
+  <path d="M 70 202 C 102 202, 122 190, 144 161 C 168 134, 190 122, 232 120 L 314 120" class="svg-curve-warn"/>
+  <text x="314" y="113" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100 %</text>
 
   <!-- Non-competitive antagonist (Panel 1, Emax = 40%) -->
-  <path d="M 72 202 C 102 202, 122 194, 144 176 C 166 158, 186 152, 224 150 L 294 150" class="svg-curve-danger svg-dashed"/>
+  <path d="M 74 202 C 106 202, 128 194, 152 176 C 176 158, 198 152, 238 150 L 314 150" class="svg-curve-danger svg-dashed"/>
 
   <!-- Panel 2: Linear X-axis (hyperbolic) -->
-  <rect x="328" y="10" width="302" height="248" rx="10" class="svg-box"/>
-  <text x="479" y="30" text-anchor="middle" class="svg-lbl-bold">Lineare X-Achse (Hyperbel)</text>
-  <text x="479" y="45" text-anchor="middle" class="svg-mini">Direkter Vergleich · steiler Anstieg &amp; Sättigung</text>
+  <rect x="346" y="8" width="326" height="248" rx="9" class="svg-card"/>
+  <text x="509" y="29" text-anchor="middle" class="svg-lbl-bold">Lineare X-Achse (Hyperbel)</text>
+  <text x="509" y="44" text-anchor="middle" class="svg-mini">Direkter Vergleich · steiler Anstieg &amp; Sättigung</text>
 
   <!-- Axes & guides (Panel 2) -->
-  <line x1="376" y1="58" x2="376" y2="204" class="svg-axis"/>
-  <line x1="376" y1="204" x2="616" y2="204" class="svg-axis"/>
-  <line x1="376" y1="68" x2="614" y2="68" class="svg-grid"/>
-  <line x1="376" y1="136" x2="614" y2="136" class="svg-grid-strong"/>
-  <text x="370" y="71" text-anchor="end" class="svg-mini">100 %</text>
-  <text x="370" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
-  <text x="370" y="207" text-anchor="end" class="svg-mini">0 %</text>
-  <text x="338" y="136" text-anchor="middle" transform="rotate(-90 338 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
-  <text x="496" y="246" text-anchor="middle" class="svg-axis-title">Konzentration / Dosis (linear) →</text>
-  <text x="614" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
-  <text x="376" y="221" text-anchor="middle" class="svg-mini">0</text>
+  <line x1="398" y1="58" x2="398" y2="204" class="svg-axis"/>
+  <line x1="398" y1="204" x2="656" y2="204" class="svg-axis"/>
+  <line x1="398" y1="68" x2="654" y2="68" class="svg-grid"/>
+  <line x1="398" y1="136" x2="654" y2="136" class="svg-grid-strong"/>
+  <text x="391" y="71" text-anchor="end" class="svg-mini">100 %</text>
+  <text x="391" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
+  <text x="391" y="207" text-anchor="end" class="svg-mini">0 %</text>
+  <text x="358" y="136" text-anchor="middle" transform="rotate(-90 358 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
+  <text x="527" y="244" text-anchor="middle" class="svg-axis-title">Konzentration / Dosis (linear) →</text>
+  <text x="654" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
+  <text x="398" y="221" text-anchor="middle" class="svg-mini">0</text>
 
   <!-- Full agonist (Panel 2, hyperbola) -->
-  <path d="M 376 204 L 379 187.7 L 382 174.9 L 386 161.5 L 391 148.9 L 398 136 L 406 125.5 L 416 116.3 L 428 108.4 L 442 102 L 460 96.2 L 482 91.4 L 508 87.4 L 538 84.3 L 574 81.6 L 614 79.5" class="svg-curve-primary"/>
-  <line x1="398" y1="136" x2="398" y2="204" class="svg-drop-primary"/>
-  <circle cx="398" cy="136" r="4" class="svg-dot-primary"/>
-  <text x="398" y="221" text-anchor="middle" class="svg-lbl-primary">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
+  <path d="M 398 204 L 401 187.7 L 404 174.9 L 408 161.5 L 414 148.9 L 422 136 L 430 125.5 L 441 116.3 L 454 108.4 L 469 102 L 489 96.2 L 513 91.4 L 541 87.4 L 573 84.3 L 611 81.6 L 654 79.5" class="svg-curve-text"/>
+  <line x1="422" y1="136" x2="422" y2="204" class="svg-drop-muted"/>
+  <circle cx="422" cy="136" r="4" class="svg-dot-text"/>
+  <text x="422" y="221" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
 
   <!-- Competitive antagonist (Panel 2, hyperbola) -->
-  <path d="M 376 204 L 379 197.7 L 382 192 L 386 185.1 L 391 177.5 L 398 168.4 L 406 159.7 L 416 150.7 L 428 142 L 442 133.9 L 460 125.8 L 482 118.2 L 508 111.5 L 538 105.6 L 574 100.4 L 614 96.1" class="svg-curve-primary svg-dashed"/>
-  <line x1="438" y1="136" x2="438" y2="204" class="svg-drop-muted"/>
-  <circle cx="438" cy="136" r="3.8" class="svg-dot-primary"/>
-  <text x="438" y="221" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
+  <path d="M 398 204 L 401 197.7 L 404 192 L 408 185.1 L 414 177.5 L 422 168.4 L 430 159.7 L 441 150.7 L 454 142 L 469 133.9 L 489 125.8 L 513 118.2 L 541 111.5 L 573 105.6 L 611 100.4 L 654 96.1" class="svg-curve-muted svg-dashed"/>
+  <line x1="464" y1="136" x2="464" y2="204" class="svg-drop-muted"/>
+  <circle cx="464" cy="136" r="3.8" class="svg-dot-muted"/>
+  <text x="464" y="221" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
 
   <!-- Right shift arrow (Panel 2) -->
-  <line x1="418" y1="120" x2="466" y2="120" class="svg-arrow-muted"/>
-  <polygon points="470,120 463,116.5 463,123.5" class="svg-fill-muted"/>
-  <text x="472" y="112" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
+  <line x1="444" y1="120" x2="494" y2="120" class="svg-arrow-muted"/>
+  <polygon points="498,120 491,116.5 491,123.5" class="svg-fill-muted"/>
+  <text x="498" y="112" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
 
   <!-- Partial agonist (Panel 2, hyperbola, Emax = 62%) -->
-  <path d="M 376 204 L 379 198.1 L 382 193 L 386 187.1 L 391 181 L 398 174.1 L 406 167.9 L 416 161.8 L 428 156.3 L 442 151.5 L 460 146.9 L 482 142.8 L 508 139.3 L 538 136.4 L 574 133.9 L 614 131.8" class="svg-curve-warn"/>
-  <text x="614" y="124" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100 %</text>
+  <path d="M 398 204 L 401 198.1 L 404 193 L 408 187.1 L 414 181 L 422 174.1 L 430 167.9 L 441 161.8 L 454 156.3 L 469 151.5 L 489 146.9 L 513 142.8 L 541 139.3 L 573 136.4 L 611 133.9 L 654 131.8" class="svg-curve-warn"/>
+  <text x="654" y="124" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100 %</text>
 
   <!-- Non-competitive antagonist (Panel 2, hyperbola, Emax = 40%) -->
-  <path d="M 376 204 L 379 199.3 L 382 195.4 L 386 191 L 391 186.6 L 398 181.8 L 406 177.7 L 416 173.8 L 428 170.3 L 442 167.4 L 460 164.6 L 482 162.2 L 508 160.2 L 538 158.6 L 574 157.2 L 614 156" class="svg-curve-danger svg-dashed"/>
+  <path d="M 398 204 L 401 199.3 L 404 195.4 L 408 191 L 414 186.6 L 422 181.8 L 430 177.7 L 441 173.8 L 454 170.3 L 469 167.4 L 489 164.6 L 513 162.2 L 541 160.2 L 573 158.6 L 611 157.2 L 654 156" class="svg-curve-danger svg-dashed"/>
 
-  <!-- Shared Legend Box -->
-  <rect x="10" y="266" width="620" height="56" rx="10" class="svg-box"/>
+  <!-- Shared Legend Card -->
+  <rect x="8" y="264" width="664" height="56" rx="9" class="svg-card"/>
 
-  <line x1="26" y1="284" x2="54" y2="284" class="svg-curve-primary"/>
-  <text x="62" y="288" class="svg-lbl"><tspan class="svg-lbl-bold">Vollagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} = 100 %)</tspan></text>
+  <line x1="24" y1="282" x2="54" y2="282" class="svg-curve-text"/>
+  <text x="62" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">Vollagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} = 100 %)</tspan></text>
 
-  <line x1="328" y1="284" x2="356" y2="284" class="svg-curve-primary svg-dashed"/>
-  <text x="364" y="288" class="svg-lbl"><tspan class="svg-lbl-bold">+ kompetitiver Antagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} =, EC${sSub('50')} ↑)</tspan></text>
+  <line x1="348" y1="282" x2="378" y2="282" class="svg-curve-muted svg-dashed"/>
+  <text x="386" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">+ kompetitiver Antagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} =, EC${sSub('50')} ↑)</tspan></text>
 
-  <line x1="26" y1="306" x2="54" y2="306" class="svg-curve-warn"/>
-  <text x="62" y="310" class="svg-lbl"><tspan class="svg-lbl-bold">Partieller Agonist</tspan> <tspan class="svg-mini">(intrins. Aktivität &lt; 1)</tspan></text>
+  <line x1="24" y1="304" x2="54" y2="304" class="svg-curve-warn"/>
+  <text x="62" y="308" class="svg-lbl"><tspan class="svg-lbl-bold">Partieller Agonist</tspan> <tspan class="svg-mini">(intrins. Aktivität &lt; 1)</tspan></text>
 
-  <line x1="328" y1="306" x2="356" y2="306" class="svg-curve-danger svg-dashed"/>
-  <text x="364" y="310" class="svg-lbl"><tspan class="svg-lbl-bold">+ nicht-kompet. Antagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} ↓)</tspan></text>
+  <line x1="348" y1="304" x2="378" y2="304" class="svg-curve-danger svg-dashed"/>
+  <text x="386" y="308" class="svg-lbl"><tspan class="svg-lbl-bold">+ nicht-kompet. Antagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} ↓)</tspan></text>
 </svg>`,
   },
 
   'steady-state': {
     title: 'Steady-State-Anflutung bei Dauerinfusion (1. Ordnung)',
-    caption:
-      'Nach 1 HWZ sind 50 %, nach 2 HWZ 75 %, nach 3 HWZ 87,5 % und nach 4–5 HWZ ca. 94–97 % (Steady State) erreicht. Die Zeit bis zum Steady State hängt nur von der HWZ (t1/2) ab – nicht von der Dosis!',
+    caption: '',
     defaultOpen: true,
     svg: `
-<svg viewBox="0 0 640 270" class="ph-svg" role="img" aria-label="Steady-State Anflutungskurve nach 1 bis 5 Halbwertszeiten">
+<svg viewBox="0 0 680 278" class="ph-svg" role="img" aria-label="Steady-State Anflutungskurve nach 1 bis 5 Halbwertszeiten">
+  <rect x="8" y="8" width="664" height="262" rx="9" class="svg-card"/>
+
   <!-- Axes -->
-  <line x1="72" y1="30" x2="72" y2="215" class="svg-axis"/>
-  <line x1="72" y1="215" x2="600" y2="215" class="svg-axis"/>
+  <line x1="78" y1="32" x2="78" y2="216" class="svg-axis"/>
+  <line x1="78" y1="216" x2="646" y2="216" class="svg-axis"/>
 
   <!-- 100% Css target line -->
-  <line x1="72" y1="45" x2="595" y2="45" class="svg-curve-success svg-dashed-thin"/>
-  <text x="595" y="38" text-anchor="end" class="svg-lbl-success">${sAbbr(`C${sSub('ss')}`, 'Steady-State-Konzentration (Fließgleichgewicht)')} = 100 % (Infusionsrate / ${sAbbr('CL', 'Clearance')})</text>
+  <line x1="78" y1="46" x2="640" y2="46" class="svg-curve-success svg-dashed-thin"/>
+  <text x="640" y="38" text-anchor="end" class="svg-lbl-success">${sAbbr(`C${sSub('ss')}`, 'Steady-State-Konzentration (Fließgleichgewicht)')} = 100 % (Infusionsrate / ${sAbbr('CL', 'Clearance')})</text>
 
   <!-- Horizontal guide lines -->
-  <line x1="72" y1="130" x2="172" y2="130" class="svg-grid"/>
-  <line x1="72" y1="87.5" x2="272" y2="87.5" class="svg-grid"/>
-  <line x1="72" y1="66.25" x2="372" y2="66.25" class="svg-grid"/>
+  <line x1="78" y1="131" x2="186" y2="131" class="svg-grid"/>
+  <line x1="78" y1="88.5" x2="294" y2="88.5" class="svg-grid"/>
+  <line x1="78" y1="67.25" x2="402" y2="67.25" class="svg-grid"/>
 
   <!-- Y labels -->
-  <text x="62" y="49" text-anchor="end" class="svg-lbl">100 %</text>
-  <text x="62" y="91" text-anchor="end" class="svg-lbl">75 %</text>
-  <text x="62" y="134" text-anchor="end" class="svg-lbl">50 %</text>
-  <text x="62" y="219" text-anchor="end" class="svg-lbl">0 %</text>
-  <text x="20" y="128" text-anchor="middle" transform="rotate(-90 20 128)" class="svg-axis-title">Plasmaspiegel (% C${sSub('ss')})</text>
+  <text x="68" y="50" text-anchor="end" class="svg-mini">100 %</text>
+  <text x="68" y="92" text-anchor="end" class="svg-mini">75 %</text>
+  <text x="68" y="135" text-anchor="end" class="svg-mini">50 %</text>
+  <text x="68" y="220" text-anchor="end" class="svg-mini">0 %</text>
+  <text x="26" y="128" text-anchor="middle" transform="rotate(-90 26 128)" class="svg-axis-title">Plasmaspiegel (% C${sSub('ss')})</text>
 
-  <!-- X ticks (0..5 HWZ, step=100px) -->
-  <text x="72" y="233" text-anchor="middle" class="svg-lbl">0</text>
-  <text x="172" y="233" text-anchor="middle" class="svg-lbl svg-lbl-bold">1 HWZ</text>
-  <text x="272" y="233" text-anchor="middle" class="svg-lbl svg-lbl-bold">2 HWZ</text>
-  <text x="372" y="233" text-anchor="middle" class="svg-lbl svg-lbl-bold">3 HWZ</text>
-  <text x="472" y="233" text-anchor="middle" class="svg-lbl">4 HWZ</text>
-  <text x="572" y="233" text-anchor="middle" class="svg-lbl">5 HWZ</text>
-  <text x="336" y="255" text-anchor="middle" class="svg-axis-title">Zeit in Eliminationshalbwertszeiten (t${sSub('1/2')})</text>
+  <!-- X ticks (0..5 HWZ, step=108px) -->
+  <text x="78" y="234" text-anchor="middle" class="svg-mini">0</text>
+  <text x="186" y="234" text-anchor="middle" class="svg-lbl-bold">1 HWZ</text>
+  <text x="294" y="234" text-anchor="middle" class="svg-lbl-bold">2 HWZ</text>
+  <text x="402" y="234" text-anchor="middle" class="svg-lbl-bold">3 HWZ</text>
+  <text x="510" y="234" text-anchor="middle" class="svg-lbl">4 HWZ</text>
+  <text x="618" y="234" text-anchor="middle" class="svg-lbl">5 HWZ</text>
+  <text x="362" y="256" text-anchor="middle" class="svg-axis-title">Zeit in Eliminationshalbwertszeiten (t${sSub('1/2')}) · unabhängig von der Dosis</text>
 
   <!-- Vertical drop lines -->
-  <line x1="172" y1="130" x2="172" y2="215" class="svg-drop-muted"/>
-  <line x1="272" y1="87.5" x2="272" y2="215" class="svg-drop-muted"/>
-  <line x1="372" y1="66.25" x2="372" y2="215" class="svg-drop-muted"/>
-  <line x1="472" y1="55.6" x2="472" y2="215" class="svg-drop-muted"/>
-  <line x1="572" y1="50.3" x2="572" y2="215" class="svg-drop-muted"/>
+  <line x1="186" y1="131" x2="186" y2="216" class="svg-drop-muted"/>
+  <line x1="294" y1="88.5" x2="294" y2="216" class="svg-drop-muted"/>
+  <line x1="402" y1="67.25" x2="402" y2="216" class="svg-drop-muted"/>
+  <line x1="510" y1="56.6" x2="510" y2="216" class="svg-drop-muted"/>
+  <line x1="618" y1="51.3" x2="618" y2="216" class="svg-drop-muted"/>
 
-  <!-- Exponential saturation curve: y = 215 - 170*(1 - 0.5^t) -->
-  <path d="M 72 215 C 102 182, 134 152, 172 130 C 204 111, 236 97, 272 87.5 C 306 78.5, 338 71.5, 372 66.25 C 406 61, 438 57.5, 472 55.6 C 506 53.5, 538 51.5, 572 50.3" class="svg-curve-primary"/>
+  <!-- Exponential saturation curve: y = 216 - 170*(1 - 0.5^t) -->
+  <path d="M 78 216 C 110 183, 146 153, 186 131 C 221 112, 256 98, 294 88.5 C 330 79.5, 366 72.5, 402 67.25 C 438 62, 474 58.5, 510 56.6 C 546 54.5, 582 52.5, 618 51.3" class="svg-curve-text"/>
 
   <!-- Data points & callouts -->
-  <circle cx="172" cy="130" r="5" class="svg-dot-primary"/>
-  <text x="172" y="119" text-anchor="middle" class="svg-lbl-primary">50 %</text>
+  <circle cx="186" cy="131" r="4.5" class="svg-dot-text"/>
+  <text x="186" y="119" text-anchor="middle" class="svg-lbl-bold">50 %</text>
 
-  <circle cx="272" cy="87.5" r="5" class="svg-dot-primary"/>
-  <text x="272" y="76" text-anchor="middle" class="svg-lbl-primary">75 %</text>
+  <circle cx="294" cy="88.5" r="4.5" class="svg-dot-text"/>
+  <text x="294" y="76" text-anchor="middle" class="svg-lbl-bold">75 %</text>
 
-  <circle cx="372" cy="66.25" r="5" class="svg-dot-primary"/>
-  <text x="372" y="57" text-anchor="middle" class="svg-lbl-primary">87,5 %</text>
+  <circle cx="402" cy="67.25" r="4.5" class="svg-dot-text"/>
+  <text x="402" y="57" text-anchor="middle" class="svg-lbl-bold">87,5 %</text>
 
-  <circle cx="472" cy="55.6" r="4.5" class="svg-dot-success"/>
-  <text x="472" y="73" text-anchor="middle" class="svg-lbl-success">93,8 %</text>
+  <circle cx="510" cy="56.6" r="4.5" class="svg-dot-success"/>
+  <text x="510" y="74" text-anchor="middle" class="svg-lbl-success">93,8 %</text>
 
-  <circle cx="572" cy="50.3" r="4.5" class="svg-dot-success"/>
-  <text x="572" y="68" text-anchor="middle" class="svg-lbl-success">96,9 %</text>
+  <circle cx="618" cy="51.3" r="4.5" class="svg-dot-success"/>
+  <text x="618" y="69" text-anchor="middle" class="svg-lbl-success">96,9 %</text>
 
   <!-- Rechen-Tipp box -->
-  <rect x="330" y="142" width="256" height="58" rx="8" class="svg-box"/>
-  <text x="342" y="162" class="svg-lbl-bold">Rechen-Tipp (Klausurklassiker):</text>
-  <text x="342" y="180" class="svg-mini">Spiegel nach 2 HWZ gemessen → <tspan class="svg-math">${sVar('C')}${sSub('ss')} = ${sVar('C')} / 0,75</tspan></text>
-  <text x="342" y="193" class="svg-mini">Abflutung rückwärts: nach <tspan class="svg-math">${sVar('n')}</tspan> HWZ bleibt <tspan class="svg-math">(½)${sSup(sVar('n'))}</tspan> übrig</text>
+  <rect x="358" y="142" width="276" height="58" rx="8" class="svg-box"/>
+  <text x="371" y="162" class="svg-lbl-bold">Rechen-Tipp (Klausurklassiker)</text>
+  <text x="371" y="179" class="svg-mini">Spiegel nach 2 HWZ → <tspan class="svg-math">${sVar('C')}${sSub('ss')} = ${sVar('C')} / 0,75</tspan></text>
+  <text x="371" y="193" class="svg-mini">Abflutung: nach <tspan class="svg-math">${sVar('n')}</tspan> HWZ bleibt <tspan class="svg-math">(½)${sSup(sVar('n'))}</tspan> übrig</text>
 </svg>`,
   },
 
   'kinetik-ordnung': {
     title: 'Eliminationskinetik: 1. Ordnung vs. 0. Ordnung',
-    caption:
-      '1. Ordnung (fast alle Pharmaka): konstanter Anteil pro Zeit → konstante HWZ (100 % → 50 % → 25 % → 12,5 %). 0. Ordnung (Sättigung, z. B. Ethanol): konstante Menge pro Zeit → linearer Abfall.',
+    caption: '',
     defaultOpen: true,
     svg: `
-<svg viewBox="0 0 640 260" class="ph-svg" role="img" aria-label="Vergleich Kinetik 1. Ordnung exponentiell und Kinetik 0. Ordnung linear">
+<svg viewBox="0 0 680 260" class="ph-svg" role="img" aria-label="Vergleich Kinetik 1. Ordnung exponentiell und Kinetik 0. Ordnung linear">
   <!-- Panel 1: First-order kinetics -->
-  <rect x="10" y="10" width="302" height="240" rx="10" class="svg-box"/>
-  <text x="161" y="32" text-anchor="middle" class="svg-lbl-bold">Kinetik 1. Ordnung (Normalfall)</text>
-  <text x="161" y="47" text-anchor="middle" class="svg-mini">konstanter Anteil / Zeit · konstante HWZ</text>
+  <rect x="8" y="8" width="326" height="244" rx="9" class="svg-card"/>
+  <text x="171" y="30" text-anchor="middle" class="svg-lbl-bold">Kinetik 1. Ordnung (Normalfall)</text>
+  <text x="171" y="45" text-anchor="middle" class="svg-mini">konstanter Anteil / Zeit · konstante HWZ</text>
 
-  <line x1="54" y1="62" x2="54" y2="208" class="svg-axis"/>
-  <line x1="54" y1="208" x2="292" y2="208" class="svg-axis"/>
-  <text x="46" y="74" text-anchor="end" class="svg-mini">100 %</text>
-  <text x="46" y="141" text-anchor="end" class="svg-mini">50 %</text>
-  <text x="46" y="175" text-anchor="end" class="svg-mini">25 %</text>
-  <text x="46" y="211" text-anchor="end" class="svg-mini">0</text>
+  <line x1="56" y1="62" x2="56" y2="208" class="svg-axis"/>
+  <line x1="56" y1="208" x2="314" y2="208" class="svg-axis"/>
+  <text x="48" y="74" text-anchor="end" class="svg-mini">100 %</text>
+  <text x="48" y="141" text-anchor="end" class="svg-mini">50 %</text>
+  <text x="48" y="175" text-anchor="end" class="svg-mini">25 %</text>
+  <text x="48" y="211" text-anchor="end" class="svg-mini">0</text>
 
-  <!-- Exponential decay: 70 -> 139 -> 173.5 -> 190.75 -->
-  <path d="M 54 70 C 78 108, 102 128, 128 139 C 154 152, 178 164, 202 173.5 C 228 183, 254 188, 276 190.8" class="svg-curve-primary"/>
-  <line x1="128" y1="139" x2="128" y2="208" class="svg-drop-muted"/>
-  <line x1="202" y1="173.5" x2="202" y2="208" class="svg-drop-muted"/>
-  <line x1="276" y1="190.8" x2="276" y2="208" class="svg-drop-muted"/>
+  <!-- Exponential decay -->
+  <path d="M 56 70 C 82 108, 108 128, 136 139 C 164 152, 190 164, 216 173.5 C 244 183, 272 188, 296 190.8" class="svg-curve-text"/>
+  <line x1="136" y1="139" x2="136" y2="208" class="svg-drop-muted"/>
+  <line x1="216" y1="173.5" x2="216" y2="208" class="svg-drop-muted"/>
+  <line x1="296" y1="190.8" x2="296" y2="208" class="svg-drop-muted"/>
 
-  <circle cx="54" cy="70" r="4" class="svg-dot-primary"/>
-  <circle cx="128" cy="139" r="4" class="svg-dot-primary"/>
-  <circle cx="202" cy="173.5" r="4" class="svg-dot-primary"/>
-  <circle cx="276" cy="190.8" r="4" class="svg-dot-primary"/>
+  <circle cx="56" cy="70" r="4" class="svg-dot-text"/>
+  <circle cx="136" cy="139" r="4" class="svg-dot-text"/>
+  <circle cx="216" cy="173.5" r="4" class="svg-dot-text"/>
+  <circle cx="296" cy="190.8" r="4" class="svg-dot-text"/>
 
-  <text x="128" y="129" text-anchor="middle" class="svg-lbl-primary">½</text>
-  <text x="202" y="164" text-anchor="middle" class="svg-lbl-primary">¼</text>
-  <text x="276" y="182" text-anchor="middle" class="svg-lbl-primary">⅛</text>
+  <text x="136" y="129" text-anchor="middle" class="svg-lbl-bold">½</text>
+  <text x="216" y="164" text-anchor="middle" class="svg-lbl-bold">¼</text>
+  <text x="296" y="182" text-anchor="middle" class="svg-lbl-bold">⅛</text>
 
-  <text x="128" y="223" text-anchor="middle" class="svg-mini">1 HWZ</text>
-  <text x="202" y="223" text-anchor="middle" class="svg-mini">2 HWZ</text>
-  <text x="276" y="223" text-anchor="middle" class="svg-mini">3 HWZ</text>
-  <text x="172" y="241" text-anchor="middle" class="svg-mini svg-math">${sVar('t')}${sSub('1/2')} = 0,693 · ${sVar('V')}${sSub('d')} / CL</text>
+  <text x="136" y="223" text-anchor="middle" class="svg-mini">1 HWZ</text>
+  <text x="216" y="223" text-anchor="middle" class="svg-mini">2 HWZ</text>
+  <text x="296" y="223" text-anchor="middle" class="svg-mini">3 HWZ</text>
+  <text x="184" y="241" text-anchor="middle" class="svg-mini svg-math">${sVar('t')}${sSub('1/2')} = 0,693 · ${sVar('V')}${sSub('d')} / CL</text>
 
   <!-- Panel 2: Zero-order kinetics -->
-  <rect x="328" y="10" width="302" height="240" rx="10" class="svg-box"/>
-  <text x="479" y="32" text-anchor="middle" class="svg-lbl-bold">Kinetik 0. Ordnung (Sättigung)</text>
-  <text x="479" y="47" text-anchor="middle" class="svg-mini">konstante Menge / Zeit (z. B. Ethanol, Phenytoin)</text>
+  <rect x="346" y="8" width="326" height="244" rx="9" class="svg-card"/>
+  <text x="509" y="30" text-anchor="middle" class="svg-lbl-bold">Kinetik 0. Ordnung (Sättigung)</text>
+  <text x="509" y="45" text-anchor="middle" class="svg-mini">konstante Menge / Zeit (Ethanol, Phenytoin)</text>
 
-  <line x1="372" y1="62" x2="372" y2="208" class="svg-axis"/>
-  <line x1="372" y1="208" x2="610" y2="208" class="svg-axis"/>
-  <text x="364" y="74" text-anchor="end" class="svg-mini svg-math">${sVar('C')}${sSub('0')}</text>
-  <text x="364" y="211" text-anchor="end" class="svg-mini">0</text>
+  <line x1="394" y1="62" x2="394" y2="208" class="svg-axis"/>
+  <line x1="394" y1="208" x2="652" y2="208" class="svg-axis"/>
+  <text x="386" y="74" text-anchor="end" class="svg-mini svg-math">${sVar('C')}${sSub('0')}</text>
+  <text x="386" y="211" text-anchor="end" class="svg-mini">0</text>
 
   <!-- Linear decay -->
-  <line x1="372" y1="70" x2="588" y2="208" class="svg-curve-warn"/>
-  <circle cx="372" cy="70" r="4" class="svg-dot-warn"/>
-  <circle cx="444" cy="116" r="4" class="svg-dot-warn"/>
-  <circle cx="516" cy="162" r="4" class="svg-dot-warn"/>
+  <line x1="394" y1="70" x2="628" y2="208" class="svg-curve-warn"/>
+  <circle cx="394" cy="70" r="4" class="svg-dot-warn"/>
+  <circle cx="472" cy="116" r="4" class="svg-dot-warn"/>
+  <circle cx="550" cy="162" r="4" class="svg-dot-warn"/>
 
   <!-- Step annotation -->
-  <line x1="444" y1="116" x2="516" y2="116" class="svg-drop-muted"/>
-  <line x1="516" y1="116" x2="516" y2="162" class="svg-drop-muted"/>
-  <text x="480" y="110" text-anchor="middle" class="svg-mini">+1 h</text>
-  <text x="545" y="142" text-anchor="middle" class="svg-lbl-warn">−${sVar('k')} mg/L</text>
+  <line x1="472" y1="116" x2="550" y2="116" class="svg-drop-muted"/>
+  <line x1="550" y1="116" x2="550" y2="162" class="svg-drop-muted"/>
+  <text x="511" y="110" text-anchor="middle" class="svg-mini">+1 h</text>
+  <text x="580" y="142" text-anchor="middle" class="svg-lbl-warn">−${sVar('k')} mg/L</text>
 
-  <text x="372" y="223" text-anchor="middle" class="svg-mini">0 h</text>
-  <text x="444" y="223" text-anchor="middle" class="svg-mini">1 h</text>
-  <text x="516" y="223" text-anchor="middle" class="svg-mini">2 h</text>
-  <text x="588" y="223" text-anchor="middle" class="svg-mini">Zeit</text>
-  <text x="490" y="241" text-anchor="middle" class="svg-mini"><tspan class="svg-math">${sVar('C')}(${sVar('t')}) = ${sVar('C')}${sSub('0')} − ${sVar('k')} · ${sVar('t')}</tspan> (keine konstante HWZ)</text>
+  <text x="394" y="223" text-anchor="middle" class="svg-mini">0 h</text>
+  <text x="472" y="223" text-anchor="middle" class="svg-mini">1 h</text>
+  <text x="550" y="223" text-anchor="middle" class="svg-mini">2 h</text>
+  <text x="628" y="223" text-anchor="middle" class="svg-mini">Zeit</text>
+  <text x="520" y="241" text-anchor="middle" class="svg-mini"><tspan class="svg-math">${sVar('C')}(${sVar('t')}) = ${sVar('C')}${sSub('0')} − ${sVar('k')} · ${sVar('t')}</tspan> (keine konstante HWZ)</text>
 </svg>`,
   },
 
   'auc-bioverfuegbarkeit': {
     title: 'Bioverfügbarkeit (AUC) & Resorptionsgeschwindigkeit (Cmax / tmax)',
-    caption:
-      'Links: F = AUCoral / AUCi.v.. Rechts: Langsamere Resorption (z. B. durch Nahrung) bei gleichem Ausmaß senkt Cmax und verzögert tmax – die AUC (und damit F) bleibt unverändert!',
+    caption: '',
     defaultOpen: true,
     svg: `
-<svg viewBox="0 0 640 260" class="ph-svg" role="img" aria-label="AUC Bioverfügbarkeit i.v. gegen oral sowie Einfluss langsamerer Resorption auf Cmax und tmax">
+<svg viewBox="0 0 680 260" class="ph-svg" role="img" aria-label="AUC Bioverfügbarkeit i.v. gegen oral sowie Einfluss langsamerer Resorption auf Cmax und tmax">
   <!-- Panel 1: Bioavailability F = AUC oral / AUC iv -->
-  <rect x="10" y="10" width="302" height="240" rx="10" class="svg-box"/>
-  <text x="161" y="32" text-anchor="middle" class="svg-lbl-bold">Bioverfügbarkeit <tspan class="svg-math">${sVar('F')}</tspan></text>
-  <text x="161" y="47" text-anchor="middle" class="svg-mini svg-math">${sVar('F')} = AUC${sSub('oral')} / AUC${sSub('i.v.')}</text>
+  <rect x="8" y="8" width="326" height="244" rx="9" class="svg-card"/>
+  <text x="171" y="30" text-anchor="middle" class="svg-lbl-bold">Bioverfügbarkeit <tspan class="svg-math">${sVar('F')}</tspan></text>
+  <text x="171" y="45" text-anchor="middle" class="svg-mini svg-math">${sVar('F')} = AUC${sSub('oral')} / AUC${sSub('i.v.')}</text>
 
-  <line x1="50" y1="62" x2="50" y2="206" class="svg-axis"/>
-  <line x1="50" y1="206" x2="294" y2="206" class="svg-axis"/>
-  <text x="38" y="72" text-anchor="end" class="svg-mini">C</text>
-  <text x="288" y="222" text-anchor="end" class="svg-mini">Zeit</text>
+  <line x1="52" y1="62" x2="52" y2="206" class="svg-axis"/>
+  <line x1="52" y1="206" x2="316" y2="206" class="svg-axis"/>
+  <text x="40" y="72" text-anchor="end" class="svg-mini">C</text>
+  <text x="310" y="222" text-anchor="end" class="svg-mini">Zeit</text>
 
-  <!-- i.v. curve + light area -->
-  <path d="M 50 70 C 90 120, 150 165, 286 196 L 286 206 L 50 206 Z" class="svg-area-primary"/>
-  <path d="M 50 70 C 90 120, 150 165, 286 196" class="svg-curve-primary"/>
-  <text x="92" y="84" class="svg-lbl-primary">i.v. (F = 100 %)</text>
+  <!-- i.v. curve + neutral shaded area -->
+  <path d="M 52 70 C 96 120, 160 165, 306 196 L 306 206 L 52 206 Z" class="svg-area-muted"/>
+  <path d="M 52 70 C 96 120, 160 165, 306 196" class="svg-curve-text"/>
+  <text x="98" y="84" class="svg-lbl-bold">i.v. (F = 100 %)</text>
 
   <!-- oral curve + shaded area -->
-  <path d="M 50 206 C 72 150, 96 128, 122 132 C 165 140, 218 178, 286 200 L 286 206 Z" class="svg-area-success"/>
-  <path d="M 50 206 C 72 150, 96 128, 122 132 C 165 140, 218 178, 286 200" class="svg-curve-success"/>
-  <text x="155" y="170" class="svg-lbl-success">AUC${sSub('oral')}</text>
-  <text x="161" y="238" text-anchor="middle" class="svg-mini">First-Pass-Effekt verringert AUC${sSub('oral')}</text>
+  <path d="M 52 206 C 76 150, 102 128, 130 132 C 176 140, 234 178, 306 200 L 306 206 Z" class="svg-area-success"/>
+  <path d="M 52 206 C 76 150, 102 128, 130 132 C 176 140, 234 178, 306 200" class="svg-curve-success"/>
+  <text x="166" y="170" class="svg-lbl-success">AUC${sSub('oral')}</text>
+  <text x="171" y="239" text-anchor="middle" class="svg-mini">First-Pass-Effekt verringert AUC${sSub('oral')}</text>
 
   <!-- Panel 2: Slower absorption, same AUC -->
-  <rect x="328" y="10" width="302" height="240" rx="10" class="svg-box"/>
-  <text x="479" y="32" text-anchor="middle" class="svg-lbl-bold">Langsamere Resorption (gleiches Ausmaß)</text>
-  <text x="479" y="47" text-anchor="middle" class="svg-mini">C${sSub('max')} ↓ · t${sSub('max')} ↑ (später) · AUC unverändert</text>
+  <rect x="346" y="8" width="326" height="244" rx="9" class="svg-card"/>
+  <text x="509" y="30" text-anchor="middle" class="svg-lbl-bold">Langsamere Resorption (gleiches Ausmaß)</text>
+  <text x="509" y="45" text-anchor="middle" class="svg-mini">C${sSub('max')} ↓ · t${sSub('max')} ↑ (später) · AUC unverändert</text>
 
-  <line x1="368" y1="62" x2="368" y2="206" class="svg-axis"/>
-  <line x1="368" y1="206" x2="612" y2="206" class="svg-axis"/>
-  <text x="358" y="72" text-anchor="end" class="svg-mini">C</text>
-  <text x="606" y="222" text-anchor="end" class="svg-mini">Zeit</text>
+  <line x1="390" y1="62" x2="390" y2="206" class="svg-axis"/>
+  <line x1="390" y1="206" x2="654" y2="206" class="svg-axis"/>
+  <text x="380" y="72" text-anchor="end" class="svg-mini">C</text>
+  <text x="648" y="222" text-anchor="end" class="svg-mini">Zeit</text>
 
-  <!-- Fast oral absorption (blue) -->
-  <path d="M 368 206 C 384 128, 404 82, 424 84 C 454 88, 496 168, 604 201" class="svg-curve-primary"/>
-  <circle cx="422" cy="84" r="4" class="svg-dot-primary"/>
-  <line x1="422" y1="84" x2="422" y2="206" class="svg-drop-muted"/>
-  <text x="422" y="74" text-anchor="middle" class="svg-lbl-primary">C${sSub('max')} (nüchtern)</text>
-  <text x="422" y="220" text-anchor="middle" class="svg-mini">t${sSub('max,1')}</text>
+  <!-- Fast oral absorption -->
+  <path d="M 390 206 C 408 128, 430 82, 452 84 C 484 88, 530 168, 646 201" class="svg-curve-text"/>
+  <circle cx="450" cy="84" r="4" class="svg-dot-text"/>
+  <line x1="450" y1="84" x2="450" y2="206" class="svg-drop-muted"/>
+  <text x="452" y="74" text-anchor="middle" class="svg-lbl-bold">C${sSub('max')} (nüchtern)</text>
+  <text x="450" y="220" text-anchor="middle" class="svg-mini">t${sSub('max,1')}</text>
 
-  <!-- Slow oral absorption (amber, lower peak, later, wider tail -> same AUC) -->
-  <path d="M 368 206 C 400 176, 444 128, 488 128 C 534 128, 566 162, 608 190" class="svg-curve-warn"/>
-  <circle cx="488" cy="128" r="4" class="svg-dot-warn"/>
-  <line x1="488" y1="128" x2="488" y2="206" class="svg-drop-muted"/>
-  <text x="536" y="118" text-anchor="middle" class="svg-lbl-warn">C${sSub('max')} ↓ (mit Nahrung)</text>
-  <text x="488" y="220" text-anchor="middle" class="svg-mini">t${sSub('max,2')} ↑</text>
-  <text x="485" y="238" text-anchor="middle" class="svg-mini">Gleiche Fläche unter der Kurve → F konstant</text>
+  <!-- Slow oral absorption -->
+  <path d="M 390 206 C 424 176, 472 128, 520 128 C 570 128, 604 162, 650 190" class="svg-curve-warn"/>
+  <circle cx="520" cy="128" r="4" class="svg-dot-warn"/>
+  <line x1="520" y1="128" x2="520" y2="206" class="svg-drop-muted"/>
+  <text x="568" y="118" text-anchor="middle" class="svg-lbl-warn">C${sSub('max')} ↓ (mit Nahrung)</text>
+  <text x="520" y="220" text-anchor="middle" class="svg-mini">t${sSub('max,2')} ↑</text>
+  <text x="515" y="239" text-anchor="middle" class="svg-mini">Gleiche Fläche unter der Kurve → F konstant</text>
 </svg>`,
   },
 
   'pk-formeln': {
     title: 'Formelkarte Pharmakokinetik (Rechenaufgaben)',
-    caption: 'Die 6 wichtigsten Klausurformeln auf einen Blick – achte bei Einheiten immer auf mL/min ↔ L/h!',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="pk-grid" role="region" aria-label="Formelkarte Pharmakokinetik">
   <div class="pk-card">
-    <div class="pk-title pk-primary">Initialdosis (Loading Dose)</div>
+    <div class="pk-title">Initialdosis (Loading Dose)</div>
     <div class="pk-eq">${V.DL}${eqOp}${V.Cziel} · ${V.Vd}</div>
     <div class="pk-note">bei oraler Gabe: ÷ ${V.F}<br>${V.Vd} ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-primary">Erhaltungsdosis (Intervall ${V.tau})</div>
+    <div class="pk-title">Erhaltungsdosis (Intervall ${V.tau})</div>
     <div class="pk-eq">${V.DE}${eqOp}${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}</div>
     <div class="pk-note">bei ${abbrHtml('i.v.', 'intravenös (in die Vene)')}-Gabe: ${V.F} = 1<br>Infusionsrate = ${V.CL} · ${V.Css}</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-primary">Halbwertszeit (1. Ordnung)</div>
+    <div class="pk-title">Halbwertszeit (1. Ordnung)</div>
     <div class="pk-eq">${V.t12}${eqOp}${frac(`0,693 · ${V.Vd}`, V.CL)}</div>
     <div class="pk-note">Merke: ${abbrHtml('ln(2)', 'Natürlicher Logarithmus von 2 ≈ 0,693')} ≈ 0,693 ≈ 0,7<br>Nach <span class="math-inline">${mv('n')}</span> ${V.HWZ} noch <span class="math-inline">${halfN}</span> im Plasma</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-success">Steady-State-Spiegel</div>
+    <div class="pk-title">Steady-State-Spiegel</div>
     <div class="pk-eq">${V.Css}${eqOp}${frac('Infusionsrate', V.CL)}</div>
     <div class="pk-note">nach 1 / 2 / 3 ${V.HWZ}: 50 / 75 / 87,5 %<br>nach 4–5 ${V.HWZ} ≈ Steady State</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-success">Bioverfügbarkeit ${V.F}</div>
+    <div class="pk-title">Bioverfügbarkeit ${V.F}</div>
     <div class="pk-eq">${V.F}${eqOp}${frac(V.AUCoral, V.AUCiv)}</div>
     <div class="pk-note">gleiche Dosis vorausgesetzt<br>${abbrHtml('i.v.', 'intravenös')} statt ${abbrHtml('p.o.', 'per os (oral)')} (${V.F} = 50 %): Dosis × 0,5</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-warn">Niere &amp; Gewicht</div>
+    <div class="pk-title">Niere &amp; Gewicht</div>
     <div class="pk-eq">${V.CL} ↓ 50 % → Dosis × 0,5</div>
     <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: ${V.CL} / ${V.Vd} × (${V.KG} / 70 kg)</div>
   </div>
@@ -1102,42 +1100,42 @@ export const DIAGRAMS = {
 
   'dosierung-formeln': {
     title: 'Formelkarte Dosierung, Verdünnung & Infusionen',
-    caption: 'Klinik- & Pädiatrie-Rechenformeln auf einen Blick: Prozentlösung (x % = x · 10 mg/mL), Verdünnung, Perfusorrate, Elektrolyte & Henderson-Hasselbalch.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="pk-grid" role="region" aria-label="Formelkarte Dosierung, Verdünnung und Infusionen">
   <div class="pk-card">
-    <div class="pk-title pk-primary">Prozentlösungen (% m/V)</div>
+    <div class="pk-title">Prozentlösungen (% m/V)</div>
     <div class="pk-eq">${mv('x')} %${eqOp}${mv('x')} · ${qty('10', 'mg', 'mL')}</div>
     <div class="pk-note">1 % = 1 g / 100 mL = 10 mg/mL<br>0,01 % = 0,1 mg/mL = 100 µg/mL</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-primary">Volumen aus Zieldosis</div>
+    <div class="pk-title">Volumen aus Zieldosis</div>
     <div class="pk-eq">${mv('V')}${eqOp}${frac(`${mv('D')}<sub>gesamt</sub>`, mv('c'))}</div>
     <div class="pk-note">Einheiten angleichen (1 g = 1000 mg)<br>Kind: ${mv('D')}<sub>gesamt</sub> = Dosis/kg · ${V.KG}</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-primary">Verdünnungsformel</div>
+    <div class="pk-title">Verdünnungsformel</div>
     <div class="pk-eq">${mv('c')}<sub>1</sub> · ${mv('V')}<sub>1</sub>${eqOp}${mv('c')}<sub>2</sub> · ${mv('V')}<sub>2</sub></div>
     <div class="pk-note">Stammlösung: ${mv('V')}<sub>1</sub> = (${mv('c')}<sub>2</sub> · ${mv('V')}<sub>2</sub>) / ${mv('c')}<sub>1</sub><br>Auffüllen mit Lösungsmittel auf ${mv('V')}<sub>2</sub></div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-success">Perfusor / Infusionsrate</div>
+    <div class="pk-title">Perfusor / Infusionsrate</div>
     <div class="pk-eq">Rate${eqOp}${frac(`${mv('c')} · Fluss (mL/h)`, `60 min/h · ${V.KG}`)}</div>
     <div class="pk-note">Ergebnis z. B. in µg/(kg·min)<br>Tagesmenge = Fluss · 24 h · ${mv('c')}</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-success">Elektrolyte &amp; Wirkstoffanteil</div>
+    <div class="pk-title">Elektrolyte &amp; Wirkstoffanteil</div>
     <div class="pk-eq">${mv('n')}${eqOp}${mv('c')} · ${mv('V')} · Wertigkeit</div>
     <div class="pk-note">Na<sub>3</sub>PO<sub>4</sub> liefert <strong>3 Na<sup>+</sup></strong> pro Molekül!<br>Salz/Komplex: Dosis × Wirkstoffanteil</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title pk-warn">Henderson-Hasselbalch (Base)</div>
+    <div class="pk-title">Henderson-Hasselbalch (Base)</div>
     <div class="pk-eq">${frac('[BH<sup>+</sup>]', '[B]')}${eqOp}10<sup>${V.pKa} − ${V.pH}</sup></div>
     <div class="pk-note">Ungeladen [B] = 1 / (1 + 10<sup>${V.pKa} − ${V.pH}</sup>)<br>Saures Gewebe → LA stärker ionisiert → wirkt schlechter</div>
   </div>
@@ -1540,16 +1538,16 @@ export const DIAGRAMS = {
   <table class="ov-matrix">
     <thead>
       <tr>
-        <th scope="col">Rezeptor &amp; Selektivität</th>
-        <th scope="col" class="pk-success">Agonisten (+) · Sympathomimetika</th>
-        <th scope="col" class="ov-danger">Antagonisten (−) · Sympatholytika</th>
+        <th scope="col">Rezeptor · Selektivität · Ziel</th>
+        <th scope="col">Agonisten (+) · Sympathomimetika</th>
+        <th scope="col">Antagonisten (−) · Sympatholytika</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-primary">α<sub>1</sub></span><span class="ov-badge">selektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>α<sub>1</sub></span><span class="ov-badge">selektiv</span></div>
             <div class="ov-sub">G<sub>q</sub> · Gefäße · Auge · Prostata</div>
           </div>
         </th>
@@ -1563,8 +1561,8 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-success">α<sub>2</sub></span><span class="ov-badge">selektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>α<sub>2</sub></span><span class="ov-badge">selektiv</span></div>
             <div class="ov-sub">G<sub>i</sub> · präsynapt. Autorezeptor → NA↓</div>
           </div>
         </th>
@@ -1578,8 +1576,8 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-primary">α<sub>1</sub> + α<sub>2</sub></span><span class="ov-badge">unselektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>α<sub>1</sub> + α<sub>2</sub></span><span class="ov-badge">unselektiv</span></div>
             <div class="ov-sub">alle α-Rezeptoren</div>
           </div>
         </th>
@@ -1588,8 +1586,8 @@ export const DIAGRAMS = {
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-warn">β<sub>1</sub></span><span class="ov-badge">selektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>β<sub>1</sub></span><span class="ov-badge">selektiv</span></div>
             <div class="ov-sub">G<sub>s</sub> · Herz · Niere (Renin)</div>
           </div>
         </th>
@@ -1598,8 +1596,8 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-warn">β<sub>2</sub></span><span class="ov-badge">selektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>β<sub>2</sub></span><span class="ov-badge">selektiv</span></div>
             <div class="ov-sub">G<sub>s</sub> · Bronchien · Uterus</div>
           </div>
         </th>
@@ -1613,8 +1611,8 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-warn">β<sub>1</sub> + β<sub>2</sub></span><span class="ov-badge">unselektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>β<sub>1</sub> + β<sub>2</sub></span><span class="ov-badge">unselektiv</span></div>
             <div class="ov-sub">alle β-Rezeptoren</div>
           </div>
         </th>
@@ -1623,8 +1621,8 @@ export const DIAGRAMS = {
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="ov-danger">α + β</span><span class="ov-badge">unselektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>α + β</span><span class="ov-badge">unselektiv</span></div>
             <div class="ov-sub">Katecholamine · Indirekte · gemischt</div>
           </div>
         </th>
@@ -1650,16 +1648,16 @@ export const DIAGRAMS = {
   <table class="ov-matrix">
     <thead>
       <tr>
-        <th scope="col">Rezeptor &amp; Selektivität</th>
-        <th scope="col" class="pk-success">Agonisten (+) · Cholinergika</th>
-        <th scope="col" class="ov-danger">Antagonisten (−) · Blocker</th>
+        <th scope="col">Rezeptor · Selektivität · Ziel</th>
+        <th scope="col">Agonisten (+) · Cholinergika</th>
+        <th scope="col">Antagonisten (−) · Blocker</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-primary">M</span><span class="ov-badge">selektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>M</span><span class="ov-badge">selektiv</span></div>
             <div class="ov-sub">M<sub>1</sub> ZNS · M<sub>2</sub> Herz (G<sub>i</sub>) · M<sub>3</sub> Drüsen/Musk. (G<sub>q</sub>)</div>
           </div>
         </th>
@@ -1674,8 +1672,8 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-primary">M + N</span><span class="ov-badge">direkt</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>M + N</span><span class="ov-badge">direkt</span></div>
             <div class="ov-sub">unselektive ACh-Ester</div>
           </div>
         </th>
@@ -1684,8 +1682,8 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-success">M + N</span><span class="ov-badge">indirekt</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>M + N</span><span class="ov-badge">indirekt</span></div>
             <div class="ov-sub">Synaptischer Spalt · AChE↓ / Exozytose↓</div>
           </div>
         </th>
@@ -1700,8 +1698,8 @@ export const DIAGRAMS = {
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="ov-danger">N<sub>M</sub></span><span class="ov-badge">selektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>N<sub>M</sub></span><span class="ov-badge">selektiv</span></div>
             <div class="ov-sub">Motorische Endplatte · Skelettmuskel</div>
           </div>
         </th>
@@ -1710,8 +1708,8 @@ export const DIAGRAMS = {
       </tr>
       <tr>
         <th scope="row">
-          <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-warn">N<sub>N</sub></span><span class="ov-badge">selektiv</span></div>
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>N<sub>N</sub></span><span class="ov-badge">selektiv</span></div>
             <div class="ov-sub">Veg. Ganglien · NNM · ZNS</div>
           </div>
         </th>

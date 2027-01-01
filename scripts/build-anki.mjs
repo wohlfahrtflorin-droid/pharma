@@ -456,18 +456,23 @@ button.ph-opt.wrong, .ph-opt.wrong {
 .svg-arrow-muted { stroke: var(--text-muted); stroke-width: 1.5; }
 .svg-fill-muted { fill: var(--text-muted); }
 .svg-fill-text { fill: var(--text); }
+.svg-curve-text { fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; }
+.svg-curve-muted { fill: none; stroke: var(--text-muted); stroke-width: 2.3; stroke-linecap: round; }
 .svg-curve-primary { fill: none; stroke: var(--primary); stroke-width: 2.8; stroke-linecap: round; }
 .svg-curve-success { fill: none; stroke: var(--success); stroke-width: 2.6; stroke-linecap: round; }
 .svg-curve-warn { fill: none; stroke: var(--warning); stroke-width: 2.6; stroke-linecap: round; }
 .svg-curve-danger { fill: none; stroke: var(--danger); stroke-width: 2.4; stroke-linecap: round; }
 .svg-dashed { stroke-dasharray: 7 4; }
 .svg-dashed-thin { stroke-dasharray: 5 4; stroke-width: 1.6; }
+.svg-area-muted { fill: var(--text-muted); opacity: 0.10; }
 .svg-area-primary { fill: var(--primary); opacity: 0.12; }
-.svg-area-success { fill: var(--success); opacity: 0.18; }
+.svg-area-success { fill: var(--success); opacity: 0.16; }
+.svg-dot-text { fill: var(--text); stroke: var(--surface); stroke-width: 1.5; }
 .svg-dot-primary { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
 .svg-dot-success { fill: var(--success); stroke: var(--surface); stroke-width: 1.5; }
 .svg-dot-warn { fill: var(--warning); stroke: var(--surface); stroke-width: 1.5; }
 .svg-dot-danger { fill: var(--danger); stroke: var(--surface); stroke-width: 1.5; }
+.svg-dot-muted { fill: var(--text-muted); stroke: var(--surface); stroke-width: 1.5; }
 .svg-box { fill: var(--surface-alt); stroke: var(--border); stroke-width: 1.2; }
 .svg-box-primary { fill: var(--primary-light); stroke: var(--primary); stroke-width: 1.3; }
 .svg-box-success { fill: var(--success-bg); stroke: var(--success); stroke-width: 1.2; }
@@ -513,7 +518,8 @@ sub { bottom: -0.22em; }
 .pk-op { display: inline-block; margin: 0 0.5em; }
 .pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pk-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; display: flex; flex-direction: column; gap: 5px; }
-.pk-title { font-size: 12px; font-weight: 700; line-height: 1.25; }
+.pk-grid .pk-card { background: var(--surface); }
+.pk-title { font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--text); }
 .pk-primary { color: var(--primary); }
 .pk-success { color: var(--success); }
 .pk-warn { color: var(--warning); }
