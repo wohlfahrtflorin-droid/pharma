@@ -129,7 +129,10 @@ export const PHARMA_ABBREVIATIONS = [
   ['MAO-B', 'Monoaminooxidase Typ B (baut im ZNS bevorzugt Dopamin ab)'],
   ['MAO', 'Monoaminooxidase (Enzym zum Abbau biogener Amine)'],
   ['DDC', 'DOPA-Decarboxylase (aromatische L-Aminosäure-Decarboxylase, wandelt L-DOPA in Dopamin um)'],
+  ['AChE', 'Acetylcholinesterase (Enzym zum Abbau von Acetylcholin im synaptischen Spalt)'],
   ['CHE', 'Cholinesterase (Acetyl- bzw. Pseudocholinesterase)'],
+  ['sGC', 'Lösliche Guanylylcyclase (soluble Guanylate Cyclase; Ziel von NO & Riociguat → cGMP ↑)'],
+  ['RTK', 'Rezeptor-Tyrosinkinase (z. B. Insulinrezeptor, EGFR)'],
 
   // Rezeptoren, Kanäle, Second Messenger & Mediatoren
   ['GPCR', 'G-Protein-gekoppelter Rezeptor (G-Protein-Coupled Receptor)'],
@@ -166,7 +169,14 @@ export const PHARMA_ABBREVIATIONS = [
   ['GABA-A', 'Gamma-Aminobuttersäure-Rezeptor Typ A (Cl⁻-Kanal; Ziel von Benzodiazepinen & Barbituraten)'],
   ['GABAA', 'Gamma-Aminobuttersäure-Rezeptor Typ A (Cl⁻-Kanal; Ziel von Benzodiazepinen & Barbituraten)'],
   ['GABA-B', 'Gamma-Aminobuttersäure-Rezeptor Typ B (Gi-gekoppelter Rezeptor; Ziel von Baclofen)'],
+  ['GABA-T', 'GABA-Transaminase (Enzym zum Abbau von GABA; gehemmt durch Vigabatrin)'],
+  ['GAT-1', 'GABA-Transporter 1 (Wiederaufnahme von GABA; gehemmt durch Tiagabin)'],
   ['GABA', 'Gamma-Aminobuttersäure (wichtigster inhibitorischer Neurotransmitter im ZNS)'],
+  ['SV2A', 'Synaptisches Vesikelprotein 2A (Ziel von Levetiracetam & Brivaracetam)'],
+  ['RYR1', 'Ryanodin-Rezeptor Typ 1 (Ca²⁺-Freisetzungskanal im sarkoplasmatischen Retikulum; Ziel von Dantrolen)'],
+  ['CGRP-R', 'CGRP-Rezeptor (Calcitonin-Gene-Related-Peptide-Rezeptor; Ziel von Erenumab & Gepanten bei Migräne)'],
+  ['CGRP', 'Calcitonin Gene-Related Peptide (vasodilatierendes Neuropeptid in der Migränepathogenese)'],
+  ['NF-κB', 'Nuclear Factor kappa-light-chain-enhancer of activated B-cells (zentraler Transkriptionsfaktor für Entzündungsmediatoren; gehemmt durch Glucocorticoide)'],
   ['NMDA', 'N-Methyl-D-Aspartat (ionotroper Glutamatrezeptor)'],
   ['ACh', 'Acetylcholin (Neurotransmitter des Parasympathikus & der motorischen Endplatte)'],
   ['L-DOPA', 'Levodopa (L-3,4-Dihydroxyphenylalanin; Vorstufe von Dopamin)'],
@@ -204,9 +214,14 @@ export const PHARMA_ABBREVIATIONS = [
   ['GLUT4', 'Insulinabhängiger Glucosetransporter Typ 4 (Skelettmuskel, Fettgewebe)'],
   ['URAT1', 'Urat-Transporter 1 (renale Harnsäurerückresorption im proximalen Tubulus)'],
   ['NPC1L1', 'Niemann-Pick-C1-Like-1-Protein (Cholesterintransporter im Darm; Ziel von Ezetimib)'],
+  ['SGLT-2', 'Natrium-Glucose-Cotransporter 2 (Sodium-Glucose Linked Transporter 2 in der Niere)'],
   ['SGLT2', 'Natrium-Glucose-Cotransporter 2 (Sodium-Glucose Linked Transporter 2 in der Niere)'],
+  ['DPP-4', 'Dipeptidylpeptidase 4 (baut Inkretine wie GLP-1 ab; Ziel der Gliptine)'],
+  ['GLP-1-RA', 'GLP-1-Rezeptoragonist (Inkretinmimetikum, z. B. Semaglutid, Liraglutid)'],
   ['PPAR-α', 'Peroxisom-Proliferator-aktivierter Rezeptor Alpha (Ziel der Fibrate)'],
+  ['PPARα', 'Peroxisom-Proliferator-aktivierter Rezeptor Alpha (Ziel der Fibrate)'],
   ['PPAR-γ', 'Peroxisom-Proliferator-aktivierter Rezeptor Gamma (Ziel der Glitazone)'],
+  ['PPARγ', 'Peroxisom-Proliferator-aktivierter Rezeptor Gamma (Ziel der Glitazone)'],
   ['PPAR', 'Peroxisom-Proliferator-aktivierter Rezeptor (nukleärer Transkriptionsfaktor)'],
   ['GLP-1', 'Glucagon-like Peptide 1 (Inkretinhormon: Insulinfreisetzung ↑, Sättigung ↑)'],
   ['GLP1', 'Glucagon-like Peptide 1 (Inkretinhormon: Insulinfreisetzung ↑, Sättigung ↑)'],
@@ -216,6 +231,7 @@ export const PHARMA_ABBREVIATIONS = [
   ['HMG', '3-Hydroxy-3-Methylglutaryl (HMG-CoA-Reduktase)'],
   ['PLA2', 'Phospholipase A₂ (setzt Arachidonsäure aus Membranphospholipiden frei)'],
   ['PDE-3', 'Phosphodiesterase Typ 3 (baut cAMP in Herz & Gefäßen ab; Ziel von Milrinon)'],
+  ['PDE-4', 'Phosphodiesterase Typ 4 (baut cAMP in Entzündungszellen ab; Ziel von Roflumilast bei COPD)'],
   ['PDE-5', 'Phosphodiesterase Typ 5 (baut cGMP ab; Ziel von Sildenafil & Tadalafil)'],
   ['PDE', 'Phosphodiesterase (Enzym zum Abbau von cAMP bzw. cGMP)'],
   ['COX-1', 'Cyclooxygenase 1 (konstitutiv; Magenschleimhautschutz, Thrombozytenaggregation)'],
@@ -249,12 +265,17 @@ export const PHARMA_ABBREVIATIONS = [
   ['RR', 'Blutdruck nach Riva-Rocci'],
   ['HF', 'Herzfrequenz'],
   ['PAH', 'Pulmonal-arterielle Hypertonie'],
+  ['PAP', 'Pulmonalarterieller Druck (Pulmonary Arterial Pressure)'],
+  ['APD', 'Aktionspotentialdauer (Action Potential Duration)'],
+  ['Non-DHP', 'Nicht-Dihydropyridin (kardial wirksamer Ca²⁺-Kanalblocker: Verapamil, Diltiazem)'],
+  ['DHP', 'Dihydropyridin (gefäßselektiver Ca²⁺-Kanalblocker, z. B. Amlodipin, Nifedipin)'],
   ['AV', 'Atrioventrikulär (Vorhof-Kammer-Überleitung / AV-Knoten)'],
   ['PR', 'PR-Intervall im EKG (Zeit von Vorhof- bis Kammererregung / AV-Überleitung)'],
   ['QRS', 'QRS-Komplex im EKG (ventrikuläre Depolarisation / Kammererregung)'],
   ['QT', 'QT-Intervall im EKG (ventrikuläre De- und Repolarisation)'],
   ['ST', 'ST-Strecke im EKG (vollständige Kammererregung / Ischämiezeichen)'],
   ['ISDN', 'Isosorbiddinitrat (organisches Nitrat)'],
+  ['ISMN', 'Isosorbidmononitrat (organisches Nitrat)'],
   ['HCT', 'Hydrochlorothiazid (Thiaziddiuretikum)'],
   ['INR', 'International Normalized Ratio (standardisierter Gerinnungswert für Vitamin-K-Antagonisten)'],
   ['aPTT', 'Aktivierte partielle Thromboplastinzeit (intrinsische Gerinnung, Kontrolle von UFH)'],
@@ -289,6 +310,7 @@ export const PHARMA_ABBREVIATIONS = [
   ['SAMA', 'Short-Acting Muscarinic Antagonist (kurzwirksames Anticholinergikum, z. B. Ipratropium)'],
   ['LTRA', 'Leukotrienrezeptor-Antagonist (z. B. Montelukast)'],
   ['GI', 'Gastrointestinal (Magen-Darm-Trakt betreffend)'],
+  ['CTZ', 'Chemorezeptor-Triggerzone (Area postrema im Hirnstamm; löst Erbrechen aus)'],
   ['PPI', 'Protonenpumpeninhibitor (Protonenpumpenhemmer, z. B. Omeprazol, Pantoprazol)'],
   ['MCP', 'Metoclopramid (Prokinetikum / D₂-Antagonist)'],
   ['CED', 'Chronisch-entzündliche Darmerkrankung (Morbus Crohn, Colitis ulcerosa)'],
@@ -303,6 +325,7 @@ export const PHARMA_ABBREVIATIONS = [
   ['T3', 'Triiodthyronin (biologisch aktives Schilddrüsenhormon)'],
   ['TRAK', 'TSH-Rezeptor-Autoantikörper (typisch für Morbus Basedow)'],
   ['TPO', 'Thyreoperoxidase (Schilddrüsenperoxidase; Ziel der Thyreostatika)'],
+  ['NIS', 'Natrium-Iodid-Symporter (Iodid-Aufnahme in die Schilddrüse; gehemmt durch Perchlorat)'],
   ['PTU', 'Propylthiouracil (Thyreostatikum, hemmt TPO und periphere T₄→T₃-Konversion)'],
   ['SIADH', 'Syndrom der inadäquaten ADH-Sekretion (Schwartz-Bartter-Syndrom)'],
   ['ADH', 'Antidiuretisches Hormon (Vasopressin / Arginin-Vasopressin)'],
@@ -310,9 +333,15 @@ export const PHARMA_ABBREVIATIONS = [
   ['LH', 'Luteinisierendes Hormon (Gonadotropin der Hypophyse)'],
   ['DHT', 'Dihydrotestosteron (biologisch wirksamstes Androgen)'],
   ['NNR', 'Nebennierenrinde'],
+  ['NNM', 'Nebennierenmark (synthetisiert und sezerniert Adrenalin & Noradrenalin)'],
   ['HHN', 'Hypothalamus-Hypophysen-Nebennierenrinden-Achse'],
+  ['ER', 'Östrogenrezeptor (Estrogen Receptor)'],
+  ['AR', 'Androgenrezeptor (Ziel von Antiandrogenen wie Flutamid, Bicalutamid)'],
+  ['GnRH', 'Gonadotropin-Releasing-Hormon (Gonadoliberin aus dem Hypothalamus)'],
   ['SERM', 'Selektiver Estrogenrezeptor-Modulator (z. B. Tamoxifen, Raloxifen)'],
+  ['SERD', 'Selektiver Estrogenrezeptor-Degrader (z. B. Fulvestrant)'],
   ['BPH', 'Benigne Prostatahyperplasie (gutartige Prostatavergrößerung)'],
+  ['TG', 'Triglyceride (Neutralfette im Blut)'],
   ['VLDL', 'Very Low Density Lipoprotein (triglyceridreiches Lipoprotein)'],
   ['LDL', 'Low Density Lipoprotein (atherogenes Cholesterin-Lipoprotein)'],
   ['HDL', 'High Density Lipoprotein (gefäßschützendes Lipoprotein)'],
@@ -330,6 +359,8 @@ export const PHARMA_ABBREVIATIONS = [
   ['NSAID', 'Non-Steroidal Anti-Inflammatory Drug (Nichtsteroidales Antirheumatikum / NSAR)'],
   ['BZD', 'Benzodiazepine (allosterische GABA-A-Modulatoren)'],
   ['TCA', 'Trizyklische Antidepressiva (z. B. Amitriptylin, Imipramin)'],
+  ['TZA', 'Trizyklische Antidepressiva (z. B. Amitriptylin, Clomipramin, Imipramin)'],
+  ['AD', 'Antidepressiva (Arzneimittel zur Behandlung von Depressionen)'],
   ['SSRI', 'Selektiver Serotonin-Wiederaufnahmehemmer (z. B. Citalopram, Sertralin, Fluoxetin)'],
   ['SNRI', 'Serotonin-Noradrenalin-Wiederaufnahmehemmer (z. B. Venlafaxin, Duloxetin)'],
   ['NDRI', 'Noradrenalin-Dopamin-Wiederaufnahmehemmer (Bupropion)'],
@@ -345,6 +376,7 @@ export const PHARMA_ABBREVIATIONS = [
   ['EDTA', 'Ethylendiamintetraessigsäure (Chelatbildner, z. B. bei Bleivergiftung)'],
   ['4-DMAP', '4-Dimethylaminophenol (Methämoglobinbildner als Antidot bei Cyanidvergiftung)'],
   ['DMAP', '4-Dimethylaminophenol (Methämoglobinbildner als Antidot bei Cyanidvergiftung)'],
+  ['Met-Hb', 'Methämoglobin (oxidiertes Hämoglobin mit Fe³⁺; kein O₂-Transport, Antidot: Methylenblau)'],
   ['ALA', 'Delta-Aminolävulinsäure (Zwischenprodukt der Hämsynthese; steigt bei Bleivergiftung)'],
   ['HCN', 'Cyanwasserstoff / Blausäure (hemmt die Cytochrom-c-Oxidase der Atmungskette)'],
   ['MPPT', 'MPTP / 1-Methyl-4-phenyl-1,2,3,6-tetrahydropyridin (neurotoxische Verunreinigung, löst Parkinsonismus aus)'],
@@ -369,11 +401,19 @@ export const PHARMA_ABBREVIATIONS = [
   ['DNA', 'Desoxyribonukleinsäure (Erbinformation)'],
   ['RNA', 'Ribonukleinsäure'],
   ['PBP', 'Penicillin-bindendes Protein (bakterielle Transpeptidase der Zellwandsynthese)'],
+  ['30S', 'Kleine Untereinheit (30S) bakterieller 70S-Ribosomen (Ziel von Aminoglykosiden & Tetracyclinen)'],
+  ['50S', 'Große Untereinheit (50S) bakterieller 70S-Ribosomen (Ziel von Makroliden, Clindamycin, Linezolid)'],
   ['MRSA', 'Methicillin-resistenter Staphylococcus aureus'],
   ['MLSB', 'Makrolid-Lincosamid-Streptogramin-B-Resistenz (Modifikation der 23S-rRNA)'],
   ['INH', 'Isoniazid (Isonicotinsäurehydrazid; Standard-Antituberkulotikum)'],
   ['RIPE', 'Standard-Vierfachtherapie der Tuberkulose: Rifampicin, Isoniazid, Pyrazinamid, Ethambutol'],
   ['HIV', 'Humanes Immundefizienz-Virus'],
+  ['ART', 'Antiretrovirale Therapie (kombinierte HIV-Therapie)'],
+  ['NRTI', 'Nukleosidischer / Nukleotidischer Reverse-Transkriptase-Inhibitor (z. B. Tenofovir, Lamivudin, Zidovudin)'],
+  ['NNRTI', 'Nicht-nukleosidischer Reverse-Transkriptase-Inhibitor (z. B. Efavirenz, Nevirapin)'],
+  ['PI', 'Proteaseinhibitor (HIV-Proteasehemmer, z. B. Ritonavir, Darunavir)'],
+  ['INSTI', 'Integrase-Strangtransfer-Inhibitor (HIV-Integrasehemmer, z. B. Dolutegravir, Raltegravir)'],
+  ['CMV', 'Zytomegalievirus (Cytomegalovirus; Therapie: Ganciclovir, Foscarnet)'],
   ['AIDS', 'Acquired Immunodeficiency Syndrome (erworbenes Immunschwächesyndrom)'],
   ['HBV', 'Hepatitis-B-Virus'],
   ['PCP', 'Pneumocystis-jirovecii-Pneumonie (opportunistische Lungeninfektion)'],
@@ -388,6 +428,9 @@ export const PHARMA_ABBREVIATIONS = [
   ['6-MP', '6-Mercaptopurin (Purin-Antimetabolit; aktiver Metabolit von Azathioprin)'],
   ['SN-38', 'Aktiver Metabolit von Irinotecan (Topoisomerase-I-Hemmer)'],
   ['TS', 'Thymidylatsynthase (Zielenzym von 5-Fluorouracil)'],
+  ['Topo I', 'Topoisomerase I (Enzym der DNA-Entspiralisierung; Ziel von Irinotecan & Topotecan)'],
+  ['Topo II', 'Topoisomerase II (Enzym der DNA-Entspiralisierung; Ziel von Etoposid & Anthrazyklinen)'],
+  ['IMPDH', 'Inosinmonophosphat-Dehydrogenase (Schlüsselenzym der Purinsynthese in Lymphozyten; Ziel von Mycophenolat-Mofetil)'],
   ['IMP', 'Inosinmonophosphat (IMP-Dehydrogenase ist Ziel von Mycophenolat-Mofetil)'],
   ['MOPP', 'Chemotherapie-Schema bei Hodgkin-Lymphom (Mechlorethamin, Vincristin, Procarbazin, Prednison)'],
   ['ABVD', 'Standard-Chemotherapie bei Hodgkin-Lymphom (Doxorubicin, Bleomycin, Vinblastin, Dacarbazin)'],
@@ -399,6 +442,8 @@ export const PHARMA_ABBREVIATIONS = [
   ['EGFR', 'Epidermal Growth Factor Receptor (Wachstumsfaktor-Rezeptor-Tyrosinkinase)'],
   ['HER2', 'Human Epidermal Growth Factor Receptor 2 (Ziel von Trastuzumab bei Mammakarzinom)'],
   ['CD4', 'Cluster of Differentiation 4 (Oberflächenrezeptor auf T-Helferzellen; Eintrittspforte für HIV)'],
+  ['CD20', 'Oberflächenantigen CD20 auf B-Lymphozyten (Ziel von Rituximab)'],
+  ['CD25', 'α-Kette des IL-2-Rezeptors (CD25) auf aktivierten T-Zellen (Ziel von Basiliximab)'],
   ['HLA-B', 'Humanes Leukozytenantigen Klasse I Typ B (z. B. HLA-B*5701 bei Abacavir-Hypersensitivität)'],
   ['MHC', 'Major Histocompatibility Complex (Haupthistokompatibilitätskomplex)'],
   ['NK', 'Natürliche Killerzellen (Lymphozyten der angeborenen Immunabwehr)'],
@@ -411,9 +456,12 @@ export const PHARMA_ABBREVIATIONS = [
   ['IL-1', 'Interleukin 1 (proinflammatorisches Zytokin; Ziel von Anakinra, Canakinumab)'],
   ['IL1', 'Interleukin 1 (proinflammatorisches Zytokin)'],
   ['IL-2', 'Interleukin 2 (Wachstumsfaktor für T-Lymphozyten)'],
+  ['IL-5', 'Interleukin 5 (Zytokin für eosinophile Granulozyten; Ziel von Mepolizumab, Benralizumab)'],
+  ['IL-6R', 'Interleukin-6-Rezeptor (Ziel von Tocilizumab)'],
   ['IL-6', 'Interleukin 6 (proinflammatorisches Zytokin; Ziel von Tocilizumab)'],
   ['IgE', 'Immunglobulin E (Antikörper bei Typ-I-Allergie; Ziel von Omalizumab)'],
   ['IgG', 'Immunglobulin G (häufigste Antikörperklasse im Serum)'],
+  ['bDMARDs', 'Biologische DMARDs (biologische Basistherapeutika, z. B. TNF-α-Blocker, monoklonale Antikörper)'],
   ['DMARDs', 'Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)'],
   ['DMARD', 'Disease-Modifying Antirheumatic Drug (Basistherapeutikum bei rheumatoider Arthritis)'],
   ['CNI', 'Calcineurininhibitor (Ciclosporin A, Tacrolimus)'],
@@ -602,7 +650,7 @@ export function formatPharmaHtml(raw, options = {}) {
 // Annotate glossary abbreviations, drugs & medical terms in text nodes of an existing DOM subtree
 export function annotateGlossaryInElement(rootEl) {
   if (!rootEl || typeof document === 'undefined') return;
-  const targets = rootEl.querySelectorAll('.ov-list, .ov-matrix tbody td, .ov-note');
+  const targets = rootEl.querySelectorAll('.ov-list, .ov-matrix tbody th, .ov-matrix tbody td, .ov-note');
   if (!targets.length) return;
   targets.forEach((container) => {
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
@@ -611,7 +659,7 @@ export function annotateGlossaryInElement(rootEl) {
     while ((node = walker.nextNode())) {
       if (!node.nodeValue || !node.nodeValue.trim()) continue;
       const parent = node.parentElement;
-      if (parent && parent.closest('.ph-abbr, .ov-drug, .ov-badge')) continue;
+      if (parent && parent.closest('.ph-abbr, .ov-drug')) continue;
       textNodes.push(node);
     }
     for (const tn of textNodes) {
@@ -1769,7 +1817,7 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Antientzündlich</span><span class="ov-badge">Entzündung↓</span></div>
-            <div class="ov-sub">ICS · CysLT<sub>1</sub>↓ · Anti-IgE / IL-5</div>
+            <div class="ov-sub">ICS · ${abbrHtml('CysLT<sub>1</sub>', 'Cysteinyl-Leukotrien-Rezeptor Typ 1 (Ziel von Montelukast)')}↓ · Anti-IgE / IL-5</div>
           </div>
         </th>
         <td>
@@ -1848,7 +1896,7 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Insulinotrop &amp; Darm</span><span class="ov-badge">β-Zelle / Darm</span></div>
-            <div class="ov-sub">K<sub>ATP</sub>-Block · α-Glucosidase↓</div>
+            <div class="ov-sub">${abbrHtml('K<sub>ATP</sub>', 'ATP-abhängiger Kaliumkanal (z. B. in pankreatischen β-Zellen und Gefäßmuskulatur)')}-Block · α-Glucosidase↓</div>
           </div>
         </th>
         <td>
@@ -1996,13 +2044,13 @@ export const DIAGRAMS = {
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>K<sub>ATP</sub>-Öffner &amp; Hydralazin</span><span class="ov-badge">Arteriole</span></div>
+            <div class="ov-stack-head"><span>${abbrHtml('K<sub>ATP</sub>', 'ATP-abhängiger Kaliumkanal (z. B. in pankreatischen β-Zellen und Gefäßmuskulatur)')}-Öffner &amp; Hydralazin</span><span class="ov-badge">Arteriole</span></div>
             <div class="ov-sub">glattmuskuläre Relaxation · Nachlast↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>K<sub>ATP</sub>-Öffner: <span class="ov-drug" data-drug="Minoxidil">Minoxidil</span>, <span class="ov-drug" data-drug="Diazoxid">Diazoxid</span></li>
+            <li>${abbrHtml('K<sub>ATP</sub>', 'ATP-abhängiger Kaliumkanal (z. B. in pankreatischen β-Zellen und Gefäßmuskulatur)')}-Öffner: <span class="ov-drug" data-drug="Minoxidil">Minoxidil</span>, <span class="ov-drug" data-drug="Diazoxid">Diazoxid</span></li>
             <li>Direkt: <span class="ov-drug" data-drug="Hydralazin">Hydralazin</span> / <span class="ov-drug" data-drug="Dihydralazin">Dihydralazin</span></li>
           </ul>
         </td>
@@ -2220,7 +2268,7 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Herpes &amp; Influenza</span><span class="ov-badge">Viren</span></div>
-            <div class="ov-sub">DNA-Polymerase · Neuraminidase · M2</div>
+            <div class="ov-sub">DNA-Polymerase · Neuraminidase · ${abbrHtml('M2', 'Virales M2-Membranprotein / Protonenkanal von Influenza A (Ziel von Amantadin)')}</div>
           </div>
         </th>
         <td>
@@ -2337,7 +2385,7 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Alkohole, Cyanid &amp; MH</span><span class="ov-badge">Notfall</span></div>
-            <div class="ov-sub">ADH · Atmungskette · Met-Hb · RYR1</div>
+            <div class="ov-sub">${abbrHtml('ADH', 'Alkoholdehydrogenase (wandelt Methanol/Ethylenglykol in toxische Metaboliten um; Ziel von Fomepizol)')} · Atmungskette · Met-Hb · RYR1</div>
           </div>
         </th>
         <td>
@@ -2765,7 +2813,7 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Systemisch</span><span class="ov-badge">1× → 30×</span></div>
-            <div class="ov-sub">zytosol. Rezeptor → GRE · NF-κB↓ · PLA<sub>2</sub>↓</div>
+            <div class="ov-sub">zytosol. Rezeptor → GRE · NF-κB↓ · ${abbrHtml('PLA<sub>2</sub>', 'Phospholipase A₂ (setzt Arachidonsäure aus Membranphospholipiden frei)')}↓</div>
           </div>
         </th>
         <td>
@@ -2816,14 +2864,14 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Östrogene &amp; Gestagene</span><span class="ov-badge">Zyklus / Kontrazeption</span></div>
-            <div class="ov-sub">ER / PR · Ovulation↓ · Antigestagen</div>
+            <div class="ov-sub">ER / ${abbrHtml('PR', 'Progesteronrezeptor (Gestagenrezeptor)')} · Ovulation↓ · Antigestagen</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>Östrogene: <span class="ov-drug" data-drug="Estradiol">Estradiol</span>, <span class="ov-drug" data-drug="Ethinylestradiol">Ethinylestradiol</span></li>
             <li>Gestagene: <span class="ov-drug" data-drug="Levonorgestrel">Levonorgestrel</span>, <span class="ov-drug" data-drug="Desogestrel">Desogestrel</span>, <span class="ov-drug" data-drug="Drospirenon">Drospirenon</span></li>
-            <li>Modulatoren: <span class="ov-drug" data-drug="Mifepriston">Mifepriston</span> (PR↓), <span class="ov-drug" data-drug="Clomifen">Clomifen</span></li>
+            <li>Modulatoren: <span class="ov-drug" data-drug="Mifepriston">Mifepriston</span> (${abbrHtml('PR', 'Progesteronrezeptor (Gestagenrezeptor)')}↓), <span class="ov-drug" data-drug="Clomifen">Clomifen</span></li>
           </ul>
         </td>
       </tr>
