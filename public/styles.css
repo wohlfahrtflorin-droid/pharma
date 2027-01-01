@@ -1969,10 +1969,6 @@ body.sidebar-resizing * {
   white-space: nowrap;
 }
 
-.ov-stack .ov-badge {
-  margin-left: 0;
-}
-
 .ov-cell-list {
   list-style: none;
   margin: 0;
