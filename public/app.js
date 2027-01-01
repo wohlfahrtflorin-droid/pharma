@@ -754,6 +754,7 @@ const els = {
 
   // Stats view
   statsScopeChips: $('statsScopeChips'),
+  statsOverallCount: $('statsOverallCount'),
   statsOverallOk: $('statsOverallOk'),
   statsOverallErr: $('statsOverallErr'),
   statsKpiRow: $('statsKpiRow'),
@@ -7086,8 +7087,12 @@ function renderStatsView() {
   const srsSummary = computeSrsScopeSummary();
   const { gradeCfg } = srsSummary;
   const totalPool = pool.length;
+  const progressPct = totalPool ? Math.round((answered / totalPool) * 100) : 0;
   const acc = answered ? `${Math.round((correct / answered) * 100)}%` : '–';
 
+  if (els.statsOverallCount) {
+    els.statsOverallCount.textContent = `${answered}/${totalPool}`;
+  }
   if (els.statsOverallOk) {
     els.statsOverallOk.style.width = totalPool ? `${(correct / totalPool) * 100}%` : '0%';
   }
@@ -7097,7 +7102,7 @@ function renderStatsView() {
 
   const tiles = [
     {
-      val: `${answered} / ${totalPool}`,
+      val: `${progressPct}%`,
       lbl: 'Fortschritt',
       cls: '',
     },
