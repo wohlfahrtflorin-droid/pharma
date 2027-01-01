@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pharma-kreuztrainer-v173';
+const CACHE_NAME = 'pharma-kreuztrainer-v174';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/styles.css?v=164',
-  '/app.js?v=171',
+  '/app.js?v=172',
   '/diagrams.js?v=161',
   '/drug-glossary.js',
   '/term-glossary.js',

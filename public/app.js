@@ -7109,7 +7109,7 @@ function renderStatsView() {
     {
       val: acc,
       lbl: 'Trefferquote',
-      cls: answered ? (correct / answered >= 0.6 ? 'ok' : 'err') : '',
+      cls: '',
     },
     {
       val: `~${srsSummary.expectedExamPct}%`,
