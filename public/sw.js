@@ -3,7 +3,7 @@ const CORE_ASSETS = [
   '/',
   '/index.html',
   '/styles.css?v=160',
-  '/app.js?v=160',
+  '/app.js?v=161',
   '/diagrams.js?v=159',
   '/drug-glossary.js',
   '/term-glossary.js',

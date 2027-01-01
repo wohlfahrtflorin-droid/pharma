@@ -2554,8 +2554,8 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   const examDays = hasExam ? Math.min(730, Math.max(1, daysLeft)) : 90;
 
   let horizonDays;
-  if (rangeOpt === '30') horizonDays = hasExam ? Math.min(30, examDays) : 30;
-  else if (rangeOpt === '90') horizonDays = hasExam ? Math.min(90, examDays) : 90;
+  if (rangeOpt === '30') horizonDays = 30;
+  else if (rangeOpt === '90') horizonDays = 90;
   else horizonDays = examDays;
   horizonDays = Math.max(1, Math.min(730, horizonDays));
 
