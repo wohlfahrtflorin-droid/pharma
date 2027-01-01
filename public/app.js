@@ -9784,7 +9784,7 @@ async function init() {
       ? Promise.race([runSync(), new Promise((r) => setTimeout(r, SYNC_STARTUP_WAIT_MS))])
       : Promise.resolve();
     const [qRes, dRes] = await Promise.all([
-      fetch('/data/questions.json?v=160'),
+      fetch('/data/questions.json?v=163'),
       fetch('/data/drugs.json?v=156'),
       startupSync,
     ]);
