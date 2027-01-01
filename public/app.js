@@ -741,8 +741,6 @@ const els = {
 
   // Stats view
   statsScopeChips: $('statsScopeChips'),
-  statsScopeHint: $('statsScopeHint'),
-  statsOverallMeta: $('statsOverallMeta'),
   statsOverallOk: $('statsOverallOk'),
   statsOverallErr: $('statsOverallErr'),
   statsKpiRow: $('statsKpiRow'),
@@ -1277,10 +1275,6 @@ function renderExamScopeLists() {
 function updateScopeLabels() {
   const info = getScopeSummary();
   if (els.progScopeTitle) els.progScopeTitle.textContent = `Fortschritt · ${info.short}`;
-  const plan = getSrsPlan();
-  const datePart = plan.examDate ? ` · Termin ${formatIsoDateDE(plan.examDate)}` : '';
-  const compactHint = `${info.count} Fragen${datePart}`;
-  if (els.statsScopeHint) els.statsScopeHint.textContent = compactHint;
 
   for (const lbl of [
     els.msExamSidebarLabel,
@@ -6743,12 +6737,8 @@ function renderStatsView() {
   const srsSummary = computeSrsScopeSummary();
   const { gradeCfg } = srsSummary;
   const totalPool = pool.length;
-  const covPct = totalPool ? Math.round((answered / totalPool) * 100) : 0;
   const acc = answered ? `${Math.round((correct / answered) * 100)}%` : '–';
 
-  if (els.statsOverallMeta) {
-    els.statsOverallMeta.textContent = `${answered} / ${totalPool} gekreuzt (${covPct}%) · ${totalPool - answered} offen`;
-  }
   if (els.statsOverallOk) {
     els.statsOverallOk.style.width = totalPool ? `${(correct / totalPool) * 100}%` : '0%';
   }
