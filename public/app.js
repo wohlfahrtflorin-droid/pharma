@@ -30,10 +30,18 @@ const DEFAULT_EXAM_DATES = {
   },
 };
 
+function parseScopeKey(scopeKey) {
+  if (!scopeKey || scopeKey === 'all') return [];
+  return String(scopeKey)
+    .split(/[+,]/)
+    .map((s) => s.trim())
+    .filter((id) => EXAM_SCOPE_MAP.has(id));
+}
+
 function getDefaultExamForScope(scopeKey) {
   if (!scopeKey || scopeKey === 'all') return null;
   if (DEFAULT_EXAM_DATES[scopeKey]) return DEFAULT_EXAM_DATES[scopeKey];
-  const parts = String(scopeKey).split(',').filter(Boolean);
+  const parts = parseScopeKey(scopeKey);
   let earliest = null;
   for (const part of parts) {
     const def = DEFAULT_EXAM_DATES[part];
@@ -1476,25 +1484,91 @@ function syncMyExamsToGlobalState({ persist = true } = {}) {
   if (persist) saveState();
 }
 
-function getSrsPlan(scopeKey = getScopeKey()) {
-  const saved = state.srsPlanByScope && state.srsPlanByScope[scopeKey];
-  const def = getDefaultExamForScope(scopeKey);
+function getSingleScopePlan(scopeId) {
+  const myItem = Array.isArray(state.myExams)
+    ? state.myExams.find((e) => e && e.scopeId === scopeId)
+    : null;
+  const saved = state.srsPlanByScope && state.srsPlanByScope[scopeId];
+  const def = DEFAULT_EXAM_DATES[scopeId] || null;
   const examDate =
-    saved && typeof saved.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.examDate)
-      ? saved.examDate
-      : def
-        ? def.date
-        : '';
-  const targetGrade = saved && GRADE_CONFIGS[saved.targetGrade] ? saved.targetGrade : '2';
+    myItem && typeof myItem.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(myItem.examDate)
+      ? myItem.examDate
+      : myItem && myItem.examDate === ''
+        ? ''
+        : saved && typeof saved.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.examDate)
+          ? saved.examDate
+          : def
+            ? def.date
+            : '';
+  const targetGrade =
+    myItem && GRADE_CONFIGS[myItem.targetGrade]
+      ? myItem.targetGrade
+      : saved && GRADE_CONFIGS[saved.targetGrade]
+        ? saved.targetGrade
+        : '2';
   const newLimit = 'auto';
   const daysLeft = getDaysUntilExam(examDate);
   const defaultBuffer = daysLeft != null && daysLeft >= 10 ? 7 : 2;
   const bufferDays =
-    saved && typeof saved.bufferDays === 'number' && Number.isFinite(saved.bufferDays) && saved.bufferDays >= 0
-      ? Math.round(saved.bufferDays)
-      : defaultBuffer;
+    myItem && typeof myItem.bufferDays === 'number' && Number.isFinite(myItem.bufferDays) && myItem.bufferDays >= 0
+      ? Math.round(myItem.bufferDays)
+      : saved && typeof saved.bufferDays === 'number' && Number.isFinite(saved.bufferDays) && saved.bufferDays >= 0
+        ? Math.round(saved.bufferDays)
+        : defaultBuffer;
   const autoAdjustGrade = Boolean(saved && saved.autoAdjustGrade);
   return { examDate, targetGrade, newLimit, bufferDays, autoAdjustGrade };
+}
+
+function getSrsPlan(scopeKey = getScopeKey()) {
+  const parts = parseScopeKey(scopeKey);
+  if (parts.length === 1) {
+    return getSingleScopePlan(parts[0]);
+  }
+  const scopeIds = parts.length > 1 ? parts : getMyExamsSorted().map((e) => e.scopeId);
+  if (scopeIds.length === 1) {
+    return getSingleScopePlan(scopeIds[0]);
+  }
+  if (scopeIds.length > 1) {
+    const plans = scopeIds.map((sid) => {
+      const p = getSingleScopePlan(sid);
+      return { scopeId: sid, ...p, daysLeft: getDaysUntilExam(p.examDate) };
+    });
+    const upcomingDated = plans
+      .filter((p) => p.daysLeft != null && p.daysLeft >= 0 && Boolean(p.examDate))
+      .sort((a, b) => a.daysLeft - b.daysLeft);
+    const earliest = upcomingDated[0] || plans[0];
+    const latest = upcomingDated[upcomingDated.length - 1] || null;
+    return {
+      examDate: latest ? latest.examDate : '',
+      targetGrade: earliest ? earliest.targetGrade : '2',
+      newLimit: 'auto',
+      bufferDays: latest ? latest.bufferDays : 7,
+      autoAdjustGrade: plans.some((p) => p.autoAdjustGrade),
+      isMultiExam: true,
+    };
+  }
+  return { examDate: '', targetGrade: '2', newLimit: 'auto', bufferDays: 7, autoAdjustGrade: false };
+}
+
+function getSrsPlanForQuestion(q, fallbackScopeKey = getScopeKey()) {
+  if (!q || !Array.isArray(q.exams) || q.exams.length === 0) {
+    return getSrsPlan(fallbackScopeKey);
+  }
+  const fallbackParts = parseScopeKey(fallbackScopeKey);
+  if (fallbackParts.length === 1 && q.exams.includes(fallbackParts[0])) {
+    return getSingleScopePlan(fallbackParts[0]);
+  }
+  const allowedSet = fallbackParts.length > 1 ? new Set(fallbackParts) : null;
+  const candidates = getMyExamsSorted().filter(
+    (e) => q.exams.includes(e.scopeId) && (!allowedSet || allowedSet.has(e.scopeId))
+  );
+  const upcoming = candidates.find((e) => {
+    const d = getDaysUntilExam(e.examDate);
+    return d == null || d >= 0;
+  });
+  if (upcoming) return getSingleScopePlan(upcoming.scopeId);
+  if (candidates.length > 0) return getSingleScopePlan(candidates[0].scopeId);
+  return getSrsPlan(fallbackScopeKey);
 }
 
 function saveSrsPlanPatch(patch, scopeKey = getScopeKey()) {
@@ -1621,9 +1695,6 @@ function seedSrsFromExistingAnswers() {
   if (state.srsSeeded) return;
   if (!state.srs || typeof state.srs !== 'object') state.srs = {};
   const now = Date.now();
-  const plan = getSrsPlan();
-  const gradeCfg = GRADE_CONFIGS[plan.targetGrade] || GRADE_CONFIGS['2'];
-  const daysLeft = getDaysUntilExam(plan.examDate);
 
   let changed = false;
   for (const [qidStr, ansIdx] of Object.entries(state.answers || {})) {
@@ -1631,6 +1702,9 @@ function seedSrsFromExistingAnswers() {
     if (state.srs[qid]) continue;
     const q = QUESTION_BY_ID.get(qid);
     if (!q) continue;
+    const plan = getSrsPlanForQuestion(q);
+    const gradeCfg = GRADE_CONFIGS[plan.targetGrade] || GRADE_CONFIGS['2'];
+    const daysLeft = getDaysUntilExam(plan.examDate);
     if (ansIdx === q.correct) {
       const stab = Number(FSRS6_W[2].toFixed(2));
       let intDays = Math.max(1, Math.round(srsIntervalForRetention(stab, gradeCfg.retention)));
@@ -1824,7 +1898,7 @@ function syncSrsFromNormalAnswer(q, origIdx) {
   if (!state.srs || typeof state.srs !== 'object') state.srs = {};
   const now = Date.now();
   const existing = state.srs[q.id] || null;
-  const plan = getSrsPlan();
+  const plan = getSrsPlanForQuestion(q);
   const isCorrect = origIdx === q.correct;
 
   if (!isCorrect) {
@@ -1841,11 +1915,135 @@ function syncSrsFromNormalAnswer(q, origIdx) {
 
 function getPoolForScopeKey(scopeKey) {
   if (!scopeKey || scopeKey === 'all') return ALL_QUESTIONS;
-  const parts = String(scopeKey).split(',').filter((id) => EXAM_SCOPE_MAP.has(id));
+  const parts = parseScopeKey(scopeKey);
   if (parts.length === 0) return getScopedQuestions();
   if (parts.length === 1) return getQuestionsForScope(parts[0]);
   const set = new Set(parts);
   return ALL_QUESTIONS.filter((q) => (q.exams || []).some((e) => set.has(e)));
+}
+
+function buildMultiExamSchedule(scopeKey, pool, todayLog) {
+  const parsed = parseScopeKey(scopeKey);
+  const scopeIds = parsed.length > 0 ? parsed : getMyExamsSorted().map((e) => e.scopeId);
+  if (scopeIds.length <= 1) return null;
+
+  const scopeIdx = new Map(EXAM_SCOPES.map((s, i) => [s.id, i]));
+  const rawEntries = scopeIds.map((sid) => {
+    const plan = getSingleScopePlan(sid);
+    const gradeCfg = GRADE_CONFIGS[plan.targetGrade] || GRADE_CONFIGS['2'];
+    const daysLeft = getDaysUntilExam(plan.examDate);
+    const hasExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
+    const isPast = daysLeft != null && daysLeft < 0;
+    return {
+      scopeId: sid,
+      plan,
+      gradeCfg,
+      targetR: gradeCfg.retention || 0.88,
+      examDate: plan.examDate,
+      daysLeft,
+      hasExam,
+      isPast,
+      bufferDays: plan.bufferDays,
+      lastNewDay: hasExam ? Math.max(0, daysLeft - plan.bufferDays) : null,
+      startDay: 0,
+      uniqueNewIds: [],
+      newLearnedToday: 0,
+      effectiveStudyDays: 14,
+      dailyNewTarget: 0,
+      todayNewCount: 0,
+    };
+  });
+
+  const nonPast = rawEntries.filter((e) => !e.isPast);
+  const activeEntries = nonPast.length > 0 ? nonPast : rawEntries;
+  activeEntries.sort((a, b) => {
+    const da = a.hasExam ? a.daysLeft : a.isPast ? 1e7 + a.daysLeft : 1e6;
+    const db = b.hasExam ? b.daysLeft : b.isPast ? 1e7 + b.daysLeft : 1e6;
+    if (da !== db) return da - db;
+    return (scopeIdx.get(a.scopeId) ?? 99) - (scopeIdx.get(b.scopeId) ?? 99);
+  });
+
+  // Deduplicate unseen cards chronologically: each unseen card belongs to its earliest active exam
+  const claimedNew = new Set();
+  for (const q of pool) {
+    if (state.srs[q.id]) continue;
+    const qExams = Array.isArray(q.exams) ? q.exams : [];
+    const owner = activeEntries.find((ex) => qExams.includes(ex.scopeId));
+    if (owner && !claimedNew.has(q.id)) {
+      claimedNew.add(q.id);
+      owner.uniqueNewIds.push(q.id);
+    }
+  }
+
+  // Attribute today's newly learned cards to their earliest active exam (deduplicated)
+  const startToday = getStartOfDayMs(0);
+  const newTodaySet =
+    Array.isArray(todayLog.newLearnedIds) && todayLog.newLearnedIds.length > 0
+      ? new Set(todayLog.newLearnedIds)
+      : null;
+  const claimedLearned = new Set();
+  for (const q of pool) {
+    let wasNewToday = false;
+    if (newTodaySet) {
+      wasNewToday = newTodaySet.has(q.id);
+    } else if (todayLog.newLearned > 0) {
+      const c = state.srs && state.srs[q.id];
+      wasNewToday = Boolean(c && typeof c.lastReview === 'number' && c.lastReview >= startToday && (c.reps || 0) <= 1);
+    }
+    if (!wasNewToday || claimedLearned.has(q.id)) continue;
+    const qExams = Array.isArray(q.exams) ? q.exams : [];
+    const owner = activeEntries.find((ex) => qExams.includes(ex.scopeId));
+    if (owner) {
+      claimedLearned.add(q.id);
+      owner.newLearnedToday += 1;
+    }
+  }
+
+  // Chronological pacing per exam: later exams start after earlier finished exams unless a tighter window needs an earlier start
+  const COMFORTABLE_NEW_PER_DAY = 35;
+  for (let i = 0; i < activeEntries.length; i++) {
+    const ex = activeEntries[i];
+    let startDay = 0;
+    for (let j = 0; j < i; j++) {
+      const prev = activeEntries[j];
+      if (!prev.hasExam) continue;
+      if (ex.hasExam) {
+        if (prev.daysLeft < ex.lastNewDay) {
+          startDay = Math.max(startDay, prev.daysLeft + 1);
+        }
+      } else {
+        startDay = Math.max(startDay, prev.daysLeft + 1);
+      }
+    }
+    if (ex.hasExam && ex.uniqueNewIds.length > 0) {
+      const availDays = Math.max(1, ex.lastNewDay - startDay + 1);
+      if (ex.uniqueNewIds.length / availDays > COMFORTABLE_NEW_PER_DAY) {
+        const neededDays = Math.ceil(ex.uniqueNewIds.length / COMFORTABLE_NEW_PER_DAY);
+        startDay = Math.max(0, ex.lastNewDay - neededDays + 1);
+      }
+    }
+    ex.startDay = startDay;
+    if (startDay === 0) {
+      ex.effectiveStudyDays = ex.hasExam ? Math.max(1, ex.daysLeft - ex.bufferDays) : 14;
+      ex.dailyNewTarget =
+        ex.uniqueNewIds.length > 0
+          ? Math.max(1, Math.ceil((ex.uniqueNewIds.length + ex.newLearnedToday) / ex.effectiveStudyDays))
+          : 0;
+      ex.todayNewCount = Math.max(
+        0,
+        Math.min(ex.uniqueNewIds.length, ex.dailyNewTarget - ex.newLearnedToday)
+      );
+    } else {
+      ex.effectiveStudyDays = ex.hasExam ? Math.max(1, ex.lastNewDay - startDay + 1) : 14;
+      ex.dailyNewTarget =
+        ex.uniqueNewIds.length > 0
+          ? Math.max(1, Math.ceil(ex.uniqueNewIds.length / ex.effectiveStudyDays))
+          : 0;
+      ex.todayNewCount = 0;
+    }
+  }
+
+  return activeEntries;
 }
 
 function computeSrsScopeSummary(scopeKeyOverride = null) {
@@ -1855,8 +2053,11 @@ function computeSrsScopeSummary(scopeKeyOverride = null) {
   const plan = getSrsPlan(effectiveKey);
   const gradeCfg = GRADE_CONFIGS[plan.targetGrade] || GRADE_CONFIGS['2'];
   const daysLeft = getDaysUntilExam(plan.examDate);
+  const hasUpcomingExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
   const endToday = getEndOfDayMs(0);
   const todayLog = getTodaySrsLog();
+  const examSchedule = buildMultiExamSchedule(effectiveKey, pool, todayLog);
+  const isMultiExam = Boolean(examSchedule && examSchedule.length > 1);
 
   const dueIds = [];
   const aheadIds = [];
@@ -1867,12 +2068,22 @@ function computeSrsScopeSummary(scopeKeyOverride = null) {
   let expectedRecallSum = 0;
   let studiedRecallSum = 0;
   let studiedCount = 0;
+  let targetMinPctSum = 0;
 
   const forecast = [0, 0, 0, 0, 0, 0, 0];
   const dayStarts = Array.from({ length: 8 }, (_, i) => getStartOfDayMs(i));
   const aheadHorizon = getEndOfDayMs(3);
 
   for (const q of pool) {
+    const qExams = Array.isArray(q.exams) ? q.exams : [];
+    const cardExam = isMultiExam
+      ? examSchedule.find((ex) => qExams.includes(ex.scopeId)) || null
+      : null;
+    const cardDaysLeft = cardExam ? cardExam.daysLeft : daysLeft;
+    const cardTargetR = cardExam ? cardExam.targetR : gradeCfg.retention;
+    const cardMinPct = cardExam ? cardExam.gradeCfg.minPct : gradeCfg.minPct;
+    targetMinPctSum += cardMinPct;
+
     const card = state.srs[q.id];
     if (!card) {
       newIds.push(q.id);
@@ -1901,8 +2112,8 @@ function computeSrsScopeSummary(scopeKeyOverride = null) {
     }
 
     const elapsedToExam =
-      daysLeft != null && daysLeft > 0
-        ? Math.max(0, (dayStarts[0] + daysLeft * MS_PER_DAY - (card.lastReview || Date.now())) / MS_PER_DAY)
+      cardDaysLeft != null && cardDaysLeft > 0
+        ? Math.max(0, (dayStarts[0] + cardDaysLeft * MS_PER_DAY - (card.lastReview || Date.now())) / MS_PER_DAY)
         : Math.max(0, (Date.now() - (card.lastReview || Date.now())) / MS_PER_DAY);
     const recallAtExam =
       card.state === 'relearning' || card.state === 'learning'
@@ -1911,7 +2122,7 @@ function computeSrsScopeSummary(scopeKeyOverride = null) {
 
     expectedRecallSum += recallAtExam;
     studiedRecallSum += recallAtExam;
-    if (!isLearning && recallAtExam >= gradeCfg.retention) {
+    if (!isLearning && recallAtExam >= cardTargetR) {
       examReadyCount++;
     }
   }
@@ -1943,25 +2154,41 @@ function computeSrsScopeSummary(scopeKeyOverride = null) {
 
   const bufferDays = plan.bufferDays;
   const effectiveStudyDays =
-    daysLeft != null ? Math.max(1, daysLeft - bufferDays) : 14;
+    hasUpcomingExam ? Math.max(1, daysLeft - bufferDays) : 14;
   const totalNewRemaining = newIds.length;
-  const autoDailyNew =
-    totalNewRemaining > 0
-      ? Math.max(1, Math.ceil((totalNewRemaining + newLearnedInScope) / effectiveStudyDays))
-      : 0;
-  const dailyNewTarget =
-    plan.newLimit === 'auto'
-      ? autoDailyNew
-      : Math.max(0, parseInt(plan.newLimit, 10) || 25);
-  const newRemainingToday = Math.max(0, Math.min(totalNewRemaining, dailyNewTarget - newLearnedInScope));
-  const todayNewIds = newIds.slice(0, newRemainingToday);
+  let autoDailyNew;
+  let dailyNewTarget;
+  let todayNewIds;
+  if (isMultiExam) {
+    const activeToday = examSchedule.filter((ex) => ex.startDay === 0);
+    autoDailyNew = activeToday.reduce((acc, ex) => acc + ex.dailyNewTarget, 0);
+    dailyNewTarget = autoDailyNew;
+    todayNewIds = [];
+    for (const ex of activeToday) {
+      if (ex.todayNewCount > 0) {
+        todayNewIds.push(...ex.uniqueNewIds.slice(0, ex.todayNewCount));
+      }
+    }
+  } else {
+    autoDailyNew =
+      totalNewRemaining > 0
+        ? Math.max(1, Math.ceil((totalNewRemaining + newLearnedInScope) / effectiveStudyDays))
+        : 0;
+    dailyNewTarget =
+      plan.newLimit === 'auto'
+        ? autoDailyNew
+        : Math.max(0, parseInt(plan.newLimit, 10) || 25);
+    const newRemainingToday = Math.max(0, Math.min(totalNewRemaining, dailyNewTarget - newLearnedInScope));
+    todayNewIds = newIds.slice(0, newRemainingToday);
+  }
 
   // Feasibility & realistic grade projection
   const totalPool = pool.length;
   const expectedExamPct = totalPool ? Math.round((expectedRecallSum / totalPool) * 100) : 0;
   const studiedExamPct = studiedCount ? Math.round((studiedRecallSum / studiedCount) * 100) : 0;
+  const targetMinPct = totalPool ? Math.round(targetMinPctSum / totalPool) : gradeCfg.minPct;
 
-  const daysAvailableBeforeExam = daysLeft != null ? Math.max(0, daysLeft) : 14;
+  const daysAvailableBeforeExam = hasUpcomingExam ? Math.max(0, daysLeft) : 14;
   const daysNeededForNew =
     totalNewRemaining > 0 && dailyNewTarget > 0
       ? Math.ceil(totalNewRemaining / dailyNewTarget)
@@ -1970,7 +2197,7 @@ function computeSrsScopeSummary(scopeKeyOverride = null) {
   finishDateObj.setDate(finishDateObj.getDate() + Math.max(0, daysNeededForNew));
   const finishDateDE = formatIsoDateDE(getLocalDayKey(finishDateObj));
   const realBufferDays =
-    daysLeft != null ? daysLeft - daysNeededForNew : null;
+    hasUpcomingExam ? daysLeft - daysNeededForNew : null;
 
   // How many new questions can still be covered before exam day at current daily limit?
   const maxCoverableNew =
@@ -2029,6 +2256,9 @@ function computeSrsScopeSummary(scopeKeyOverride = null) {
     studiedCount,
     expectedExamPct,
     studiedExamPct,
+    targetMinPct,
+    examSchedule,
+    isMultiExam,
     forecast,
     remainingTodayTotal: sortedDueIds.length + todayNewIds.length,
   };
@@ -2554,7 +2784,18 @@ function fsrsFuzzRange(rawInterval) {
 }
 
 function simulateSrsForecast(s, rangeOpt = 'exam') {
-  const { pool, plan, gradeCfg, daysLeft, bufferDays, dailyNewTarget, newIds, todayNewIds } = s;
+  const {
+    pool,
+    plan,
+    gradeCfg,
+    daysLeft,
+    bufferDays,
+    dailyNewTarget,
+    newIds,
+    todayNewIds,
+    examSchedule,
+    isMultiExam,
+  } = s;
   const startToday = getStartOfDayMs(0);
   const endToday = getEndOfDayMs(0);
   const hasExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
@@ -2590,11 +2831,12 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
         interval: c.interval || 0,
         lastReview: c.lastReview || startToday,
         state: c.state || 'review',
+        exams: Array.isArray(q.exams) ? q.exams : [],
       });
     }
   }
 
-  const targetR = gradeCfg.retention || 0.88;
+  const defaultTargetR = gradeCfg.retention || 0.88;
   // First-contact error rate applies only to unseen new questions; review lapses use per-card FSRS-6 (1 - R)
   const newErrorRate = Math.max(0.05, Math.min(0.45, getPersonalErrorRate(DEFAULT_ERROR_RATE)));
   let lapseAcc = 0;
@@ -2605,9 +2847,39 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   let simReviewChecks = 0;
   let simReviewLapses = 0;
 
+  const simExamStates = isMultiExam
+    ? examSchedule.map((ex) => ({
+        ...ex,
+        remNew: ex.uniqueNewIds.length,
+        nextIdx: 0,
+      }))
+    : null;
+
+  const resolveCardExamParams = (cardExams, d) => {
+    if (!isMultiExam || !Array.isArray(cardExams) || cardExams.length === 0) {
+      return {
+        targetR: defaultTargetR,
+        simDaysLeft: hasExam ? Math.max(0, examDays - d) : null,
+      };
+    }
+    let fallbackR = defaultTargetR;
+    for (let i = 0; i < examSchedule.length; i++) {
+      const ex = examSchedule[i];
+      if (!cardExams.includes(ex.scopeId)) continue;
+      fallbackR = ex.targetR;
+      if (ex.hasExam && ex.daysLeft >= d) {
+        return {
+          targetR: ex.targetR,
+          simDaysLeft: Math.max(0, ex.daysLeft - d),
+        };
+      }
+    }
+    return { targetR: fallbackR, simDaysLeft: null };
+  };
+
   // Anki-style load-balanced FSRS-6 fuzzing prevents artificial resonance waves and exam-eve pileups
-  const pickFuzzedInterval = (d, nextS, simDaysLeft) => {
-    const rawInt = Math.max(1, srsIntervalForRetention(nextS, targetR));
+  const pickFuzzedInterval = (d, nextS, simDaysLeft, cardTargetR = defaultTargetR) => {
+    const rawInt = Math.max(1, srsIntervalForRetention(nextS, cardTargetR));
     let minIvl;
     let maxIvl;
     if (rawInt < 2.5) {
@@ -2633,7 +2905,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
 
     if (simDaysLeft != null && simDaysLeft >= 2) {
       const rAtExam = srsRetrievability(simDaysLeft, nextS);
-      if (rAtExam < targetR) {
+      if (rAtExam < cardTargetR) {
         const examCap = Math.max(1, simDaysLeft - 1);
         maxIvl = Math.min(maxIvl, examCap);
         minIvl = Math.min(minIvl, maxIvl);
@@ -2661,14 +2933,72 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
     return bestIvl;
   };
 
+  const scheduleIntroducedCards = (d, simNow, takenCards) => {
+    const take = takenCards.length;
+    if (take <= 0) return;
+    daily[d].newCards += take;
+    newErrAcc += take * newErrorRate;
+    const failCount = Math.min(take, Math.floor(newErrAcc));
+    newErrAcc -= failCount;
+    const passCount = take - failCount;
+
+    // Passed new cards: FSRS-6 S0(Good) & D0(Good)
+    if (passCount > 0) {
+      const goodS = FSRS6_W[2];
+      const goodD = Number(fsrsInitD(3).toFixed(2));
+      for (let k = 0; k < passCount; k++) {
+        const cardExams = takenCards[k];
+        const { targetR: cardR, simDaysLeft: cardDaysLeft } = resolveCardExamParams(cardExams, d);
+        const goodInt = pickFuzzedInterval(d, goodS, cardDaysLeft, cardR);
+        const nextDay = d + goodInt;
+        if (nextDay <= horizonDays) {
+          dayQueues[nextDay].push({
+            stability: Number(goodS.toFixed(2)),
+            difficulty: goodD,
+            reps: 1,
+            lapses: 0,
+            interval: goodInt,
+            lastReview: simNow,
+            state: 'review',
+            exams: cardExams,
+          });
+        }
+      }
+    }
+
+    // Failed new cards: already counted in newCards today; graduate via short-term stability
+    if (failCount > 0) {
+      const failS = fsrsShortTermStability(FSRS6_W[0], 3);
+      const failD = Number(fsrsInitD(1).toFixed(2));
+      for (let k = 0; k < failCount; k++) {
+        const cardExams = takenCards[passCount + k];
+        const { targetR: cardR, simDaysLeft: cardDaysLeft } = resolveCardExamParams(cardExams, d);
+        const failInt = pickFuzzedInterval(d, failS, cardDaysLeft, cardR);
+        const nextDay = d + failInt;
+        if (nextDay <= horizonDays) {
+          dayQueues[nextDay].push({
+            stability: Number(failS.toFixed(2)),
+            difficulty: failD,
+            reps: 1,
+            lapses: 1,
+            interval: failInt,
+            lastReview: simNow,
+            state: 'review',
+            exams: cardExams,
+          });
+        }
+      }
+    }
+  };
+
   for (let d = 0; d <= horizonDays; d++) {
     const simNow = startToday + d * MS_PER_DAY + 12 * 3600000;
-    const simDaysLeft = hasExam ? Math.max(0, examDays - d) : null;
 
     // 1. Process scheduled reviews due on day d
     const dueToday = dayQueues[d];
     for (let i = 0; i < dueToday.length; i++) {
       const card = dueToday[i];
+      const { targetR: cardR, simDaysLeft: cardDaysLeft } = resolveCardExamParams(card.exams, d);
       const prevS = Math.max(0.1, card.stability || FSRS6_W[0]);
       const prevD = fsrsClampD(card.difficulty || fsrsInitD(3));
       const elapsedFromTs = (simNow - (card.lastReview || startToday)) / MS_PER_DAY;
@@ -2682,7 +3012,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
           elapsed < 1
             ? fsrsShortTermStability(prevS, 3)
             : fsrsNextRecallStability(nextD, prevS, srsRetrievability(elapsed, prevS), 3);
-        const intDays = pickFuzzedInterval(d, nextS, simDaysLeft);
+        const intDays = pickFuzzedInterval(d, nextS, cardDaysLeft, cardR);
         const nextDay = d + intDays;
         if (nextDay <= horizonDays) {
           dayQueues[nextDay].push({
@@ -2693,6 +3023,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
             interval: intDays,
             lastReview: simNow,
             state: 'review',
+            exams: card.exams,
           });
         }
         continue;
@@ -2712,7 +3043,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
         const nextD = fsrsNextD(prevD, 1);
         const forgetS = fsrsNextForgetStability(nextD, prevS, R);
         const relearnPassS = fsrsShortTermStability(forgetS, 3);
-        const intDays = pickFuzzedInterval(d, relearnPassS, simDaysLeft);
+        const intDays = pickFuzzedInterval(d, relearnPassS, cardDaysLeft, cardR);
         const nextDay = d + intDays;
         if (nextDay <= horizonDays) {
           dayQueues[nextDay].push({
@@ -2723,6 +3054,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
             interval: intDays,
             lastReview: simNow,
             state: 'review',
+            exams: card.exams,
           });
         }
         continue;
@@ -2733,7 +3065,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
 
       const nextD = fsrsNextD(prevD, 3);
       const nextS = fsrsNextRecallStability(nextD, prevS, R, 3);
-      const intDays = pickFuzzedInterval(d, nextS, simDaysLeft);
+      const intDays = pickFuzzedInterval(d, nextS, cardDaysLeft, cardR);
       const nextDay = d + intDays;
       if (nextDay <= horizonDays) {
         dayQueues[nextDay].push({
@@ -2744,62 +3076,35 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
           interval: intDays,
           lastReview: simNow,
           state: 'review',
+          exams: card.exams,
         });
       }
     }
 
-    // 2. Introduce planned new cards up to (examDays - bufferDays)
-    if (d <= lastNewDay && remNew > 0 && dailyNewTarget > 0) {
+    // 2. Introduce planned new cards per exam (chronological multi-exam pacing) or single-exam
+    if (isMultiExam && simExamStates) {
+      for (let ei = 0; ei < simExamStates.length; ei++) {
+        const ex = simExamStates[ei];
+        const endNewDay = ex.hasExam ? ex.lastNewDay : horizonDays;
+        if (d < ex.startDay || d > endNewDay || ex.remNew <= 0 || ex.dailyNewTarget <= 0) continue;
+        const want = d === 0 && ex.startDay === 0 ? ex.todayNewCount : ex.dailyNewTarget;
+        const take = Math.min(ex.remNew, want);
+        if (take <= 0) continue;
+        ex.remNew -= take;
+        const takenCards = [];
+        for (let k = 0; k < take; k++) {
+          const qid = ex.uniqueNewIds[ex.nextIdx++];
+          const q = QUESTION_BY_ID.get(qid);
+          takenCards.push(q && Array.isArray(q.exams) && q.exams.length > 0 ? q.exams : [ex.scopeId]);
+        }
+        scheduleIntroducedCards(d, simNow, takenCards);
+      }
+    } else if (d <= lastNewDay && remNew > 0 && dailyNewTarget > 0) {
       const take = d === 0 ? Math.min(remNew, todayNewIds.length) : Math.min(remNew, dailyNewTarget);
       if (take > 0) {
         remNew -= take;
-        daily[d].newCards += take;
-        newErrAcc += take * newErrorRate;
-        const failCount = Math.min(take, Math.floor(newErrAcc));
-        newErrAcc -= failCount;
-        const passCount = take - failCount;
-
-        // Passed new cards: FSRS-6 S0(Good) & D0(Good)
-        if (passCount > 0) {
-          const goodS = FSRS6_W[2];
-          const goodD = Number(fsrsInitD(3).toFixed(2));
-          for (let k = 0; k < passCount; k++) {
-            const goodInt = pickFuzzedInterval(d, goodS, simDaysLeft);
-            const nextDay = d + goodInt;
-            if (nextDay <= horizonDays) {
-              dayQueues[nextDay].push({
-                stability: Number(goodS.toFixed(2)),
-                difficulty: goodD,
-                reps: 1,
-                lapses: 0,
-                interval: goodInt,
-                lastReview: simNow,
-                state: 'review',
-              });
-            }
-          }
-        }
-
-        // Failed new cards: already counted in newCards today; graduate via short-term stability
-        if (failCount > 0) {
-          const failS = fsrsShortTermStability(FSRS6_W[0], 3);
-          const failD = Number(fsrsInitD(1).toFixed(2));
-          for (let k = 0; k < failCount; k++) {
-            const failInt = pickFuzzedInterval(d, failS, simDaysLeft);
-            const nextDay = d + failInt;
-            if (nextDay <= horizonDays) {
-              dayQueues[nextDay].push({
-                stability: Number(failS.toFixed(2)),
-                difficulty: failD,
-                reps: 1,
-                lapses: 1,
-                interval: failInt,
-                lastReview: simNow,
-                state: 'review',
-              });
-            }
-          }
-        }
+        const takenCards = Array.from({ length: take }, () => []);
+        scheduleIntroducedCards(d, simNow, takenCards);
       }
     }
   }
@@ -2873,7 +3178,7 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
   }
 
   const reviewLapseRate =
-    simReviewChecks > 0 ? simReviewLapses / simReviewChecks : Math.max(0.02, 1 - targetR);
+    simReviewChecks > 0 ? simReviewLapses / simReviewChecks : Math.max(0.02, 1 - defaultTargetR);
 
   return {
     bins,
@@ -2905,7 +3210,9 @@ function renderPlanAnalytics(summaryArg = null) {
     if (examRadioWrap) examRadioWrap.hidden = !hasExam;
     if (hasExam) {
       els.fcExamRangeLabel.textContent = 'Klausur';
-      examRadioWrap.title = `Bis Klausur (${formatIsoDateDE(plan.examDate)})`;
+      examRadioWrap.title = s.isMultiExam
+        ? `Bis letzte Klausur (${formatIsoDateDE(plan.examDate)})`
+        : `Bis Klausur (${formatIsoDateDE(plan.examDate)})`;
     }
   }
   const activeRange = !hasExam && forecastRange === 'exam' ? '90' : forecastRange;
@@ -6144,7 +6451,7 @@ function selectOption(q, origIdx) {
     clearTimeout(autoNextTimer);
     const isCorrect = origIdx === q.correct;
     const prevCard = state.srs[q.id] || null;
-    const nextCard = computeSrsNext(prevCard, isCorrect, getSrsPlan());
+    const nextCard = computeSrsNext(prevCard, isCorrect, getSrsPlanForQuestion(q, srsSession.scopeKey || getScopeKey()));
     state.srs[q.id] = nextCard;
     state.answers[q.id] = origIdx;
     recordSrsDailyLog(!prevCard, isCorrect, q.id);
@@ -6801,7 +7108,7 @@ function renderStatsView() {
     {
       val: `~${srsSummary.expectedExamPct}%`,
       lbl: 'Klausur-Prognose',
-      cls: srsSummary.expectedExamPct >= gradeCfg.minPct ? 'ok' : '',
+      cls: srsSummary.expectedExamPct >= (srsSummary.targetMinPct || gradeCfg.minPct) ? 'ok' : '',
     },
     {
       val: `${srsSummary.examReadyCount} / ${srsSummary.totalPool}`,
