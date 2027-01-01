@@ -1718,6 +1718,7 @@ body.sidebar-resizing * {
 .svg-arrow-muted { stroke: var(--text-muted); stroke-width: 1.5; }
 .svg-fill-muted { fill: var(--text-muted); }
 .svg-fill-text { fill: var(--text); }
+.svg-fill-success { fill: var(--success); }
 .svg-curve-primary { fill: none; stroke: var(--primary); stroke-width: 2.8; stroke-linecap: round; }
 .svg-curve-success { fill: none; stroke: var(--success); stroke-width: 2.6; stroke-linecap: round; }
 .svg-curve-warn { fill: none; stroke: var(--warning); stroke-width: 2.6; stroke-linecap: round; }
@@ -1730,6 +1731,8 @@ body.sidebar-resizing * {
 .svg-dot-success { fill: var(--success); stroke: var(--surface); stroke-width: 1.5; }
 .svg-dot-warn { fill: var(--warning); stroke: var(--surface); stroke-width: 1.5; }
 .svg-dot-danger { fill: var(--danger); stroke: var(--surface); stroke-width: 1.5; }
+.svg-dot-muted { fill: var(--text-muted); stroke: var(--surface); stroke-width: 1.5; }
+.svg-badge-num { fill: var(--surface); font-size: 9.5px; font-weight: 700; }
 .svg-box { fill: var(--surface-alt); stroke: var(--border); stroke-width: 1.2; }
 .svg-box-primary { fill: var(--primary-light); stroke: var(--primary); stroke-width: 1.3; }
 .svg-box-success { fill: var(--success-bg); stroke: var(--success); stroke-width: 1.2; }
