@@ -3110,8 +3110,8 @@ function renderPlanAnalytics(summaryArg = null) {
     const totalValue = forecastTimeMode
       ? formatHoursDE(totalHours)
       : sim.totalReviews.toLocaleString('de-DE');
-    const paceValue = `~${secByType.young} s`;
-    const lapseValue = `${Math.round((sim.reviewLapseRate || 0) * 100)} %`;
+    const paceValue = `${secByType.young} s / ${secByType.newCards} s`;
+    const lapseValue = `${Math.round((sim.reviewLapseRate || 0) * 100)}%`;
 
     els.statsForecastSummary.innerHTML = `
       <div class="anki-sum-item">
@@ -3120,15 +3120,15 @@ function renderPlanAnalytics(summaryArg = null) {
       </div>
       <div class="anki-sum-item">
         <strong>${totalValue}</strong>
-        <span>${forecastTimeMode ? 'gesamte Lernzeit' : 'gesamt'}</span>
-      </div>
-      <div class="anki-sum-item anki-sum-pace">
-        <strong>${paceValue} Wdh · ~${secByType.newCards} s Neu</strong>
-        <span>geschätzte Dauer</span>
+        <span>${forecastTimeMode ? 'Lernzeit gesamt' : 'Gesamt'}</span>
       </div>
       <div class="anki-sum-item">
-        <strong>FSRS-6 · ${lapseValue}</strong>
-        <span>Lapse-Prognose</span>
+        <strong>${paceValue}</strong>
+        <span>Dauer (Wdh / Neu)</span>
+      </div>
+      <div class="anki-sum-item">
+        <strong>${lapseValue}</strong>
+        <span>Lapse (FSRS-6)</span>
       </div>
     `;
   }
