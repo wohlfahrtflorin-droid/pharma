@@ -474,8 +474,9 @@ button.ph-opt.wrong, .ph-opt.wrong {
 .svg-box-warn { fill: var(--warning-bg); stroke: var(--warning); stroke-width: 1.2; }
 .svg-box-danger { fill: var(--danger-bg); stroke: var(--danger); stroke-width: 1.2; }
 .svg-card { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.svg-box-key { fill: var(--surface); stroke: color-mix(in srgb, var(--text-muted) 42%, var(--border)); stroke-width: 1.25; }
 .svg-divider { stroke: var(--border); stroke-width: 1; }
-.svg-pill-primary { fill: var(--surface); stroke: var(--primary); stroke-width: 1.1; }
+.svg-pill { fill: var(--surface); stroke: var(--border); stroke-width: 1.1; }
 .svg-accent-danger { fill: var(--danger); }
 .svg-accent-warn { fill: var(--warning); }
 .svg-accent-success { fill: var(--success); }
@@ -485,11 +486,10 @@ button.ph-opt.wrong, .ph-opt.wrong {
 .svg-drug-lbl { fill: var(--text); font-size: 11px; font-weight: 600; }
 .svg-conn { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .svg-tbar-danger { stroke: var(--danger); stroke-width: 1.8; stroke-linecap: round; }
-.svg-num-ring { fill: var(--surface); stroke: var(--primary); stroke-width: 1.4; }
-.svg-num-ring-soft { fill: var(--primary-light); stroke: var(--primary); stroke-width: 1; }
-.svg-num-ring-muted { fill: var(--surface-alt); stroke: var(--border); stroke-width: 1.2; }
-.svg-num-txt { fill: var(--primary); font-size: 10px; font-weight: 700; }
-.svg-num-txt-muted { fill: var(--text-muted); font-size: 10px; font-weight: 700; }
+.svg-num-ring { fill: var(--surface); stroke: var(--border); stroke-width: 1.25; }
+.svg-num-txt { fill: var(--text-muted); font-size: 10px; font-weight: 700; }
+.svg-row-bg { fill: transparent; }
+.svg-row-matchbar { fill: var(--primary); opacity: 0; }
 .svg-fill-success { fill: var(--success); }
 .svg-lbl { fill: var(--text); font-size: 11.5px; }
 .svg-lbl-bold { fill: var(--text); font-size: 12px; font-weight: 700; }

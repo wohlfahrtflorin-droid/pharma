@@ -6374,11 +6374,23 @@ function renderQuestion() {
             .toLowerCase();
           drugNodes.forEach((el) => {
             const rawDrug = el.getAttribute('data-drug') || '';
-            const drugName = rawDrug.toLowerCase();
-            if (drugName && hay.includes(drugName)) {
+            const aliases = rawDrug
+              .split('|')
+              .map((s) => s.trim())
+              .filter(Boolean);
+            if (aliases.some((name) => hay.includes(name.toLowerCase()))) {
               el.classList.add('is-match');
+              const svgRow = el.closest('.svg-row');
+              if (svgRow) {
+                svgRow.classList.add('is-match');
+                const site = svgRow.getAttribute('data-site');
+                if (site) {
+                  body.querySelectorAll(`.svg-site[data-site="${site}"]`).forEach((s) => s.classList.add('is-match'));
+                }
+              }
             }
-            const info = rawDrug ? getDrugInfo(rawDrug) : null;
+            const primaryDrug = aliases[0] || '';
+            const info = !el.hasAttribute('data-full') && primaryDrug ? getDrugInfo(primaryDrug) : null;
             if (info) {
               el.setAttribute('data-glossary-tip', '1');
               el.setAttribute('data-kind', 'drug');

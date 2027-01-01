@@ -1739,8 +1739,9 @@ body.sidebar-resizing * {
 .svg-box-warn { fill: var(--warning-bg); stroke: var(--warning); stroke-width: 1.2; }
 .svg-box-danger { fill: var(--danger-bg); stroke: var(--danger); stroke-width: 1.2; }
 .svg-card { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.svg-box-key { fill: var(--surface); stroke: color-mix(in srgb, var(--text-muted) 42%, var(--border)); stroke-width: 1.25; }
 .svg-divider { stroke: var(--border); stroke-width: 1; }
-.svg-pill-primary { fill: var(--surface); stroke: var(--primary); stroke-width: 1.1; }
+.svg-pill { fill: var(--surface); stroke: var(--border); stroke-width: 1.1; }
 .svg-accent-danger { fill: var(--danger); }
 .svg-accent-warn { fill: var(--warning); }
 .svg-accent-success { fill: var(--success); }
@@ -1750,11 +1751,25 @@ body.sidebar-resizing * {
 .svg-drug-lbl { fill: var(--text); font-size: 11px; font-weight: 600; }
 .svg-conn { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .svg-tbar-danger { stroke: var(--danger); stroke-width: 1.8; stroke-linecap: round; }
-.svg-num-ring { fill: var(--surface); stroke: var(--primary); stroke-width: 1.4; }
-.svg-num-ring-soft { fill: var(--primary-light); stroke: var(--primary); stroke-width: 1; }
-.svg-num-ring-muted { fill: var(--surface-alt); stroke: var(--border); stroke-width: 1.2; }
-.svg-num-txt { fill: var(--primary); font-size: 10px; font-weight: 700; }
-.svg-num-txt-muted { fill: var(--text-muted); font-size: 10px; font-weight: 700; }
+.svg-num-ring { fill: var(--surface); stroke: var(--border); stroke-width: 1.25; }
+.svg-num-txt { fill: var(--text-muted); font-size: 10px; font-weight: 700; }
+.svg-row-bg { fill: transparent; }
+.svg-row-matchbar { fill: var(--primary); opacity: 0; }
+.svg-row.is-match .svg-card {
+  fill: color-mix(in srgb, var(--primary-light) 52%, var(--surface));
+  stroke: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+.svg-row.is-match .svg-row-bg {
+  fill: color-mix(in srgb, var(--primary-light) 52%, var(--surface));
+}
+.svg-row.is-match .svg-row-accent { fill: var(--primary); }
+.svg-row.is-match .svg-row-matchbar { opacity: 1; }
+.svg-row.is-match .svg-divider { stroke: color-mix(in srgb, var(--primary) 28%, var(--border)); }
+.svg-row.is-match .svg-num-ring { fill: var(--primary-light); stroke: var(--primary); }
+.svg-row.is-match .svg-num-txt { fill: var(--primary); }
+.svg-site.is-match .svg-num-ring { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
+.svg-site.is-match .svg-num-txt { fill: var(--surface); }
+tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .svg-lbl { fill: var(--text); font-size: 11.5px; }
 .svg-lbl-bold { fill: var(--text); font-size: 12px; font-weight: 700; }
 .svg-lbl-primary { fill: var(--primary); font-size: 11.5px; font-weight: 700; }

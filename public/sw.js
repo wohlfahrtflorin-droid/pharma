@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pharma-kreuztrainer-v175';
+const CACHE_NAME = 'pharma-kreuztrainer-v176';
 const CORE_ASSETS = [
   '/',
   '/index.html',
