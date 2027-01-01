@@ -662,7 +662,7 @@ const DROPPED_DUPLICATE_IDS = new Set([
 // Previously flagged questions that are pharmacologically clear on closer review (remove '*' flag)
 const CLEARED_UNCERTAIN_IDS = new Set([
   128, 218, 235, 286, 482, 487, 500, 519, 559, 578,
-  624, 707, 920, 922, 972, 1048, 1055,
+  624, 707, 773, 920, 922, 972, 1048, 1055,
 ]);
 
 // Specific, medically grounded warning notes for the 46 genuinely uncertain/problematic questions
@@ -675,7 +675,6 @@ const UNCERTAIN_NOTES = {
   390: 'Übersetzungsfehler im Originaltext: Acetazolamid macht eine hyperchlorämische, hypokaliämische Azidose – im Text steht fälschlich „hyperkalämisch“.',
   527: 'Druckfehler in Lösung C: Triptane sind selektive 5-HT1B/1D-Agonisten, keine „Antagonisten“.',
   651: 'Keine Option korrekt: Famciclovir/Penciclovir wird durch die virale Thymidinkinase aktiviert und hemmt die DNA-Polymerase (nicht die Thymidinkinase).',
-  773: 'Kommafehler im Originaltext: Mit CL = 1386 L/h ergibt sich t1/2 = 0,08 h; gemeint war CL = 138,6 L/h (→ 0,81 h).',
   913: 'Falsches Medikament in Lösung D: Standard bei Kryptokokken-Meningitis ist Amphotericin B + Flucytosin, nicht Ketoconazol (kaum ZNS-gängig).',
   921: 'Frage versehentlich verneint („trifft nicht zu“): A, B, C und E sind alle falsch; nur D (Cisplatin → stark emetogen) trifft zu.',
   973: 'Widerspruch im Originaltext: Gefragt ist bei β-Lactam-Allergie, aber alle 5 Optionen sind β-Lactame (Ceftriaxon hat nur das geringste Kreuzallergierisiko).',
@@ -897,6 +896,10 @@ for (const q of allRaw) {
   }
   let options = (q.options || []).map((o) => normalizePharmaText(String(o).trim()));
   let explanation = normalizePharmaText(String(q.explanation || '').trim());
+  if (q.id === 773) {
+    text = text.replace('1386 L/h', '138,6 L/h');
+    explanation = 'HWZ = 0,693 × Vd / CL = 0,693 × 160 L / 138,6 L/h = 0,80 h ≈ 0,81 h (Lösung A).';
+  }
   let uncertain = Boolean(q.uncertain);
   let uncertainNote = q.uncertainNote ? String(q.uncertainNote).trim() : null;
 
