@@ -1643,13 +1643,6 @@ body.sidebar-resizing * {
   box-shadow: 0 0 0 3px var(--primary-light);
 }
 
-.calc-notes-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
 .exp-diagrams {
   margin-top: 0.9rem;
   display: flex;

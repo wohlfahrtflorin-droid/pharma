@@ -741,7 +741,6 @@ const els = {
   calcNotesSymbols: $('calcNotesSymbols'),
   btnClearCalcNotes: $('btnClearCalcNotes'),
   calcNotesInput: $('calcNotesInput'),
-  calcNotesHint: $('calcNotesHint'),
   optList: $('optList'),
   expBox: $('expBox'),
   expTitle: $('expTitle'),
@@ -6109,9 +6108,6 @@ function renderQuestion() {
       els.calcNotesInput.value = noteText;
     }
     updateCalcNotesMeta(noteText);
-    els.calcNotesHint.textContent = examSession
-      ? 'Nur für diese Klausur-Simulation (Schmierzettel).'
-      : 'Wird automatisch für diese Frage gespeichert.';
   } else {
     els.calcNotesBox.hidden = true;
     setDetailsOpen(els.calcNotesBox, false);
