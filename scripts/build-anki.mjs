@@ -529,6 +529,28 @@ sub { bottom: -0.22em; }
 .sol-note { line-height: 1.42; }
 abbr.ph-abbr { text-decoration: none; border-bottom: 1px dotted currentColor; cursor: help; }
 abbr.ph-drug { border-bottom-color: var(--primary); }
+.ov-danger { color: var(--danger); }
+.ov-drug { font-weight: 600; }
+.ov-matrix-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
+.ov-matrix { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.38; color: var(--text); }
+.ov-matrix th, .ov-matrix td { padding: 6px 9px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); text-align: left; vertical-align: top; }
+.ov-matrix th:first-child { padding-left: 11px; }
+.ov-matrix th:last-child, .ov-matrix td:last-child { border-right: none; }
+.ov-matrix tbody tr:last-child th, .ov-matrix tbody tr:last-child td { border-bottom: none; }
+.ov-matrix thead th { background: var(--surface-alt); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.ov-matrix tbody th { background: var(--surface-alt); font-weight: 600; width: 30%; min-width: 150px; }
+.ov-matrix tbody td { width: 35%; min-width: 140px; }
+.ov-matrix.is-group tbody th { width: 38%; min-width: 150px; }
+.ov-matrix.is-group tbody td:nth-of-type(1) { width: 62%; min-width: 170px; }
+.ov-matrix tr.ov-row-group th, .ov-matrix tr.ov-row-group td { border-top: 2px solid var(--border); }
+.ov-rowhead { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; }
+.ov-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.ov-stack-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-weight: 700; font-size: 12px; line-height: 1.25; color: var(--text); }
+.ov-rec { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.ov-sub { font-size: 11px; font-weight: 400; color: var(--text-muted); line-height: 1.3; }
+.ov-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); font-size: 10px; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+.ov-cell-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ov-muted { color: var(--text-muted); font-style: italic; }
 @media (max-width: 520px) {
   .ph-exp.ph-inline-exp { padding: 8px 11px; }
   .sol-steps-multi { grid-template-columns: 1fr; }
@@ -1182,7 +1204,10 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
         const d = DIAGRAMS[did];
         if (!d) return '';
         const openAttr = d.defaultOpen ? ' open' : '';
-        return `<details class="ph-diag-card"${openAttr}><summary>📊 ${formatPharmaHtml(d.title)}</summary><div class="ph-diag-body">${d.svg.trim()}<div class="ph-diag-cap">${formatPharmaHtml(d.caption)}</div></div></details>`;
+        const capHtml = d.caption && d.caption.trim()
+          ? `<div class="ph-diag-cap">${formatPharmaHtml(d.caption)}</div>`
+          : '';
+        return `<details class="ph-diag-card"${openAttr}><summary>📊 ${formatPharmaHtml(d.title)}</summary><div class="ph-diag-body">${d.svg.trim()}${capHtml}</div></details>`;
       })
       .filter(Boolean)
       .join('');

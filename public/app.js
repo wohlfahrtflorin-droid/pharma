@@ -1,4 +1,4 @@
-import { getDiagram, DIAGRAM_CATEGORIES, getAllDiagramEntries, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=159';
+import { getDiagram, DIAGRAM_CATEGORIES, getAllDiagramEntries, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=160';
 
 const APP_VERSION = 'v133';
 
@@ -6085,10 +6085,12 @@ function renderQuestion() {
         }
         annotateGlossaryInElement(body);
 
-        const cap = document.createElement('div');
-        cap.className = 'diag-caption';
-        cap.innerHTML = formatPharmaHtml(d.caption);
-        body.appendChild(cap);
+        if (d.caption && d.caption.trim()) {
+          const cap = document.createElement('div');
+          cap.className = 'diag-caption';
+          cap.innerHTML = formatPharmaHtml(d.caption);
+          body.appendChild(cap);
+        }
 
         card.append(sum, body);
         els.expDiagrams.appendChild(card);

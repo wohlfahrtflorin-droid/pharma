@@ -1093,8 +1093,7 @@ export const DIAGRAMS = {
 
   'raas-schema': {
     title: 'RAAS-Kaskade & pharmakologische Angriffspunkte (Dellas Kap. 3)',
-    caption:
-      'Merke: ACE baut auch Bradykinin ab → ACE-Hemmer verursachen Reizhusten & Angioödem, Sartane dagegen kaum. Alle RAAS-Hemmer: K⁺ ↑ & KI in der Schwangerschaft.',
+    caption: '',
     defaultOpen: false,
     svg: `
 <svg viewBox="0 0 640 260" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen und Aldosteron-Antagonisten">
@@ -1150,22 +1149,22 @@ export const DIAGRAMS = {
 
   <!-- 2. ACE-Hemmer -->
   <rect x="284" y="100" width="344" height="39" rx="7" class="svg-box-danger"/>
-  <text x="296" y="115" text-anchor="start" class="svg-lbl-danger">⊖ ACE-Hemmer (-pril, z. B. ${sDrug('Ramipril')}, ${sDrug('Enalapril')})</text>
-  <text x="296" y="130" text-anchor="start" class="svg-mini">Ang II ↓ · Bradykinin ↑ → Reizhusten &amp; Angioödem</text>
+  <text x="296" y="115" text-anchor="start" class="svg-lbl-danger">⊖ ACE-Hemmer (-pril: ${sDrug('Ramipril')}, ${sDrug('Enalapril')})</text>
+  <text x="296" y="130" text-anchor="start" class="svg-mini">ACE-Hemmung · Ang II ↓ · Bradykinin-Abbau ↓</text>
   <line x1="284" y1="119.5" x2="154" y2="119.5" class="svg-curve-danger svg-dashed-thin"/>
   <line x1="154" y1="114.5" x2="154" y2="124.5" class="svg-curve-danger"/>
 
   <!-- 3. Sartane -->
   <rect x="284" y="173" width="344" height="36" rx="7" class="svg-box-danger"/>
-  <text x="296" y="188" text-anchor="start" class="svg-lbl-danger">⊖ Sartane (AT${sSub('1')}-Blocker: ${sDrug('Candesartan')}, ${sDrug('Losartan')})</text>
-  <text x="296" y="202" text-anchor="start" class="svg-mini">AT${sSub('1')}-Blockade · Bradykinin unverändert (kaum Husten)</text>
+  <text x="296" y="188" text-anchor="start" class="svg-lbl-danger">⊖ Sartane (${sDrug('Candesartan')}, ${sDrug('Losartan')}, ${sDrug('Valsartan')})</text>
+  <text x="296" y="202" text-anchor="start" class="svg-mini">kompetitive AT${sSub('1')}-Rezeptor-Blockade</text>
   <line x1="284" y1="191" x2="238" y2="191" class="svg-curve-danger svg-dashed-thin"/>
   <line x1="238" y1="186" x2="238" y2="196" class="svg-curve-danger"/>
 
   <!-- 4. MRA -->
   <rect x="284" y="219" width="344" height="36" rx="7" class="svg-box-danger"/>
   <text x="296" y="234" text-anchor="start" class="svg-lbl-danger">⊖ ${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} (${sDrug('Spironolacton')}, ${sDrug('Eplerenon')})</text>
-  <text x="296" y="248" text-anchor="start" class="svg-mini">Aldosteron-Antagonisten · K${sSup('+')} ↑ (Hyperkaliämie)</text>
+  <text x="296" y="248" text-anchor="start" class="svg-mini">Aldosteron-Rezeptor-Antagonismus (Sammelrohr)</text>
   <line x1="284" y1="237.5" x2="238" y2="237.5" class="svg-curve-danger svg-dashed-thin"/>
   <line x1="238" y1="232.5" x2="238" y2="242.5" class="svg-curve-danger"/>
 </svg>`,
@@ -1173,19 +1172,18 @@ export const DIAGRAMS = {
 
   'gerinnung-schema': {
     title: 'Gerinnungskaskade & Antikoagulanzien (Dellas Kap. 6)',
-    caption:
-      'UFH hemmt über Antithrombin III Faktor IIa + Xa (Kontrolle: aPTT, Antidot: Protamin). NMH & Fondaparinux hemmen überwiegend/rein Xa. DOAKs hemmen direkt Xa (-xaban) oder IIa (Dabigatran). Cumarine hemmen Vit.-K-abhängige Faktoren (II, VII, IX, X; Kontrolle: INR).',
+    caption: '',
     defaultOpen: false,
     svg: `
 <svg viewBox="0 0 640 272" class="ph-svg" role="img" aria-label="Gerinnungskaskade mit Angriffspunkten von Heparin, NMH, Fondaparinux, DOAKs, Vitamin-K-Antagonisten und Fibrinolytika">
   <!-- Top pathways -->
   <rect x="24" y="16" width="166" height="38" rx="8" class="svg-box"/>
   <text x="107" y="34" text-anchor="middle" class="svg-lbl-bold">Intrinsisch (XII→XI→IX)</text>
-  <text x="107" y="47" text-anchor="middle" class="svg-mini">Labor: ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')} (${sAbbr('UFH', 'Unfraktioniertes Heparin')})</text>
+  <text x="107" y="47" text-anchor="middle" class="svg-mini">über ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')}</text>
 
   <rect x="234" y="16" width="172" height="38" rx="8" class="svg-box"/>
   <text x="320" y="34" text-anchor="middle" class="svg-lbl-bold">Extrinsisch (${sAbbr('TF', 'Tissue Factor (Gewebefaktor)')} + VIIa)</text>
-  <text x="320" y="47" text-anchor="middle" class="svg-mini">Labor: Quick / ${sAbbr('INR', 'International Normalized Ratio')} (Cumarine)</text>
+  <text x="320" y="47" text-anchor="middle" class="svg-mini">über Quick / ${sAbbr('INR', 'International Normalized Ratio')}</text>
 
   <!-- Converge to Xa -->
   <line x1="107" y1="54" x2="195" y2="86" class="svg-axis"/>
@@ -1208,7 +1206,7 @@ export const DIAGRAMS = {
 
   <!-- Drug blockers right column -->
   <rect x="430" y="16" width="196" height="44" rx="7" class="svg-box-warn"/>
-  <text x="528" y="35" text-anchor="middle" class="svg-lbl-warn">Vit.-K-Antagonisten (INR)</text>
+  <text x="528" y="35" text-anchor="middle" class="svg-lbl-warn">Vit.-K-Antagonisten</text>
   <text x="528" y="50" text-anchor="middle" class="svg-mini">${sDrug('Phenprocoumon')}, ${sDrug('Warfarin')} → II, VII, IX, X ↓</text>
 
   <rect x="330" y="84" width="296" height="46" rx="7" class="svg-box-danger"/>
@@ -1230,8 +1228,7 @@ export const DIAGRAMS = {
 
   'nephron-diuretika': {
     title: 'Angriffspunkte der Diuretika am Nephron (Dellas Kap. 7)',
-    caption:
-      'Merke Kalium-Effekt: Schleifendiuretika & Thiazide → K+ ↓ (Hypokaliämie); K+-Sparer (Amilorid, Triamteren, Spironolacton, Eplerenon) → K+ ↑ (Hyperkaliämie). Calcium: Schleife Ca2+ ↓, Thiazide Ca2+ ↑!',
+    caption: '',
     defaultOpen: false,
     svg: `
 <svg viewBox="0 0 640 264" class="ph-svg" role="img" aria-label="Nephron-Schema mit Angriffspunkten von Carboanhydrasehemmern, Schleifendiuretika, Thiaziden und kaliumsparenden Diuretika">
@@ -1251,133 +1248,114 @@ export const DIAGRAMS = {
 
   <!-- 1. Proximal tubule: Acetazolamid -->
   <circle cx="142" cy="70" r="6" class="svg-dot-warn"/>
-  <rect x="14" y="106" width="166" height="54" rx="7" class="svg-box-warn"/>
+  <rect x="14" y="106" width="166" height="44" rx="7" class="svg-box-warn"/>
   <text x="24" y="124" class="svg-lbl-warn">1. Carboanhydrasehemmer</text>
-  <text x="24" y="139" class="svg-mini">${sDrug('Acetazolamid')} · HCO${sSub('3')}${sSup('−')} ↓</text>
-  <text x="24" y="152" class="svg-mini">met. Azidose · Glaukom</text>
+  <text x="24" y="140" class="svg-mini">${sDrug('Acetazolamid')} · ⊖ CA (HCO${sSub('3')}${sSup('−')} ↓)</text>
   <line x1="142" y1="76" x2="112" y2="106" class="svg-drop-muted"/>
 
   <!-- 2. Thick ascending limb: Schleifendiuretika -->
   <circle cx="270" cy="148" r="6" class="svg-dot-danger"/>
-  <rect x="292" y="122" width="138" height="68" rx="7" class="svg-box-danger"/>
-  <text x="301" y="140" class="svg-lbl-danger">2. Schleifendiuretika</text>
-  <text x="301" y="155" class="svg-mini">${sDrug('Furosemid')}, ${sDrug('Torasemid')}</text>
-  <text x="301" y="168" class="svg-mini">⊖ ${sAbbr('NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2')} · stärkste Diurese</text>
-  <text x="301" y="182" class="svg-mini">K${sSup('+')} ↓ · Ca${sSup('2+')} ↓ · Ototoxizität</text>
+  <rect x="292" y="124" width="138" height="54" rx="7" class="svg-box-danger"/>
+  <text x="301" y="142" class="svg-lbl-danger">2. Schleifendiuretika</text>
+  <text x="301" y="157" class="svg-mini">${sDrug('Furosemid')}, ${sDrug('Torasemid')}</text>
+  <text x="301" y="170" class="svg-mini">⊖ ${sAbbr('NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2')}</text>
   <line x1="276" y1="148" x2="292" y2="148" class="svg-drop-muted"/>
 
   <!-- 3. Distal tubule: Thiazide -->
   <circle cx="358" cy="70" r="6" class="svg-dot-primary"/>
   <rect x="300" y="6" width="162" height="44" rx="7" class="svg-box-primary"/>
   <text x="309" y="23" class="svg-lbl-primary">3. Thiazide (${sAbbr('HCT', 'Hydrochlorothiazid')}, ${sDrug('Chlortalidon')})</text>
-  <text x="309" y="38" class="svg-mini">⊖ ${sAbbr('NCC', 'Na⁺-Cl⁻-Cotransporter')} · K${sSup('+')} ↓ · Ca${sSup('2+')} ↑ · Harnsäure ↑</text>
+  <text x="309" y="38" class="svg-mini">⊖ ${sAbbr('NCC', 'Na⁺-Cl⁻-Cotransporter')} (frühdistal)</text>
 
   <!-- 4. Collecting duct: K+ sparing & Vaptans -->
   <circle cx="448" cy="130" r="6" class="svg-dot-success"/>
-  <rect x="470" y="88" width="160" height="72" rx="7" class="svg-box-success"/>
-  <text x="479" y="106" class="svg-lbl-success">4. K${sSup('+')}-Sparer (K${sSup('+')} ↑!)</text>
-  <text x="479" y="121" class="svg-mini">${sDrug('Amilorid')}, ${sDrug('Triamteren')} (⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')})</text>
-  <text x="479" y="135" class="svg-mini">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
-  <text x="479" y="149" class="svg-mini">(Aldosteron-Antagonisten)</text>
+  <rect x="470" y="92" width="160" height="68" rx="7" class="svg-box-success"/>
+  <text x="479" y="110" class="svg-lbl-success">4. K${sSup('+')}-Sparer</text>
+  <text x="479" y="125" class="svg-mini">${sDrug('Amilorid')}, ${sDrug('Triamteren')} (⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')})</text>
+  <text x="479" y="139" class="svg-mini">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
+  <text x="479" y="152" class="svg-mini">(Aldosteron-Antagonisten)</text>
   <line x1="454" y1="130" x2="470" y2="130" class="svg-drop-muted"/>
 
   <circle cx="448" cy="198" r="5" class="svg-dot-primary"/>
   <rect x="470" y="176" width="160" height="46" rx="7" class="svg-box"/>
   <text x="479" y="194" class="svg-lbl-bold">5. Vaptane (${sDrug('Tolvaptan')})</text>
-  <text x="479" y="210" class="svg-mini">⊖ ${sAbbr(`V${sSub('2')}`, 'Vasopressin-V₂-Rezeptor')}-Rezeptor (${sAbbr('AQP2', 'Aquaporin 2')}) · ${sAbbr('SIADH', 'Syndrom der inadäquaten ADH-Sekretion')}</text>
+  <text x="479" y="210" class="svg-mini">⊖ ${sAbbr(`V${sSub('2')}`, 'Vasopressin-V₂-Rezeptor')}-Rezeptor (${sAbbr('AQP2', 'Aquaporin 2')})</text>
   <line x1="453" y1="198" x2="470" y2="198" class="svg-drop-muted"/>
 </svg>`,
   },
 
   'betablocker-schema': {
     title: 'Kurzübersicht: Betablocker zum Einsortieren',
-    caption: 'β₁-Selektivität ist dosisabhängig (bei hoher Dosis auch β₂-Blockade!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Betablocker-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Selektivität</th>
-        <th scope="col">Wirkstoffe &amp; Kinetik</th>
-        <th scope="col" class="ov-danger">Besonderheit, HI &amp; KI</th>
+        <th scope="col">Klasse · Selektivität · Prinzip</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>β<sub>1</sub>-selektiv</span><span class="ov-badge is-primary">kardioselektiv</span></div>
+            <div class="ov-stack-head"><span>β<sub>1</sub>-selektiv</span><span class="ov-badge">kardioselektiv</span></div>
             <div class="ov-sub">Herz (β<sub>1</sub>) &gt; Bronchien (β<sub>2</sub>)</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Metoprolol">Metoprolol</span> (lipophil · hepatisch), <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span> (50/50)</li>
-            <li><span class="ov-drug" data-drug="Atenolol">Atenolol</span> (hydrophil · renal), <span class="ov-drug" data-drug="Esmolol">Esmolol</span> (ultrakurzwirksam · Esterasen)</li>
-          </ul>
-        </td>
-        <td>Standard bei Hypertonie &amp; KHK; Metoprolol &amp; Bisoprolol für HI zugelassen; Selektivität ist <strong>dosisabhängig</strong>!</td>
+        <td><span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span>, <span class="ov-drug" data-drug="Atenolol">Atenolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>β<sub>1</sub> + NO</span><span class="ov-badge is-success">vasodilatierend</span></div>
+            <div class="ov-stack-head"><span>β<sub>1</sub> + NO</span><span class="ov-badge">vasodilatierend</span></div>
             <div class="ov-sub">β<sub>1</sub>-Block + endothel. NO↑</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Nebivolol">Nebivolol</span> (hepatisch)</td>
-        <td>zusätzliche Vasodilatation; <strong>HI-Zulassung</strong></td>
+        <td><span class="ov-drug" data-drug="Nebivolol">Nebivolol</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>β<sub>1</sub> + β<sub>2</sub></span><span class="ov-badge is-warn">nicht-selektiv</span></div>
-            <div class="ov-sub">auch Bronchien, Gefäße &amp; ZNS</div>
+            <div class="ov-stack-head"><span>β<sub>1</sub> + β<sub>2</sub></span><span class="ov-badge">nicht-selektiv</span></div>
+            <div class="ov-sub">Herz, Bronchien, Gefäße &amp; ZNS</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Propranolol">Propranolol</span> (lipophil · hepatisch · ZNS → Migräne, Tremor, Schilddrüse)</li>
-            <li><span class="ov-drug" data-drug="Timolol">Timolol</span> (Glaukom-AT · Kammerwasser↓)</li>
-          </ul>
-        </td>
-        <td><strong>KI Asthma</strong> (β<sub>2</sub>-Bronchospasmus!), Hypoglykämie-Maskierung (<em>Schwitzen bleibt!</em>)</td>
+        <td><span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Timolol">Timolol</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Zusatzwirkung</span><span class="ov-badge is-study">α<sub>1</sub> / Kl. III</span></div>
-            <div class="ov-sub">Vasodilatation bzw. K<sup>+</sup>-Block</div>
+            <div class="ov-stack-head"><span>Zusatzwirkung</span><span class="ov-badge">α<sub>1</sub> / Kl. III</span></div>
+            <div class="ov-sub">α<sub>1</sub>-Block bzw. K<sup>+</sup>-Kanal-Block</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Carvedilol">Carvedilol</span> (+ α<sub>1</sub>-Block → Vasodilatation, HI-Zulassung)</li>
-            <li><span class="ov-drug" data-drug="Sotalol">Sotalol</span> (+ Kl. III / K<sup>+</sup>-Kanal · renal)</li>
+            <li>+ α<sub>1</sub>-Block: <span class="ov-drug" data-drug="Carvedilol">Carvedilol</span></li>
+            <li>+ Kl. III (K<sup>+</sup>↓): <span class="ov-drug" data-drug="Sotalol">Sotalol</span></li>
           </ul>
         </td>
-        <td>Sotalol: <strong>QT↑ / Torsades-Risiko</strong> (Nierenfunktion beachten!)</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Mit ISA</span><span class="ov-badge is-danger">Partialagonist</span></div>
+            <div class="ov-stack-head"><span>Mit ISA</span><span class="ov-badge">Partialagonist</span></div>
             <div class="ov-sub">intrinsische sympathomimet. Aktivität</div>
           </div>
         </th>
         <td><span class="ov-drug" data-drug="Pindolol">Pindolol</span>, <span class="ov-drug" data-drug="Oxprenolol">Oxprenolol</span>, <span class="ov-drug" data-drug="Celiprolol">Celiprolol</span></td>
-        <td>geringere Ruhepuls-Senkung; <strong>nicht bei KHK / HI</strong> (keine Mortalitätssenkung)</td>
       </tr>
     </tbody>
   </table>
-  <div class="ov-note"><strong>HI-Zulassung („BiMeCaNe“):</strong> Bisoprolol, Metoprolol, Carvedilol, Nebivolol · <strong>Allgemeine KI:</strong> Asthma, AV-Block II°/III°, Bradykardie · <strong>Absetzen:</strong> immer ausschleichen (<strong>Rebound-Tachykardie!</strong>).</div>
 </div>`,
   },
 
   'adrenozeptor-schema': {
     title: 'Kurzübersicht: Adrenozeptor-Agonisten & -Antagonisten',
-    caption: 'Matrix nach Rezeptor/Selektivität (Zeilen) und Wirkprinzip (Spalten). *α₂-Agonisten hemmen die präsynaptische NA-Freisetzung und wirken dadurch funktionell sympatholytisch. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Adrenozeptor-Kurzübersicht">
@@ -1393,100 +1371,92 @@ export const DIAGRAMS = {
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-primary">α<sub>1</sub></span><span class="ov-badge is-sel">selektiv</span></div>
-            <div class="ov-sub">Vasokonstriktion · Mydriasis · Prostata</div>
+            <div class="ov-rec"><span class="pk-primary">α<sub>1</sub></span><span class="ov-badge">selektiv</span></div>
+            <div class="ov-sub">G<sub>q</sub> · Gefäße · Auge · Prostata</div>
           </div>
         </th>
+        <td><span class="ov-drug" data-drug="Phenylephrin">Phenylephrin</span>, <span class="ov-drug" data-drug="Xylometazolin">Xylometazolin</span>, <span class="ov-drug" data-drug="Oxymetazolin">Oxymetazolin</span>, <span class="ov-drug" data-drug="Etilefrin">Etilefrin</span></td>
         <td>
-          <span class="ov-drug" data-drug="Phenylephrin">Phenylephrin</span>, <span class="ov-drug" data-drug="Xylometazolin">Xylometazolin</span>, <span class="ov-drug" data-drug="Oxymetazolin">Oxymetazolin</span>, <span class="ov-drug" data-drug="Etilefrin">Etilefrin</span>
-        </td>
-        <td>
-          <span class="ov-drug" data-drug="Prazosin">Prazosin</span>, <span class="ov-drug" data-drug="Doxazosin">Doxazosin</span>, <span class="ov-drug" data-drug="Urapidil">Urapidil</span> (Orthostase!)<br>
-          <strong>α<sub>1A</sub>-selektiv (${abbrHtml('BPH', 'Benigne Prostatahyperplasie')}):</strong> <span class="ov-drug" data-drug="Tamsulosin">Tamsulosin</span>
+          <ul class="ov-cell-list">
+            <li><span class="ov-drug" data-drug="Prazosin">Prazosin</span>, <span class="ov-drug" data-drug="Doxazosin">Doxazosin</span>, <span class="ov-drug" data-drug="Urapidil">Urapidil</span></li>
+            <li>α<sub>1A</sub>: <span class="ov-drug" data-drug="Tamsulosin">Tamsulosin</span></li>
+          </ul>
         </td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-success">α<sub>2</sub></span><span class="ov-badge is-sel">selektiv</span></div>
-            <div class="ov-sub">präsynapt. Autorezeptor → NA↓</div>
+            <div class="ov-rec"><span class="pk-success">α<sub>2</sub></span><span class="ov-badge">selektiv</span></div>
+            <div class="ov-sub">G<sub>i</sub> · präsynapt. Autorezeptor → NA↓</div>
           </div>
         </th>
         <td>
-          <strong>Zentr. Sympathikolytika*:</strong> <span class="ov-drug" data-drug="Clonidin">Clonidin</span>, <span class="ov-drug" data-drug="Moxonidin">Moxonidin</span>, <span class="ov-drug" data-drug="Methyldopa">Methyldopa</span> (Schwangerschaft, Prodrug → α-Methyl-NA)<br>
-          <strong>Glaukom:</strong> <span class="ov-drug" data-drug="Brimonidin">Brimonidin</span> · <strong>UAW:</strong> Sedierung, Mundtrockenheit, Rebound-Hypertonie
+          <ul class="ov-cell-list">
+            <li>Zentral (NA↓): <span class="ov-drug" data-drug="Clonidin">Clonidin</span>, <span class="ov-drug" data-drug="Moxonidin">Moxonidin</span>, <span class="ov-drug" data-drug="Methyldopa">Methyldopa</span></li>
+            <li>Auge: <span class="ov-drug" data-drug="Brimonidin">Brimonidin</span></li>
+          </ul>
         </td>
-        <td>
-          <span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span> (NA/5-HT↑), <span class="ov-drug" data-drug="Yohimbin">Yohimbin</span>
-        </td>
+        <td><span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span>, <span class="ov-drug" data-drug="Yohimbin">Yohimbin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-primary">α<sub>1</sub> + α<sub>2</sub></span><span class="ov-badge is-unsel">unselektiv</span></div>
+            <div class="ov-rec"><span class="pk-primary">α<sub>1</sub> + α<sub>2</sub></span><span class="ov-badge">unselektiv</span></div>
             <div class="ov-sub">alle α-Rezeptoren</div>
           </div>
         </th>
-        <td class="ov-muted">keine klinisch reinen α<sub>1</sub>+α<sub>2</sub>-Agonisten</td>
-        <td>
-          <span class="ov-drug" data-drug="Phentolamin">Phentolamin</span> (revers.), <span class="ov-drug" data-drug="Phenoxybenzamin">Phenoxybenzamin</span> (irrevers., Phäochromozytom)
-        </td>
+        <td class="ov-muted">—</td>
+        <td><span class="ov-drug" data-drug="Phentolamin">Phentolamin</span>, <span class="ov-drug" data-drug="Phenoxybenzamin">Phenoxybenzamin</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-warn">β<sub>1</sub></span><span class="ov-badge is-sel">selektiv</span></div>
-            <div class="ov-sub">Herz (inotrop/chronotrop) · Renin</div>
+            <div class="ov-rec"><span class="pk-warn">β<sub>1</sub></span><span class="ov-badge">selektiv</span></div>
+            <div class="ov-sub">G<sub>s</sub> · Herz · Niere (Renin)</div>
           </div>
         </th>
-        <td>
-          <span class="ov-drug" data-drug="Dobutamin">Dobutamin</span> (pos. inotrop · akute ${abbrHtml('HI', 'Herzinsuffizienz')}/Schock)
-        </td>
-        <td>
-          <span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span>, <span class="ov-drug" data-drug="Nebivolol">Nebivolol</span>, <span class="ov-drug" data-drug="Atenolol">Atenolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span>
-        </td>
+        <td><span class="ov-drug" data-drug="Dobutamin">Dobutamin</span></td>
+        <td><span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span>, <span class="ov-drug" data-drug="Nebivolol">Nebivolol</span>, <span class="ov-drug" data-drug="Atenolol">Atenolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-warn">β<sub>2</sub></span><span class="ov-badge is-sel">selektiv</span></div>
-            <div class="ov-sub">Bronchodilatation · Tokolyse</div>
+            <div class="ov-rec"><span class="pk-warn">β<sub>2</sub></span><span class="ov-badge">selektiv</span></div>
+            <div class="ov-sub">G<sub>s</sub> · Bronchien · Uterus</div>
           </div>
         </th>
         <td>
-          <strong>kurz:</strong> <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span><br>
-          <strong>lang:</strong> <span class="ov-drug" data-drug="Formoterol">Formoterol</span>, <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span>
+          <ul class="ov-cell-list">
+            <li>Kurz: <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span></li>
+            <li>Lang: <span class="ov-drug" data-drug="Formoterol">Formoterol</span>, <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span></li>
+          </ul>
         </td>
-        <td class="ov-muted">kein klinischer Einsatz</td>
+        <td class="ov-muted">—</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-warn">β<sub>1</sub> + β<sub>2</sub></span><span class="ov-badge is-unsel">unselektiv</span></div>
+            <div class="ov-rec"><span class="pk-warn">β<sub>1</sub> + β<sub>2</sub></span><span class="ov-badge">unselektiv</span></div>
             <div class="ov-sub">alle β-Rezeptoren</div>
           </div>
         </th>
-        <td>
-          <span class="ov-drug" data-drug="Isoprenalin">Isoprenalin</span> (HF↑, RR<sub>dia</sub>↓, Amplitude↑)
-        </td>
-        <td>
-          <span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Sotalol">Sotalol</span>, <span class="ov-drug" data-drug="Timolol">Timolol</span>
-        </td>
+        <td><span class="ov-drug" data-drug="Isoprenalin">Isoprenalin</span></td>
+        <td><span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Sotalol">Sotalol</span>, <span class="ov-drug" data-drug="Timolol">Timolol</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="ov-danger">α + β</span><span class="ov-badge is-unsel">unselektiv</span></div>
-            <div class="ov-sub">Katecholamine · Indirekte · gemischte Blocker</div>
+            <div class="ov-rec"><span class="ov-danger">α + β</span><span class="ov-badge">unselektiv</span></div>
+            <div class="ov-sub">Katecholamine · Indirekte · gemischt</div>
           </div>
         </th>
         <td>
-          <strong>Direkt:</strong> <span class="ov-drug" data-drug="Noradrenalin">Noradrenalin</span> (α<sub>1</sub> &gt; β<sub>1</sub>, kaum β<sub>2</sub> → RR↑↑, Reflexbradykardie), <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span> (α+β → Anaphylaxie, Reanimation, LA-Zusatz), <span class="ov-drug" data-drug="Dopamin">Dopamin</span> (D<sub>1</sub> → β<sub>1</sub> → α<sub>1</sub>)<br>
-          <strong>Indirekt (NA↑):</strong> <span class="ov-drug" data-drug="Ephedrin">Ephedrin</span>, <span class="ov-drug" data-drug="Amphetamin">Amphetamin</span>, <span class="ov-drug" data-drug="Tyramin">Tyramin</span> (Freisetzung); <span class="ov-drug" data-drug="Kokain">Kokain</span> (Reuptake↓)
+          <ul class="ov-cell-list">
+            <li>Direkt: <span class="ov-drug" data-drug="Noradrenalin">Noradrenalin</span>, <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span>, <span class="ov-drug" data-drug="Dopamin">Dopamin</span></li>
+            <li>Indirekt (NA↑): <span class="ov-drug" data-drug="Ephedrin">Ephedrin</span>, <span class="ov-drug" data-drug="Amphetamin">Amphetamin</span>, <span class="ov-drug" data-drug="Tyramin">Tyramin</span>, <span class="ov-drug" data-drug="Kokain">Kokain</span></li>
+          </ul>
         </td>
-        <td>
-          <span class="ov-drug" data-drug="Carvedilol">Carvedilol</span> (α<sub>1</sub> + β<sub>1</sub> + β<sub>2</sub>), <span class="ov-drug" data-drug="Labetalol">Labetalol</span>
-        </td>
+        <td><span class="ov-drug" data-drug="Carvedilol">Carvedilol</span>, <span class="ov-drug" data-drug="Labetalol">Labetalol</span></td>
       </tr>
     </tbody>
   </table>
@@ -1495,7 +1465,7 @@ export const DIAGRAMS = {
 
   'parasympathikus-schema': {
     title: 'Kurzübersicht: Parasympathikus (M- & N-Rezeptoren)',
-    caption: 'Matrix nach Rezeptor/Angriffspunkt (Zeilen) und Wirkprinzip (Spalten). Quartäre Amine sind nicht ZNS-gängig, tertiäre (Atropin, Scopolamin, Physostigmin) passieren die Blut-Hirn-Schranke. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Parasympathikus-Kurzübersicht">
@@ -1511,75 +1481,64 @@ export const DIAGRAMS = {
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-primary">M</span><span class="ov-badge is-sel">selektiv</span></div>
-            <div class="ov-sub">M<sub>1</sub> ZNS · M<sub>2</sub> Herz (G<sub>i</sub>) · M<sub>3</sub> Drüsen/glatte Musk. (G<sub>q</sub>)</div>
+            <div class="ov-rec"><span class="pk-primary">M</span><span class="ov-badge">selektiv</span></div>
+            <div class="ov-sub">M<sub>1</sub> ZNS · M<sub>2</sub> Herz (G<sub>i</sub>) · M<sub>3</sub> Drüsen/Musk. (G<sub>q</sub>)</div>
           </div>
         </th>
+        <td><span class="ov-drug" data-drug="Pilocarpin">Pilocarpin</span>, <span class="ov-drug" data-drug="Bethanechol">Bethanechol</span></td>
         <td>
-          <strong>Direkt:</strong> <span class="ov-drug" data-drug="Pilocarpin">Pilocarpin</span> (Glaukom · Xerostomie/Sjögren, Schwitzen↑), <span class="ov-drug" data-drug="Bethanechol">Bethanechol</span> (selektiv M · Blasen-/Darmatonie)
-        </td>
-        <td>
-          <strong>Tertiär (${abbrHtml('ZNS', 'Zentralnervensystem')}):</strong> <span class="ov-drug" data-drug="Atropin">Atropin</span> (Bradykardie, Antidot), <span class="ov-drug" data-drug="Scopolamin">Scopolamin</span> (Kinetose), <span class="ov-drug" data-drug="Biperiden">Biperiden</span> (${abbrHtml('EPMS', 'Extrapyramidal-motorische Störungen')})<br>
-          <strong>Quartär (peripher):</strong> <span class="ov-drug" data-drug="Butylscopolamin">Butylscopolamin</span> (Spasmolytikum), <span class="ov-drug" data-drug="Trospium">Trospium</span><br>
-          <strong>Inhalativ / Auge / Blase:</strong> <span class="ov-drug" data-drug="Ipratropium">Ipratropium</span> (kurz), <span class="ov-drug" data-drug="Tiotropium">Tiotropium</span> (lang, ${abbrHtml('COPD', 'Chronisch obstruktive Lungenerkrankung')}), <span class="ov-drug" data-drug="Tropicamid">Tropicamid</span> (Mydriasis), <span class="ov-drug" data-drug="Oxybutynin">Oxybutynin</span> · <strong>KI:</strong> Engwinkelglaukom, ${abbrHtml('BPH', 'Benigne Prostatahyperplasie')}
+          <ul class="ov-cell-list">
+            <li>Tertiär (ZNS): <span class="ov-drug" data-drug="Atropin">Atropin</span>, <span class="ov-drug" data-drug="Scopolamin">Scopolamin</span>, <span class="ov-drug" data-drug="Biperiden">Biperiden</span></li>
+            <li>Quartär (peripher): <span class="ov-drug" data-drug="Butylscopolamin">Butylscopolamin</span>, <span class="ov-drug" data-drug="Trospium">Trospium</span></li>
+            <li>Lunge / Auge / Blase: <span class="ov-drug" data-drug="Ipratropium">Ipratropium</span>, <span class="ov-drug" data-drug="Tiotropium">Tiotropium</span>, <span class="ov-drug" data-drug="Tropicamid">Tropicamid</span>, <span class="ov-drug" data-drug="Oxybutynin">Oxybutynin</span></li>
+          </ul>
         </td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-primary">M + N</span><span class="ov-badge is-unsel">direkt</span></div>
+            <div class="ov-rec"><span class="pk-primary">M + N</span><span class="ov-badge">direkt</span></div>
             <div class="ov-sub">unselektive ACh-Ester</div>
           </div>
         </th>
-        <td>
-          <span class="ov-drug" data-drug="Acetylcholin">Acetylcholin</span> (sofort durch AChE gespalten, kaum therap.)<br>
-          <span class="ov-drug" data-drug="Carbachol">Carbachol</span> (AChE-stabil · Glaukom-AT)
-        </td>
-        <td class="ov-muted">kein klinischer Einsatz</td>
+        <td><span class="ov-drug" data-drug="Acetylcholin">Acetylcholin</span>, <span class="ov-drug" data-drug="Carbachol">Carbachol</span></td>
+        <td class="ov-muted">—</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-success">M + N</span><span class="ov-badge is-unsel">indirekt</span></div>
-            <div class="ov-sub">Synaptischer Spalt · ACh↑ / Freisetzung↓</div>
+            <div class="ov-rec"><span class="pk-success">M + N</span><span class="ov-badge">indirekt</span></div>
+            <div class="ov-sub">Synaptischer Spalt · AChE↓ / Exozytose↓</div>
           </div>
         </th>
         <td>
-          <strong>AChE-Hemmer · quartär (peripher):</strong> <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span>, <span class="ov-drug" data-drug="Pyridostigmin">Pyridostigmin</span> (Myasthenia gravis, Ileus), <span class="ov-drug" data-drug="Edrophonium">Edrophonium</span><br>
-          <strong>AChE-Hemmer · tertiär (${abbrHtml('ZNS', 'Zentralnervensystem')}):</strong> <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span> (Antidot anticholinerges Syndrom); <strong>Alzheimer:</strong> <span class="ov-drug" data-drug="Donepezil">Donepezil</span>, <span class="ov-drug" data-drug="Rivastigmin">Rivastigmin</span>, <span class="ov-drug" data-drug="Galantamin">Galantamin</span><br>
-          <strong>Irreversibel:</strong> Organophosphate (E605) → Antidot <span class="ov-drug" data-drug="Atropin">Atropin</span> + <span class="ov-drug" data-drug="Pralidoxim">Pralidoxim</span> / <span class="ov-drug" data-drug="Obidoxim">Obidoxim</span>
+          <ul class="ov-cell-list">
+            <li>Quartär (peripher): <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span>, <span class="ov-drug" data-drug="Pyridostigmin">Pyridostigmin</span>, <span class="ov-drug" data-drug="Edrophonium">Edrophonium</span></li>
+            <li>Tertiär (ZNS): <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span>, <span class="ov-drug" data-drug="Donepezil">Donepezil</span>, <span class="ov-drug" data-drug="Rivastigmin">Rivastigmin</span>, <span class="ov-drug" data-drug="Galantamin">Galantamin</span></li>
+            <li>Irreversibel: Organophosphate</li>
+          </ul>
         </td>
-        <td>
-          <strong>ACh-Freisetzung↓ (präsynapt.):</strong> <span class="ov-drug" data-drug="Botulinumtoxin">Botulinumtoxin</span> (hemmt SNARE-vermittelte Exozytose · Dystonie, Spastik, Hyperhidrose)
-        </td>
+        <td><span class="ov-drug" data-drug="Botulinumtoxin">Botulinumtoxin</span> (ACh-Freisetzung↓)</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="ov-danger">N<sub>M</sub></span><span class="ov-badge is-sel">selektiv</span></div>
+            <div class="ov-rec"><span class="ov-danger">N<sub>M</sub></span><span class="ov-badge">selektiv</span></div>
             <div class="ov-sub">Motorische Endplatte · Skelettmuskel</div>
           </div>
         </th>
-        <td>
-          <strong>Depolarisierend:</strong> <span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span> / <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span> (Blitzintubation, Faszikulationen → Dauerdepolarisation)<br>
-          <strong>KI:</strong> Hyperkaliämie, Verbrennung, Immobilisation, ${abbrHtml('MH', 'Maligne Hyperthermie')}
-        </td>
-        <td>
-          <strong>Nicht-depolarisierend:</strong> <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Pancuronium">Pancuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span><br>
-          <strong>Antagonisierung:</strong> <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span> (ACh↑) bzw. <span class="ov-drug" data-drug="Sugammadex">Sugammadex</span> (für Rocuronium)
-        </td>
+        <td>Depolarisierend: <span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span> / <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span></td>
+        <td>Nicht-depolarisierend: <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Pancuronium">Pancuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-rowhead">
-            <div class="ov-rec"><span class="pk-warn">N<sub>N</sub></span><span class="ov-badge is-sel">selektiv</span></div>
-            <div class="ov-sub">Veg. Ganglien · Nebennierenmark · ZNS</div>
+            <div class="ov-rec"><span class="pk-warn">N<sub>N</sub></span><span class="ov-badge">selektiv</span></div>
+            <div class="ov-sub">Veg. Ganglien · NNM · ZNS</div>
           </div>
         </th>
-        <td>
-          <span class="ov-drug" data-drug="Nikotin">Nikotin</span> (Ganglien- &amp; ZNS-Stimulation, Tabakentwöhnung), <span class="ov-drug" data-drug="Vareniclin">Vareniclin</span> (α<sub>4</sub>β<sub>2</sub>-Partialagonist)
-        </td>
-        <td class="ov-muted">Ganglienblocker (historisch, starke Orthostase)</td>
+        <td><span class="ov-drug" data-drug="Nikotin">Nikotin</span>, <span class="ov-drug" data-drug="Vareniclin">Vareniclin</span></td>
+        <td class="ov-muted">—</td>
       </tr>
     </tbody>
   </table>
@@ -1588,206 +1547,176 @@ export const DIAGRAMS = {
 
   'antibiotika-schema': {
     title: 'Kurzübersicht: Antibiotika nach Wirkmechanismus',
-    caption: 'Zellwand-, Aminoglykosid- & Gyrasehemmer wirken bakterizid; 30S/50S-Hemmer (außer Aminoglykoside) meist bakteriostatisch. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Antibiotika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Angriffspunkt &amp; Typ</th>
-        <th scope="col">Wirkstoffe &amp; Spektrum</th>
-        <th scope="col" class="ov-danger">UAW, Lücken &amp; Klausur-Fallen</th>
+        <th scope="col">Angriffspunkt · Typ · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>β-Lactame</span><span class="ov-badge is-primary">bakterizid</span></div>
-            <div class="ov-sub">Zellwand (PBP-Hemmung)</div>
+            <div class="ov-stack-head"><span>β-Lactame</span><span class="ov-badge">bakterizid</span></div>
+            <div class="ov-sub">Zellwand · PBP-Hemmung</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Penicilline: <span class="ov-drug" data-drug="Penicillin">Penicillin</span> (Gram+), <span class="ov-drug" data-drug="Flucloxacillin">Flucloxacillin</span> (Staph.), <span class="ov-drug" data-drug="Amoxicillin">Amoxicillin</span>/<span class="ov-drug" data-drug="Ampicillin">Ampicillin</span>, <span class="ov-drug" data-drug="Piperacillin">Piperacillin</span> (Pseudo.)</li>
-            <li>Cephalosporine: <span class="ov-drug" data-drug="Cefazolin">Cefazolin</span> (1.), <span class="ov-drug" data-drug="Cefuroxim">Cefuroxim</span> (2.), <span class="ov-drug" data-drug="Ceftriaxon">Ceftriaxon</span> (3a), <span class="ov-drug" data-drug="Ceftazidim">Ceftazidim</span> (3b, Pseudo.)</li>
-            <li>Carbapeneme: <span class="ov-drug" data-drug="Imipenem">Imipenem</span> (+ Cilastatin), <span class="ov-drug" data-drug="Meropenem">Meropenem</span> (ESBL/Breitband)</li>
+            <li>Penicilline: <span class="ov-drug" data-drug="Penicillin">Penicillin</span>, <span class="ov-drug" data-drug="Flucloxacillin">Flucloxacillin</span>, <span class="ov-drug" data-drug="Amoxicillin">Amoxicillin</span>, <span class="ov-drug" data-drug="Ampicillin">Ampicillin</span>, <span class="ov-drug" data-drug="Piperacillin">Piperacillin</span></li>
+            <li>Cephalosporine: <span class="ov-drug" data-drug="Cefazolin">Cefazolin</span> (1.), <span class="ov-drug" data-drug="Cefuroxim">Cefuroxim</span> (2.), <span class="ov-drug" data-drug="Ceftriaxon">Ceftriaxon</span> (3a), <span class="ov-drug" data-drug="Ceftazidim">Ceftazidim</span> (3b)</li>
+            <li>Carbapeneme: <span class="ov-drug" data-drug="Imipenem">Imipenem</span>, <span class="ov-drug" data-drug="Meropenem">Meropenem</span></li>
           </ul>
         </td>
-        <td>Cephalosporine: <strong>Enterokokken-Lücke!</strong>; Allergie; β-Lactamase-Hemmer: Clavulansäure, Sulbactam, Tazobactam</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Glykopeptide</span><span class="ov-badge is-primary">bakterizid</span></div>
-            <div class="ov-sub">Zellwand · nur Gram+</div>
+            <div class="ov-stack-head"><span>Glykopeptide &amp; Fosfomycin</span><span class="ov-badge">bakterizid</span></div>
+            <div class="ov-sub">Zellwandsynthese</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Vancomycin">Vancomycin</span>, <span class="ov-drug" data-drug="Teicoplanin">Teicoplanin</span> (MRSA; p.o. bei C. diff.)</td>
-        <td><strong>Red-Man-Syndrom</strong> (langsam infundieren!), nephro- &amp; ototoxisch</td>
+        <td><span class="ov-drug" data-drug="Vancomycin">Vancomycin</span>, <span class="ov-drug" data-drug="Teicoplanin">Teicoplanin</span> · <span class="ov-drug" data-drug="Fosfomycin">Fosfomycin</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>30S-Ribosom</span><span class="ov-badge is-success">zidal / statisch</span></div>
+            <div class="ov-stack-head"><span>30S-Ribosom</span><span class="ov-badge">zidal / statisch</span></div>
             <div class="ov-sub">Proteinsynthese (30S)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Aminoglykoside (<em>bakterizid</em>): <span class="ov-drug" data-drug="Gentamicin">Gentamicin</span>, <span class="ov-drug" data-drug="Amikacin">Amikacin</span>, <span class="ov-drug" data-drug="Streptomycin">Streptomycin</span></li>
-            <li>Tetracycline (<em>statisch</em>): <span class="ov-drug" data-drug="Doxycyclin">Doxycyclin</span>, <span class="ov-drug" data-drug="Tetracyclin">Tetracyclin</span> (Atypiker, Borrelien)</li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Aminoglykoside: <strong>oto- &amp; nephrotoxisch</strong>, Muskelrelaxanzien↑</li>
-            <li>Tetracycline: <strong>Ca<sup>2+</sup>-Chelate</strong>, <strong>KI &lt; 8 J. / SS</strong>, Phototoxizität</li>
+            <li>Aminoglykoside (zidal): <span class="ov-drug" data-drug="Gentamicin">Gentamicin</span>, <span class="ov-drug" data-drug="Amikacin">Amikacin</span>, <span class="ov-drug" data-drug="Streptomycin">Streptomycin</span></li>
+            <li>Tetracycline (statisch): <span class="ov-drug" data-drug="Doxycyclin">Doxycyclin</span>, <span class="ov-drug" data-drug="Tetracyclin">Tetracyclin</span></li>
           </ul>
         </td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>50S-Ribosom</span><span class="ov-badge is-success">statisch</span></div>
+            <div class="ov-stack-head"><span>50S-Ribosom</span><span class="ov-badge">statisch</span></div>
             <div class="ov-sub">Proteinsynthese (50S)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Makrolide: <span class="ov-drug" data-drug="Erythromycin">Erythromycin</span>, <span class="ov-drug" data-drug="Clarithromycin">Clarithromycin</span>, <span class="ov-drug" data-drug="Azithromycin">Azithromycin</span> (Atypiker)</li>
-            <li>Spezial: <span class="ov-drug" data-drug="Clindamycin">Clindamycin</span> (Anaerobier/Knochen), <span class="ov-drug" data-drug="Linezolid">Linezolid</span> (MRSA/VRE)</li>
+            <li>Makrolide: <span class="ov-drug" data-drug="Erythromycin">Erythromycin</span>, <span class="ov-drug" data-drug="Clarithromycin">Clarithromycin</span>, <span class="ov-drug" data-drug="Azithromycin">Azithromycin</span></li>
+            <li>Lincosamide / Oxazolidinone: <span class="ov-drug" data-drug="Clindamycin">Clindamycin</span>, <span class="ov-drug" data-drug="Linezolid">Linezolid</span></li>
           </ul>
         </td>
-        <td>Makrolide: <strong>CYP3A4↓</strong>, <strong>QT↑</strong>; Clindamycin: <strong>C.-diff.-Risiko</strong>; Linezolid: Thrombozytopenie, Serotonin-Syndrom</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>DNA, RNA &amp; Folsäure</span><span class="ov-badge is-warn">bakterizid</span></div>
+            <div class="ov-stack-head"><span>DNA, RNA &amp; Folsäure</span><span class="ov-badge">bakterizid</span></div>
             <div class="ov-sub">Gyrase · RNA-Pol. · DHFR</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Fluorchinolone: <span class="ov-drug" data-drug="Ciprofloxacin">Ciprofloxacin</span> (Pseudo.), <span class="ov-drug" data-drug="Levofloxacin">Levofloxacin</span>, <span class="ov-drug" data-drug="Moxifloxacin">Moxifloxacin</span></li>
-            <li><span class="ov-drug" data-drug="Metronidazol">Metronidazol</span> (Anaerobier/Protozoen) · <span class="ov-drug" data-drug="Rifampicin">Rifampicin</span> (RNA-Pol.)</li>
-            <li><span class="ov-drug" data-drug="Trimethoprim">Trimethoprim</span> + <span class="ov-drug" data-drug="Sulfamethoxazol">Sulfamethoxazol</span> (<span class="ov-drug" data-drug="Cotrimoxazol">Cotrimoxazol</span>, Pneumocystis)</li>
+            <li>Fluorchinolone: <span class="ov-drug" data-drug="Ciprofloxacin">Ciprofloxacin</span>, <span class="ov-drug" data-drug="Levofloxacin">Levofloxacin</span>, <span class="ov-drug" data-drug="Moxifloxacin">Moxifloxacin</span></li>
+            <li>DNA / RNA: <span class="ov-drug" data-drug="Metronidazol">Metronidazol</span>, <span class="ov-drug" data-drug="Nitrofurantoin">Nitrofurantoin</span>, <span class="ov-drug" data-drug="Rifampicin">Rifampicin</span></li>
+            <li>Folsäure: <span class="ov-drug" data-drug="Trimethoprim">Trimethoprim</span> + <span class="ov-drug" data-drug="Sulfamethoxazol">Sulfamethoxazol</span> (<span class="ov-drug" data-drug="Cotrimoxazol">Cotrimoxazol</span>)</li>
           </ul>
         </td>
-        <td>Fluorchinolone: <strong>Sehnenruptur</strong>, <strong>QT↑</strong>; Metronidazol: <strong>Disulfiram-Effekt</strong>; Rifampicin: <strong>starker CYP-Induktor</strong>, rot-oranger Urin</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Tuberkulose</span><span class="ov-badge is-danger">RIPE</span></div>
-            <div class="ov-sub">4-fach-Standardtherapie</div>
+            <div class="ov-stack-head"><span>Tuberkulose</span><span class="ov-badge">RIPE</span></div>
+            <div class="ov-sub">Mykobakterien-Kombination</div>
           </div>
         </th>
         <td><span class="ov-drug" data-drug="Rifampicin">Rifampicin</span>, <span class="ov-drug" data-drug="Isoniazid">Isoniazid</span>, <span class="ov-drug" data-drug="Pyrazinamid">Pyrazinamid</span>, <span class="ov-drug" data-drug="Ethambutol">Ethambutol</span></td>
-        <td>Isoniazid: <strong>PNP → Vit. B<sub>6</sub>!</strong>; Pyrazinamid: <strong>Harnsäure↑</strong>; Ethambutol: <strong>Optikusneuritis</strong></td>
       </tr>
     </tbody>
   </table>
-  <div class="ov-note"><strong>HWI unkompl.:</strong> <span class="ov-drug" data-drug="Fosfomycin">Fosfomycin</span>, <span class="ov-drug" data-drug="Nitrofurantoin">Nitrofurantoin</span>, <span class="ov-drug" data-drug="Trimethoprim">Trimethoprim</span> · <strong>Pseudomonas-wirksam:</strong> <span class="ov-drug" data-drug="Piperacillin">Piperacillin</span>, <span class="ov-drug" data-drug="Ceftazidim">Ceftazidim</span>, <span class="ov-drug" data-drug="Meropenem">Meropenem</span>, <span class="ov-drug" data-drug="Ciprofloxacin">Ciprofloxacin</span>, <span class="ov-drug" data-drug="Gentamicin">Gentamicin</span>.</div>
 </div>`,
   },
 
   'antiarrhythmika-schema': {
     title: 'Kurzübersicht: Antiarrhythmika (Vaughan-Williams)',
-    caption: 'Fast alle Antiarrhythmika wirken selbst proarrhythmogen (v. a. Klasse Ic bei struktureller Herzerkrankung & Klasse Ia/III via QT-Verlängerung). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Antiarrhythmika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Vaughan-Williams</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Klausur-Fallen</th>
+        <th scope="col">Klasse · Kanal · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Klasse Ia</span><span class="ov-badge is-primary">Na<sup>+</sup> · APD↑</span></div>
-            <div class="ov-sub">QT-Verlängerung</div>
+            <div class="ov-stack-head"><span>Klasse Ia</span><span class="ov-badge">Na<sup>+</sup> · APD↑</span></div>
+            <div class="ov-sub">Na<sup>+</sup>-Block · Repolarisation↓</div>
           </div>
         </th>
         <td><span class="ov-drug" data-drug="Chinidin">Chinidin</span>, <span class="ov-drug" data-drug="Ajmalin">Ajmalin</span>, <span class="ov-drug" data-drug="Procainamid">Procainamid</span></td>
-        <td><strong>QT↑ / Torsades</strong>; Procainamid: <strong>Lupus-like-Syndrom</strong></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Klasse Ib</span><span class="ov-badge is-primary">Na<sup>+</sup> · APD↓</span></div>
-            <div class="ov-sub">ischäm. Ventrikel</div>
+            <div class="ov-stack-head"><span>Klasse Ib</span><span class="ov-badge">Na<sup>+</sup> · APD↓</span></div>
+            <div class="ov-sub">Na<sup>+</sup>-Block · ischäm. Ventrikel</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Lidocain">Lidocain</span> (nur i.v., ventrik. Tachykardie), <span class="ov-drug" data-drug="Mexiletin">Mexiletin</span></td>
-        <td>ZNS-UAW (Parästhesien, Krampfanfälle); kaum Effekt im Sinusrhythmus</td>
+        <td><span class="ov-drug" data-drug="Lidocain">Lidocain</span>, <span class="ov-drug" data-drug="Mexiletin">Mexiletin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Klasse Ic</span><span class="ov-badge is-primary">Na<sup>+</sup> · Leitung↓↓</span></div>
+            <div class="ov-stack-head"><span>Klasse Ic</span><span class="ov-badge">Na<sup>+</sup> · Leitung↓↓</span></div>
             <div class="ov-sub">starke Leitungsverzögerung</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Flecainid">Flecainid</span>, <span class="ov-drug" data-drug="Propafenon">Propafenon</span> (Rhythmuskontrolle VHF)</td>
-        <td><strong>KI bei KHK / struktureller Herzerkrankung</strong> (<strong>CAST-Studie</strong>: Mortalität↑!)</td>
+        <td><span class="ov-drug" data-drug="Flecainid">Flecainid</span>, <span class="ov-drug" data-drug="Propafenon">Propafenon</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Klasse II &amp; IV</span><span class="ov-badge is-success">AV-Bremse</span></div>
+            <div class="ov-stack-head"><span>Klasse II &amp; IV</span><span class="ov-badge">AV-Knoten</span></div>
             <div class="ov-sub">β-Blocker · Non-DHP-Ca<sup>2+</sup>-Blocker</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>Kl. II: <span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span>, <span class="ov-drug" data-drug="Propranolol">Propranolol</span></li>
-            <li>Kl. IV: <span class="ov-drug" data-drug="Verapamil">Verapamil</span>, <span class="ov-drug" data-drug="Diltiazem">Diltiazem</span> (SVT, Frequenzkontrolle VHF)</li>
+            <li>Kl. IV: <span class="ov-drug" data-drug="Verapamil">Verapamil</span>, <span class="ov-drug" data-drug="Diltiazem">Diltiazem</span></li>
           </ul>
         </td>
-        <td><strong>Verapamil/Diltiazem nie i.v. mit β-Blocker</strong> (<strong>AV-Block / Asystolie!</strong>); Verapamil: <strong>Obstipation</strong>, neg. inotrop</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Klasse III</span><span class="ov-badge is-warn">K<sup>+</sup> · APD↑</span></div>
-            <div class="ov-sub">Repolarisation↓ · QT↑</div>
+            <div class="ov-stack-head"><span>Klasse III</span><span class="ov-badge">K<sup>+</sup> · APD↑</span></div>
+            <div class="ov-sub">K<sup>+</sup>-Block · Refraktärzeit↑</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Amiodaron">Amiodaron</span> (Breitband, auch bei HI/KHK, HWZ ~50 d)</li>
-            <li><span class="ov-drug" data-drug="Dronedaron">Dronedaron</span> (jodfrei), <span class="ov-drug" data-drug="Sotalol">Sotalol</span> (β-Blocker + Kl. III, renal)</li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Amiodaron: <strong>Schilddrüse (Jod!)</strong>, <strong>Lungenfibrose</strong>, Kornea, Photosensibilität (kaum Torsades)</li>
-            <li>Dronedaron: <strong>KI schwere HI</strong>; Sotalol: hohes <strong>Torsades-Risiko</strong></li>
-          </ul>
-        </td>
+        <td><span class="ov-drug" data-drug="Amiodaron">Amiodaron</span>, <span class="ov-drug" data-drug="Dronedaron">Dronedaron</span>, <span class="ov-drug" data-drug="Sotalol">Sotalol</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Sonderformen</span><span class="ov-badge is-danger">außerhalb I–IV</span></div>
+            <div class="ov-stack-head"><span>Sonderformen</span><span class="ov-badge">außerhalb I–IV</span></div>
             <div class="ov-sub">A<sub>1</sub> · I<sub>f</sub> · Na<sup>+</sup>/K<sup>+</sup>-ATPase</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Adenosin">Adenosin</span> (A<sub>1</sub>-Agonist, HWZ &lt; 10 s → 1. Wahl AVNRT) · <span class="ov-drug" data-drug="Ivabradin">Ivabradin</span> (I<sub>f</sub>-Blocker Sinusknoten)</li>
-            <li><span class="ov-drug" data-drug="Digoxin">Digoxin</span> (renal) / <span class="ov-drug" data-drug="Digitoxin">Digitoxin</span> (hepat.) → vagotone AV-Bremse (VHF)</li>
+            <li>AV- / Sinusknoten: <span class="ov-drug" data-drug="Adenosin">Adenosin</span> (A<sub>1</sub>), <span class="ov-drug" data-drug="Ivabradin">Ivabradin</span> (I<sub>f</sub>)</li>
+            <li>Herzglykoside: <span class="ov-drug" data-drug="Digoxin">Digoxin</span>, <span class="ov-drug" data-drug="Digitoxin">Digitoxin</span></li>
           </ul>
         </td>
-        <td>Adenosin-Antagonist: <span class="ov-drug" data-drug="Theophyllin">Theophyllin</span>; Ivabradin: <strong>Phosphene</strong>; Digitalis: <strong>Hypokaliämie verstärkt Toxizität!</strong> (Gelb-Grün-Sehen)</td>
       </tr>
     </tbody>
   </table>
@@ -1796,79 +1725,73 @@ export const DIAGRAMS = {
 
   'asthma-copd-schema': {
     title: 'Kurzübersicht: Asthma & COPD',
-    caption: 'Asthma = entzündliche Basis (ICS immer dabei, LABA nie als Monotherapie!). COPD = Bronchodilatation (LABA/LAMA) im Vordergrund. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Asthma- und COPD-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Ziel</th>
-        <th scope="col">Wirkstoffe &amp; Stellenwert</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Merksätze</th>
+        <th scope="col">Klasse · Ziel · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>β<sub>2</sub>-Agonisten</span><span class="ov-badge is-primary">Dilatation</span></div>
-            <div class="ov-sub">cAMP↑ · Bronchien weit</div>
+            <div class="ov-stack-head"><span>β<sub>2</sub>-Agonisten</span><span class="ov-badge">Bronchodilatation</span></div>
+            <div class="ov-sub">G<sub>s</sub> → cAMP↑ · glatte Muskulatur↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>SABA (Bedarf): <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span></li>
-            <li>LABA (Dauer): <span class="ov-drug" data-drug="Formoterol">Formoterol</span> (rasch → MART), <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span>, <span class="ov-drug" data-drug="Indacaterol">Indacaterol</span></li>
+            <li>SABA (kurz): <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span></li>
+            <li>LABA (lang): <span class="ov-drug" data-drug="Formoterol">Formoterol</span>, <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span>, <span class="ov-drug" data-drug="Indacaterol">Indacaterol</span></li>
           </ul>
         </td>
-        <td><strong>LABA bei Asthma nie ohne ICS</strong> (Mortalität↑!); UAW: Tremor, Tachykardie, <strong>Hypokaliämie</strong>, Tachyphylaxie</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Anticholinergika</span><span class="ov-badge is-success">M<sub>3</sub>-Block</span></div>
-            <div class="ov-sub">COPD-Basis · Asthma Add-on</div>
+            <div class="ov-stack-head"><span>Anticholinergika</span><span class="ov-badge">M<sub>3</sub>-Block</span></div>
+            <div class="ov-sub">Bronchodilatation · Mukus↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>SAMA (kurz): <span class="ov-drug" data-drug="Ipratropium">Ipratropium</span> (Akutkombi mit SABA)</li>
+            <li>SAMA (kurz): <span class="ov-drug" data-drug="Ipratropium">Ipratropium</span></li>
             <li>LAMA (lang): <span class="ov-drug" data-drug="Tiotropium">Tiotropium</span>, <span class="ov-drug" data-drug="Aclidinium">Aclidinium</span>, <span class="ov-drug" data-drug="Glycopyrronium">Glycopyrronium</span></li>
           </ul>
         </td>
-        <td>Mundtrockenheit, Harnverhalt, <strong>Engwinkelglaukom</strong> (nicht ins Auge!)</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Antientzündlich</span><span class="ov-badge is-warn">Asthma-Basis</span></div>
-            <div class="ov-sub">ICS · LTRA · Biologika</div>
+            <div class="ov-stack-head"><span>Antientzündlich</span><span class="ov-badge">Entzündung↓</span></div>
+            <div class="ov-sub">ICS · CysLT<sub>1</sub>↓ · Anti-IgE / IL-5</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>ICS: <span class="ov-drug" data-drug="Budesonid">Budesonid</span>, <span class="ov-drug" data-drug="Fluticason">Fluticason</span>, <span class="ov-drug" data-drug="Beclometason">Beclometason</span></li>
-            <li>LTRA (CysLT<sub>1</sub>↓): <span class="ov-drug" data-drug="Montelukast">Montelukast</span> (p.o., Analgetika-Asthma, Kinder)</li>
-            <li>Biologika (Stufe 5): <span class="ov-drug" data-drug="Omalizumab">Omalizumab</span> (Anti-IgE), <span class="ov-drug" data-drug="Mepolizumab">Mepolizumab</span> (Anti-IL-5)</li>
+            <li>LTRA: <span class="ov-drug" data-drug="Montelukast">Montelukast</span> · Biologika: <span class="ov-drug" data-drug="Omalizumab">Omalizumab</span>, <span class="ov-drug" data-drug="Mepolizumab">Mepolizumab</span></li>
           </ul>
         </td>
-        <td>ICS: <strong>Mundsoor &amp; Heiserkeit</strong> → nach Inhalation <strong>Mund ausspülen!</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Reserve &amp; Notfall</span><span class="ov-badge is-danger">Akut / Reserve</span></div>
+            <div class="ov-stack-head"><span>PDE &amp; Systemisch</span><span class="ov-badge">Reserve / Akut</span></div>
             <div class="ov-sub">PDE-Hemmung · system. Steroid</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Theophyllin">Theophyllin</span> (PDE↓ + Adenosin-Antag.) · <span class="ov-drug" data-drug="Roflumilast">Roflumilast</span> (PDE-4↓, schwere COPD)</li>
-            <li>Akuter Anfall: SABA + system. <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>/<span class="ov-drug" data-drug="Prednison">Prednison</span> + O<sub>2</sub></li>
+            <li>PDE↓: <span class="ov-drug" data-drug="Theophyllin">Theophyllin</span>, <span class="ov-drug" data-drug="Roflumilast">Roflumilast</span> (PDE-4)</li>
+            <li>System. Steroid: <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>, <span class="ov-drug" data-drug="Prednison">Prednison</span></li>
           </ul>
         </td>
-        <td>Theophyllin: <strong>enge therap. Breite</strong> (CYP1A2, <strong>Rauchen induziert!</strong>), Arrhythmien, Krampfanfälle, Unruhe</td>
       </tr>
     </tbody>
   </table>
@@ -1877,99 +1800,77 @@ export const DIAGRAMS = {
 
   'antidiabetika-schema': {
     title: 'Kurzübersicht: Antidiabetika zum Einsortieren',
-    caption: 'Hypoglykämie-Gefahr besteht vor allem bei Insulin, Sulfonylharnstoffen und Gliniden – nicht bei Metformin, SGLT-2-, DPP-4-Hemmern oder GLP-1-RA. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Antidiabetika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Mechanismus</th>
-        <th scope="col">Wirkstoffe &amp; Stellenwert</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Hypo-Risiko</th>
+        <th scope="col">Klasse · Ort · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Biguanid &amp; Glitazon</span><span class="ov-badge is-primary">Sensitizer</span></div>
-            <div class="ov-sub">Gluconeogenese↓ · PPARγ</div>
+            <div class="ov-stack-head"><span>Biguanid &amp; Glitazon</span><span class="ov-badge">Leber / Muskel</span></div>
+            <div class="ov-sub">Gluconeogenese↓ · PPARγ (Sensitizer)</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Metformin">Metformin</span> (1. Wahl Typ 2, Gewicht neutral/↓, keine Hypoglykämie)</li>
-            <li><span class="ov-drug" data-drug="Pioglitazon">Pioglitazon</span> (Insulinsensitivität↑)</li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Metformin: GI, Vit. B<sub>12</sub>↓, <strong>Laktatazidose</strong> (<strong>KI GFR &lt; 30</strong>, Hypoxie, vor KM/OP pausieren)</li>
-            <li>Pioglitazon: Ödeme, Gewicht↑, Frakturen, <strong>KI HI</strong></li>
-          </ul>
-        </td>
+        <td><span class="ov-drug" data-drug="Metformin">Metformin</span> · <span class="ov-drug" data-drug="Pioglitazon">Pioglitazon</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>SGLT-2-Hemmer</span><span class="ov-badge is-success">Kardio / Niere</span></div>
-            <div class="ov-sub">Glucosurie (prox. Tubulus)</div>
+            <div class="ov-stack-head"><span>SGLT-2-Hemmer</span><span class="ov-badge">Prox. Tubulus</span></div>
+            <div class="ov-sub">Glucosurie (SGLT-2↓)</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Empagliflozin">Empagliflozin</span>, <span class="ov-drug" data-drug="Dapagliflozin">Dapagliflozin</span> (HI- &amp; Nephroprotektion, keine Hypo)</td>
-        <td><strong>Genitalmykosen / HWI</strong>, <strong>euglykämische Ketoazidose</strong></td>
+        <td><span class="ov-drug" data-drug="Empagliflozin">Empagliflozin</span>, <span class="ov-drug" data-drug="Dapagliflozin">Dapagliflozin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Inkretin-Achse</span><span class="ov-badge is-success">glukoseabh.</span></div>
-            <div class="ov-sub">GLP-1-RA · DPP-4-Hemmer</div>
+            <div class="ov-stack-head"><span>Inkretin-Achse</span><span class="ov-badge">Pankreas / Darm</span></div>
+            <div class="ov-sub">glukoseabh. Insulin↑ (GLP-1 / DPP-4↓)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>GLP-1-RA: <span class="ov-drug" data-drug="Semaglutid">Semaglutid</span>, <span class="ov-drug" data-drug="Liraglutid">Liraglutid</span>, <span class="ov-drug" data-drug="Exenatid">Exenatid</span> (Gewicht↓↓)</li>
-            <li>DPP-4↓: <span class="ov-drug" data-drug="Sitagliptin">Sitagliptin</span>, <span class="ov-drug" data-drug="Vildagliptin">Vildagliptin</span>, <span class="ov-drug" data-drug="Saxagliptin">Saxagliptin</span> (gewichtsneutral)</li>
+            <li>GLP-1-RA: <span class="ov-drug" data-drug="Semaglutid">Semaglutid</span>, <span class="ov-drug" data-drug="Liraglutid">Liraglutid</span>, <span class="ov-drug" data-drug="Exenatid">Exenatid</span></li>
+            <li>DPP-4↓: <span class="ov-drug" data-drug="Sitagliptin">Sitagliptin</span>, <span class="ov-drug" data-drug="Vildagliptin">Vildagliptin</span>, <span class="ov-drug" data-drug="Saxagliptin">Saxagliptin</span></li>
           </ul>
         </td>
-        <td>GLP-1-RA: Übelkeit/Völlegefühl; als Monotherapie keine Hypoglykämie</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Insulinotrop &amp; Darm</span><span class="ov-badge is-warn">Hypo-Risiko</span></div>
+            <div class="ov-stack-head"><span>Insulinotrop &amp; Darm</span><span class="ov-badge">β-Zelle / Darm</span></div>
             <div class="ov-sub">K<sub>ATP</sub>-Block · α-Glucosidase↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Sulfonylharnstoffe: <span class="ov-drug" data-drug="Glibenclamid">Glibenclamid</span>, <span class="ov-drug" data-drug="Glimepirid">Glimepirid</span> · Glinide: <span class="ov-drug" data-drug="Repaglinid">Repaglinid</span></li>
-            <li>Resorption↓: <span class="ov-drug" data-drug="Acarbose">Acarbose</span> (Disaccharid-Spaltung↓)</li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>SH/Glinide: <strong>Hypoglykämie!</strong>, Gewicht↑</li>
-            <li>Acarbose: Meteorismus/Diarrhö; bei Hypo <strong>nur reine Glukose</strong> (kein Haushaltszucker!)</li>
+            <li>SH / Glinide: <span class="ov-drug" data-drug="Glibenclamid">Glibenclamid</span>, <span class="ov-drug" data-drug="Glimepirid">Glimepirid</span>, <span class="ov-drug" data-drug="Repaglinid">Repaglinid</span></li>
+            <li>α-Glucosidase↓: <span class="ov-drug" data-drug="Acarbose">Acarbose</span></li>
           </ul>
         </td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span class="ov-drug" data-drug="Insulin">Insulin</span><span class="ov-badge is-danger">Substitution</span></div>
-            <div class="ov-sub">Wirkprofile (kurz → basal)</div>
+            <div class="ov-stack-head"><span class="ov-drug" data-drug="Insulin">Insulin</span><span class="ov-badge">Substitution</span></div>
+            <div class="ov-sub">Insulinrezeptor (RTK) · GLUT4↑</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Sehr schnell: <span class="ov-drug" data-drug="Lispro">Lispro</span>, <span class="ov-drug" data-drug="Aspart">Aspart</span>, <span class="ov-drug" data-drug="Glulisin">Glulisin</span> (kein SEA)</li>
-            <li>Normalinsulin (auch i.v. Ketoazidose &amp; Hyperkaliämie) · NPH (intermediär, trüb → schwenken!)</li>
-            <li>Basal (lang): <span class="ov-drug" data-drug="Glargin">Glargin</span>, <span class="ov-drug" data-drug="Detemir">Detemir</span>, <span class="ov-drug" data-drug="Degludec">Degludec</span></li>
+            <li>Kurz: <span class="ov-drug" data-drug="Lispro">Lispro</span>, <span class="ov-drug" data-drug="Aspart">Aspart</span>, <span class="ov-drug" data-drug="Glulisin">Glulisin</span> · Normalinsulin · NPH</li>
+            <li>Basal: <span class="ov-drug" data-drug="Glargin">Glargin</span>, <span class="ov-drug" data-drug="Detemir">Detemir</span>, <span class="ov-drug" data-drug="Degludec">Degludec</span></li>
           </ul>
         </td>
-        <td><strong>Hypoglykämie!</strong>, Gewicht↑, Lipodystrophie, <strong>Hypokaliämie</strong> (bei i.v.-Gabe)</td>
       </tr>
     </tbody>
   </table>
@@ -1978,384 +1879,308 @@ export const DIAGRAMS = {
 
   'analgetika-schema': {
     title: 'Kurzübersicht: Analgetika (NSAR, Nicht-Opioide & Opioide)',
-    caption: 'Saure NSAR reichern sich im entzündeten Gewebe an (antiphlogistisch); Paracetamol/Metamizol sind nicht-sauer. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Analgetika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Gruppe &amp; Typ</th>
-        <th scope="col">Wirkstoffe &amp; Profil</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Klausur-Fallen</th>
+        <th scope="col">Gruppe · Typ · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Saure NSAR</span><span class="ov-badge is-primary">COX-1 + 2</span></div>
-            <div class="ov-sub">antiphlogistisch (saures Gewebe)</div>
+            <div class="ov-stack-head"><span>Saure NSAR</span><span class="ov-badge">COX-1 + 2</span></div>
+            <div class="ov-sub">peripher · Prostaglandinsynthese↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span>, <span class="ov-drug" data-drug="Diclofenac">Diclofenac</span>, <span class="ov-drug" data-drug="Naproxen">Naproxen</span>, <span class="ov-drug" data-drug="Indometacin">Indometacin</span></li>
-            <li><span class="ov-drug" data-drug="Acetylsalicylsäure">Acetylsalicylsäure</span> (ASS: irrevers. COX-1-Acetylierung → TAH)</li>
-          </ul>
-        </td>
-        <td><strong>GI-Ulkus/Blutung</strong>, <strong>Niere↓</strong> (PGE<sub>2</sub>↓), Analgetika-Asthma; ASS: <strong>KI Kinder → Reye-Syndrom!</strong></td>
+        <td><span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span>, <span class="ov-drug" data-drug="Diclofenac">Diclofenac</span>, <span class="ov-drug" data-drug="Naproxen">Naproxen</span>, <span class="ov-drug" data-drug="Indometacin">Indometacin</span>, <span class="ov-drug" data-drug="Acetylsalicylsäure">Acetylsalicylsäure</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Coxibe</span><span class="ov-badge is-primary">COX-2 selektiv</span></div>
-            <div class="ov-sub">weniger GI-Ulkus</div>
+            <div class="ov-stack-head"><span>Coxibe</span><span class="ov-badge">COX-2 selektiv</span></div>
+            <div class="ov-sub">selektive COX-2-Hemmung</div>
           </div>
         </th>
         <td><span class="ov-drug" data-drug="Celecoxib">Celecoxib</span>, <span class="ov-drug" data-drug="Etoricoxib">Etoricoxib</span></td>
-        <td><strong>kardiovaskuläres Risiko↑</strong> (PGI<sub>2</sub>↓ bei intaktem TXA<sub>2</sub> → KI KHK/pAVK), Niere↓</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Nicht-sauer</span><span class="ov-badge is-success">kaum antiphlog.</span></div>
+            <div class="ov-stack-head"><span>Nicht-sauer</span><span class="ov-badge">ZNS</span></div>
             <div class="ov-sub">zentral analgetisch · antipyretisch</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Paracetamol">Paracetamol</span> (1. Wahl SS/Kinder)</li>
-            <li><span class="ov-drug" data-drug="Metamizol">Metamizol</span> (stark analgetisch + spasmolytisch bei Koliken)</li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Paracetamol: <strong>NAPQI → Lebernekrose</strong> · Antidot: <span class="ov-drug" data-drug="Acetylcystein">N-Acetylcystein</span></li>
-            <li>Metamizol: <strong>Agranulozytose</strong> (Fieber/Angina → BB!), RR-Abfall bei schneller i.v.-Gabe</li>
-          </ul>
-        </td>
+        <td><span class="ov-drug" data-drug="Paracetamol">Paracetamol</span>, <span class="ov-drug" data-drug="Metamizol">Metamizol</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Opioide</span><span class="ov-badge is-warn">WHO II &amp; III</span></div>
-            <div class="ov-sub">μ-Rezeptor-Agonisten</div>
+            <div class="ov-stack-head"><span>Opioide</span><span class="ov-badge">μ-Rezeptor (G<sub>i</sub>)</span></div>
+            <div class="ov-sub">ZNS &amp; Rückenmark · Schmerzleitung↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Schwach (II): <span class="ov-drug" data-drug="Tramadol">Tramadol</span> (+ 5-HT/NA↓), <span class="ov-drug" data-drug="Tilidin">Tilidin</span> (+ Naloxon p.o.), <span class="ov-drug" data-drug="Codein">Codein</span> (CYP2D6 → Morphin)</li>
-            <li>Stark (III): <span class="ov-drug" data-drug="Morphin">Morphin</span> (M6G renal!), <span class="ov-drug" data-drug="Hydromorphon">Hydromorphon</span>, <span class="ov-drug" data-drug="Oxycodon">Oxycodon</span>, <span class="ov-drug" data-drug="Fentanyl">Fentanyl</span> (Pflaster), <span class="ov-drug" data-drug="Buprenorphin">Buprenorphin</span> (Partialagonist, Ceiling)</li>
-            <li>Spezial: <span class="ov-drug" data-drug="Methadon">Methadon</span>/<span class="ov-drug" data-drug="Levomethadon">Levomethadon</span> (QT↑), <span class="ov-drug" data-drug="Pethidin">Pethidin</span> (Krampfanfälle)</li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Zentral: <strong>Atemdepression</strong> (lebensbedrohlich!), Sedierung, Miosis, Übelkeit (CTZ)</li>
-            <li>Peripher: <strong>Obstipation &amp; Miosis</strong> (<strong>keine Toleranz!</strong> → immer Laxans dazu!)</li>
+            <li>Schwach (II): <span class="ov-drug" data-drug="Tramadol">Tramadol</span>, <span class="ov-drug" data-drug="Tilidin">Tilidin</span>, <span class="ov-drug" data-drug="Codein">Codein</span></li>
+            <li>Stark (III): <span class="ov-drug" data-drug="Morphin">Morphin</span>, <span class="ov-drug" data-drug="Hydromorphon">Hydromorphon</span>, <span class="ov-drug" data-drug="Oxycodon">Oxycodon</span>, <span class="ov-drug" data-drug="Fentanyl">Fentanyl</span>, <span class="ov-drug" data-drug="Buprenorphin">Buprenorphin</span>, <span class="ov-drug" data-drug="Methadon">Methadon</span>, <span class="ov-drug" data-drug="Levomethadon">Levomethadon</span>, <span class="ov-drug" data-drug="Pethidin">Pethidin</span></li>
+            <li>Antagonist: <span class="ov-drug" data-drug="Naloxon">Naloxon</span></li>
           </ul>
         </td>
       </tr>
     </tbody>
   </table>
-  <div class="ov-note"><strong>Opioid-Antidot:</strong> <span class="ov-drug" data-drug="Naloxon">Naloxon</span> (kompetitiver μ-Antagonist, i.v./nasal) — <strong>kürzere HWZ</strong> als Morphin/Methadon → <em>Re-Morphinisierung</em> überwachen!</div>
 </div>`,
   },
 
   'vasodilatatoren-schema': {
     title: 'Kurzübersicht: Calciumkanalblocker & Vasodilatatoren',
-    caption: 'Hämodynamik nach Angriffsort: Arteriolen senken die Nachlast (Gefahr Reflextachykardie!), Venen senken die Vorlast, Non-DHP bremsen zusätzlich den AV-Knoten. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Calciumkanalblocker- und Vasodilatatoren-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Angriffsort</th>
-        <th scope="col">Wirkstoffe &amp; Indikation</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Klausur-Fallen</th>
+        <th scope="col">Klasse · Ort · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Ca<sup>2+</sup>-Blocker (DHP)</span><span class="ov-badge is-primary">Arteriole</span></div>
-            <div class="ov-sub">L-Typ-Ca<sup>2+</sup>↓ · Nachlast↓ · kaum Herz</div>
+            <div class="ov-stack-head"><span>Ca<sup>2+</sup>-Blocker (DHP)</span><span class="ov-badge">Arteriole</span></div>
+            <div class="ov-sub">L-Typ-Ca<sup>2+</sup>↓ · Nachlast↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Amlodipin">Amlodipin</span>, <span class="ov-drug" data-drug="Felodipin">Felodipin</span>, <span class="ov-drug" data-drug="Lercanidipin">Lercanidipin</span> (langwirksam, 1. Wahl Hypertonie)</li>
-            <li><span class="ov-drug" data-drug="Nifedipin">Nifedipin</span> (kurzwirksam; Retard bevorzugt)</li>
-          </ul>
-        </td>
-        <td>Knöchelödeme (präkapillär → ACE-Hemmer/Sartan bessert), Flush, Kopfschmerz, Gingivahyperplasie; Nifedipin: starke <strong>Reflextachykardie</strong>, <strong>KI akuter MI / instab. AP</strong></td>
+        <td><span class="ov-drug" data-drug="Amlodipin">Amlodipin</span>, <span class="ov-drug" data-drug="Felodipin">Felodipin</span>, <span class="ov-drug" data-drug="Lercanidipin">Lercanidipin</span>, <span class="ov-drug" data-drug="Nifedipin">Nifedipin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Ca<sup>2+</sup>-Blocker (Non-DHP)</span><span class="ov-badge is-success">Herz + Arteriole</span></div>
+            <div class="ov-stack-head"><span>Ca<sup>2+</sup>-Blocker (Non-DHP)</span><span class="ov-badge">Herz + Arteriole</span></div>
             <div class="ov-sub">AV-Leitung↓ · neg. ino-/chrono-/dromotrop</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Verapamil">Verapamil</span> (Phenylalkylamin, kardioselektiv) &amp; <span class="ov-drug" data-drug="Diltiazem">Diltiazem</span> (Benzothiazepin, intermediär)</li>
-            <li>SVT, Frequenzkontrolle VHF, stabile KHK, Hypertonie</li>
-          </ul>
-        </td>
-        <td><strong>Nie i.v. mit β-Blocker</strong> (<strong>AV-Block / Asystolie!</strong>); <strong>KI</strong> systol. HI &amp; AV-Block II°/III°; UAW: <strong>Obstipation</strong></td>
+        <td><span class="ov-drug" data-drug="Verapamil">Verapamil</span>, <span class="ov-drug" data-drug="Diltiazem">Diltiazem</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Nitrate &amp; Molsidomin</span><span class="ov-badge is-warn">Vene &gt; Arteriole</span></div>
+            <div class="ov-stack-head"><span>Nitrate &amp; Molsidomin</span><span class="ov-badge">Vene &gt; Arteriole</span></div>
             <div class="ov-sub">NO → sGC → cGMP↑ · Vorlast↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Nitrate: <span class="ov-drug" data-drug="Nitroglycerin">Nitroglycerin</span> (akuter AP-Anfall), <span class="ov-drug" data-drug="Isosorbiddinitrat">ISDN</span>, <span class="ov-drug" data-drug="Isosorbidmononitrat">ISMN</span></li>
-            <li><span class="ov-drug" data-drug="Molsidomin">Molsidomin</span> (Prodrug, direkte NO-Freisetzung ohne SH-Gruppen → <strong>keine Toleranz</strong>)</li>
+            <li>Nitrate: <span class="ov-drug" data-drug="Nitroglycerin">Nitroglycerin</span>, <span class="ov-drug" data-drug="Isosorbiddinitrat">ISDN</span>, <span class="ov-drug" data-drug="Isosorbidmononitrat">ISMN</span></li>
+            <li>Direkt (Prodrug): <span class="ov-drug" data-drug="Molsidomin">Molsidomin</span></li>
           </ul>
         </td>
-        <td><strong>Nitrattoleranz</strong> (→ nitratfreies Intervall!), Kopfschmerz, Orthostase; <strong>KI <span class="ov-drug" data-drug="Sildenafil">Sildenafil</span> / PDE-5-Hemmer</strong> (cGMP↑↑ → <strong>lebensbedrohlicher RR-Abfall!</strong>)</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Nitroprussid</span><span class="ov-badge is-danger">Art. + Vene</span></div>
+            <div class="ov-stack-head"><span>Nitroprussid</span><span class="ov-badge">Art. + Vene</span></div>
             <div class="ov-sub">direkter NO-Donator · Vor- &amp; Nachlast↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Nitroprussid">Nitroprussid</span> (i.v. hypertensiver Notfall)</td>
-        <td><strong>Cyanid-Toxizität</strong> bei längerer/hoher Gabe (Antidot: Hydroxocobalamin / Natriumthiosulfat)</td>
+        <td><span class="ov-drug" data-drug="Nitroprussid">Nitroprussid</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>K<sub>ATP</sub>-Öffner &amp; Hydralazin</span><span class="ov-badge is-primary">Arteriole</span></div>
-            <div class="ov-sub">glattmuskuläre Relaxation · Nachlast↓*</div>
+            <div class="ov-stack-head"><span>K<sub>ATP</sub>-Öffner &amp; Hydralazin</span><span class="ov-badge">Arteriole</span></div>
+            <div class="ov-sub">glattmuskuläre Relaxation · Nachlast↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>K<sub>ATP</sub>-Öffner: <span class="ov-drug" data-drug="Minoxidil">Minoxidil</span> (Reserve-HTN) &amp; <span class="ov-drug" data-drug="Diazoxid">Diazoxid</span> (Insulinom)</li>
-            <li><span class="ov-drug" data-drug="Hydralazin">Hydralazin</span> / <span class="ov-drug" data-drug="Dihydralazin">Dihydralazin</span> (Schwangerschaftshypertonie)</li>
+            <li>K<sub>ATP</sub>-Öffner: <span class="ov-drug" data-drug="Minoxidil">Minoxidil</span>, <span class="ov-drug" data-drug="Diazoxid">Diazoxid</span></li>
+            <li>Direkt: <span class="ov-drug" data-drug="Hydralazin">Hydralazin</span> / <span class="ov-drug" data-drug="Dihydralazin">Dihydralazin</span></li>
           </ul>
         </td>
-        <td>Minoxidil: <strong>Hypertrichose</strong>; Diazoxid: <strong>Hyperglykämie</strong>; Hydralazin: <strong>Lupus-like-Syndrom</strong>; Gegenregulation*</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>PAH-Vasodilatatoren</span><span class="ov-badge is-study">Pulmonal</span></div>
-            <div class="ov-sub">cGMP↑ bzw. Endothelin-Block · PAP↓</div>
+            <div class="ov-stack-head"><span>PAH-Vasodilatatoren</span><span class="ov-badge">Pulmonal</span></div>
+            <div class="ov-sub">PDE-5↓ bzw. Endothelin-Block · PAP↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Sildenafil">Sildenafil</span> (PDE-5↓), <span class="ov-drug" data-drug="Bosentan">Bosentan</span> (ET-Antagonist) bei PAH</td>
-        <td>Sildenafil: <strong>KI Nitrate / Molsidomin</strong>; Bosentan: Hepatotoxizität &amp; Teratogenität</td>
+        <td><span class="ov-drug" data-drug="Sildenafil">Sildenafil</span>, <span class="ov-drug" data-drug="Bosentan">Bosentan</span></td>
       </tr>
     </tbody>
   </table>
-  <div class="ov-note">* <strong>Gegenregulation bei arterieller Dilatation</strong> (Minoxidil, Hydralazin, kurzwirks. DHP): Reflextachykardie + Na<sup>+</sup>/H<sub>2</sub>O-Retention → klassische Dreierkombi mit β-Blocker + Diuretikum.</div>
 </div>`,
   },
 
   'zytostatika-schema': {
-    title: 'Kurzübersicht: Zytostatika & typische Organtoxizitäten',
-    caption: 'Fast alle Zytostatika verursachen Myelosuppression, Mukositis, Alopezie & Übelkeit – Ausnahmen (kaum Myelosuppression: Vincristin, Bleomycin) und Organtoxizitäten sind Klausurklassiker. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    title: 'Kurzübersicht: Zytostatika',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Zytostatika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Mechanismus</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">Organtoxizität, Rescue &amp; Fallen</th>
+        <th scope="col">Klasse · Phase · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Alkylanzien &amp; Platin</span><span class="ov-badge is-primary">DNA-Quervernetzung</span></div>
-            <div class="ov-sub">phasenunabhängig</div>
+            <div class="ov-stack-head"><span>Alkylanzien &amp; Platin</span><span class="ov-badge">phasenunabhängig</span></div>
+            <div class="ov-sub">DNA-Quervernetzung</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Cyclophosphamid">Cyclophosphamid</span>, <span class="ov-drug" data-drug="Ifosfamid">Ifosfamid</span> · <span class="ov-drug" data-drug="Busulfan">Busulfan</span> (Myeloablation)</li>
-            <li><span class="ov-drug" data-drug="Cisplatin">Cisplatin</span>, <span class="ov-drug" data-drug="Carboplatin">Carboplatin</span> (myelotoxisch), <span class="ov-drug" data-drug="Oxaliplatin">Oxaliplatin</span></li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Cyclo-/Ifosfamid: Acrolein → <strong>hämorrhag. Zystitis</strong> → Prophylaxe: <span class="ov-drug" data-drug="Mesna">Mesna</span>!</li>
-            <li>Busulfan: <strong>Lungenfibrose</strong> · Cisplatin: <strong>stark emetogen</strong>, nephro-/oto-/neurotoxisch · Oxaliplatin: Kälte-PNP</li>
+            <li>Alkylanzien: <span class="ov-drug" data-drug="Cyclophosphamid">Cyclophosphamid</span>, <span class="ov-drug" data-drug="Ifosfamid">Ifosfamid</span>, <span class="ov-drug" data-drug="Busulfan">Busulfan</span></li>
+            <li>Platin: <span class="ov-drug" data-drug="Cisplatin">Cisplatin</span>, <span class="ov-drug" data-drug="Carboplatin">Carboplatin</span>, <span class="ov-drug" data-drug="Oxaliplatin">Oxaliplatin</span></li>
           </ul>
         </td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Antimetabolite</span><span class="ov-badge is-success">S-Phase</span></div>
+            <div class="ov-stack-head"><span>Antimetabolite</span><span class="ov-badge">S-Phase</span></div>
             <div class="ov-sub">Folsäure · Pyrimidin · Purin</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Methotrexat">Methotrexat</span> (DHFR↓) · <span class="ov-drug" data-drug="Fluorouracil">5-Fluorouracil</span> (<span class="ov-drug" data-drug="5-FU">5-FU</span>, TS↓)</li>
-            <li><span class="ov-drug" data-drug="Mercaptopurin">6-Mercaptopurin</span> · <span class="ov-drug" data-drug="Cytarabin">Cytarabin</span> (AML) · <span class="ov-drug" data-drug="Gemcitabin">Gemcitabin</span></li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>MTX: Rescue mit <span class="ov-drug" data-drug="Folinsäure">Folinsäure</span> (Leucovorin) · 5-FU: Hand-Fuß-Syndrom, DPD-Mangel!</li>
-            <li>6-MP: <strong>nie mit <span class="ov-drug" data-drug="Allopurinol">Allopurinol</span></strong> (Xanthinoxidase↓) · Cytarabin: ZNS-Ataxie</li>
-          </ul>
-        </td>
+        <td><span class="ov-drug" data-drug="Methotrexat">Methotrexat</span>, <span class="ov-drug" data-drug="Fluorouracil">5-Fluorouracil</span> (<span class="ov-drug" data-drug="5-FU">5-FU</span>), <span class="ov-drug" data-drug="Mercaptopurin">6-Mercaptopurin</span>, <span class="ov-drug" data-drug="Cytarabin">Cytarabin</span>, <span class="ov-drug" data-drug="Gemcitabin">Gemcitabin</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Spindelgifte</span><span class="ov-badge is-warn">M-Phase</span></div>
-            <div class="ov-sub">Mikrotubuli (Vinca · Taxane)</div>
+            <div class="ov-stack-head"><span>Spindelgifte</span><span class="ov-badge">M-Phase</span></div>
+            <div class="ov-sub">Mikrotubuli-Hemmung</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Vinca (Polymerisation↓): <span class="ov-drug" data-drug="Vincristin">Vincristin</span>, <span class="ov-drug" data-drug="Vinblastin">Vinblastin</span> (myelotoxisch)</li>
+            <li>Vinca (Polymerisation↓): <span class="ov-drug" data-drug="Vincristin">Vincristin</span>, <span class="ov-drug" data-drug="Vinblastin">Vinblastin</span></li>
             <li>Taxane (Depolymerisation↓): <span class="ov-drug" data-drug="Paclitaxel">Paclitaxel</span>, <span class="ov-drug" data-drug="Docetaxel">Docetaxel</span></li>
           </ul>
         </td>
-        <td>Vincristin: <strong>periphere Neuropathie</strong> / Ileus (<strong>kaum Myelosuppression!</strong>); Taxane: Hypersensitivität, Neuropathie</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Topoisomerase</span><span class="ov-badge is-warn">DNA-Brüche</span></div>
-            <div class="ov-sub">Topo II · Topo I</div>
+            <div class="ov-stack-head"><span>Topoisomerase-Hemmer</span><span class="ov-badge">DNA-Brüche</span></div>
+            <div class="ov-sub">Topo I bzw. Topo II↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Etoposid">Etoposid</span> (Topo II↓) · <span class="ov-drug" data-drug="Irinotecan">Irinotecan</span> (Topo I↓)</td>
-        <td>Etoposid: Sekundär-AML; Irinotecan: <strong>akut cholinerg</strong> (Atropin) &amp; <strong>späte Diarrhö</strong> (Loperamid)</td>
+        <td><span class="ov-drug" data-drug="Irinotecan">Irinotecan</span> (Topo I), <span class="ov-drug" data-drug="Etoposid">Etoposid</span> (Topo II)</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Antibiotika &amp; Enzyme</span><span class="ov-badge is-danger">Organtox.</span></div>
-            <div class="ov-sub">Radikale · Strangbruch · Asparagin</div>
+            <div class="ov-stack-head"><span>Antibiotika &amp; Enzyme</span><span class="ov-badge">DNA / Asparagin</span></div>
+            <div class="ov-sub">Interkalation · Radikale · Asparagin↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>Anthrazykline: <span class="ov-drug" data-drug="Doxorubicin">Doxorubicin</span>, <span class="ov-drug" data-drug="Daunorubicin">Daunorubicin</span></li>
-            <li><span class="ov-drug" data-drug="Bleomycin">Bleomycin</span> · <span class="ov-drug" data-drug="Asparaginase">L-Asparaginase</span> (ALL)</li>
+            <li>Spezial: <span class="ov-drug" data-drug="Bleomycin">Bleomycin</span>, <span class="ov-drug" data-drug="Asparaginase">L-Asparaginase</span></li>
           </ul>
         </td>
-        <td>Anthrazykline: kumulative <strong>Kardiotoxizität</strong> (roter Urin); Bleomycin: <strong>Lungenfibrose</strong> (<strong>kaum Myelosuppression!</strong>); Asparaginase: Pankreatitis, Thrombosen</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Targeted Therapy</span><span class="ov-badge is-study">zielgerichtet</span></div>
-            <div class="ov-sub">Kinase · HER2 · Proteasom</div>
+            <div class="ov-stack-head"><span>Targeted Therapy</span><span class="ov-badge">zielgerichtet</span></div>
+            <div class="ov-sub">BCR-ABL · HER2 · Proteasom</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Imatinib">Imatinib</span> (BCR-ABL, CML), <span class="ov-drug" data-drug="Trastuzumab">Trastuzumab</span> (HER2), <span class="ov-drug" data-drug="Bortezomib">Bortezomib</span> (Proteasom)</td>
-        <td>Trastuzumab: <strong>Kardiotoxizität</strong> (v. a. mit Anthrazyklinen!); Bortezomib: Neuropathie</td>
+        <td><span class="ov-drug" data-drug="Imatinib">Imatinib</span>, <span class="ov-drug" data-drug="Trastuzumab">Trastuzumab</span>, <span class="ov-drug" data-drug="Bortezomib">Bortezomib</span></td>
       </tr>
     </tbody>
   </table>
-  <div class="ov-note"><strong>Klassiker kaum myelosuppressiv:</strong> Vincristin &amp; Bleomycin (sowie L-Asparaginase) · <strong>Cisplatin:</strong> immer kräftige Hydratation + 3-fach-Antiemese.</div>
 </div>`,
   },
 
   'gi-trakt-schema': {
     title: 'Kurzübersicht: Magen-Darm-Pharmaka & Antiemetika',
-    caption: 'PPI sind irreversibel wirksame Prodrugs im sauren Canaliculus; bei Chemotherapie-Emesis kombiniert man 5-HT₃-, NK₁-Antagonisten und Dexamethason. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Magen-Darm- und Antiemetika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Bereich &amp; Prinzip</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Klausur-Fallen</th>
+        <th scope="col">Bereich · Ort · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Säurehemmung &amp; Ulkus</span><span class="ov-badge is-primary">Magen</span></div>
+            <div class="ov-stack-head"><span>Säurehemmung &amp; Ulkus</span><span class="ov-badge">Magen</span></div>
             <div class="ov-sub">H<sup>+</sup>/K<sup>+</sup>-ATPase · H<sub>2</sub> · Mukosa</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>PPI (irrevers.): <span class="ov-drug" data-drug="Omeprazol">Omeprazol</span>, <span class="ov-drug" data-drug="Pantoprazol">Pantoprazol</span>, <span class="ov-drug" data-drug="Esomeprazol">Esomeprazol</span></li>
+            <li>PPI: <span class="ov-drug" data-drug="Omeprazol">Omeprazol</span>, <span class="ov-drug" data-drug="Pantoprazol">Pantoprazol</span>, <span class="ov-drug" data-drug="Esomeprazol">Esomeprazol</span></li>
             <li>H<sub>2</sub>-Blocker: <span class="ov-drug" data-drug="Famotidin">Famotidin</span>, <span class="ov-drug" data-drug="Ranitidin">Ranitidin</span>, <span class="ov-drug" data-drug="Cimetidin">Cimetidin</span></li>
-            <li><span class="ov-drug" data-drug="Sucralfat">Sucralfat</span> (Schutzfilm im Sauren) · <span class="ov-drug" data-drug="Misoprostol">Misoprostol</span> (PGE<sub>1</sub>, NSAR-Ulkus)</li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>PPI: B<sub>12</sub>/Mg<sup>2+</sup>↓, C. diff., Osteoporose; Omeprazol: <strong>CYP2C19↓</strong></li>
-            <li>Cimetidin: <strong>CYP↓ &amp; Gynäkomastie</strong> · Sucralfat nicht mit PPI · Misoprostol: <strong>KI Schwangerschaft</strong> (Wehen/Abort!)</li>
+            <li>Mukosaschutz: <span class="ov-drug" data-drug="Sucralfat">Sucralfat</span>, <span class="ov-drug" data-drug="Misoprostol">Misoprostol</span> (PGE<sub>1</sub>)</li>
           </ul>
         </td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Antiemetika</span><span class="ov-badge is-success">nach Rezeptor</span></div>
-            <div class="ov-sub">5-HT<sub>3</sub> · NK<sub>1</sub> · D<sub>2</sub> · H<sub>1</sub>/M</div>
+            <div class="ov-stack-head"><span>Antiemetika</span><span class="ov-badge">Brechzentrum / CTZ</span></div>
+            <div class="ov-sub">5-HT<sub>3</sub> · NK<sub>1</sub> · D<sub>2</sub> · H<sub>1</sub> / M</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Chemo/PONV: <span class="ov-drug" data-drug="Ondansetron">Ondansetron</span> (5-HT<sub>3</sub>↓) + <span class="ov-drug" data-drug="Aprepitant">Aprepitant</span> (NK<sub>1</sub>↓) + <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></li>
+            <li>5-HT<sub>3</sub> / NK<sub>1</sub> / Steroid: <span class="ov-drug" data-drug="Ondansetron">Ondansetron</span>, <span class="ov-drug" data-drug="Aprepitant">Aprepitant</span>, <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></li>
             <li>D<sub>2</sub>-Antag.: <span class="ov-drug" data-drug="Metoclopramid">Metoclopramid</span> (ZNS), <span class="ov-drug" data-drug="Domperidon">Domperidon</span> (peripher)</li>
-            <li>Kinetose: <span class="ov-drug" data-drug="Dimenhydrinat">Dimenhydrinat</span>/<span class="ov-drug" data-drug="Diphenhydramin">Diphenhydramin</span> (H<sub>1</sub>), <span class="ov-drug" data-drug="Scopolamin">Scopolamin</span> (M, Pflaster)</li>
+            <li>H<sub>1</sub> / M: <span class="ov-drug" data-drug="Dimenhydrinat">Dimenhydrinat</span>, <span class="ov-drug" data-drug="Diphenhydramin">Diphenhydramin</span>, <span class="ov-drug" data-drug="Scopolamin">Scopolamin</span></li>
           </ul>
         </td>
-        <td>Ondansetron: Kopfschmerz, Obstipation, <strong>QT↑</strong>; Aprepitant: CYP3A4; MCP: <strong>EPMS/Frühdyskinesie</strong> (KI Parkinson!); Domperidon: <strong>QT↑</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Laxanzien &amp; Prokinetika</span><span class="ov-badge is-warn">Motilität↑</span></div>
-            <div class="ov-sub">osmotisch · stimulierend · D<sub>2</sub>/Motilin</div>
+            <div class="ov-stack-head"><span>Laxanzien &amp; Prokinetika</span><span class="ov-badge">Motilität↑</span></div>
+            <div class="ov-sub">osmotisch · stimulierend · D<sub>2</sub> / Motilin</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Osmotisch (1. Wahl): <span class="ov-drug" data-drug="Macrogol">Macrogol</span> (PEG), <span class="ov-drug" data-drug="Lactulose">Lactulose</span> (auch hepat. Enzephalopathie → NH<sub>4</sub><sup>+</sup>-Falle)</li>
-            <li>Stimulierend: <span class="ov-drug" data-drug="Bisacodyl">Bisacodyl</span>, <span class="ov-drug" data-drug="Natriumpicosulfat">Natriumpicosulfat</span> · Prokinetika: <span class="ov-drug" data-drug="Metoclopramid">Metoclopramid</span>, <span class="ov-drug" data-drug="Erythromycin">Erythromycin</span></li>
+            <li>Osmotisch: <span class="ov-drug" data-drug="Macrogol">Macrogol</span>, <span class="ov-drug" data-drug="Lactulose">Lactulose</span></li>
+            <li>Stimulierend: <span class="ov-drug" data-drug="Bisacodyl">Bisacodyl</span>, <span class="ov-drug" data-drug="Natriumpicosulfat">Natriumpicosulfat</span></li>
+            <li>Prokinetika: <span class="ov-drug" data-drug="Metoclopramid">Metoclopramid</span>, <span class="ov-drug" data-drug="Erythromycin">Erythromycin</span></li>
           </ul>
         </td>
-        <td>Abusus stimulierender Laxanzien → <strong>Hypokaliämie</strong> → Obstipation↑ (Teufelskreis!); bei Opioiden immer prophylaktisch Laxans</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Diarrhö, Spasmus &amp; CED</span><span class="ov-badge is-danger">Darm</span></div>
-            <div class="ov-sub">μ peripher · M quartär · 5-ASA</div>
+            <div class="ov-stack-head"><span>Diarrhö, Spasmus &amp; CED</span><span class="ov-badge">Darm</span></div>
+            <div class="ov-sub">μ peripher · M quartär · 5-ASA / Steroid</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Loperamid">Loperamid</span> (peripherer μ-Agonist via P-gp) · <span class="ov-drug" data-drug="Butylscopolamin">Butylscopolamin</span> (Spasmolytikum)</li>
-            <li>CED: <span class="ov-drug" data-drug="Mesalazin">Mesalazin</span> (5-ASA, Colitis ulcerosa), <span class="ov-drug" data-drug="Budesonid">Budesonid</span> (topisch, hoher First-Pass)</li>
+            <li>Motilität↓: <span class="ov-drug" data-drug="Loperamid">Loperamid</span> (μ), <span class="ov-drug" data-drug="Butylscopolamin">Butylscopolamin</span> (M)</li>
+            <li>CED: <span class="ov-drug" data-drug="Mesalazin">Mesalazin</span> (5-ASA), <span class="ov-drug" data-drug="Budesonid">Budesonid</span> (topisch)</li>
           </ul>
         </td>
-        <td>Loperamid: <strong>KI blutige / fieberhafte Diarrhö</strong>; wichtigste Basistherapie jeder Diarrhö bleibt die orale Rehydratation (WHO-Lösung)</td>
       </tr>
     </tbody>
   </table>
@@ -2364,80 +2189,74 @@ export const DIAGRAMS = {
 
   'antimykotika-virostatika-schema': {
     title: 'Kurzübersicht: Antimykotika, Virostatika & Antiparasitika',
-    caption: 'Pilzzellmembranen enthalten Ergosterol (Polyene/Azole), Viren nutzen eigene Polymerasen/Proteasen (Aciclovir/HIV-ART). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Antimykotika-, Virostatika- und Antiparasitika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Erreger &amp; Ziel</th>
-        <th scope="col">Wirkstoffe &amp; Mechanismus</th>
-        <th scope="col" class="ov-danger">UAW, Resistenz &amp; Klausur-Fallen</th>
+        <th scope="col">Erreger · Ziel · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Antimykotika</span><span class="ov-badge is-primary">Pilze</span></div>
+            <div class="ov-stack-head"><span>Antimykotika</span><span class="ov-badge">Pilze</span></div>
             <div class="ov-sub">Ergosterol · Zellwand · DNA</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Polyene (Poren): <span class="ov-drug" data-drug="Amphotericin B">Amphotericin B</span> (system.), <span class="ov-drug" data-drug="Nystatin">Nystatin</span> (topisch/oral)</li>
-            <li>Azole (Ergosterol↓): <span class="ov-drug" data-drug="Fluconazol">Fluconazol</span> (Candida/ZNS), <span class="ov-drug" data-drug="Itraconazol">Itraconazol</span>, <span class="ov-drug" data-drug="Voriconazol">Voriconazol</span> (Aspergillus), <span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span></li>
-            <li>Echinocandin: <span class="ov-drug" data-drug="Caspofungin">Caspofungin</span> (β-1,3-Glucan↓) · Spezial: <span class="ov-drug" data-drug="Flucytosin">Flucytosin</span>, <span class="ov-drug" data-drug="Terbinafin">Terbinafin</span>, <span class="ov-drug" data-drug="Griseofulvin">Griseofulvin</span></li>
+            <li>Polyene (Poren): <span class="ov-drug" data-drug="Amphotericin B">Amphotericin B</span>, <span class="ov-drug" data-drug="Nystatin">Nystatin</span></li>
+            <li>Azole (CYP51↓): <span class="ov-drug" data-drug="Fluconazol">Fluconazol</span>, <span class="ov-drug" data-drug="Itraconazol">Itraconazol</span>, <span class="ov-drug" data-drug="Voriconazol">Voriconazol</span>, <span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span></li>
+            <li>Zellwand / DNA / Spezial: <span class="ov-drug" data-drug="Caspofungin">Caspofungin</span>, <span class="ov-drug" data-drug="Flucytosin">Flucytosin</span>, <span class="ov-drug" data-drug="Terbinafin">Terbinafin</span>, <span class="ov-drug" data-drug="Griseofulvin">Griseofulvin</span></li>
           </ul>
         </td>
-        <td>Amphotericin B: <strong>nephrotoxisch</strong>, Hypokaliämie; Azole: <strong>starke CYP-Hemmer!</strong>; Flucytosin + AmB bei Kryptokokken</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Herpes &amp; Influenza</span><span class="ov-badge is-success">Viren</span></div>
-            <div class="ov-sub">Polymerase · Neuraminidase</div>
+            <div class="ov-stack-head"><span>Herpes &amp; Influenza</span><span class="ov-badge">Viren</span></div>
+            <div class="ov-sub">DNA-Polymerase · Neuraminidase · M2</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Aciclovir">Aciclovir</span> (HSV/VZV, virale Thymidinkinase) · <span class="ov-drug" data-drug="Ganciclovir">Ganciclovir</span> (CMV) · <span class="ov-drug" data-drug="Foscarnet">Foscarnet</span> (direkt, ohne Kinase)</li>
-            <li>Influenza: <span class="ov-drug" data-drug="Oseltamivir">Oseltamivir</span> (Neuraminidase↓, &lt; 48 h) · <span class="ov-drug" data-drug="Amantadin">Amantadin</span> (M2-Kanal)</li>
+            <li>Herpes / CMV: <span class="ov-drug" data-drug="Aciclovir">Aciclovir</span>, <span class="ov-drug" data-drug="Ganciclovir">Ganciclovir</span>, <span class="ov-drug" data-drug="Foscarnet">Foscarnet</span></li>
+            <li>Influenza: <span class="ov-drug" data-drug="Oseltamivir">Oseltamivir</span>, <span class="ov-drug" data-drug="Amantadin">Amantadin</span></li>
           </ul>
         </td>
-        <td>Aciclovir: <strong>Kristall-Nephropathie</strong> (hydrieren!); Ganciclovir: <strong>Myelosuppression</strong>; Foscarnet: <strong>nephrotoxisch &amp; Hypokalzämie</strong></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>HIV-Therapie (ART)</span><span class="ov-badge is-warn">Retroviren</span></div>
+            <div class="ov-stack-head"><span>HIV-Therapie (ART)</span><span class="ov-badge">Retroviren</span></div>
             <div class="ov-sub">NRTI · NNRTI · PI · INSTI</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>NRTI: <span class="ov-drug" data-drug="Zidovudin">Zidovudin</span>, <span class="ov-drug" data-drug="Lamivudin">Lamivudin</span>, <span class="ov-drug" data-drug="Tenofovir">Tenofovir</span>, <span class="ov-drug" data-drug="Didanosin">Didanosin</span> · NNRTI: <span class="ov-drug" data-drug="Efavirenz">Efavirenz</span></li>
-            <li>PI: <span class="ov-drug" data-drug="Ritonavir">Ritonavir</span> · INSTI (1. Wahl): <span class="ov-drug" data-drug="Dolutegravir">Dolutegravir</span>, <span class="ov-drug" data-drug="Raltegravir">Raltegravir</span></li>
+            <li>NRTI / NNRTI: <span class="ov-drug" data-drug="Zidovudin">Zidovudin</span>, <span class="ov-drug" data-drug="Lamivudin">Lamivudin</span>, <span class="ov-drug" data-drug="Tenofovir">Tenofovir</span>, <span class="ov-drug" data-drug="Didanosin">Didanosin</span> · <span class="ov-drug" data-drug="Efavirenz">Efavirenz</span></li>
+            <li>PI / INSTI: <span class="ov-drug" data-drug="Ritonavir">Ritonavir</span> · <span class="ov-drug" data-drug="Dolutegravir">Dolutegravir</span>, <span class="ov-drug" data-drug="Raltegravir">Raltegravir</span></li>
           </ul>
         </td>
-        <td>Zidovudin: Anämie; Tenofovir: Niere/Knochen; Didanosin: Pankreatitis/PNP; Efavirenz: ZNS/CYP-Induktor; Ritonavir: <strong>starker CYP3A4-Booster</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Helminthen &amp; Malaria</span><span class="ov-badge is-danger">Parasiten</span></div>
-            <div class="ov-sub">Würmer · Plasmodien</div>
+            <div class="ov-stack-head"><span>Helminthen &amp; Malaria</span><span class="ov-badge">Parasiten</span></div>
+            <div class="ov-sub">Würmer · Ektoparasiten · Plasmodien</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Saug-/Bandwürmer: <span class="ov-drug" data-drug="Praziquantel">Praziquantel</span> (Ca<sup>2+</sup>↑ → Paralyse), <span class="ov-drug" data-drug="Niclosamid">Niclosamid</span></li>
-            <li>Nematoden: <span class="ov-drug" data-drug="Albendazol">Albendazol</span>/<span class="ov-drug" data-drug="Mebendazol">Mebendazol</span> (Mikrotubuli↓), <span class="ov-drug" data-drug="Pyrantel">Pyrantel</span> · <span class="ov-drug" data-drug="Ivermectin">Ivermectin</span> (Cl<sup>−</sup>-Öffner, Skabies)</li>
-            <li>Malaria: <span class="ov-drug" data-drug="Chloroquin">Chloroquin</span> (Häm-Polymerisation↓)</li>
+            <li>Würmer / Skabies: <span class="ov-drug" data-drug="Praziquantel">Praziquantel</span>, <span class="ov-drug" data-drug="Niclosamid">Niclosamid</span>, <span class="ov-drug" data-drug="Albendazol">Albendazol</span>, <span class="ov-drug" data-drug="Mebendazol">Mebendazol</span>, <span class="ov-drug" data-drug="Pyrantel">Pyrantel</span>, <span class="ov-drug" data-drug="Ivermectin">Ivermectin</span></li>
+            <li>Malaria: <span class="ov-drug" data-drug="Chloroquin">Chloroquin</span></li>
           </ul>
         </td>
-        <td>Chloroquin: <strong>Retinopathie</strong>; bei P.-falciparum-Resistenz → Artemisinin-Kombi</td>
       </tr>
     </tbody>
   </table>
@@ -2446,195 +2265,167 @@ export const DIAGRAMS = {
 
   'antidote-schema': {
     title: 'Kurzübersicht: Vergiftungen & spezifische Antidote',
-    caption: 'Gift → Antidot-Zuordnungen sind klassische Prüfungsfragen. Bei Aktivkohle stets Ausnahmen merken (unwirksam bei Alkoholen, Metallen/Eisen, Lithium, Säuren/Laugen). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Antidote- und Vergiftungen-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Intoxikation</th>
-        <th scope="col" class="pk-success">Spezifisches Antidot &amp; Prinzip</th>
-        <th scope="col" class="ov-danger">Klausur-Fallen &amp; Cave</th>
+        <th scope="col">Intoxikation · Ziel · Mechanismus</th>
+        <th scope="col">Antidot</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Paracetamol &amp; Opioide</span><span class="ov-badge is-primary">Analgetika</span></div>
-            <div class="ov-sub">NAPQI · μ-Atemdepression</div>
+            <div class="ov-stack-head"><span>Paracetamol &amp; Opioide</span><span class="ov-badge">Analgetika</span></div>
+            <div class="ov-sub">NAPQI · μ-Rezeptor</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Paracetamol → <span class="ov-drug" data-drug="Acetylcystein">N-Acetylcystein</span> (Glutathion-Ersatz, ideal &lt; 8 h)</li>
-            <li>Opioide → <span class="ov-drug" data-drug="Naloxon">Naloxon</span> (kompetitiver μ-Antagonist)</li>
+            <li>Paracetamol → <span class="ov-drug" data-drug="Acetylcystein">N-Acetylcystein</span></li>
+            <li>Opioide → <span class="ov-drug" data-drug="Naloxon">Naloxon</span></li>
           </ul>
         </td>
-        <td>Naloxon hat <strong>kürzere HWZ</strong> als Morphin/Methadon → <em>Re-Morphinisierung</em> überwachen!</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>BZD &amp; Trizyklika</span><span class="ov-badge is-primary">ZNS</span></div>
+            <div class="ov-stack-head"><span>BZD &amp; Trizyklika</span><span class="ov-badge">ZNS</span></div>
             <div class="ov-sub">GABA<sub>A</sub> · Na<sup>+</sup>-Kanal-Block</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Benzodiazepine → <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span> (GABA<sub>A</sub>-Antagonist)</li>
-            <li>Trizyklika (<span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>) → Na-Hydrogencarbonat (bei QRS↑)</li>
+            <li>Benzodiazepine → <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span></li>
+            <li>Trizyklika (<span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>) → Na-Hydrogencarbonat</li>
           </ul>
         </td>
-        <td>Flumazenil: <strong>Krampfgefahr bei Mischintox./TZA!</strong> · TZA: <strong>kein Physostigmin!</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Cholinerg / Anticholinerg</span><span class="ov-badge is-success">Vegetativum</span></div>
-            <div class="ov-sub">E605 · Atropin/Tollkirsche</div>
+            <div class="ov-stack-head"><span>Cholinerg / Anticholinerg</span><span class="ov-badge">Vegetativum</span></div>
+            <div class="ov-sub">AChE-Block · M-Block</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Organophosphate (E605) → <span class="ov-drug" data-drug="Atropin">Atropin</span> + <span class="ov-drug" data-drug="Obidoxim">Obidoxim</span>/<span class="ov-drug" data-drug="Pralidoxim">Pralidoxim</span> (AChE-Reaktivierung)</li>
-            <li>Anticholinerges Syndrom → <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span> (ZNS-gängiger AChE-Hemmer)</li>
+            <li>Organophosphate → <span class="ov-drug" data-drug="Atropin">Atropin</span> + <span class="ov-drug" data-drug="Obidoxim">Obidoxim</span> / <span class="ov-drug" data-drug="Pralidoxim">Pralidoxim</span></li>
+            <li>Anticholinerg → <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span></li>
           </ul>
         </td>
-        <td>Oxime früh geben (vor „Alterung“ der AChE); Neostigmin wirkt bei zentralem Delir nicht (quartär)</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Kardio &amp; Gerinnung</span><span class="ov-badge is-success">Herz / Blut</span></div>
+            <div class="ov-stack-head"><span>Kardio &amp; Gerinnung</span><span class="ov-badge">Herz / Blut</span></div>
             <div class="ov-sub">Digitalis · β-Blocker · Heparin · VKA</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Digitalis (<span class="ov-drug" data-drug="Digoxin">Digoxin</span>) → Digoxin-Fab-Antikörper · β-Blocker → <span class="ov-drug" data-drug="Glucagon">Glucagon</span> (cAMP↑)</li>
-            <li>Heparin → <span class="ov-drug" data-drug="Protamin">Protamin</span> · VKA → <span class="ov-drug" data-drug="Vitamin K">Vitamin K</span> (+ PPSB akut)</li>
+            <li><span class="ov-drug" data-drug="Digoxin">Digoxin</span> → Digoxin-Fab · β-Blocker → <span class="ov-drug" data-drug="Glucagon">Glucagon</span></li>
+            <li>Heparin → <span class="ov-drug" data-drug="Protamin">Protamin</span> · VKA → <span class="ov-drug" data-drug="Vitamin K">Vitamin K</span></li>
           </ul>
         </td>
-        <td>Digitalis: <strong>nie Ca<sup>2+</sup> i.v.!</strong>; Digitoxin nicht renal forcierbar (enterohepatisch)</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Alkohole, Cyanid &amp; MH</span><span class="ov-badge is-warn">Notfall</span></div>
-            <div class="ov-sub">ADH · Blausäure · Met-Hb · RYR1</div>
+            <div class="ov-stack-head"><span>Alkohole, Cyanid &amp; MH</span><span class="ov-badge">Notfall</span></div>
+            <div class="ov-sub">ADH · Atmungskette · Met-Hb · RYR1</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Methanol/Ethylenglykol → <span class="ov-drug" data-drug="Fomepizol">Fomepizol</span> (1. Wahl) / <span class="ov-drug" data-drug="Ethanol">Ethanol</span> (ADH↓)</li>
-            <li>Cyanid → <span class="ov-drug" data-drug="Hydroxocobalamin">Hydroxocobalamin</span> (1. Wahl) oder <span class="ov-drug" data-drug="4-DMAP">4-DMAP</span> + <span class="ov-drug" data-drug="Natriumthiosulfat">Natriumthiosulfat</span></li>
-            <li>Met-Hb → <span class="ov-drug" data-drug="Methylenblau">Methylenblau</span> · Maligne Hyperthermie → <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span></li>
+            <li>Methanol / Glykol → <span class="ov-drug" data-drug="Fomepizol">Fomepizol</span> / <span class="ov-drug" data-drug="Ethanol">Ethanol</span></li>
+            <li>Cyanid → <span class="ov-drug" data-drug="Hydroxocobalamin">Hydroxocobalamin</span> · <span class="ov-drug" data-drug="4-DMAP">4-DMAP</span> + <span class="ov-drug" data-drug="Natriumthiosulfat">Natriumthiosulfat</span></li>
+            <li>Met-Hb → <span class="ov-drug" data-drug="Methylenblau">Methylenblau</span> · MH → <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span></li>
           </ul>
         </td>
-        <td>Methylenblau: <strong>KI G6PD-Mangel!</strong> · Dantrolen hemmt RYR1-Ca<sup>2+</sup>-Freisetzung</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Schwermetalle</span><span class="ov-badge is-danger">Chelatoren</span></div>
-            <div class="ov-sub">Fe · Pb · Hg/As · Cu</div>
+            <div class="ov-stack-head"><span>Schwermetalle</span><span class="ov-badge">Chelatoren</span></div>
+            <div class="ov-sub">Komplexbildung · Fe · Pb · Hg/As · Cu</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Eisen → <span class="ov-drug" data-drug="Deferoxamin">Deferoxamin</span> · Blei → <span class="ov-drug" data-drug="EDTA">Ca-Na<sub>2</sub>-EDTA</span> / <span class="ov-drug" data-drug="DMSA">DMSA</span></li>
-            <li>Hg / As → <span class="ov-drug" data-drug="DMPS">DMPS</span>, <span class="ov-drug" data-drug="Dimercaprol">Dimercaprol</span> (BAL) · Kupfer (M. Wilson) → <span class="ov-drug" data-drug="Penicillamin">Penicillamin</span></li>
+            <li>Fe → <span class="ov-drug" data-drug="Deferoxamin">Deferoxamin</span> · Pb → <span class="ov-drug" data-drug="EDTA">Ca-Na<sub>2</sub>-EDTA</span> / <span class="ov-drug" data-drug="DMSA">DMSA</span></li>
+            <li>Hg / As → <span class="ov-drug" data-drug="DMPS">DMPS</span>, <span class="ov-drug" data-drug="Dimercaprol">Dimercaprol</span> · Cu → <span class="ov-drug" data-drug="Penicillamin">Penicillamin</span></li>
           </ul>
         </td>
-        <td>Salicylate (ASS): <strong>Harnalkalisierung</strong> (Ion-Trapping) · LA-Intox. (LAST): <strong>Lipidemulsion</strong></td>
       </tr>
     </tbody>
   </table>
-  <div class="ov-note"><strong>Primär-Dekontamination:</strong> <span class="ov-drug" data-drug="Aktivkohle">Aktivkohle</span> (&lt; 1 h) — <strong>unwirksam</strong> bei Alkoholen, Metallen/Eisen, Lithium sowie Säuren/Laugen!</div>
 </div>`,
   },
 
   'antiepileptika-schema': {
     title: 'Kurzübersicht: Antiepileptika zum Einsortieren',
-    caption: 'Fokale Anfälle sprechen v. a. auf Na⁺-Kanalblocker & Levetiracetam an; reine Absencen auf Ethosuximid/Valproat (Carbamazepin/Phenytoin verschlechtern Absencen!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Antiepileptika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Mechanismus</th>
-        <th scope="col">Wirkstoffe &amp; Anfallstyp</th>
-        <th scope="col" class="ov-danger">UAW, Interaktionen &amp; Fallen</th>
+        <th scope="col">Klasse · Ziel · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Na<sup>+</sup>-Kanalblocker</span><span class="ov-badge is-primary">fokal</span></div>
-            <div class="ov-sub">fokal &amp; tonisch-klonisch</div>
+            <div class="ov-stack-head"><span>Na<sup>+</sup>-Kanalblocker</span><span class="ov-badge">fokal</span></div>
+            <div class="ov-sub">spannungsabh. Na<sup>+</sup>-Kanäle↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Phenytoin">Phenytoin</span> · <span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span> (auch Trigeminusneuralgie) · <span class="ov-drug" data-drug="Oxcarbazepin">Oxcarbazepin</span> · <span class="ov-drug" data-drug="Lacosamid">Lacosamid</span></li>
-            <li><span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span> (fokal + generalisiert + bipolar)</li>
-          </ul>
-        </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Phenytoin: <strong>Kinetik 0. Ordnung!</strong>, Gingivahyperplasie, Ataxie, CYP-Induktor</li>
-            <li>Carbamazepin: CYP-Induktor, <strong>SIADH</strong>, <strong>verschlechtert Absencen!</strong> · Lamotrigin: <strong>SJS/TEN</strong> (langsam aufdosieren!)</li>
-          </ul>
-        </td>
+        <td><span class="ov-drug" data-drug="Phenytoin">Phenytoin</span>, <span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span>, <span class="ov-drug" data-drug="Oxcarbazepin">Oxcarbazepin</span>, <span class="ov-drug" data-drug="Lacosamid">Lacosamid</span>, <span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Breitband &amp; SV2A</span><span class="ov-badge is-success">gen. + fokal</span></div>
-            <div class="ov-sub">multi-target · Vesikelprotein</div>
+            <div class="ov-stack-head"><span>Breitband &amp; SV2A</span><span class="ov-badge">gen. + fokal</span></div>
+            <div class="ov-sub">multi-target · Vesikelprotein SV2A</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Valproat">Valproat</span> (<span class="ov-drug" data-drug="Valproinsäure">Valproinsäure</span>): Na<sup>+</sup>/Ca<sup>2+</sup>↓ + GABA↑, 1. Wahl gen. Anfälle</li>
-            <li><span class="ov-drug" data-drug="Levetiracetam">Levetiracetam</span> (SV2A, kaum Interaktionen) · <span class="ov-drug" data-drug="Topiramat">Topiramat</span> (+ Migräneprophylaxe)</li>
-          </ul>
-        </td>
-        <td>Valproat: <strong>hoch teratogen</strong> (Neuralrohrdefekte!), Hepatotoxizität, <strong>CYP-Inhibitor</strong>, Gewicht↑; Levetiracetam: Reizbarkeit; Topiramat: Nierensteine, Gewicht↓</td>
+        <td><span class="ov-drug" data-drug="Valproat">Valproat</span> (<span class="ov-drug" data-drug="Valproinsäure">Valproinsäure</span>), <span class="ov-drug" data-drug="Levetiracetam">Levetiracetam</span>, <span class="ov-drug" data-drug="Topiramat">Topiramat</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Ca<sup>2+</sup>-Kanäle</span><span class="ov-badge is-warn">T-Typ / α<sub>2</sub>δ</span></div>
-            <div class="ov-sub">Absencen · neuropath. Schmerz</div>
+            <div class="ov-stack-head"><span>Ca<sup>2+</sup>-Kanäle</span><span class="ov-badge">T-Typ / α<sub>2</sub>δ</span></div>
+            <div class="ov-sub">Thalamus-Ca<sup>2+</sup>↓ · präsynapt. Ca<sup>2+</sup>↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Ethosuximid">Ethosuximid</span> (T-Typ-Ca<sup>2+</sup> Thalamus → <strong>1. Wahl reine Absencen</strong>)</li>
-            <li><span class="ov-drug" data-drug="Gabapentin">Gabapentin</span> &amp; <span class="ov-drug" data-drug="Pregabalin">Pregabalin</span> (α<sub>2</sub>δ → neuropath. Schmerz, Add-on fokal)</li>
+            <li>T-Typ (Absencen): <span class="ov-drug" data-drug="Ethosuximid">Ethosuximid</span></li>
+            <li>α<sub>2</sub>δ: <span class="ov-drug" data-drug="Gabapentin">Gabapentin</span>, <span class="ov-drug" data-drug="Pregabalin">Pregabalin</span></li>
           </ul>
         </td>
-        <td>Ethosuximid: <strong>unwirksam bei fokalen / tonisch-klonischen Anfällen!</strong>; Gabapentin/Pregabalin: rein renal eliminiert</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>GABAerg &amp; Status</span><span class="ov-badge is-danger">Status 1. Wahl</span></div>
-            <div class="ov-sub">GABA<sub>A</sub> · GABA-Transaminase</div>
+            <div class="ov-stack-head"><span>GABAerg</span><span class="ov-badge">GABA<sub>A</sub> / Abbau↓</span></div>
+            <div class="ov-sub">Cl<sup>−</sup>-Einstrom↑ · GABA-T↓ · GAT-1↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Status (1. Wahl): <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span> i.v. / <span class="ov-drug" data-drug="Diazepam">Diazepam</span> / Midazolam · <span class="ov-drug" data-drug="Clonazepam">Clonazepam</span> (Myoklonien)</li>
-            <li><span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span> (Öffnungsdauer↑) · <span class="ov-drug" data-drug="Vigabatrin">Vigabatrin</span> (GABA-T↓) · <span class="ov-drug" data-drug="Tiagabin">Tiagabin</span> (GAT-1↓)</li>
+            <li>BZD: <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span>, <span class="ov-drug" data-drug="Diazepam">Diazepam</span>, <span class="ov-drug" data-drug="Midazolam">Midazolam</span>, <span class="ov-drug" data-drug="Clonazepam">Clonazepam</span></li>
+            <li>Weitere: <span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span>, <span class="ov-drug" data-drug="Vigabatrin">Vigabatrin</span>, <span class="ov-drug" data-drug="Tiagabin">Tiagabin</span></li>
           </ul>
         </td>
-        <td>Phenobarbital: starker <strong>CYP-Induktor</strong>, Sedierung; Vigabatrin: irreversible <strong>Gesichtsfeldausfälle!</strong>; BZD: Toleranz</td>
       </tr>
     </tbody>
   </table>
@@ -2643,154 +2434,133 @@ export const DIAGRAMS = {
 
   'immunsuppressiva-schema': {
     title: 'Kurzübersicht: Immunsuppressiva & Rheuma-DMARDs',
-    caption: 'Calcineurinhemmer blockieren IL-2 (nephrotoxisch!), Antimetabolite hemmen Lymphozyten-Proliferation, Biologika neutralisieren gezielt Zytokine. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Immunsuppressiva- und DMARD-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Ziel</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">UAW, Screening &amp; Klausur-Fallen</th>
+        <th scope="col">Klasse · Ziel · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>CNI &amp; mTOR</span><span class="ov-badge is-primary">Transplant</span></div>
+            <div class="ov-stack-head"><span>CNI &amp; mTOR</span><span class="ov-badge">T-Zellen</span></div>
             <div class="ov-sub">IL-2-Transkription / -Signal↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>CNI: <span class="ov-drug" data-drug="Ciclosporin">Ciclosporin</span> (Cyclophilin), <span class="ov-drug" data-drug="Tacrolimus">Tacrolimus</span> (FKBP-12)</li>
-            <li>mTOR↓: <span class="ov-drug" data-drug="Sirolimus">Sirolimus</span>, <span class="ov-drug" data-drug="Everolimus">Everolimus</span> (kaum nephrotoxisch)</li>
+            <li>CNI: <span class="ov-drug" data-drug="Ciclosporin">Ciclosporin</span>, <span class="ov-drug" data-drug="Tacrolimus">Tacrolimus</span></li>
+            <li>mTOR↓: <span class="ov-drug" data-drug="Sirolimus">Sirolimus</span>, <span class="ov-drug" data-drug="Everolimus">Everolimus</span></li>
           </ul>
         </td>
-        <td>CNI: <strong>Nephrotoxizität</strong>, Hypertonie, Hyperkaliämie, CYP3A4; Ciclosporin → <strong>Gingivahyperplasie</strong>/Hirsutismus · Tacrolimus → Diabetes; mTOR → Wundheilungsstörung</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Antimetabolite / csDMARDs</span><span class="ov-badge is-success">Proliferation↓</span></div>
-            <div class="ov-sub">RA-Basis · Transplant · SLE</div>
+            <div class="ov-stack-head"><span>Antimetabolite / csDMARDs</span><span class="ov-badge">Proliferation↓</span></div>
+            <div class="ov-sub">DHFR · Purin · Pyrimidin · IMPDH</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Methotrexat">Methotrexat</span> (1. Wahl RA: <strong>1×/Woche!</strong> + Folsäure 24 h später) · <span class="ov-drug" data-drug="Azathioprin">Azathioprin</span> (→ <span class="ov-drug" data-drug="Mercaptopurin">Mercaptopurin</span>)</li>
-            <li><span class="ov-drug" data-drug="Mycophenolat">Mycophenolat</span> (IMPDH↓) · <span class="ov-drug" data-drug="Leflunomid">Leflunomid</span> · <span class="ov-drug" data-drug="Sulfasalazin">Sulfasalazin</span> · <span class="ov-drug" data-drug="Hydroxychloroquin">Hydroxychloroquin</span> (SLE)</li>
-          </ul>
-        </td>
-        <td>Azathioprin <strong>nie mit <span class="ov-drug" data-drug="Allopurinol">Allopurinol</span></strong> (Panzytopenie!); Leflunomid: extrem lange HWZ, teratogen; Hydroxychloroquin: <strong>Retinopathie</strong>!</td>
+        <td><span class="ov-drug" data-drug="Methotrexat">Methotrexat</span>, <span class="ov-drug" data-drug="Azathioprin">Azathioprin</span> (<span class="ov-drug" data-drug="Mercaptopurin">Mercaptopurin</span>), <span class="ov-drug" data-drug="Mycophenolat">Mycophenolat</span>, <span class="ov-drug" data-drug="Leflunomid">Leflunomid</span>, <span class="ov-drug" data-drug="Sulfasalazin">Sulfasalazin</span>, <span class="ov-drug" data-drug="Hydroxychloroquin">Hydroxychloroquin</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Biologika (bDMARDs)</span><span class="ov-badge is-warn">Antikörper</span></div>
+            <div class="ov-stack-head"><span>Biologika (bDMARDs)</span><span class="ov-badge">Antikörper</span></div>
             <div class="ov-sub">TNF-α · CD20 · IL-6R · CD25</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>TNF-α↓: <span class="ov-drug" data-drug="Infliximab">Infliximab</span> (chimär, i.v.), <span class="ov-drug" data-drug="Adalimumab">Adalimumab</span> (human, s.c.), <span class="ov-drug" data-drug="Etanercept">Etanercept</span> (lösl. Rez.)</li>
-            <li><span class="ov-drug" data-drug="Rituximab">Rituximab</span> (Anti-CD20) · <span class="ov-drug" data-drug="Tocilizumab">Tocilizumab</span> (Anti-IL-6R) · <span class="ov-drug" data-drug="Basiliximab">Basiliximab</span> (Anti-CD25)</li>
+            <li>TNF-α↓: <span class="ov-drug" data-drug="Infliximab">Infliximab</span>, <span class="ov-drug" data-drug="Adalimumab">Adalimumab</span>, <span class="ov-drug" data-drug="Etanercept">Etanercept</span></li>
+            <li>Weitere: <span class="ov-drug" data-drug="Rituximab">Rituximab</span> (CD20), <span class="ov-drug" data-drug="Tocilizumab">Tocilizumab</span> (IL-6R), <span class="ov-drug" data-drug="Basiliximab">Basiliximab</span> (CD25)</li>
           </ul>
         </td>
-        <td>Vor TNF-α zwingend <strong>Tuberkulose- &amp; Hepatitis-B-Screening</strong> (Reaktivierungsgefahr!)</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Glucocorticoide</span><span class="ov-badge is-danger">Schub / Bridge</span></div>
-            <div class="ov-sub">NF-κB↓ · rasch antientzündlich</div>
+            <div class="ov-stack-head"><span>Glucocorticoide</span><span class="ov-badge">Zytokine↓</span></div>
+            <div class="ov-sub">zytosol. Rezeptor → NF-κB↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> / <span class="ov-drug" data-drug="Prednison">Prednison</span> (Überbrückung &amp; akuter Schub)</td>
-        <td>Cushing-UAW (Osteoporose, Steroiddiabetes, Hypertonie, Infekte, NNR-Atrophie → ausschleichen!)</td>
+        <td><span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>, <span class="ov-drug" data-drug="Prednison">Prednison</span></td>
       </tr>
     </tbody>
   </table>
-  <div class="ov-note"><strong>Klassenregel Immunsuppression:</strong> erhöhtes Risiko für opportunistische Infekte &amp; Hauttumoren/Lymphome · unter relevanter Immunsuppression/Biologika <strong>keine Lebendimpfungen!</strong></div>
 </div>`,
   },
 
   'lipide-gicht-schema': {
     title: 'Kurzübersicht: Lipidsenker & Gichttherapie',
-    caption: 'Statine sind 1. Wahl zur LDL-Senkung; bei Gicht wird strikt zwischen akuter Entzündungshemmung und langfristiger Harnsäuresenkung getrennt. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Lipidsenker- und Gicht-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Therapieziel</th>
-        <th scope="col">Wirkstoffe &amp; Mechanismus</th>
-        <th scope="col" class="ov-danger">UAW, Interaktionen &amp; Fallen</th>
+        <th scope="col">Ziel · Ort · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>LDL-Senker</span><span class="ov-badge is-primary">1. Wahl</span></div>
+            <div class="ov-stack-head"><span>LDL-Senker</span><span class="ov-badge">Leber / Darm</span></div>
             <div class="ov-sub">HMG-CoA↓ · NPC1L1↓ · PCSK9↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Statine (LDL-R↑): <span class="ov-drug" data-drug="Atorvastatin">Atorvastatin</span>, <span class="ov-drug" data-drug="Simvastatin">Simvastatin</span>, <span class="ov-drug" data-drug="Rosuvastatin">Rosuvastatin</span>, <span class="ov-drug" data-drug="Pravastatin">Pravastatin</span>, <span class="ov-drug" data-drug="Lovastatin">Lovastatin</span></li>
-            <li><span class="ov-drug" data-drug="Ezetimib">Ezetimib</span> (Darm-Cholesterin↓, Add-on) · PCSK9-Ak: <span class="ov-drug" data-drug="Alirocumab">Alirocumab</span>, <span class="ov-drug" data-drug="Evolocumab">Evolocumab</span></li>
+            <li>Statine: <span class="ov-drug" data-drug="Atorvastatin">Atorvastatin</span>, <span class="ov-drug" data-drug="Simvastatin">Simvastatin</span>, <span class="ov-drug" data-drug="Rosuvastatin">Rosuvastatin</span>, <span class="ov-drug" data-drug="Pravastatin">Pravastatin</span>, <span class="ov-drug" data-drug="Lovastatin">Lovastatin</span></li>
+            <li>NPC1L1↓ / PCSK9↓: <span class="ov-drug" data-drug="Ezetimib">Ezetimib</span> · <span class="ov-drug" data-drug="Alirocumab">Alirocumab</span>, <span class="ov-drug" data-drug="Evolocumab">Evolocumab</span></li>
           </ul>
         </td>
-        <td>Statine: Myopathie / <strong>Rhabdomyolyse</strong> (CK↑; Risiko↑ mit <span class="ov-drug" data-drug="Gemfibrozil">Gemfibrozil</span> &amp; CYP3A4↓!); PCSK9-Ak unwirksam ohne LDL-Rezeptor</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>TG, Gallensäuren &amp; HDL</span><span class="ov-badge is-success">Ergänzung</span></div>
-            <div class="ov-sub">PPARα · Harz · Lipolyse↓</div>
+            <div class="ov-stack-head"><span>TG, Gallensäuren &amp; HDL</span><span class="ov-badge">Lipoproteine</span></div>
+            <div class="ov-sub">PPARα · Anionenaustauscher · Lipolyse↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Fibrate (LPL↑ → TG↓↓, HDL↑): <span class="ov-drug" data-drug="Fenofibrat">Fenofibrat</span>, <span class="ov-drug" data-drug="Gemfibrozil">Gemfibrozil</span></li>
-            <li><span class="ov-drug" data-drug="Colestyramin">Colestyramin</span> (bindet Gallensäuren) · <span class="ov-drug" data-drug="Niacin">Niacin</span> (Vit. B<sub>3</sub>, HDL↑)</li>
+            <li>Fibrate: <span class="ov-drug" data-drug="Fenofibrat">Fenofibrat</span>, <span class="ov-drug" data-drug="Gemfibrozil">Gemfibrozil</span></li>
+            <li>Weitere: <span class="ov-drug" data-drug="Colestyramin">Colestyramin</span>, <span class="ov-drug" data-drug="Niacin">Niacin</span></li>
           </ul>
         </td>
-        <td>Fibrate: Gallensteine, Myopathie (<strong>Gemfibrozil + Statin meiden!</strong>); Colestyramin: hemmt Medikamenten-/Vitamin-Resorption; Niacin: <strong>Flush</strong> (PGD<sub>2</sub> → ASS), <strong>Hyperurikämie</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Gicht – Akuter Anfall</span><span class="ov-badge is-warn">Entzündung↓</span></div>
-            <div class="ov-sub">Schmerz &amp; Granulozyten↓</div>
+            <div class="ov-stack-head"><span>Gicht – Akuter Anfall</span><span class="ov-badge">Entzündung↓</span></div>
+            <div class="ov-sub">COX↓ · NF-κB↓ · Tubulin↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li>1. Wahl: NSAR (<span class="ov-drug" data-drug="Indometacin">Indometacin</span>, <span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span>) oder <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span></li>
-            <li><span class="ov-drug" data-drug="Colchicin">Colchicin</span> (Tubulin → Granulozyten-Migration↓)</li>
-          </ul>
-        </td>
-        <td><strong>Kein ASS</strong> (hemmt Harnsäureausscheidung!); Colchicin: enge Breite (<strong>starke Diarrhö</strong>, Myelosuppr.); Harnsäuresenker im Anfall <strong>nicht neu ansetzen</strong></td>
+        <td><span class="ov-drug" data-drug="Indometacin">Indometacin</span>, <span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span> · <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> · <span class="ov-drug" data-drug="Colchicin">Colchicin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Gicht – Dauertherapie</span><span class="ov-badge is-danger">Harnsäure↓</span></div>
+            <div class="ov-stack-head"><span>Gicht – Dauertherapie</span><span class="ov-badge">Harnsäure↓</span></div>
             <div class="ov-sub">Xanthinoxidase↓ · URAT1↓ · Uratoxidase</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Urikostatika (1. Wahl): <span class="ov-drug" data-drug="Allopurinol">Allopurinol</span> (→ Oxypurinol), <span class="ov-drug" data-drug="Febuxostat">Febuxostat</span></li>
-            <li>Urikosurika: <span class="ov-drug" data-drug="Probenecid">Probenecid</span>, <span class="ov-drug" data-drug="Benzbromaron">Benzbromaron</span> · Tumorlyse: <span class="ov-drug" data-drug="Rasburicase">Rasburicase</span></li>
+            <li>Urikostatika: <span class="ov-drug" data-drug="Allopurinol">Allopurinol</span>, <span class="ov-drug" data-drug="Febuxostat">Febuxostat</span></li>
+            <li>Urikosurika / Enzym: <span class="ov-drug" data-drug="Probenecid">Probenecid</span>, <span class="ov-drug" data-drug="Benzbromaron">Benzbromaron</span> · <span class="ov-drug" data-drug="Rasburicase">Rasburicase</span></li>
           </ul>
         </td>
-        <td>Allopurinol: <strong>hemmt Abbau von <span class="ov-drug" data-drug="Azathioprin">Azathioprin</span> / <span class="ov-drug" data-drug="Mercaptopurin">Mercaptopurin</span></strong> (Panzytopenie!); Urikosurika: <strong>KI Uratsteine / Niereninsuff.</strong></td>
       </tr>
     </tbody>
   </table>
@@ -2799,78 +2569,58 @@ export const DIAGRAMS = {
 
   'schilddruese-schema': {
     title: 'Kurzübersicht: Schilddrüsenpharmaka',
-    caption: 'Thionamide hemmen nur die Neusynthese (Wirkeintritt nach Wochen!), Iodid hemmt rasch die Freisetzung, und Propranolol bremst zusätzlich die periphere T₄→T₃-Konversion. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Schilddrüsenpharmaka-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Therapieziel</th>
-        <th scope="col">Wirkstoffe &amp; Prinzip</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Klausur-Fallen</th>
+        <th scope="col">Ziel · Ort · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Hypothyreose</span><span class="ov-badge is-primary">Substitution</span></div>
-            <div class="ov-sub">L-T<sub>4</sub> (Prodrug) · T<sub>3</sub></div>
+            <div class="ov-stack-head"><span>Hypothyreose</span><span class="ov-badge">Substitution</span></div>
+            <div class="ov-sub">nukleärer T<sub>3</sub>-Rezeptor</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Levothyroxin">Levothyroxin</span> (L-T<sub>4</sub>, HWZ ~6–7 d → periphere Deiodinase → T<sub>3</sub>)</li>
-            <li><span class="ov-drug" data-drug="Liothyronin">Liothyronin</span> (T<sub>3</sub>, rasch, HWZ ~1 d, nicht Routine)</li>
-          </ul>
-        </td>
-        <td>Morgens nüchtern (30 min vor Frühstück; Resorption↓ durch Ca<sup>2+</sup>, Fe<sup>2+</sup>, PPI, <span class="ov-drug" data-drug="Colestyramin">Colestyramin</span>); Ältere/KHK: <strong>„start low, go slow“</strong></td>
+        <td><span class="ov-drug" data-drug="Levothyroxin">Levothyroxin</span> (L-T<sub>4</sub>), <span class="ov-drug" data-drug="Liothyronin">Liothyronin</span> (T<sub>3</sub>)</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Thyreostatika</span><span class="ov-badge is-success">Synthese↓</span></div>
+            <div class="ov-stack-head"><span>Thyreostatika</span><span class="ov-badge">Synthese↓</span></div>
             <div class="ov-sub">TPO-Hemmung · NIS-Block</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Thionamide (1. Wahl): <span class="ov-drug" data-drug="Thiamazol">Thiamazol</span> (=<span class="ov-drug" data-drug="Methimazol">Methimazol</span>), <span class="ov-drug" data-drug="Carbimazol">Carbimazol</span> (Prodrug → Thiamazol)</li>
-            <li><span class="ov-drug" data-drug="Propylthiouracil">Propylthiouracil</span> (PTU: TPO↓ <strong>+ T<sub>4</sub>→T<sub>3</sub>↓</strong>; 1. Trimenon SS &amp; Krise) · <span class="ov-drug" data-drug="Perchlorat">Perchlorat</span> (NIS↓ vor KM)</li>
+            <li>Thionamide (TPO↓): <span class="ov-drug" data-drug="Thiamazol">Thiamazol</span> (<span class="ov-drug" data-drug="Methimazol">Methimazol</span>), <span class="ov-drug" data-drug="Carbimazol">Carbimazol</span>, <span class="ov-drug" data-drug="Propylthiouracil">Propylthiouracil</span> (PTU: + T<sub>4</sub>→T<sub>3</sub>↓)</li>
+            <li>NIS-Block: <span class="ov-drug" data-drug="Perchlorat">Perchlorat</span></li>
           </ul>
         </td>
-        <td>Volle Wirkung erst nach <strong>Wochen</strong> (Kolloidspeicher!); UAW: <strong>Agranulozytose!</strong>; PTU: <strong>hepatotoxisch</strong></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Iodid &amp; Radioiod</span><span class="ov-badge is-warn">Akut / Ablation</span></div>
-            <div class="ov-sub">Wolff-Chaikoff · <sup>131</sup>I</div>
+            <div class="ov-stack-head"><span>Iodid &amp; Radioiod</span><span class="ov-badge">Freisetzung / Ablation</span></div>
+            <div class="ov-sub">Wolff-Chaikoff · β-Strahler (<sup>131</sup>I)</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Plummerung: hochdosiertes <span class="ov-drug" data-drug="Kaliumiodid">Kaliumiodid</span> (rasche Freisetzungshemmung, präop.)</li>
-            <li>Radioiod (<sup>131</sup>I): β-Strahler zerstört autonomes Gewebe · M. Basedow: TRAK → TSH-Rez.↑</li>
-          </ul>
-        </td>
-        <td>Radioiod: <strong>KI Schwangerschaft / Stillzeit!</strong> · Thyreotoxische Krise: <span class="ov-drug" data-drug="Thiamazol">Thiamazol</span>/<span class="ov-drug" data-drug="Propylthiouracil">PTU</span> + <span class="ov-drug" data-drug="Propranolol">Propranolol</span> + <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></td>
+        <td><span class="ov-drug" data-drug="Kaliumiodid">Kaliumiodid</span> · Radioiod (<sup>131</sup>I)</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Symptomatik &amp; Interakt.</span><span class="ov-badge is-danger">Cave</span></div>
-            <div class="ov-sub">β-Blocker · Jod · CYP · Lithium</div>
+            <div class="ov-stack-head"><span>Symptomatik &amp; Konversion↓</span><span class="ov-badge">Peripherie</span></div>
+            <div class="ov-sub">β-Block · Deiodinase↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Propranolol">Propranolol</span> (Tachykardie/Tremor + T<sub>4</sub>→T<sub>3</sub>↓) · <span class="ov-drug" data-drug="Esmolol">Esmolol</span> (i.v. Notfall)</li>
-            <li><span class="ov-drug" data-drug="Amiodaron">Amiodaron</span> (jodreich) · <span class="ov-drug" data-drug="Rifampicin">Rifampicin</span>/Phenytoin (CYP↑ → T<sub>4</sub>-Bedarf↑) · <span class="ov-drug" data-drug="Lithium">Lithium</span></li>
-          </ul>
-        </td>
-        <td>Amiodaron kann <strong>Hyper- und Hypothyreose</strong> auslösen; Lithium hemmt Hormonfreisetzung (<strong>Hypothyreose &amp; Struma</strong>)</td>
+        <td><span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span> · <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></td>
       </tr>
     </tbody>
   </table>
@@ -2879,68 +2629,49 @@ export const DIAGRAMS = {
 
   'neuroleptika-schema': {
     title: 'Kurzübersicht: Neuroleptika (Antipsychotika)',
-    caption: 'Hochpotente typische Antipsychotika machen v. a. EPMS, niederpotente sedieren (H₁/α₁/M₁), atypische (v. a. Olanzapin/Clozapin) wirken stark metabolisch. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Neuroleptika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Profil</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">UAW, Notfälle &amp; KI</th>
+        <th scope="col">Klasse · Rezeptor · Profil</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Typisch hochpotent</span><span class="ov-badge is-primary">starker D<sub>2</sub>-Block</span></div>
+            <div class="ov-stack-head"><span>Typisch hochpotent</span><span class="ov-badge">starker D<sub>2</sub>-Block</span></div>
             <div class="ov-sub">antipsychotisch · kaum sedierend</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Haloperidol">Haloperidol</span>, <span class="ov-drug" data-drug="Benperidol">Benperidol</span>, <span class="ov-drug" data-drug="Fluphenazin">Fluphenazin</span> (Positivsymptome, Akutpsychose)</td>
-        <td>Ausgeprägte <strong>EPMS</strong> (Frühdyskinesie → <span class="ov-drug" data-drug="Biperiden">Biperiden</span>!), <strong>Hyperprolaktinämie</strong> (Galaktorrhö/Amenorrhö), <strong>QT↑</strong></td>
+        <td><span class="ov-drug" data-drug="Haloperidol">Haloperidol</span>, <span class="ov-drug" data-drug="Benperidol">Benperidol</span>, <span class="ov-drug" data-drug="Fluphenazin">Fluphenazin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Typisch niederpotent</span><span class="ov-badge is-success">H<sub>1</sub> / α<sub>1</sub> / M<sub>1</sub></span></div>
-            <div class="ov-sub">sedierend · wenig EPMS</div>
+            <div class="ov-stack-head"><span>Typisch niederpotent</span><span class="ov-badge">H<sub>1</sub> / α<sub>1</sub> / M<sub>1</sub></span></div>
+            <div class="ov-sub">sedierend · schwacher D<sub>2</sub>-Block</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Melperon">Melperon</span>, <span class="ov-drug" data-drug="Pipamperon">Pipamperon</span>, <span class="ov-drug" data-drug="Promethazin">Promethazin</span>, <span class="ov-drug" data-drug="Chlorpromazin">Chlorpromazin</span> (Unruhe, Schlaf, Delir)</td>
-        <td>Sedierung (H<sub>1</sub>), <strong>Orthostase</strong> (α<sub>1</sub>), anticholinerge UAW (M<sub>1</sub>: Mundtrockenheit, Delir), <strong>QT↑</strong>, Krampfschwelle↓</td>
+        <td><span class="ov-drug" data-drug="Melperon">Melperon</span>, <span class="ov-drug" data-drug="Pipamperon">Pipamperon</span>, <span class="ov-drug" data-drug="Promethazin">Promethazin</span>, <span class="ov-drug" data-drug="Chlorpromazin">Chlorpromazin</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Atypika</span><span class="ov-badge is-warn">5-HT<sub>2A</sub> + D<sub>2</sub></span></div>
-            <div class="ov-sub">weniger EPMS · metabolisch</div>
+            <div class="ov-stack-head"><span>Atypika</span><span class="ov-badge">5-HT<sub>2A</sub> + D<sub>2</sub></span></div>
+            <div class="ov-sub">D<sub>2</sub>-Block / Partialagonismus</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Clozapin">Clozapin</span> (wirksamstes Reservemittel, fast keine EPMS) · <span class="ov-drug" data-drug="Aripiprazol">Aripiprazol</span> (D<sub>2</sub>-Partialagonist)</li>
-            <li><span class="ov-drug" data-drug="Olanzapin">Olanzapin</span>, <span class="ov-drug" data-drug="Quetiapin">Quetiapin</span> · <span class="ov-drug" data-drug="Risperidon">Risperidon</span> (relativ „typisch“)</li>
+            <li>5-HT<sub>2A</sub> + D<sub>2</sub>: <span class="ov-drug" data-drug="Clozapin">Clozapin</span>, <span class="ov-drug" data-drug="Olanzapin">Olanzapin</span>, <span class="ov-drug" data-drug="Quetiapin">Quetiapin</span>, <span class="ov-drug" data-drug="Risperidon">Risperidon</span></li>
+            <li>D<sub>2</sub>-Partialagonist: <span class="ov-drug" data-drug="Aripiprazol">Aripiprazol</span></li>
           </ul>
         </td>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Clozapin: <strong>Agranulozytose (BB!)</strong>, Myokarditis, Krampfschwelle↓, Speichelfluss</li>
-            <li>Olanzapin/Quetiapin: <strong>metabolisches Syndrom</strong> · Risperidon: EPMS &amp; Prolaktin↑ · Aripiprazol: Akathisie</li>
-          </ul>
-        </td>
-      </tr>
-      <tr class="ov-row-group">
-        <th scope="row">
-          <div class="ov-stack">
-            <div class="ov-stack-head"><span>Notfall &amp; KI</span><span class="ov-badge is-danger">MNS / Parkinson</span></div>
-            <div class="ov-sub">Rigor · Fieber · CK↑↑</div>
-          </div>
-        </th>
-        <td>MNS-Therapie: sofort absetzen + Intensiv + <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span> / <span class="ov-drug" data-drug="Bromocriptin">Bromocriptin</span></td>
-        <td><strong>Parkinson-Psychose:</strong> D<sub>2</sub>-Blocker kontraindiziert → nur <span class="ov-drug" data-drug="Clozapin">Clozapin</span> oder <span class="ov-drug" data-drug="Quetiapin">Quetiapin</span>! · EKG-Kontrolle (QT↑)</td>
       </tr>
     </tbody>
   </table>
@@ -2949,78 +2680,67 @@ export const DIAGRAMS = {
 
   'antidepressiva-schema': {
     title: 'Kurzübersicht: Antidepressiva & Phasenprophylaktika',
-    caption: 'Antidepressive Wirkung tritt erst nach 2–4 Wochen ein (anfangs teils Antriebssteigerung → Suizidrisiko!). SSRI/SNRI/TZA nie mit MAO-Hemmern kombinieren (Serotonin-Syndrom!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Antidepressiva- und Phasenprophylaktika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Prinzip</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">UAW, Interaktionen &amp; Fallen</th>
+        <th scope="col">Klasse · Ziel · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>SSRI &amp; SNRI</span><span class="ov-badge is-primary">1. Wahl</span></div>
+            <div class="ov-stack-head"><span>SSRI &amp; SNRI</span><span class="ov-badge">Reuptake↓</span></div>
             <div class="ov-sub">5-HT↑ bzw. 5-HT + NA↑</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>SSRI: <span class="ov-drug" data-drug="Fluoxetin">Fluoxetin</span> (sehr lange HWZ), <span class="ov-drug" data-drug="Sertralin">Sertralin</span>, <span class="ov-drug" data-drug="Citalopram">Citalopram</span>, <span class="ov-drug" data-drug="Escitalopram">Escitalopram</span>, <span class="ov-drug" data-drug="Paroxetin">Paroxetin</span></li>
-            <li>SNRI: <span class="ov-drug" data-drug="Venlafaxin">Venlafaxin</span> (RR↑), <span class="ov-drug" data-drug="Duloxetin">Duloxetin</span> (auch neuropath. Schmerz)</li>
+            <li>SSRI: <span class="ov-drug" data-drug="Fluoxetin">Fluoxetin</span>, <span class="ov-drug" data-drug="Sertralin">Sertralin</span>, <span class="ov-drug" data-drug="Citalopram">Citalopram</span>, <span class="ov-drug" data-drug="Escitalopram">Escitalopram</span>, <span class="ov-drug" data-drug="Paroxetin">Paroxetin</span></li>
+            <li>SNRI: <span class="ov-drug" data-drug="Venlafaxin">Venlafaxin</span>, <span class="ov-drug" data-drug="Duloxetin">Duloxetin</span></li>
           </ul>
         </td>
-        <td>Übelkeit, sexuelle Dysfunktion, <strong>SIADH</strong>, Blutungen (Thrombozyten-5-HT↓); <strong>QT↑</strong> v. a. Citalopram / Escitalopram</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Trizyklika (TZA)</span><span class="ov-badge is-success">breit</span></div>
-            <div class="ov-sub">5-HT/NA↑ + M<sub>1</sub>/α<sub>1</sub>/H<sub>1</sub>↓</div>
+            <div class="ov-stack-head"><span>Trizyklika (TZA)</span><span class="ov-badge">unselektiv</span></div>
+            <div class="ov-sub">5-HT / NA↑ + M<sub>1</sub> / α<sub>1</sub> / H<sub>1</sub>↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span> (sedierend, Schmerz/Migräne), <span class="ov-drug" data-drug="Imipramin">Imipramin</span>, <span class="ov-drug" data-drug="Clomipramin">Clomipramin</span> (Zwang), <span class="ov-drug" data-drug="Doxepin">Doxepin</span></td>
-        <td>Anticholinerg (M<sub>1</sub>), Orthostase (α<sub>1</sub>), Sedierung (H<sub>1</sub>), <strong>Kardiotoxizität</strong> (QRS↑, tödl. Überdosierung!)</td>
+        <td><span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>, <span class="ov-drug" data-drug="Imipramin">Imipramin</span>, <span class="ov-drug" data-drug="Clomipramin">Clomipramin</span>, <span class="ov-drug" data-drug="Doxepin">Doxepin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Atypische AD</span><span class="ov-badge is-success">α<sub>2</sub> / NDRI</span></div>
-            <div class="ov-sub">sedierend vs. antriebssteigernd</div>
+            <div class="ov-stack-head"><span>Atypische AD</span><span class="ov-badge">α<sub>2</sub> / NDRI</span></div>
+            <div class="ov-sub">α<sub>2</sub>-Block · NA/DA-Reuptake↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span> (α<sub>2</sub>-Antagonist, sedierend + Gewicht↑) · <span class="ov-drug" data-drug="Bupropion">Bupropion</span> (NDRI: NA/DA↑, Raucherentwöhnung) · <span class="ov-drug" data-drug="Trazodon">Trazodon</span></td>
-        <td>Mirtazapin: kaum sexuelle UAW; Bupropion: <strong>Krampfschwelle↓</strong></td>
+        <td><span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span>, <span class="ov-drug" data-drug="Bupropion">Bupropion</span>, <span class="ov-drug" data-drug="Trazodon">Trazodon</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>MAO &amp; Phytother.</span><span class="ov-badge is-warn">Interaktionen!</span></div>
-            <div class="ov-sub">Abbau↓ · CYP-Induktion</div>
+            <div class="ov-stack-head"><span>MAO-Hemmer &amp; Phyto</span><span class="ov-badge">Abbau↓</span></div>
+            <div class="ov-sub">MAO-A/B↓ · Reuptake↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Tranylcypromin">Tranylcypromin</span> (irrevers. MAO-A/B) · <span class="ov-drug" data-drug="Moclobemid">Moclobemid</span> (revers. MAO-A) · <span class="ov-drug" data-drug="Johanniskraut">Johanniskraut</span></td>
-        <td>Tranylcypromin: <strong>Cheese-Effekt</strong> (Tyramin-Diät!); <strong>nie mit SSRI/SNRI/TZA</strong> (<strong>Serotonin-Syndrom!</strong>, 2 Wo. Pause); Johanniskraut: starker <strong>CYP3A4-Induktor</strong></td>
+        <td><span class="ov-drug" data-drug="Tranylcypromin">Tranylcypromin</span> (irrevers.), <span class="ov-drug" data-drug="Moclobemid">Moclobemid</span> (MAO-A revers.) · <span class="ov-drug" data-drug="Johanniskraut">Johanniskraut</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Phasenprophylaxe</span><span class="ov-badge is-danger">Bipolar</span></div>
-            <div class="ov-sub">antisuizidal · TDM 0,6–0,8</div>
+            <div class="ov-stack-head"><span>Phasenprophylaxe</span><span class="ov-badge">Bipolar</span></div>
+            <div class="ov-sub">Second-Messenger · Ionenkanäle</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li>1. Wahl: <span class="ov-drug" data-drug="Lithium">Lithium</span> (<strong>antisuizidal</strong>, enge Breite)</li>
-            <li>Alternativen: <span class="ov-drug" data-drug="Valproat">Valproat</span> (Manie), <span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span> (depressive Episoden), <span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span></li>
-          </ul>
-        </td>
-        <td>Lithium-UAW: Tremor, <strong>nephrogener Diabetes insipidus</strong>, Hypothyreose/Struma; <strong>Intox. durch Na<sup>+</sup>-Mangel, NSAR, Thiazide &amp; ACE-Hemmer!</strong></td>
+        <td><span class="ov-drug" data-drug="Lithium">Lithium</span> · <span class="ov-drug" data-drug="Valproat">Valproat</span>, <span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span>, <span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span></td>
       </tr>
     </tbody>
   </table>
@@ -3029,65 +2749,49 @@ export const DIAGRAMS = {
 
   'glucocorticoide-schema': {
     title: 'Kurzübersicht: Glucocorticoide (Dellas Kap. 9.2)',
-    caption: 'Genomische Wirkung über intrazelluläre Rezeptoren & GRE (NF-κB ↓, Lipocortin ↑ → PLA₂ ↓) tritt verzögert ein. Nach > 2 Wochen systemischer Therapie immer ausschleichen (HPA-Achse / Addison-Krise!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Glucocorticoide-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Gruppe &amp; Stärke</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">Besonderheit, UAW &amp; Fallen</th>
+        <th scope="col">Gruppe · Typ · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Systemisch</span><span class="ov-badge is-primary">1× → 30×</span></div>
-            <div class="ov-sub">Gluco- vs. Mineralo-Stärke</div>
+            <div class="ov-stack-head"><span>Systemisch</span><span class="ov-badge">1× → 30×</span></div>
+            <div class="ov-sub">zytosol. Rezeptor → GRE · NF-κB↓ · PLA<sub>2</sub>↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Hydrocortison">Hydrocortison</span> (<span class="ov-drug" data-drug="Cortisol">Cortisol</span>): 1× / Mineralo 1× → NNR-Substitution</li>
-            <li><span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> / <span class="ov-drug" data-drug="Prednison">Prednison</span>: 4× / 0,6× · <span class="ov-drug" data-drug="Methylprednisolon">Methylprednisolon</span>: 5×</li>
-            <li><span class="ov-drug" data-drug="Dexamethason">Dexamethason</span>: <strong>30× / Mineralo 0×</strong> → Hirnödem, CINV, Lungenreife</li>
-            <li><span class="ov-drug" data-drug="Fludrocortison">Fludrocortison</span>: Mineralo <strong>125×</strong> → M. Addison (+ Hydrocortison)</li>
+            <li>Kurz / mittel: <span class="ov-drug" data-drug="Hydrocortison">Hydrocortison</span> (<span class="ov-drug" data-drug="Cortisol">Cortisol</span>, 1×), <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> / <span class="ov-drug" data-drug="Prednison">Prednison</span> (4×), <span class="ov-drug" data-drug="Methylprednisolon">Methylprednisolon</span> (5×)</li>
+            <li>Lang / Mineralo: <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span> (30×), <span class="ov-drug" data-drug="Fludrocortison">Fludrocortison</span> (Mineralo 125×)</li>
           </ul>
         </td>
-        <td>Genomischer Mechanismus (zytosol. Rezeptor → GRE): Lipocortin-1↑ (PLA<sub>2</sub>↓) &amp; NF-κB↓ → verzögerter Wirkeintritt; zirkadian <strong>morgens (6–8 Uhr)</strong> geben</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Topisch &amp; Hemmer</span><span class="ov-badge is-success">lokal / Cushing</span></div>
-            <div class="ov-sub">hoher First-Pass · NNR↓</div>
+            <div class="ov-stack-head"><span>Topisch &amp; Inhalativ</span><span class="ov-badge">lokal</span></div>
+            <div class="ov-sub">hoher First-Pass · lokale Entzündung↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Inhalativ/topisch: <span class="ov-drug" data-drug="Budesonid">Budesonid</span>, <span class="ov-drug" data-drug="Fluticason">Fluticason</span>, <span class="ov-drug" data-drug="Beclometason">Beclometason</span>, <span class="ov-drug" data-drug="Mometason">Mometason</span></li>
-            <li>Synthesehemmer (Cushing): <span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span>, <span class="ov-drug" data-drug="Metyrapon">Metyrapon</span></li>
-          </ul>
-        </td>
-        <td>Topisch: weniger systemische UAW, aber lokal Mundsoor/Hautatrophie; Onkologie: lymphozytolytisch (ALL/Lymphome); RA: nur Bridging</td>
+        <td><span class="ov-drug" data-drug="Budesonid">Budesonid</span>, <span class="ov-drug" data-drug="Fluticason">Fluticason</span>, <span class="ov-drug" data-drug="Beclometason">Beclometason</span>, <span class="ov-drug" data-drug="Mometason">Mometason</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Cushing &amp; Absetzen</span><span class="ov-badge is-danger">Langzeit-UAW</span></div>
-            <div class="ov-sub">Stoffwechsel · Knochen · HPA</div>
+            <div class="ov-stack-head"><span>Synthesehemmer</span><span class="ov-badge">NNR↓</span></div>
+            <div class="ov-sub">Steroidsynthese-Enzyme↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Metabolisch/Haut: Steroiddiabetes, Stammfettsucht, Vollmondgesicht, Pergamenthaut, <strong>Hirsutismus</strong> (nicht Hypotrichose!), Katarakt/Glaukom</li>
-            <li>Bewegungsapparat: <strong>Osteoporose</strong> (Osteoblasten↓), <strong>Hüftkopfnekrose</strong>, Myopathie · Ulkus (+ NSAR), Infekte, Psychosen</li>
-          </ul>
-        </td>
-        <td><strong>HPA-Suppression:</strong> plötzliches Absetzen nach Langzeittherapie → <strong>sekundäre NNR-Insuffizienz / Addison-Krise!</strong> Immer ausschleichen!</td>
+        <td><span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span>, <span class="ov-drug" data-drug="Metyrapon">Metyrapon</span></td>
       </tr>
     </tbody>
   </table>
@@ -3096,64 +2800,61 @@ export const DIAGRAMS = {
 
   'sexualhormone-schema': {
     title: 'Kurzübersicht: Sexualhormone & Hormontherapie (Dellas Kap. 9.1)',
-    caption: 'Östrogene steigern das venöse Thromboembolie- und (ohne Gestagen) Endometriumkarzinom-Risiko. Hormonabhängige Tumoren (Mamma, Prostata) werden gezielt über Rezeptorblocker oder Synthesehemmer behandelt. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Sexualhormone-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Indikation &amp; Prinzip</th>
-        <th scope="col">Wirkstoffe &amp; Mechanismus</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Klausur-Fallen</th>
+        <th scope="col">Gruppe · Ziel · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Kontrazeption &amp; Zyklus</span><span class="ov-badge is-primary">Östrogen / Gestagen</span></div>
-            <div class="ov-sub">Ovulation↓ · Antigestagen</div>
+            <div class="ov-stack-head"><span>Östrogene &amp; Gestagene</span><span class="ov-badge">Zyklus / Kontrazeption</span></div>
+            <div class="ov-sub">ER / PR · Ovulation↓ · Antigestagen</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Östrogene: <span class="ov-drug" data-drug="Estradiol">Estradiol</span>, <span class="ov-drug" data-drug="Ethinylestradiol">Ethinylestradiol</span> · Gestagene: <span class="ov-drug" data-drug="Levonorgestrel">Levonorgestrel</span> (niedrigstes VTE-Risiko), <span class="ov-drug" data-drug="Desogestrel">Desogestrel</span>, <span class="ov-drug" data-drug="Drospirenon">Drospirenon</span></li>
-            <li><span class="ov-drug" data-drug="Mifepriston">Mifepriston</span> (Antigestagen → Abort) · <span class="ov-drug" data-drug="Clomifen">Clomifen</span> (Ovulationsinduktion)</li>
+            <li>Östrogene: <span class="ov-drug" data-drug="Estradiol">Estradiol</span>, <span class="ov-drug" data-drug="Ethinylestradiol">Ethinylestradiol</span></li>
+            <li>Gestagene: <span class="ov-drug" data-drug="Levonorgestrel">Levonorgestrel</span>, <span class="ov-drug" data-drug="Desogestrel">Desogestrel</span>, <span class="ov-drug" data-drug="Drospirenon">Drospirenon</span></li>
+            <li>Modulatoren: <span class="ov-drug" data-drug="Mifepriston">Mifepriston</span> (PR↓), <span class="ov-drug" data-drug="Clomifen">Clomifen</span></li>
           </ul>
         </td>
-        <td>Östrogene: <strong>Thromboembolie (VTE)</strong>, Hypertonie, Cholestase, <strong>Endometrium-Ca</strong> (ohne Gestagen); <strong>CYP-Induktoren</strong> (Rifampicin, <span class="ov-drug" data-drug="Johanniskraut">Johanniskraut</span>) → <strong>Wirkverlust Pille!</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Mammakarzinom</span><span class="ov-badge is-success">ER-positiv</span></div>
+            <div class="ov-stack-head"><span>Antiöstrogene</span><span class="ov-badge">Mammakarzinom</span></div>
             <div class="ov-sub">SERM · Aromatase↓ · SERD</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>SERM: <span class="ov-drug" data-drug="Tamoxifen">Tamoxifen</span> (Brust↓, Endometrium/Knochen↑; 1. Wahl prämenop.), <span class="ov-drug" data-drug="Raloxifen">Raloxifen</span> (Brust &amp; Endometrium↓, Knochen↑)</li>
-            <li>Aromatasehemmer (postmenop.): <span class="ov-drug" data-drug="Anastrozol">Anastrozol</span>, <span class="ov-drug" data-drug="Letrozol">Letrozol</span>, <span class="ov-drug" data-drug="Exemestan">Exemestan</span> · SERD: <span class="ov-drug" data-drug="Fulvestrant">Fulvestrant</span></li>
+            <li>SERM / SERD: <span class="ov-drug" data-drug="Tamoxifen">Tamoxifen</span>, <span class="ov-drug" data-drug="Raloxifen">Raloxifen</span> · <span class="ov-drug" data-drug="Fulvestrant">Fulvestrant</span></li>
+            <li>Aromatase↓: <span class="ov-drug" data-drug="Anastrozol">Anastrozol</span>, <span class="ov-drug" data-drug="Letrozol">Letrozol</span>, <span class="ov-drug" data-drug="Exemestan">Exemestan</span></li>
           </ul>
         </td>
-        <td>Tamoxifen: <strong>Endometrium-Ca &amp; VTE</strong>; Prodrug über <strong>CYP2D6</strong> (starke Hemmer wie Paroxetin/Fluoxetin meiden!); Aromatasehemmer: <strong>Osteoporose</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Prostata &amp; BPH</span><span class="ov-badge is-warn">Antiandrogen</span></div>
-            <div class="ov-sub">AR-Block · GnRH · 5α-Reduktase</div>
+            <div class="ov-stack-head"><span>Antiandrogene</span><span class="ov-badge">Prostata / BPH</span></div>
+            <div class="ov-sub">AR-Block · GnRH · 5α-Reduktase↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>AR-Blocker: <span class="ov-drug" data-drug="Flutamid">Flutamid</span>, <span class="ov-drug" data-drug="Bicalutamid">Bicalutamid</span>, <span class="ov-drug" data-drug="Cyproteronacetat">Cyproteronacetat</span> (gegen GnRH-Flare-up)</li>
-            <li>GnRH-Analoga (Dauergabe → Downregulation): <span class="ov-drug" data-drug="Leuprorelin">Leuprorelin</span>, <span class="ov-drug" data-drug="Goserelin">Goserelin</span></li>
-            <li>5α-Reduktase↓ (DHT↓): <span class="ov-drug" data-drug="Finasterid">Finasterid</span>, <span class="ov-drug" data-drug="Dutasterid">Dutasterid</span> (BPH &amp; Alopezie)</li>
+            <li>AR-Blocker: <span class="ov-drug" data-drug="Flutamid">Flutamid</span>, <span class="ov-drug" data-drug="Bicalutamid">Bicalutamid</span>, <span class="ov-drug" data-drug="Cyproteronacetat">Cyproteronacetat</span></li>
+            <li>GnRH-Analoga: <span class="ov-drug" data-drug="Leuprorelin">Leuprorelin</span>, <span class="ov-drug" data-drug="Goserelin">Goserelin</span></li>
+            <li>5α-Reduktase↓: <span class="ov-drug" data-drug="Finasterid">Finasterid</span>, <span class="ov-drug" data-drug="Dutasterid">Dutasterid</span></li>
           </ul>
         </td>
-        <td><strong>Tamoxifen gehört zum Mamma-, nicht zum Prostatakarzinom!</strong> · Anabolika-Missbrauch: <strong>Lebertumoren / Peliosis hepatis</strong>, Hodenatrophie, Gynäkomastie, Epiphysenschluss</td>
       </tr>
     </tbody>
   </table>
@@ -3162,73 +2863,68 @@ export const DIAGRAMS = {
 
   'histamin-migraene-schema': {
     title: 'Kurzübersicht: Histamin, Anaphylaxie & Migräne (Dellas Kap. 10 & 42)',
-    caption: 'H₁-Blocker 1. Gen. sind ZNS-gängig (sedierend + anticholinerg), 2. Gen. nicht sedierend. Bei Anaphylaxie zählt Adrenalin i.m. sofort – H₁-Blocker & Glucocorticoide sind nur Ergänzung. Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Histamin-, Anaphylaxie- und Migräne-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Bereich &amp; Ziel</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">UAW, KI &amp; Klausur-Fallen</th>
+        <th scope="col">Bereich · Rezeptor · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>H<sub>1</sub>-Blocker (1. &amp; 2. Gen.)</span><span class="ov-badge is-primary">Allergie</span></div>
+            <div class="ov-stack-head"><span>H<sub>1</sub>-Blocker</span><span class="ov-badge">Allergie</span></div>
             <div class="ov-sub">H<sub>1</sub> (G<sub>q</sub>) · ZNS vs. peripher</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>1. Gen. (ZNS): <span class="ov-drug" data-drug="Diphenhydramin">Diphenhydramin</span>, <span class="ov-drug" data-drug="Dimenhydrinat">Dimenhydrinat</span>, <span class="ov-drug" data-drug="Doxylamin">Doxylamin</span>, <span class="ov-drug" data-drug="Clemastin">Clemastin</span>, <span class="ov-drug" data-drug="Promethazin">Promethazin</span> (auch Schlaf/Kinetose)</li>
-            <li>2. Gen. (kaum ZNS): <span class="ov-drug" data-drug="Cetirizin">Cetirizin</span>, <span class="ov-drug" data-drug="Levocetirizin">Levocetirizin</span>, <span class="ov-drug" data-drug="Loratadin">Loratadin</span>, <span class="ov-drug" data-drug="Desloratadin">Desloratadin</span>, <span class="ov-drug" data-drug="Bilastin">Bilastin</span>, <span class="ov-drug" data-drug="Fexofenadin">Fexofenadin</span> (keine QT↑)</li>
+            <li>1. Gen. (ZNS): <span class="ov-drug" data-drug="Diphenhydramin">Diphenhydramin</span>, <span class="ov-drug" data-drug="Dimenhydrinat">Dimenhydrinat</span>, <span class="ov-drug" data-drug="Doxylamin">Doxylamin</span>, <span class="ov-drug" data-drug="Clemastin">Clemastin</span>, <span class="ov-drug" data-drug="Promethazin">Promethazin</span></li>
+            <li>2. Gen. (peripher): <span class="ov-drug" data-drug="Cetirizin">Cetirizin</span>, <span class="ov-drug" data-drug="Levocetirizin">Levocetirizin</span>, <span class="ov-drug" data-drug="Loratadin">Loratadin</span>, <span class="ov-drug" data-drug="Desloratadin">Desloratadin</span>, <span class="ov-drug" data-drug="Bilastin">Bilastin</span>, <span class="ov-drug" data-drug="Fexofenadin">Fexofenadin</span></li>
           </ul>
         </td>
-        <td>1. Gen.: starke <strong>Sedierung &amp; anticholinerge UAW</strong> (Mundtrockenheit, Harnverhalt, Delir); H<sub>2</sub>-Rezeptor (G<sub>s</sub>) = Magensäure</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Anaphylaxie</span><span class="ov-badge is-danger">Notfall!</span></div>
-            <div class="ov-sub">α<sub>1</sub> + β<sub>2</sub> · Stufentherapie</div>
+            <div class="ov-stack-head"><span>Anaphylaxie</span><span class="ov-badge">Notfall</span></div>
+            <div class="ov-sub">α<sub>1</sub> / β<sub>2</sub> · H<sub>1</sub>↓ · NF-κB↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><strong>1. Wahl SOFORT:</strong> <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span> <strong>i.m.</strong> (0,3–0,5 mg Oberschenkel) + Volumen, O<sub>2</sub>, <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span></li>
-            <li>Sekundär (Spätreaktion): <span class="ov-drug" data-drug="Clemastin">Clemastin</span>/<span class="ov-drug" data-drug="Dimetinden">Dimetinden</span> + <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>/<span class="ov-drug" data-drug="Dexamethason">Dexamethason</span> i.v.</li>
+            <li>Akut: <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span> (i.m.), <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span></li>
+            <li>Add-on: <span class="ov-drug" data-drug="Clemastin">Clemastin</span>, <span class="ov-drug" data-drug="Dimetinden">Dimetinden</span>, <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>, <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></li>
           </ul>
         </td>
-        <td>H<sub>1</sub>-Blocker &amp; Glucocorticoide sind <strong>kein Ersatz für Adrenalin i.m.!</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Migräne – Akut</span><span class="ov-badge is-success">5-HT<sub>1B/1D</sub></span></div>
-            <div class="ov-sub">NSAR · Triptane (CGRP↓)</div>
+            <div class="ov-stack-head"><span>Migräne – Akut</span><span class="ov-badge">5-HT<sub>1B/1D</sub></span></div>
+            <div class="ov-sub">COX↓ · Vasokonstriktion &amp; CGRP↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Leicht: <span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span>, <span class="ov-drug" data-drug="Acetylsalicylsäure">ASS</span>, <span class="ov-drug" data-drug="Naproxen">Naproxen</span>, <span class="ov-drug" data-drug="Paracetamol">Paracetamol</span> (+ <span class="ov-drug" data-drug="Metoclopramid">MCP</span>)</li>
-            <li>Triptane: <span class="ov-drug" data-drug="Sumatriptan">Sumatriptan</span>, <span class="ov-drug" data-drug="Rizatriptan">Rizatriptan</span>, <span class="ov-drug" data-drug="Zolmitriptan">Zolmitriptan</span>, <span class="ov-drug" data-drug="Naratriptan">Naratriptan</span> (längste HWZ)</li>
+            <li>NSAR / Analgetika: <span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span>, <span class="ov-drug" data-drug="Acetylsalicylsäure">ASS</span>, <span class="ov-drug" data-drug="Naproxen">Naproxen</span>, <span class="ov-drug" data-drug="Paracetamol">Paracetamol</span> (+ <span class="ov-drug" data-drug="Metoclopramid">MCP</span>)</li>
+            <li>Triptane: <span class="ov-drug" data-drug="Sumatriptan">Sumatriptan</span>, <span class="ov-drug" data-drug="Rizatriptan">Rizatriptan</span>, <span class="ov-drug" data-drug="Zolmitriptan">Zolmitriptan</span>, <span class="ov-drug" data-drug="Naratriptan">Naratriptan</span></li>
           </ul>
         </td>
-        <td>Triptane: <strong>KI KHK, Z. n. MI/Stroke, pAVK, unkontrollierte HTN</strong> · <span class="ov-drug" data-drug="Ergotamin">Ergotamin</span> obsolet (Ergotismus)</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Migräne – Prophylaxe</span><span class="ov-badge is-warn">Dauer</span></div>
-            <div class="ov-sub">Anfallsfrequenz↓ · CGRP-Ak</div>
+            <div class="ov-stack-head"><span>Migräne – Prophylaxe</span><span class="ov-badge">Dauer</span></div>
+            <div class="ov-sub">β-Block · Antiepileptika · CGRP-R↓</div>
           </div>
         </th>
-        <td>1. Wahl: <span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Topiramat">Topiramat</span>, <span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>, <span class="ov-drug" data-drug="Flunarizin">Flunarizin</span> · CGRP-R-Ak: <span class="ov-drug" data-drug="Erenumab">Erenumab</span></td>
-        <td><strong>MOH-Regel:</strong> Triptane/Analgetika an <strong>&lt; 10 Tagen/Monat</strong> → sonst Medikamentenübergebrauchskopfschmerz!</td>
+        <td><span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Topiramat">Topiramat</span>, <span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>, <span class="ov-drug" data-drug="Flunarizin">Flunarizin</span> · <span class="ov-drug" data-drug="Erenumab">Erenumab</span></td>
       </tr>
     </tbody>
   </table>
@@ -3237,78 +2933,73 @@ export const DIAGRAMS = {
 
   'anaesthetika-schema': {
     title: 'Kurzübersicht: Lokalanästhetika, Narkotika & Muskelrelaxanzien (Dellas Kap. 17)',
-    caption: 'Lokalanästhetika blockieren spannungsabhängige Na⁺-Kanäle von intrazellulär (zuerst dünne marklose C-/Aδ-Schmerzfasern). Bupivacain ist am kardiotoxischsten (Antidot: Lipidemulsion). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Anästhetika- und Muskelrelaxanzien-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Ziel</th>
-        <th scope="col">Wirkstoffe &amp; Eigenschaften</th>
-        <th scope="col" class="ov-danger">UAW, Toxizität &amp; Antidot</th>
+        <th scope="col">Klasse · Ort · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Lokalanästhetika</span><span class="ov-badge is-primary">Na<sup>+</sup>-Block</span></div>
-            <div class="ov-sub">Amide (2 „i“) · Ester (1 „i“)</div>
+            <div class="ov-stack-head"><span>Lokalanästhetika</span><span class="ov-badge">Na<sup>+</sup>-Block</span></div>
+            <div class="ov-sub">spannungsabh. Na<sup>+</sup>-Kanal (intrazell.)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Säureamide: <span class="ov-drug" data-drug="Lidocain">Lidocain</span>, <span class="ov-drug" data-drug="Bupivacain">Bupivacain</span> (lang), <span class="ov-drug" data-drug="Ropivacain">Ropivacain</span>, <span class="ov-drug" data-drug="Mepivacain">Mepivacain</span>, <span class="ov-drug" data-drug="Articain">Articain</span>, <span class="ov-drug" data-drug="Prilocain">Prilocain</span></li>
-            <li>Ester: <span class="ov-drug" data-drug="Procain">Procain</span>, <span class="ov-drug" data-drug="Tetracain">Tetracain</span> (Plasmacholinesterase → PABA-Allergie!)</li>
+            <li>Säureamide: <span class="ov-drug" data-drug="Lidocain">Lidocain</span>, <span class="ov-drug" data-drug="Bupivacain">Bupivacain</span>, <span class="ov-drug" data-drug="Ropivacain">Ropivacain</span>, <span class="ov-drug" data-drug="Mepivacain">Mepivacain</span>, <span class="ov-drug" data-drug="Articain">Articain</span>, <span class="ov-drug" data-drug="Prilocain">Prilocain</span></li>
+            <li>Ester: <span class="ov-drug" data-drug="Procain">Procain</span>, <span class="ov-drug" data-drug="Tetracain">Tetracain</span></li>
           </ul>
         </td>
-        <td>Schwache Basen → <strong>geringere Wirkung im sauren Entzündungsgewebe</strong>; Bupivacain: stark <strong>kardiotoxisch</strong>; Prilocain: <strong>Met-Hb</strong>; LAST-Antidot: <span class="ov-drug" data-drug="Lipidemulsion">Lipidemulsion</span> 20 %</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Injektionsnarkotika</span><span class="ov-badge is-success">i.v.</span></div>
-            <div class="ov-sub">GABA<sub>A</sub> · NMDA</div>
+            <div class="ov-stack-head"><span>Injektionsnarkotika</span><span class="ov-badge">i.v.</span></div>
+            <div class="ov-sub">GABA<sub>A</sub>↑ · NMDA↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Propofol">Propofol</span> (Einleitung/TIVA, antiemetisch) · <span class="ov-drug" data-drug="Ketamin">Ketamin</span>/<span class="ov-drug" data-drug="Esketamin">Esketamin</span> (NMDA↓, <strong>analgetisch</strong>, Kreislauf stabil)</li>
-            <li><span class="ov-drug" data-drug="Thiopental">Thiopental</span> (Erwachen durch <strong>Umverteilung</strong>) · <span class="ov-drug" data-drug="Etomidat">Etomidat</span> (kreislaufstabil)</li>
+            <li>GABA<sub>A</sub>: <span class="ov-drug" data-drug="Propofol">Propofol</span>, <span class="ov-drug" data-drug="Thiopental">Thiopental</span>, <span class="ov-drug" data-drug="Etomidat">Etomidat</span></li>
+            <li>NMDA↓: <span class="ov-drug" data-drug="Ketamin">Ketamin</span>, <span class="ov-drug" data-drug="Esketamin">Esketamin</span></li>
           </ul>
         </td>
-        <td>Propofol: RR↓, Atemdepression, PRIS; Ketamin: Albträume (+ Midazolam); Etomidat: <strong>NNR-Suppression</strong> (keine Dauerinfusion!)</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Inhalationsnarkotika</span><span class="ov-badge is-warn">volatil / Gas</span></div>
-            <div class="ov-sub">Potenz = 1/MAC · MH-Trigger</div>
+            <div class="ov-stack-head"><span>Inhalationsnarkotika</span><span class="ov-badge">volatil / Gas</span></div>
+            <div class="ov-sub">ZNS · GABA<sub>A</sub>↑ / NMDA↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Volatil: <span class="ov-drug" data-drug="Sevofluran">Sevofluran</span>, <span class="ov-drug" data-drug="Desfluran">Desfluran</span>, <span class="ov-drug" data-drug="Isofluran">Isofluran</span> (niedrige Blut-Gas-Löslichkeit = schnelles An-/Abfluten)</li>
-            <li><span class="ov-drug" data-drug="Lachgas">Lachgas</span> (N<sub>2</sub>O: analgetisch, MAC &gt; 100 %, diffundiert in Hohlräume, Vit. B<sub>12</sub>↓)</li>
+            <li>Volatil: <span class="ov-drug" data-drug="Sevofluran">Sevofluran</span>, <span class="ov-drug" data-drug="Desfluran">Desfluran</span>, <span class="ov-drug" data-drug="Isofluran">Isofluran</span></li>
+            <li>Gas: <span class="ov-drug" data-drug="Lachgas">Lachgas</span> (N<sub>2</sub>O)</li>
           </ul>
         </td>
-        <td><strong>Maligne Hyperthermie</strong> (volatile Anästhetika + Succinylcholin; RYR1 → Ca<sup>2+</sup>↑↑, Rigor, CO<sub>2</sub>↑↑, Fieber) → Antidot: <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span> i.v.!</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Muskelrelaxanzien</span><span class="ov-badge is-danger">N<sub>M</sub>-Rezeptor</span></div>
-            <div class="ov-sub">depolarisierend vs. kompetitiv</div>
+            <div class="ov-stack-head"><span>Muskelrelaxanzien</span><span class="ov-badge">N<sub>M</sub>-Rezeptor</span></div>
+            <div class="ov-sub">Endplatte · depolarisierend vs. kompetitiv</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Depolarisierend: <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span> (<span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span>, Blitzintubation, Faszikulationen)</li>
-            <li>Nicht-depolarisierend: <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span>/<span class="ov-drug" data-drug="Cisatracurium">Cisatracurium</span> (Hofmann-Elimination!)</li>
+            <li>Depolarisierend: <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span> (<span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span>)</li>
+            <li>Nicht-depolarisierend: <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span>, <span class="ov-drug" data-drug="Cisatracurium">Cisatracurium</span></li>
           </ul>
         </td>
-        <td>Succinylcholin: <strong>Hyperkaliämie &amp; MH</strong>; Antagonisierung: <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span> (+ Atropin) oder <span class="ov-drug" data-drug="Sugammadex">Sugammadex</span> (Rocuronium); Verstärkung durch <strong>Aminoglykoside</strong> (<span class="ov-drug" data-drug="Gentamicin">Gentamicin</span>)</td>
       </tr>
     </tbody>
   </table>
@@ -3317,135 +3008,115 @@ export const DIAGRAMS = {
 
   'sedativa-hypnotika-schema': {
     title: 'Kurzübersicht: Benzodiazepine, Z-Substanzen & Barbiturate (Dellas Kap. 18)',
-    caption: 'Benzodiazepine steigern die Öffnungsfrequenz des GABA-A-Cl⁻-Kanals (nur bei vorhandenem GABA → hohe therapeutische Breite), Barbiturate verlängern die Öffnungsdauer (direkt aktivierend → Atemstillstand!). Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Benzodiazepine- und Hypnotika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Wirkdauer</th>
-        <th scope="col">Wirkstoffe &amp; Profil</th>
-        <th scope="col" class="ov-danger">UAW, Risiken &amp; Antidot</th>
+        <th scope="col">Klasse · Rezeptor · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Benzodiazepine</span><span class="ov-badge is-primary">Frequenz↑</span></div>
-            <div class="ov-sub">GABA<sub>A</sub> (nur mit GABA) · 5 Effekte*</div>
+            <div class="ov-stack-head"><span>Benzodiazepine</span><span class="ov-badge">GABA<sub>A</sub> · Frequenz↑</span></div>
+            <div class="ov-sub">allosterisch · nur mit GABA</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Kurz: <span class="ov-drug" data-drug="Midazolam">Midazolam</span> (Endoskopie, Prämedikation, Status)</li>
-            <li>Mittel („<strong>LOT</strong>“ = direkte Glucuronidierung): <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span>, <span class="ov-drug" data-drug="Oxazepam">Oxazepam</span>, <span class="ov-drug" data-drug="Temazepam">Temazepam</span> · <span class="ov-drug" data-drug="Alprazolam">Alprazolam</span></li>
-            <li>Lang (aktive Metabolite → Kumulation!): <span class="ov-drug" data-drug="Diazepam">Diazepam</span> (HWZ &gt; 50 h), <span class="ov-drug" data-drug="Clonazepam">Clonazepam</span>, <span class="ov-drug" data-drug="Flunitrazepam">Flunitrazepam</span></li>
+            <li>Kurz: <span class="ov-drug" data-drug="Midazolam">Midazolam</span></li>
+            <li>Mittel: <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span>, <span class="ov-drug" data-drug="Oxazepam">Oxazepam</span>, <span class="ov-drug" data-drug="Temazepam">Temazepam</span>, <span class="ov-drug" data-drug="Alprazolam">Alprazolam</span></li>
+            <li>Lang: <span class="ov-drug" data-drug="Diazepam">Diazepam</span>, <span class="ov-drug" data-drug="Clonazepam">Clonazepam</span>, <span class="ov-drug" data-drug="Flunitrazepam">Flunitrazepam</span> · Antagonist: <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span></li>
           </ul>
         </td>
-        <td><strong>Abhängigkeit &amp; Toleranz</strong> nach 2–4 Wo. (ausschleichen!), Sturzgefahr &amp; paradoxe Erregung im Alter, <strong>Atemdepression + Alkohol/Opioide</strong>, „Floppy Infant“</td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Z-Drugs &amp; Anxiolyse</span><span class="ov-badge is-success">α<sub>1</sub> / 5-HT<sub>1A</sub></span></div>
-            <div class="ov-sub">hypnotisch · ohne Sucht</div>
+            <div class="ov-stack-head"><span>Z-Drugs &amp; Anxiolyse</span><span class="ov-badge">α<sub>1</sub> / 5-HT<sub>1A</sub></span></div>
+            <div class="ov-sub">GABA<sub>A</sub>-α<sub>1</sub> · 5-HT<sub>1A</sub>-Partialagonist</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Z-Substanzen (α<sub>1</sub>-selektiv): <span class="ov-drug" data-drug="Zolpidem">Zolpidem</span>, <span class="ov-drug" data-drug="Zopiclon">Zopiclon</span></li>
-            <li>Ohne Sucht: <span class="ov-drug" data-drug="Buspiron">Buspiron</span> (5-HT<sub>1A</sub>-Partialagonist, verzögerte Anxiolyse, nicht sedierend)</li>
-          </ul>
-        </td>
-        <td>Z-Drugs: <strong>ebenfalls Suchtgefahr &amp; Sturzrisiko!</strong> · Antidot BZD/Z-Drugs: <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span> i.v. (<strong>HWZ ~1 h</strong> → Re-Sedierung!)</td>
+        <td><span class="ov-drug" data-drug="Zolpidem">Zolpidem</span>, <span class="ov-drug" data-drug="Zopiclon">Zopiclon</span> · <span class="ov-drug" data-drug="Buspiron">Buspiron</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Barbiturate</span><span class="ov-badge is-danger">Dauer↑</span></div>
-            <div class="ov-sub">auch ohne GABA direkt öffnend!</div>
+            <div class="ov-stack-head"><span>Barbiturate</span><span class="ov-badge">GABA<sub>A</sub> · Dauer↑</span></div>
+            <div class="ov-sub">auch ohne GABA direkt öffnend</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span> (Epilepsie-Reserve), <span class="ov-drug" data-drug="Thiopental">Thiopental</span> (Narkose)</td>
-        <td>Hohe Gefahr <strong>Atemdepression</strong> (Flumazenil <strong>unwirksam!</strong>), starker <strong>CYP/UGT-Induktor</strong>; Intox.: <strong>Harnalkalisierung</strong> (NaHCO<sub>3</sub> → Ion-Trapping)</td>
+        <td><span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span>, <span class="ov-drug" data-drug="Thiopental">Thiopental</span></td>
       </tr>
     </tbody>
   </table>
-  <div class="ov-note">* <strong>5 BZD-Effekte:</strong> anxiolytisch, sedierend/hypnotisch, antikonvulsiv, zentral muskelrelaxierend, <strong>anterograde Amnesie</strong> (<strong>nicht</strong> antipsychotisch &amp; nicht analgetisch!).</div>
 </div>`,
   },
 
   'parkinson-schema': {
     title: 'Kurzübersicht: Antiparkinsonmittel (Dellas Kap. 22)',
-    caption: 'Therapieziel ist der Ausgleich des striatalen Dopaminmangels (und relativen ACh-Überschusses). L-DOPA immer mit peripherem Decarboxylasehemmer kombinieren und getrennt von eiweißreichen Mahlzeiten einnehmen! Wirkstoffe aus der aktuellen Frage sind blau hervorgehoben.',
+    caption: '',
     defaultOpen: true,
     svg: `
 <div class="ov-matrix-wrap" role="region" aria-label="Antiparkinsonmittel-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
-        <th scope="col">Klasse &amp; Ziel</th>
-        <th scope="col">Wirkstoffe &amp; Einsatz</th>
-        <th scope="col" class="ov-danger">UAW, Interaktionen &amp; Fallen</th>
+        <th scope="col">Klasse · Ort · Mechanismus</th>
+        <th scope="col">Wirkstoffe</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>L-DOPA + DDC↓</span><span class="ov-badge is-primary">Goldstandard</span></div>
-            <div class="ov-sub">BHS-gängige Vorstufe (LNAA)</div>
+            <div class="ov-stack-head"><span>L-DOPA + DDC↓</span><span class="ov-badge">Striatum</span></div>
+            <div class="ov-sub">Dopamin-Vorstufe + periph. DDC-Block</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Levodopa">Levodopa</span> immer fix mit peripherem DDC-Hemmer: <span class="ov-drug" data-drug="Carbidopa">Carbidopa</span> oder <span class="ov-drug" data-drug="Benserazid">Benserazid</span></td>
-        <td><strong>Eiweißreiche Mahlzeiten hemmen Aufnahme!</strong> · Akut: Übelkeit (<span class="ov-drug" data-drug="Domperidon">Domperidon</span>, <strong>nie MCP!</strong>), Orthostase, Psychosen · Langzeit: <strong>Wearing-off / On-Off &amp; Dyskinesien</strong></td>
+        <td><span class="ov-drug" data-drug="Levodopa">Levodopa</span> + <span class="ov-drug" data-drug="Carbidopa">Carbidopa</span> / <span class="ov-drug" data-drug="Benserazid">Benserazid</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Dopaminagonisten</span><span class="ov-badge is-success">D<sub>2</sub> / D<sub>3</sub></span></div>
-            <div class="ov-sub">längere HWZ · weniger Dyskinesien</div>
+            <div class="ov-stack-head"><span>Dopaminagonisten</span><span class="ov-badge">D<sub>2</sub> / D<sub>3</sub></span></div>
+            <div class="ov-sub">direkte Rezeptorstimulation</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Nicht-ergolin (1. Wahl): <span class="ov-drug" data-drug="Ropinirol">Ropinirol</span>, <span class="ov-drug" data-drug="Pramipexol">Pramipexol</span>, <span class="ov-drug" data-drug="Rotigotin">Rotigotin</span> (Pflaster) · <span class="ov-drug" data-drug="Apomorphin">Apomorphin</span> (s.c. Off-Phasen)</li>
-            <li>Ergolin (Reserve): <span class="ov-drug" data-drug="Bromocriptin">Bromocriptin</span>, <span class="ov-drug" data-drug="Cabergolin">Cabergolin</span></li>
+            <li>Nicht-ergolin: <span class="ov-drug" data-drug="Ropinirol">Ropinirol</span>, <span class="ov-drug" data-drug="Pramipexol">Pramipexol</span>, <span class="ov-drug" data-drug="Rotigotin">Rotigotin</span>, <span class="ov-drug" data-drug="Apomorphin">Apomorphin</span></li>
+            <li>Ergolin: <span class="ov-drug" data-drug="Bromocriptin">Bromocriptin</span>, <span class="ov-drug" data-drug="Cabergolin">Cabergolin</span></li>
           </ul>
         </td>
-        <td>Schlafattacken, <strong>Impulskontrollstörungen</strong> (Spielsucht), Halluzinationen, Orthostase; ergoline: <strong>Herzklappen- &amp; Retroperitonealfibrose</strong> (5-HT<sub>2B</sub>)!</td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Abbauhemmer</span><span class="ov-badge is-warn">MAO-B / COMT</span></div>
-            <div class="ov-sub">Dopamin- / L-DOPA-HWZ↑</div>
+            <div class="ov-stack-head"><span>Abbauhemmer</span><span class="ov-badge">MAO-B / COMT</span></div>
+            <div class="ov-sub">Dopamin- / L-DOPA-Abbau↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>MAO-B↓ (zentral): <span class="ov-drug" data-drug="Selegilin">Selegilin</span>, <span class="ov-drug" data-drug="Rasagilin">Rasagilin</span>, <span class="ov-drug" data-drug="Safinamid">Safinamid</span></li>
-            <li>COMT↓ (nur mit L-DOPA!): <span class="ov-drug" data-drug="Entacapon">Entacapon</span>, <span class="ov-drug" data-drug="Opicapon">Opicapon</span> (peripher, Urin orange) · <span class="ov-drug" data-drug="Tolcapon">Tolcapon</span> (Reserve)</li>
+            <li>MAO-B↓ (ZNS): <span class="ov-drug" data-drug="Selegilin">Selegilin</span>, <span class="ov-drug" data-drug="Rasagilin">Rasagilin</span>, <span class="ov-drug" data-drug="Safinamid">Safinamid</span></li>
+            <li>COMT↓: <span class="ov-drug" data-drug="Entacapon">Entacapon</span>, <span class="ov-drug" data-drug="Opicapon">Opicapon</span>, <span class="ov-drug" data-drug="Tolcapon">Tolcapon</span></li>
           </ul>
         </td>
-        <td>Tolcapon: <strong>tödliche Hepatitiden</strong> (Leberwerte!); MAO-B + SSRI/SNRI/Pethidin → <strong>Serotonin-Syndrom</strong></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>NMDA &amp; M-Block</span><span class="ov-badge is-danger">Spezial / KI</span></div>
-            <div class="ov-sub">Dyskinesien · Tremor</div>
+            <div class="ov-stack-head"><span>NMDA- &amp; M-Block</span><span class="ov-badge">Striatum</span></div>
+            <div class="ov-sub">Glutamat↓ · zentrales ACh↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li><span class="ov-drug" data-drug="Amantadin">Amantadin</span> (NMDA↓ → L-DOPA-Dyskinesien &amp; akinetische Krise i.v.)</li>
-            <li><span class="ov-drug" data-drug="Biperiden">Biperiden</span> (zentral anticholinerg → v. a. <strong>Tremor</strong> &amp; Frühdyskinesie, nicht Hypokinese!)</li>
-          </ul>
-        </td>
-        <td>Amantadin: Livedo reticularis, <strong>QT↑</strong>; Biperiden: Delir/Demenz-Risiko · <strong>Streng KI bei Parkinson:</strong> D<sub>2</sub>-Blocker (<span class="ov-drug" data-drug="Haloperidol">Haloperidol</span>, <span class="ov-drug" data-drug="Metoclopramid">MCP</span>) → bei Psychose nur Clozapin/Quetiapin!</td>
+        <td><span class="ov-drug" data-drug="Amantadin">Amantadin</span> (NMDA↓) · <span class="ov-drug" data-drug="Biperiden">Biperiden</span> (M↓)</td>
       </tr>
     </tbody>
   </table>
