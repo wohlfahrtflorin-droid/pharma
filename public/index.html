@@ -39,7 +39,6 @@
     <nav class="nav-tabs" aria-label="Hauptnavigation">
       <button class="tab-btn" data-view="learn" id="tabLearn">Übersicht</button>
       <button class="tab-btn" data-view="quiz" id="tabQuiz">Kreuzen</button>
-      <button class="tab-btn" data-view="reference" id="tabReference" title="Formelkarten, Kurven &amp; Wirkstoff-Übersichten">Formeln</button>
       <button class="tab-btn" data-view="stats" id="tabStats">Statistik</button>
     </nav>
 
@@ -486,39 +485,7 @@
   </div>
 </div>
 
-<!-- VIEW 3: FORMELN & ÜBERSICHTEN -->
-<div class="view-shell" id="viewReference" hidden>
-  <div class="container-narrow">
-    <section class="card ref-toolbar-card">
-      <div class="card-head ref-toolbar-head">
-        <div>
-          <h2 class="section-title">Formelsammlung &amp; Übersichten</h2>
-          <span class="muted-sm">Alle Formelkarten, PK/PD-Kurven, Mechanismen &amp; Wirkstoff-Kacheln zum schnellen Nachschlagen</span>
-        </div>
-        <span class="badge" id="refCountBadge">0</span>
-      </div>
-
-      <div class="ref-controls">
-        <div class="search-wrap ref-search-wrap">
-          <input type="search" id="refSearch" placeholder="Thema, Wirkstoff, Formel oder Kapitel suchen…" aria-label="Formeln und Übersichten durchsuchen">
-        </div>
-        <button type="button" class="btn btn-sm" id="btnRefToggleAll" title="Alle sichtbaren Karten auf- oder zuklappen">Alle aufklappen</button>
-      </div>
-
-      <div class="ref-cat-row" id="refCatTabs" role="tablist" aria-label="Kategorien filtern"></div>
-    </section>
-
-    <div class="ref-list" id="refList"></div>
-
-    <div class="card empty-state" id="refEmpty" hidden>
-      <h3>Keine passenden Karten gefunden.</h3>
-      <p>Passe den Suchbegriff oder die Kategorie an.</p>
-      <button type="button" class="btn btn-primary" id="btnRefReset" style="margin-top:0.85rem;">Filter zurücksetzen</button>
-    </div>
-  </div>
-</div>
-
-<!-- VIEW 4: STATISTIK -->
+<!-- VIEW 3: STATISTIK -->
 <div class="view-shell" id="viewStats" hidden>
   <div class="container-narrow stats-compact">
     <div class="stats-scope-bar">
@@ -1041,6 +1008,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=159"></script>
+<script type="module" src="/app.js?v=160"></script>
 </body>
 </html>

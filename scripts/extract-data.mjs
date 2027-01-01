@@ -816,12 +816,86 @@ function normalizePharmaText(str) {
   return s;
 }
 
+const TRAILING_ABBREV_RE = /(?:\b(?:i\.v|i\.m|s\.c|p\.o|z\.B|d\.h|u\.a|o\.ä|u\.ä|z\.T|i\.d\.R|etc|usw|bzw|ca|sog|v\.a|ggf|evtl|inkl|Nr|Abb|Kap|St|Dr|Prof|Mio|Mrd|Std|Tabl|Tr|v\.Chr|n\.Chr)|[a-z]\.[a-z])\.$/i;
+
+// Case-sensitive finite German verbs (avoids matching capitalized nominalized infinitives like "Das Entstehen...")
+const LOWER_FINITE_VERB_RE = /\b(ist|sind|war|waren|wäre|wären|hat|haben|hatte|hatten|hätte|hätten|wird|werden|wurde|wurden|würde|würden|kann|können|konnte|konnten|könnte|könnten|muss|muß|müssen|musste|mußte|müsste|müßte|soll|sollen|sollte|sollten|solle|darf|dürfen|durfte|dürfte|mag|mögen|lässt|läßt|lassen|ließ|bleibt|bleiben|liegt|liegen|steht|stehen|geht|gehen|kommt|kommen|gibt|geben|macht|machen|nimmt|nehmen|zeigt|zeigen|führt|führen|hemmt|hemmen|wirkt|wirken|senkt|senken|erhöht|erhöhen|steigt|steigen|fällt|fallen|blockiert|blockieren|aktiviert|aktivieren|stimuliert|stimulieren|bindet|binden|verursacht|verursachen|bedingt|bedingen|gehört|gehören|tritt|treten|trägt|tragen|vermindert|vermindern|verstärkt|verstärken|beschleunigt|beschleunigen|reduziert|reduzieren|verbessert|verbessern|verlängert|verlängern|verkürzt|verkürzen|verhindert|verhindern|bewirkt|bwirkt|bewirken|erzeugt|erzeugen|enthält|enthalten|besteht|bestehen|besitzt|besitzen|setzt|setzen|baut|bauen|greift|greifen|inaktiviert|inaktivieren|erleichtert|erleichtern|verdrängt|verdrängen|interagiert|interagieren|blockt|blocken|beruht|beruhen|spricht|sprechen|trifft|treffen|braucht|brauchen|bedarf|bedürfen|erfordert|erfordern|schützt|schützen|ermöglicht|ermöglichen|vermeidet|vermeiden|entwickelt|entwickeln|erleidet|erleiden|verwendet|verwenden|verschreibt|verschreiben|kombiniert|kombinieren|wechselt|wechseln|ruft|rufen|stellt|stellen|bildet|bilden|wandelt|wandeln|fördert|fördern|verzögert|verzögern|schwächt|schwächen|induziert|induzieren|inhibiert|inhibieren|beträgt|betragen|handelt|handeln|stört|stören|reicht|reichen|gilt|gelten|entsteht|entstehen|schädigt|schädigen|öffnet|öffnen|schließt|schließen|schläft|schlafen|steuert|steuern|unterliegt|unterliegen|erzielt|erzielen|erreicht|erreichen|hebt|heben|heilt|heilen|löst|lösen|spaltet|spalten|überwiegt|überwiegen|verringert|verringern|reagiert|reagieren|verträgt|vertragen|bietet|bieten|empfiehlt|empfehlen|unterdrückt|unterdrücken|dilatiert|dilatieren|kontrahiert|kontrahieren|relaxiert|relaxieren|verengt|verengen|erweitert|erweitern|steigert|steigern|beschreibt|beschreiben|erklärt|erklären|beinhaltet|beinhalten|unterscheidet|unterscheiden|verläuft|verlaufen|zerstört|zerstören|weist|weisen|aufweist|aufweisen|verliert|verlieren|gewinnt|gewinnen|spielt|spielen|hängt|hängen|entspricht|entsprechen|übersteigt|übersteigen|unterschreitet|unterschreiten|überschreitet|überschreiten|passiert|passieren|gelangt|gelangen|diffundiert|diffundieren|akkumuliert|akkumulieren|kumuliert|kumulieren|konkurriert|konkurrieren|antagonisiert|antagonisieren|potenziert|potenzieren|sensibilisiert|sensibilisieren|desensibilisiert|normalisiert|normalisieren|stabilisiert|stabilisieren|neutralisiert|neutralisieren|eliminiert|eliminieren|metabolisiert|metabolisieren|resorbiert|resorbieren|sezerniert|sezernieren|exkretiert|filtriert|verstoffwechselt|ausscheidet|ausscheiden|aufnimmt|aufnehmen|abgibt|abgeben|freisetzt|freisetzen|eintritt|eintreten|auftritt|auftreten|eingeht|eingehen|auslöst|auslösen|hervorruft|hervorrufen|absetzt|absetzen|einnimmt|einnehmen|verschlechtert|verschlechtern|bessert|bessern|lindert|lindern|beendet|beenden|stoppt|stoppen|beginnt|beginnen|startet|starten|dauert|dauern|strebt|streben|bevorzugt|bevorzugen|zählt|zählen|rechnet|rechnen|dient|dienen|vermag|pflegt|droht|drohen|genügt|genügen|taugt|passt|paßt|stimmt|stimmen|fehlt|fehlen|steckt|stecken|sorgt|sorgen|schadet|schaden|nutzt|nützt|hilft|helfen|rettet|retten|tötet|töten|vergiftet|vergiften|überlebt|überleben|stirbt|sterben|blutet|bluten|eignet|eignen|beobachtet|beobachten|fließen|fließt|verbreitert|verbreitern|verfügt|verfügen|interferiert|interferieren|erfolgt|erfolgen|wiederherstellt|verändert|verändern|trennt|trennen|bremst|bremsen|verlangsamt|verlangsamen|unterbricht|unterbrechen|verursachte|erhöhte|senkte|hemmte|blockierte|aktivierte|führte|bewirkte|wirkte|verstärkte|reduzierte|beschleunigte|verlängerte|verhinderte|schützte|entwickelte|raten|sagen)\b/;
+
+// Elliptical standalone sentences that open directly with a capitalized finite verb (e.g. "Ist gut liquorgängig.")
+const LEADING_ELLIPTICAL_VERB_RE = /^(Ist|Sind|Hat|Haben|Wird|Werden|Kann|Können|Muss|Muß|Müssen|Sollte|Sollten|Darf|Dürfen|Hemmt|Wirkt|Schädigt|Schützt|Verhindert|Erhöht|Senkt|Blockiert|Führt|Bewirkt|Bedingt|Bindet|Steigert|Vermindert)\b/;
+
+function isIncompleteStem(stem) {
+  const s = stem.trim();
+  if (/[?!.:»"“)]$/.test(s)) return false;
+  if (/Welche Aussage trifft\b.*\bzu$/i.test(s)) return false;
+  return true;
+}
+
+function isSentenceOption(opt, stemIncomplete) {
+  const t = opt.trim();
+  if (!t || stemIncomplete) return false;
+  const body = t.endsWith('.') && !TRAILING_ABBREV_RE.test(t) ? t.slice(0, -1).trim() : t;
+  if (/^[a-zäöü]/.test(body)) return false;
+  if (body.split(/\s+/).length < 2) return false;
+  if (/^(Schließen|Legen|Erhöhen|Verschreiben|Absetzen|Umsetzen|Geben|Vermeiden|Reduzieren|Steigern|Senken|Hemmen|Blockieren)\s+(von|der|des|die|das|eines|einer|einem|einen)\b/.test(body)) {
+    return false;
+  }
+  if (/^Indem\b/.test(body)) return false;
+  if (/^(Um\s+.+\szu\s+\S+|Damit\s+|Weil\s+)/.test(body)) return true;
+  if (/^[A-Za-zÄÖÜäöüß0-9α-ωΑ-Ω\- ]+:\s/.test(body) && !LOWER_FINITE_VERB_RE.test(body)) {
+    return false;
+  }
+  if (LEADING_ELLIPTICAL_VERB_RE.test(body)) return true;
+  return LOWER_FINITE_VERB_RE.test(body);
+}
+
+function stripOptionPeriod(opt) {
+  const t = opt.trim();
+  if (t.endsWith('.') && !TRAILING_ABBREV_RE.test(t)) {
+    return t.slice(0, -1).trim();
+  }
+  return t;
+}
+
+function ensureOptionPeriod(opt) {
+  const t = opt.trim();
+  return /[.?!]$/.test(t) ? t : `${t}.`;
+}
+
+function normalizeOptionPunctuation(options, stem) {
+  const hasNonAbbrevDot = options.some((o) => {
+    const t = o.trim();
+    return t.endsWith('.') && !TRAILING_ABBREV_RE.test(t);
+  });
+  if (!hasNonAbbrevDot) return options;
+
+  const stemIncomplete = isIncompleteStem(stem);
+  if (stemIncomplete) {
+    return options.map(stripOptionPeriod);
+  }
+
+  const sentFlags = options.map((o) => isSentenceOption(o, false));
+  const sentCount = sentFlags.filter(Boolean).length;
+  const dotCount = options.filter((o) => {
+    const t = o.trim();
+    return t.endsWith('.') && !TRAILING_ABBREV_RE.test(t);
+  }).length;
+
+  if (sentCount === options.length || (sentCount >= options.length - 1 && dotCount >= options.length - 1)) {
+    return options.map(ensureOptionPeriod);
+  }
+  if (sentCount === 0) {
+    return options.map(stripOptionPeriod);
+  }
+  return options.map((o, i) => (sentFlags[i] ? ensureOptionPeriod(o) : stripOptionPeriod(o)));
+}
+
 for (const q of allRaw) {
   let text = normalizePharmaText(String(q.text || '').trim());
   if (q.id === 204) {
     text = text.replace('Ein 5-jähriger Mann', 'Ein 50-jähriger Mann');
   }
-  const options = (q.options || []).map((o) => normalizePharmaText(String(o).trim()));
+  let options = (q.options || []).map((o) => normalizePharmaText(String(o).trim()));
   let explanation = normalizePharmaText(String(q.explanation || '').trim());
   let uncertain = Boolean(q.uncertain);
   let uncertainNote = q.uncertainNote ? String(q.uncertainNote).trim() : null;
@@ -859,6 +933,10 @@ for (const q of allRaw) {
       kTypeParsed++;
     }
   }
+
+  // 2b. Clean trailing periods on non-sentence options (keywords, drug names, numbers, fragments)
+  // while preserving periods on standalone full sentences and real abbreviations (e.g. i.v., i.m., s.c.)
+  options = normalizeOptionPunctuation(options, text);
 
   // 3. Parse inline table for Question #4 (AUC table)
   let table = null;
