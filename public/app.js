@@ -152,8 +152,8 @@ let state = {
   theme: 'light',
   shuffleOptions: false,
   autoNext: false,
-  showDrugTags: true,
-  showDiagrams: true,
+  showDrugTags: false,
+  showDiagrams: false,
   diagramOpen: {},      // diagramId -> boolean (persisted open/collapsed state per solution diagram)
   diagramsDefaultOpen: null, // null | boolean (fallback preference for newly encountered diagrams)
   drugSort: 'freq_desc',
@@ -6065,7 +6065,7 @@ function renderQuestion() {
   const isCalcQuestion = Boolean(formulaCardId) || q.type === 'numeric';
   const questionContextKey = `${examSession ? 'exam:' + examSession.seed : srsSession ? 'srs:' + srsSession.doneCount : activeSess ? 'sess:' + activeSess.id : freshRound ? 'fresh:' + freshRound.id : 'learn'}:${q.id}`;
   const showFormulaHint =
-    state.showDiagrams !== false &&
+    Boolean(state.showDiagrams) &&
     !examSession &&
     !showEval &&
     isCalcQuestion;
@@ -6324,7 +6324,7 @@ function renderQuestion() {
     }
 
     // Contextual SVG diagrams & formula cards below explanation
-    if (state.showDiagrams !== false && qDiagrams.length > 0) {
+    if (state.showDiagrams && qDiagrams.length > 0) {
       els.expDiagrams.hidden = false;
       els.expDiagrams.innerHTML = '';
       for (const did of qDiagrams) {
@@ -8800,8 +8800,8 @@ function syncControlsFromState() {
   els.btnMode.classList.toggle('btn-active', state.mode === 'exam');
   els.chkShuffleOptions.checked = !!state.shuffleOptions;
   els.setAutoNext.checked = !!state.autoNext;
-  els.setShowDrugTags.checked = state.showDrugTags !== false;
-  els.setShowDiagrams.checked = state.showDiagrams !== false;
+  els.setShowDrugTags.checked = !!state.showDrugTags;
+  els.setShowDiagrams.checked = !!state.showDiagrams;
   els.drugSort.value = state.drugSort || 'freq_desc';
   setDetailsOpen(els.secFilters, state.filtersOpen !== false);
   setDetailsOpen(els.secDrugs, Boolean(state.drugsOpen));
