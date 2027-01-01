@@ -3923,6 +3923,20 @@ svg .ph-abbr {
   font-weight: 600;
 }
 
+@media (max-width: 640px) {
+  .anki-svg-wrap {
+    min-height: 0;
+  }
+
+  .anki-axis-tick {
+    font-size: 14px;
+  }
+
+  .anki-axis-label {
+    font-size: 13px;
+  }
+}
+
 /* Explanation report link & Feedback modal */
 .exp-footer {
   display: flex;
