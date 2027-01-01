@@ -261,7 +261,7 @@ function getExpectedAttemptsPerCard() {
 
 function formatEstTimeShort(questionCount, opts = null) {
   const n = Math.max(0, Number(questionCount) || 0);
-  if (n <= 0) return '0 Min.';
+  if (n <= 0) return '0min';
   const secByType = getPaceSecondsByType();
   let totalSec;
   if (opts && (typeof opts.newCount === 'number' || typeof opts.reviewCount === 'number')) {
@@ -279,12 +279,12 @@ function formatEstTimeShort(questionCount, opts = null) {
   } else {
     totalSec = n * secByType.newCards;
   }
-  if (totalSec < 45) return '< 1 Min.';
+  if (totalSec < 45) return '< 1min';
   const totalMin = Math.round(totalSec / 60);
-  if (totalMin < 60) return `${totalMin} Min.`;
+  if (totalMin < 60) return `${totalMin}min`;
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
-  return m > 0 ? `${h} h ${m} Min.` : `${h} h`;
+  return m > 0 ? `${h}h ${m}min` : `${h}h`;
 }
 
 function recordQuestionPace() {
