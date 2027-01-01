@@ -1862,16 +1862,11 @@ export const DIAGRAMS = {
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Klasse II &amp; IV</span><span class="ov-badge">AV-Knoten</span></div>
-            <div class="ov-sub">β-Blocker · Non-DHP-Ca<sup>2+</sup>-Blocker</div>
+            <div class="ov-stack-head"><span>Klasse II</span><span class="ov-badge">β-Blocker · AV-Knoten</span></div>
+            <div class="ov-sub">β<sub>1</sub>-Block · Frequenz &amp; Überleitung↓</div>
           </div>
         </th>
-        <td>
-          <ul class="ov-cell-list">
-            <li>Kl. II: <span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span>, <span class="ov-drug" data-drug="Propranolol">Propranolol</span></li>
-            <li>Kl. IV: <span class="ov-drug" data-drug="Verapamil">Verapamil</span>, <span class="ov-drug" data-drug="Diltiazem">Diltiazem</span></li>
-          </ul>
-        </td>
+        <td><span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Bisoprolol">Bisoprolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span>, <span class="ov-drug" data-drug="Propranolol">Propranolol</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
@@ -1881,6 +1876,15 @@ export const DIAGRAMS = {
           </div>
         </th>
         <td><span class="ov-drug" data-drug="Amiodaron">Amiodaron</span>, <span class="ov-drug" data-drug="Dronedaron">Dronedaron</span>, <span class="ov-drug" data-drug="Sotalol">Sotalol</span></td>
+      </tr>
+      <tr class="ov-row-group">
+        <th scope="row">
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>Klasse IV</span><span class="ov-badge">Ca<sup>2+</sup> · AV-Knoten</span></div>
+            <div class="ov-sub">Non-DHP-Ca<sup>2+</sup>-Kanalblocker</div>
+          </div>
+        </th>
+        <td><span class="ov-drug" data-drug="Verapamil">Verapamil</span>, <span class="ov-drug" data-drug="Diltiazem">Diltiazem</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
