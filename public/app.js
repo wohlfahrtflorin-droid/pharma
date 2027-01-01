@@ -3055,7 +3055,7 @@ function renderPlanAnalytics(summaryArg = null) {
       .join('');
 
     els.planForecastChart.innerHTML = `
-      <svg class="anki-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prognostizierte Wiederholungen bis zur Klausur">
+      <svg class="anki-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prognose mit Klausurterminen">
         ${axesSvg}
         ${cumAreaPath ? `<path class="anki-cum-area" d="${cumAreaPath}" />` : ''}
         ${cumLinePath ? `<path class="anki-cum-line" d="${cumLinePath}" />` : ''}
