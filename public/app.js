@@ -259,6 +259,17 @@ function getExpectedAttemptsPerCard() {
   return 1 / (1 - getPersonalErrorRate());
 }
 
+function formatDurationSec(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  if (s <= 0) return '0min';
+  if (s < 45) return '< 1min';
+  const totalMin = Math.round(s / 60);
+  if (totalMin < 60) return `${totalMin}min`;
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return m > 0 ? `${h}h ${m}min` : `${h}h`;
+}
+
 function formatEstTimeShort(questionCount, opts = null) {
   const n = Math.max(0, Number(questionCount) || 0);
   if (n <= 0) return '0min';
@@ -279,12 +290,7 @@ function formatEstTimeShort(questionCount, opts = null) {
   } else {
     totalSec = n * secByType.newCards;
   }
-  if (totalSec < 45) return '< 1min';
-  const totalMin = Math.round(totalSec / 60);
-  if (totalMin < 60) return `${totalMin}min`;
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return m > 0 ? `${h}h ${m}min` : `${h}h`;
+  return formatDurationSec(totalSec);
 }
 
 function recordQuestionPace() {
@@ -1600,13 +1606,9 @@ function srsIntervalForRetention(stability, retention) {
 }
 
 function formatSrsInterval(days) {
-  if (days < 1 / 24) {
-    const mins = Math.max(1, Math.round(days * 24 * 60));
-    return `${mins} Min.`;
-  }
   if (days < 1) {
-    const hrs = Math.max(1, Math.round(days * 24));
-    return `${hrs} Std.`;
+    const totalMin = Math.max(1, Math.round(days * 24 * 60));
+    if (totalMin < 24 * 60) return formatDurationSec(totalMin * 60);
   }
   const d = Math.round(days);
   if (d === 1) return '1 Tag';
@@ -2534,10 +2536,7 @@ function niceAxisScale(maxVal, targetTicks = 4, allowDecimal = false) {
 }
 
 function formatHoursDE(hours) {
-  const h = Math.max(0, Number(hours) || 0);
-  if (h === 0) return '0 Std.';
-  const digits = h < 0.1 ? 2 : 1;
-  return `${h.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: digits })} Std.`;
+  return formatDurationSec(Math.max(0, Number(hours) || 0) * 3600);
 }
 
 function simulateSrsForecast(s, rangeOpt = 'exam') {
@@ -2956,7 +2955,7 @@ function renderPlanAnalytics(summaryArg = null) {
     axesSvg += `<line class="anki-axis-line" x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" />`;
 
     const midY = padT + plotH / 2;
-    const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (Std.)' : 'Aufsummiert (Wdh)';
+    const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (h)' : 'Aufsummiert (Wdh)';
     axesSvg += `<text class="anki-axis-label" x="${W - 14}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(90 ${W - 14} ${midY.toFixed(1)})">${rightAxisLabel}</text>`;
 
     // X-axis ticks (day offsets / dates from Heute to Klausur)
@@ -8137,8 +8136,8 @@ function formatSyncTime(ts) {
   if (!ts) return 'noch nie';
   const diff = Math.round((Date.now() - ts) / 1000);
   if (diff < 10) return 'gerade eben';
-  if (diff < 60) return `vor ${diff} s`;
-  if (diff < 3600) return `vor ${Math.round(diff / 60)} Min.`;
+  if (diff < 60) return `vor ${diff}s`;
+  if (diff < 3600) return `vor ${formatDurationSec(diff)}`;
   return new Date(ts).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
 }
 
