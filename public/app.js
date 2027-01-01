@@ -7097,6 +7097,11 @@ function renderStatsView() {
 
   const tiles = [
     {
+      val: `${answered} / ${totalPool}`,
+      lbl: 'Fortschritt',
+      cls: '',
+    },
+    {
       val: acc,
       lbl: 'Trefferquote',
       cls: answered ? (correct / answered >= 0.6 ? 'ok' : 'err') : '',
@@ -7110,11 +7115,6 @@ function renderStatsView() {
       val: `${srsSummary.examReadyCount} / ${srsSummary.totalPool}`,
       lbl: 'Klausur-reif',
       cls: srsSummary.examReadyCount > 0 ? 'ok' : '',
-    },
-    {
-      val: String(marked),
-      lbl: 'Markiert (★)',
-      cls: '',
     },
   ];
 
