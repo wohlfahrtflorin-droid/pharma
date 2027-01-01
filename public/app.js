@@ -281,10 +281,10 @@ function formatEstTimeShort(questionCount, opts = null) {
   }
   if (totalSec < 45) return '< 1 Min.';
   const totalMin = Math.round(totalSec / 60);
-  if (totalMin < 60) return `~${totalMin} Min.`;
+  if (totalMin < 60) return `${totalMin} Min.`;
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
-  return m > 0 ? `~${h} h ${m} Min.` : `~${h} h`;
+  return m > 0 ? `${h} h ${m} Min.` : `${h} h`;
 }
 
 function recordQuestionPace() {
