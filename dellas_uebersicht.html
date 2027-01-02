@@ -666,6 +666,7 @@ body.sidebar-collapsed .sidebar {
   --svg-fs-head: 10.8px;
   --svg-fs-sub: 10.3px;
   --svg-fs-badge: 9.6px;
+  font-size: var(--svg-fs-body);
 }
 
 @container diagbody (min-width: 660px) {
@@ -737,7 +738,7 @@ body.sidebar-collapsed .sidebar {
 .svg-dot-warn { fill: var(--warning); stroke: var(--surface); stroke-width: 1.1; }
 .svg-dot-danger { fill: var(--danger); stroke: var(--surface); stroke-width: 1.1; }
 .svg-dot-muted { fill: var(--text-muted); stroke: var(--surface); stroke-width: 1.1; }
-.svg-badge-num { fill: var(--surface); font-size: 9.5px; font-weight: 700; }
+.svg-badge-num { fill: var(--surface); font-size: var(--svg-fs-badge); font-weight: 700; }
 .svg-box { fill: var(--surface-alt); stroke: var(--border); stroke-width: 0.85; }
 .svg-box-primary { fill: var(--primary-light); stroke: var(--primary); stroke-width: 0.9; }
 .svg-box-success { fill: var(--success-bg); stroke: var(--success); stroke-width: 0.85; }
@@ -787,8 +788,17 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .svg-mini { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 400; }
 .svg-col-head { fill: var(--text); font-size: var(--svg-fs-head); font-weight: 700; }
 .svg-axis-title { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 600; }
-.svg-formula { fill: var(--text); font-size: 1.15em; font-weight: 500; font-family: var(--font-math); }
-.svg-math { font-family: var(--font-math); font-size: 1.05em; }
+.svg-formula { fill: var(--text); font-size: calc(var(--svg-fs-body) * 1.04); font-weight: 400; font-family: var(--font-math); font-style: normal; }
+.svg-math { font-family: var(--font-math); font-style: normal; }
+tspan.svg-math { font-size: 1.04em; }
+.svg-mini.svg-math,
+.svg-axis-title.svg-math,
+.svg-lbl-primary.svg-math,
+.svg-lbl-success.svg-math,
+.svg-lbl-warn.svg-math,
+.svg-lbl-danger.svg-math { font-size: calc(var(--svg-fs-sub) * 1.04); }
+.svg-lbl.svg-math,
+.svg-lbl-bold.svg-math { font-size: calc(var(--svg-fs-body) * 1.04); }
 .svg-var { font-style: italic; }
 .svg-sub, .svg-sup { font-size: 72%; }
 
@@ -1690,13 +1700,13 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <div class="pk-card">
     <div class="pk-title">Initialdosis (Loading Dose)</div>
     <div class="pk-eq"><abbr class="ph-abbr" data-full="Loading Dose (Initialdosis / Aufsättigungsdosis)" title="Loading Dose (Initialdosis / Aufsättigungsdosis)"><i class="pk-var">D</i><sub>L</sub></abbr><span class="pk-op">=</span><abbr class="ph-abbr" data-full="Angestrebte Zielkonzentration im Plasma" title="Angestrebte Zielkonzentration im Plasma"><i class="pk-var">C</i><sub>ziel</sub></abbr> · <abbr class="ph-abbr" data-full="Verteilungsvolumen (scheinbares Verteilungsvolumen)" title="Verteilungsvolumen (scheinbares Verteilungsvolumen)"><i class="pk-var">V</i><sub>d</sub></abbr></div>
-    <div class="pk-note">bei oraler Gabe: ÷ <abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr><br><abbr class="ph-abbr" data-full="Verteilungsvolumen (scheinbares Verteilungsvolumen)" title="Verteilungsvolumen (scheinbares Verteilungsvolumen)"><i class="pk-var">V</i><sub>d</sub></abbr> ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
+    <div class="pk-note">bei oraler Gabe: ÷ <span class="math-inline"><abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr></span><br><span class="math-inline"><abbr class="ph-abbr" data-full="Verteilungsvolumen (scheinbares Verteilungsvolumen)" title="Verteilungsvolumen (scheinbares Verteilungsvolumen)"><i class="pk-var">V</i><sub>d</sub></abbr></span> ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title">Erhaltungsdosis (Intervall <abbr class="ph-abbr" data-full="Dosierungsintervall (Zeitabstand zwischen zwei Gaben)" title="Dosierungsintervall (Zeitabstand zwischen zwei Gaben)"><i class="pk-var">τ</i></abbr>)</div>
+    <div class="pk-title">Erhaltungsdosis (Intervall <span class="math-inline"><abbr class="ph-abbr" data-full="Dosierungsintervall (Zeitabstand zwischen zwei Gaben)" title="Dosierungsintervall (Zeitabstand zwischen zwei Gaben)"><i class="pk-var">τ</i></abbr></span>)</div>
     <div class="pk-eq"><abbr class="ph-abbr" data-full="Erhaltungsdosis" title="Erhaltungsdosis"><i class="pk-var">D</i><sub>E</sub></abbr><span class="pk-op">=</span><span class="pk-frac"><span class="pk-num"><abbr class="ph-abbr" data-full="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)" title="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)">CL</abbr> · <abbr class="ph-abbr" data-full="Steady-State-Konzentration (Fließgleichgewicht im Plasma)" title="Steady-State-Konzentration (Fließgleichgewicht im Plasma)"><i class="pk-var">C</i><sub>ss</sub></abbr> · <abbr class="ph-abbr" data-full="Dosierungsintervall (Zeitabstand zwischen zwei Gaben)" title="Dosierungsintervall (Zeitabstand zwischen zwei Gaben)"><i class="pk-var">τ</i></abbr></span><span class="pk-den"><abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr></span></span></div>
-    <div class="pk-note">bei <abbr class="ph-abbr" data-full="intravenös (in die Vene)" title="intravenös (in die Vene)">i.v.</abbr>-Gabe: <abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr> = 1<br>Infusionsrate = <abbr class="ph-abbr" data-full="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)" title="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)">CL</abbr> · <abbr class="ph-abbr" data-full="Steady-State-Konzentration (Fließgleichgewicht im Plasma)" title="Steady-State-Konzentration (Fließgleichgewicht im Plasma)"><i class="pk-var">C</i><sub>ss</sub></abbr></div>
+    <div class="pk-note">bei <abbr class="ph-abbr" data-full="intravenös (in die Vene)" title="intravenös (in die Vene)">i.v.</abbr>-Gabe: <span class="math-inline"><abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr> = 1</span><br>Infusionsrate = <span class="math-inline"><abbr class="ph-abbr" data-full="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)" title="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)">CL</abbr> · <abbr class="ph-abbr" data-full="Steady-State-Konzentration (Fließgleichgewicht im Plasma)" title="Steady-State-Konzentration (Fließgleichgewicht im Plasma)"><i class="pk-var">C</i><sub>ss</sub></abbr></span></div>
   </div>
 
   <div class="pk-card">
@@ -1712,15 +1722,15 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   </div>
 
   <div class="pk-card">
-    <div class="pk-title">Bioverfügbarkeit <abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr></div>
+    <div class="pk-title">Bioverfügbarkeit <span class="math-inline"><abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr></span></div>
     <div class="pk-eq"><abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr><span class="pk-op">=</span><span class="pk-frac"><span class="pk-num"><abbr class="ph-abbr" data-full="Area under the Curve nach oraler Gabe" title="Area under the Curve nach oraler Gabe">AUC<sub>oral</sub></abbr></span><span class="pk-den"><abbr class="ph-abbr" data-full="Area under the Curve nach intravenöser Gabe" title="Area under the Curve nach intravenöser Gabe">AUC<sub>i.v.</sub></abbr></span></span></div>
-    <div class="pk-note">gleiche Dosis vorausgesetzt<br><abbr class="ph-abbr" data-full="intravenös" title="intravenös">i.v.</abbr> statt <abbr class="ph-abbr" data-full="per os (oral)" title="per os (oral)">p.o.</abbr> (<abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr> = 50 %): Dosis × 0,5</div>
+    <div class="pk-note">gleiche Dosis vorausgesetzt<br><abbr class="ph-abbr" data-full="intravenös" title="intravenös">i.v.</abbr> statt <abbr class="ph-abbr" data-full="per os (oral)" title="per os (oral)">p.o.</abbr> (<span class="math-inline"><abbr class="ph-abbr" data-full="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)" title="Bioverfügbarkeit (systemisch verfügbarer Dosisanteil, 0–1)"><i class="pk-var">F</i></abbr> = 50 %</span>): Dosis × 0,5</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title">Niere &amp; Gewicht</div>
     <div class="pk-eq"><abbr class="ph-abbr" data-full="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)" title="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)">CL</abbr> ↓ 50 % → Dosis × 0,5</div>
-    <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: <abbr class="ph-abbr" data-full="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)" title="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)">CL</abbr> / <abbr class="ph-abbr" data-full="Verteilungsvolumen (scheinbares Verteilungsvolumen)" title="Verteilungsvolumen (scheinbares Verteilungsvolumen)"><i class="pk-var">V</i><sub>d</sub></abbr> × (<abbr class="ph-abbr" data-full="Körpergewicht" title="Körpergewicht">KG</abbr> / 70 kg)</div>
+    <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: <span class="math-inline"><abbr class="ph-abbr" data-full="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)" title="Clearance (Plasmavolumen pro Zeit, das vom Wirkstoff befreit wird)">CL</abbr> / <abbr class="ph-abbr" data-full="Verteilungsvolumen (scheinbares Verteilungsvolumen)" title="Verteilungsvolumen (scheinbares Verteilungsvolumen)"><i class="pk-var">V</i><sub>d</sub></abbr></span> × (<abbr class="ph-abbr" data-full="Körpergewicht" title="Körpergewicht">KG</abbr> / 70 kg)</div>
   </div>
 </div>
       
@@ -1743,19 +1753,19 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <div class="pk-card">
     <div class="pk-title">Volumen aus Zieldosis</div>
     <div class="pk-eq"><i class="pk-var">V</i><span class="pk-op">=</span><span class="pk-frac"><span class="pk-num"><i class="pk-var">D</i><sub>gesamt</sub></span><span class="pk-den"><i class="pk-var">c</i></span></span></div>
-    <div class="pk-note">Einheiten angleichen (1 g = 1000 mg)<br>Kind: <i class="pk-var">D</i><sub>gesamt</sub> = Dosis/kg · <abbr class="ph-abbr" data-full="Körpergewicht" title="Körpergewicht">KG</abbr></div>
+    <div class="pk-note">Einheiten angleichen (1 g = 1000 mg)<br>Kind: <span class="math-inline"><i class="pk-var">D</i><sub>gesamt</sub></span> = Dosis/kg · <abbr class="ph-abbr" data-full="Körpergewicht" title="Körpergewicht">KG</abbr></div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title">Verdünnungsformel</div>
     <div class="pk-eq"><i class="pk-var">c</i><sub>1</sub> · <i class="pk-var">V</i><sub>1</sub><span class="pk-op">=</span><i class="pk-var">c</i><sub>2</sub> · <i class="pk-var">V</i><sub>2</sub></div>
-    <div class="pk-note">Stammlösung: <i class="pk-var">V</i><sub>1</sub> = (<i class="pk-var">c</i><sub>2</sub> · <i class="pk-var">V</i><sub>2</sub>) / <i class="pk-var">c</i><sub>1</sub><br>Auffüllen mit Lösungsmittel auf <i class="pk-var">V</i><sub>2</sub></div>
+    <div class="pk-note">Stammlösung: <span class="math-inline"><i class="pk-var">V</i><sub>1</sub> = (<i class="pk-var">c</i><sub>2</sub> · <i class="pk-var">V</i><sub>2</sub>) / <i class="pk-var">c</i><sub>1</sub></span><br>Auffüllen mit Lösungsmittel auf <span class="math-inline"><i class="pk-var">V</i><sub>2</sub></span></div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title">Perfusor / Infusionsrate</div>
     <div class="pk-eq">Rate<span class="pk-op">=</span><span class="pk-frac"><span class="pk-num"><i class="pk-var">c</i> · Fluss (mL/h)</span><span class="pk-den">60 min/h · <abbr class="ph-abbr" data-full="Körpergewicht" title="Körpergewicht">KG</abbr></span></span></div>
-    <div class="pk-note">Ergebnis z. B. in µg/(kg·min)<br>Tagesmenge = Fluss · 24 h · <i class="pk-var">c</i></div>
+    <div class="pk-note">Ergebnis z. B. in µg/(kg·min)<br>Tagesmenge = Fluss · 24 h · <span class="math-inline"><i class="pk-var">c</i></span></div>
   </div>
 
   <div class="pk-card">
@@ -1767,7 +1777,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <div class="pk-card">
     <div class="pk-title">Henderson-Hasselbalch (Base)</div>
     <div class="pk-eq"><span class="pk-frac"><span class="pk-num">[BH<sup>+</sup>]</span><span class="pk-den">[B]</span></span><span class="pk-op">=</span>10<sup><abbr class="ph-abbr" data-full="Säureexponent (pKs-Wert)" title="Säureexponent (pKs-Wert)">p<i class="pk-var">K</i><sub>a</sub></abbr> − <abbr class="ph-abbr" data-full="negativer dekadischer Logarithmus der H⁺-Konzentration" title="negativer dekadischer Logarithmus der H⁺-Konzentration">pH</abbr></sup></div>
-    <div class="pk-note">Ungeladen [B] = 1 / (1 + 10<sup><abbr class="ph-abbr" data-full="Säureexponent (pKs-Wert)" title="Säureexponent (pKs-Wert)">p<i class="pk-var">K</i><sub>a</sub></abbr> − <abbr class="ph-abbr" data-full="negativer dekadischer Logarithmus der H⁺-Konzentration" title="negativer dekadischer Logarithmus der H⁺-Konzentration">pH</abbr></sup>)<br>Saures Gewebe → LA stärker ionisiert → wirkt schlechter</div>
+    <div class="pk-note">Ungeladen <span class="math-inline">[B] = 1 / (1 + 10<sup><abbr class="ph-abbr" data-full="Säureexponent (pKs-Wert)" title="Säureexponent (pKs-Wert)">p<i class="pk-var">K</i><sub>a</sub></abbr> − <abbr class="ph-abbr" data-full="negativer dekadischer Logarithmus der H⁺-Konzentration" title="negativer dekadischer Logarithmus der H⁺-Konzentration">pH</abbr></sup>)</span><br>Saures Gewebe → LA stärker ionisiert → wirkt schlechter</div>
   </div>
 </div>
       
@@ -1794,9 +1804,9 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <text x="53" y="71" text-anchor="end" class="svg-mini">100 %</text>
   <text x="53" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
   <text x="53" y="207" text-anchor="end" class="svg-mini">0 %</text>
-  <text x="20" y="136" text-anchor="middle" transform="rotate(-90 20 136)" class="svg-mini">Effekt (% E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan>)</text>
+  <text x="20" y="136" text-anchor="middle" transform="rotate(-90 20 136)" class="svg-axis-title">Effekt (% <tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan>)</text>
   <text x="189" y="244" text-anchor="middle" class="svg-axis-title">log [Konzentration / Dosis] →</text>
-  <text x="314" y="63" text-anchor="end" class="svg-mini">E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></text>
+  <text x="314" y="63" text-anchor="end" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan></text>
 
   <!-- Full agonist (Panel 1) -->
   <path d="M 66 202 C 96 202, 114 184, 134 136 C 154 88, 174 70, 212 68 L 314 68" class="svg-curve-text"/>
@@ -1817,7 +1827,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
   <!-- Partial agonist (Panel 1, Emax = 62%) -->
   <path d="M 70 202 C 102 202, 122 190, 144 161 C 168 134, 190 122, 232 120 L 314 120" class="svg-curve-warn"/>
-  <text x="314" y="113" text-anchor="end" class="svg-lbl-warn">E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> &lt; 100 %</text>
+  <text x="314" y="113" text-anchor="end" class="svg-lbl-warn"><tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> &lt; 100 %</text>
 
   <!-- Non-competitive antagonist (Panel 1, Emax = 40%) -->
   <path d="M 74 202 C 106 202, 128 194, 152 176 C 176 158, 198 152, 238 150 L 314 150" class="svg-curve-danger svg-dashed"/>
@@ -1835,9 +1845,9 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <text x="391" y="71" text-anchor="end" class="svg-mini">100 %</text>
   <text x="391" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
   <text x="391" y="207" text-anchor="end" class="svg-mini">0 %</text>
-  <text x="358" y="136" text-anchor="middle" transform="rotate(-90 358 136)" class="svg-mini">Effekt (% E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan>)</text>
+  <text x="358" y="136" text-anchor="middle" transform="rotate(-90 358 136)" class="svg-axis-title">Effekt (% <tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan>)</text>
   <text x="527" y="244" text-anchor="middle" class="svg-axis-title">Konzentration / Dosis (linear) →</text>
-  <text x="654" y="63" text-anchor="end" class="svg-mini">E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></text>
+  <text x="654" y="63" text-anchor="end" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan></text>
   <text x="398" y="221" text-anchor="middle" class="svg-mini">0</text>
 
   <!-- Full agonist (Panel 2, hyperbola) -->
@@ -1859,7 +1869,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
   <!-- Partial agonist (Panel 2, hyperbola, Emax = 62%) -->
   <path d="M 398 204 L 401 198.1 L 404 193 L 408 187.1 L 414 181 L 422 174.1 L 430 167.9 L 441 161.8 L 454 156.3 L 469 151.5 L 489 146.9 L 513 142.8 L 541 139.3 L 573 136.4 L 611 133.9 L 654 131.8" class="svg-curve-warn"/>
-  <text x="654" y="124" text-anchor="end" class="svg-lbl-warn">E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> &lt; 100 %</text>
+  <text x="654" y="124" text-anchor="end" class="svg-lbl-warn"><tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> &lt; 100 %</text>
 
   <!-- Non-competitive antagonist (Panel 2, hyperbola, Emax = 40%) -->
   <path d="M 398 204 L 401 199.3 L 404 195.4 L 408 191 L 414 186.6 L 422 181.8 L 430 177.7 L 441 173.8 L 454 170.3 L 469 167.4 L 489 164.6 L 513 162.2 L 541 160.2 L 573 158.6 L 611 157.2 L 654 156" class="svg-curve-danger svg-dashed"/>
@@ -1868,16 +1878,16 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <rect x="8" y="264" width="664" height="56" rx="9" class="svg-card"/>
 
   <line x1="24" y1="282" x2="54" y2="282" class="svg-curve-text"/>
-  <text x="62" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">Vollagonist</tspan> <tspan class="svg-mini">(E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> = 100 %)</tspan></text>
+  <text x="62" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">Vollagonist</tspan> <tspan class="svg-mini">(<tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> = 100 %)</tspan></text>
 
   <line x1="348" y1="282" x2="378" y2="282" class="svg-curve-muted svg-dashed"/>
-  <text x="386" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">+ kompetitiver Antagonist</tspan> <tspan class="svg-mini">(E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> =, EC<tspan class="svg-sub" dy="3">50</tspan><tspan dy="-3">&#8203;</tspan> ↑)</tspan></text>
+  <text x="386" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">+ kompetitiver Antagonist</tspan> <tspan class="svg-mini">(<tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> =, EC<tspan class="svg-sub" dy="3">50</tspan><tspan dy="-3">&#8203;</tspan> ↑)</tspan></text>
 
   <line x1="24" y1="304" x2="54" y2="304" class="svg-curve-warn"/>
   <text x="62" y="308" class="svg-lbl"><tspan class="svg-lbl-bold">Partieller Agonist</tspan> <tspan class="svg-mini">(intrins. Aktivität &lt; 1)</tspan></text>
 
   <line x1="348" y1="304" x2="378" y2="304" class="svg-curve-danger svg-dashed"/>
-  <text x="386" y="308" class="svg-lbl"><tspan class="svg-lbl-bold">+ nicht-kompet. Antagonist</tspan> <tspan class="svg-mini">(E<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> ↓)</tspan></text>
+  <text x="386" y="308" class="svg-lbl"><tspan class="svg-lbl-bold">+ nicht-kompet. Antagonist</tspan> <tspan class="svg-mini">(<tspan class="svg-math"><tspan class="svg-var">E</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> ↓)</tspan></text>
 </svg>
       
     </div>
@@ -1898,7 +1908,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
   <!-- 100% Css target line -->
   <line x1="78" y1="46" x2="640" y2="46" class="svg-curve-success svg-dashed-thin"/>
-  <text x="640" y="38" text-anchor="end" class="svg-lbl-success"><tspan class="ph-abbr" data-full="Steady-State-Konzentration (Fließgleichgewicht)">C<tspan class="svg-sub" dy="3">ss</tspan><tspan dy="-3">&#8203;</tspan></tspan> = 100 % (Infusionsrate / <tspan class="ph-abbr" data-full="Clearance">CL</tspan>)</text>
+  <text x="640" y="38" text-anchor="end" class="svg-lbl-success"><tspan class="ph-abbr" data-full="Steady-State-Konzentration (Fließgleichgewicht)"><tspan class="svg-math"><tspan class="svg-var">C</tspan><tspan class="svg-sub" dy="3">ss</tspan><tspan dy="-3">&#8203;</tspan></tspan></tspan> = 100 % (Infusionsrate / <tspan class="ph-abbr" data-full="Clearance">CL</tspan>)</text>
 
   <!-- Horizontal guide lines -->
   <line x1="78" y1="131" x2="186" y2="131" class="svg-grid"/>
@@ -1910,7 +1920,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <text x="68" y="92" text-anchor="end" class="svg-mini">75 %</text>
   <text x="68" y="135" text-anchor="end" class="svg-mini">50 %</text>
   <text x="68" y="220" text-anchor="end" class="svg-mini">0 %</text>
-  <text x="26" y="128" text-anchor="middle" transform="rotate(-90 26 128)" class="svg-axis-title">Plasmaspiegel (% C<tspan class="svg-sub" dy="3">ss</tspan><tspan dy="-3">&#8203;</tspan>)</text>
+  <text x="26" y="128" text-anchor="middle" transform="rotate(-90 26 128)" class="svg-axis-title">Plasmaspiegel (% <tspan class="svg-math"><tspan class="svg-var">C</tspan><tspan class="svg-sub" dy="3">ss</tspan><tspan dy="-3">&#8203;</tspan></tspan>)</text>
 
   <!-- X ticks (0..5 HWZ, step=108px) -->
   <text x="78" y="234" text-anchor="middle" class="svg-mini">0</text>
@@ -1919,7 +1929,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <text x="402" y="234" text-anchor="middle" class="svg-lbl-bold">3 HWZ</text>
   <text x="510" y="234" text-anchor="middle" class="svg-lbl">4 HWZ</text>
   <text x="618" y="234" text-anchor="middle" class="svg-lbl">5 HWZ</text>
-  <text x="362" y="256" text-anchor="middle" class="svg-axis-title">Zeit in Eliminationshalbwertszeiten (t<tspan class="svg-sub" dy="3">1/2</tspan><tspan dy="-3">&#8203;</tspan>) · unabhängig von der Dosis</text>
+  <text x="362" y="256" text-anchor="middle" class="svg-axis-title">Zeit in Eliminationshalbwertszeiten (<tspan class="svg-math"><tspan class="svg-var">t</tspan><tspan class="svg-sub" dy="3">1/2</tspan><tspan dy="-3">&#8203;</tspan></tspan>) · unabhängig von der Dosis</text>
 
   <!-- Vertical drop lines -->
   <line x1="186" y1="131" x2="186" y2="216" class="svg-drop-muted"/>
@@ -1994,7 +2004,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <text x="136" y="223" text-anchor="middle" class="svg-mini">1 HWZ</text>
   <text x="216" y="223" text-anchor="middle" class="svg-mini">2 HWZ</text>
   <text x="296" y="223" text-anchor="middle" class="svg-mini">3 HWZ</text>
-  <text x="184" y="241" text-anchor="middle" class="svg-mini svg-math"><tspan class="svg-var">t</tspan><tspan class="svg-sub" dy="3">1/2</tspan><tspan dy="-3">&#8203;</tspan> = 0,693 · <tspan class="svg-var">V</tspan><tspan class="svg-sub" dy="3">d</tspan><tspan dy="-3">&#8203;</tspan> / CL</text>
+  <text x="184" y="241" text-anchor="middle" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">t</tspan><tspan class="svg-sub" dy="3">1/2</tspan><tspan dy="-3">&#8203;</tspan> = 0,693 · <tspan class="svg-var">V</tspan><tspan class="svg-sub" dy="3">d</tspan><tspan dy="-3">&#8203;</tspan> / CL</tspan></text>
 
   <!-- Panel 2: Zero-order kinetics -->
   <rect x="346" y="8" width="326" height="244" rx="9" class="svg-card"/>
@@ -2003,7 +2013,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
   <line x1="394" y1="62" x2="394" y2="208" class="svg-axis"/>
   <line x1="394" y1="208" x2="652" y2="208" class="svg-axis"/>
-  <text x="386" y="74" text-anchor="end" class="svg-mini svg-math"><tspan class="svg-var">C</tspan><tspan class="svg-sub" dy="3">0</tspan><tspan dy="-3">&#8203;</tspan></text>
+  <text x="386" y="74" text-anchor="end" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">C</tspan><tspan class="svg-sub" dy="3">0</tspan><tspan dy="-3">&#8203;</tspan></tspan></text>
   <text x="386" y="211" text-anchor="end" class="svg-mini">0</text>
 
   <!-- Linear decay -->
@@ -2016,7 +2026,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <line x1="472" y1="116" x2="550" y2="116" class="svg-drop-muted"/>
   <line x1="550" y1="116" x2="550" y2="162" class="svg-drop-muted"/>
   <text x="511" y="110" text-anchor="middle" class="svg-mini">+1 h</text>
-  <text x="580" y="142" text-anchor="middle" class="svg-lbl-warn">−<tspan class="svg-var">k</tspan> mg/L</text>
+  <text x="580" y="142" text-anchor="middle" class="svg-lbl-warn"><tspan class="svg-math">−<tspan class="svg-var">k</tspan></tspan> mg/L</text>
 
   <text x="394" y="223" text-anchor="middle" class="svg-mini">0 h</text>
   <text x="472" y="223" text-anchor="middle" class="svg-mini">1 h</text>
@@ -2038,17 +2048,17 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <!-- Panel 1: Bioavailability F = AUC oral / AUC iv -->
   <rect x="8" y="8" width="326" height="244" rx="9" class="svg-card"/>
   <text x="171" y="30" text-anchor="middle" class="svg-lbl-bold">Bioverfügbarkeit <tspan class="svg-math"><tspan class="svg-var">F</tspan></tspan></text>
-  <text x="171" y="45" text-anchor="middle" class="svg-mini svg-math"><tspan class="svg-var">F</tspan> = AUC<tspan class="svg-sub" dy="3">oral</tspan><tspan dy="-3">&#8203;</tspan> / AUC<tspan class="svg-sub" dy="3">i.v.</tspan><tspan dy="-3">&#8203;</tspan></text>
+  <text x="171" y="45" text-anchor="middle" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">F</tspan> = AUC<tspan class="svg-sub" dy="3">oral</tspan><tspan dy="-3">&#8203;</tspan> / AUC<tspan class="svg-sub" dy="3">i.v.</tspan><tspan dy="-3">&#8203;</tspan></tspan></text>
 
   <line x1="52" y1="62" x2="52" y2="206" class="svg-axis"/>
   <line x1="52" y1="206" x2="316" y2="206" class="svg-axis"/>
-  <text x="40" y="72" text-anchor="end" class="svg-mini">C</text>
+  <text x="40" y="72" text-anchor="end" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">C</tspan></tspan></text>
   <text x="310" y="222" text-anchor="end" class="svg-mini">Zeit</text>
 
   <!-- i.v. curve + neutral shaded area -->
   <path d="M 52 70 C 96 120, 160 165, 306 196 L 306 206 L 52 206 Z" class="svg-area-muted"/>
   <path d="M 52 70 C 96 120, 160 165, 306 196" class="svg-curve-text"/>
-  <text x="98" y="84" class="svg-lbl-bold">i.v. (F = 100 %)</text>
+  <text x="98" y="84" class="svg-lbl-bold">i.v. (<tspan class="svg-math"><tspan class="svg-var">F</tspan></tspan> = 100 %)</text>
 
   <!-- oral curve + shaded area -->
   <path d="M 52 206 C 76 150, 102 128, 130 132 C 176 140, 234 178, 306 200 L 306 206 Z" class="svg-area-success"/>
@@ -2059,27 +2069,27 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <!-- Panel 2: Slower absorption, same AUC -->
   <rect x="346" y="8" width="326" height="244" rx="9" class="svg-card"/>
   <text x="509" y="30" text-anchor="middle" class="svg-lbl-bold">Langsamere Resorption (gleiches Ausmaß)</text>
-  <text x="509" y="45" text-anchor="middle" class="svg-mini">C<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> ↓ · t<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> ↑ (später) · AUC unverändert</text>
+  <text x="509" y="45" text-anchor="middle" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">C</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> ↓ · <tspan class="svg-math"><tspan class="svg-var">t</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> ↑ (später) · AUC unverändert</text>
 
   <line x1="390" y1="62" x2="390" y2="206" class="svg-axis"/>
   <line x1="390" y1="206" x2="654" y2="206" class="svg-axis"/>
-  <text x="380" y="72" text-anchor="end" class="svg-mini">C</text>
+  <text x="380" y="72" text-anchor="end" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">C</tspan></tspan></text>
   <text x="648" y="222" text-anchor="end" class="svg-mini">Zeit</text>
 
   <!-- Fast oral absorption -->
   <path d="M 390 206 C 408 128, 430 82, 452 84 C 484 88, 530 168, 646 201" class="svg-curve-text"/>
   <circle cx="450" cy="84" r="3.2" class="svg-dot-text"/>
   <line x1="450" y1="84" x2="450" y2="206" class="svg-drop-muted"/>
-  <text x="452" y="74" text-anchor="middle" class="svg-lbl-bold">C<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> (nüchtern)</text>
-  <text x="450" y="220" text-anchor="middle" class="svg-mini">t<tspan class="svg-sub" dy="3">max,1</tspan><tspan dy="-3">&#8203;</tspan></text>
+  <text x="452" y="74" text-anchor="middle" class="svg-lbl-bold"><tspan class="svg-math"><tspan class="svg-var">C</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> (nüchtern)</text>
+  <text x="450" y="220" text-anchor="middle" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">t</tspan><tspan class="svg-sub" dy="3">max,1</tspan><tspan dy="-3">&#8203;</tspan></tspan></text>
 
   <!-- Slow oral absorption -->
   <path d="M 390 206 C 424 176, 472 128, 520 128 C 570 128, 604 162, 650 190" class="svg-curve-warn"/>
   <circle cx="520" cy="128" r="3.2" class="svg-dot-warn"/>
   <line x1="520" y1="128" x2="520" y2="206" class="svg-drop-muted"/>
-  <text x="568" y="118" text-anchor="middle" class="svg-lbl-warn">C<tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan> ↓ (mit Nahrung)</text>
-  <text x="520" y="220" text-anchor="middle" class="svg-mini">t<tspan class="svg-sub" dy="3">max,2</tspan><tspan dy="-3">&#8203;</tspan> ↑</text>
-  <text x="515" y="239" text-anchor="middle" class="svg-mini">Gleiche Fläche unter der Kurve → F konstant</text>
+  <text x="568" y="118" text-anchor="middle" class="svg-lbl-warn"><tspan class="svg-math"><tspan class="svg-var">C</tspan><tspan class="svg-sub" dy="3">max</tspan><tspan dy="-3">&#8203;</tspan></tspan> ↓ (mit Nahrung)</text>
+  <text x="520" y="220" text-anchor="middle" class="svg-mini"><tspan class="svg-math"><tspan class="svg-var">t</tspan><tspan class="svg-sub" dy="3">max,2</tspan><tspan dy="-3">&#8203;</tspan></tspan> ↑</text>
+  <text x="515" y="239" text-anchor="middle" class="svg-mini">Gleiche Fläche unter der Kurve → <tspan class="svg-math"><tspan class="svg-var">F</tspan></tspan> konstant</text>
 </svg>
       
     </div>

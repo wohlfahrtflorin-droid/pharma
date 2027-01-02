@@ -450,7 +450,7 @@ button.ph-opt.wrong, .ph-opt.wrong {
 .ph-diag-title { line-height: 1.3; }
 .ph-diag-body { padding: 9px 11px; container-type: inline-size; container-name: diagbody; }
 .ph-diag-cap { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
-.ph-svg { width: 100%; height: auto; display: block; font-family: inherit; --svg-fs-body: 11.5px; --svg-fs-head: 10.8px; --svg-fs-sub: 10.3px; --svg-fs-badge: 9.6px; }
+.ph-svg { width: 100%; height: auto; display: block; font-family: inherit; --svg-fs-body: 11.5px; --svg-fs-head: 10.8px; --svg-fs-sub: 10.3px; --svg-fs-badge: 9.6px; font-size: var(--svg-fs-body); }
 @container diagbody (min-width: 660px) { .ph-svg { --svg-fs-body: 11.8px; --svg-fs-head: 11.1px; --svg-fs-sub: 10.6px; --svg-fs-badge: 9.9px; } }
 @container diagbody (min-width: 760px) { .ph-svg { --svg-fs-body: 10.7px; --svg-fs-head: 10.0px; --svg-fs-sub: 9.6px; --svg-fs-badge: 8.9px; } }
 @container diagbody (min-width: 860px) { .ph-svg { --svg-fs-body: 9.5px; --svg-fs-head: 8.9px; --svg-fs-sub: 8.5px; --svg-fs-badge: 7.9px; } }
@@ -516,8 +516,11 @@ button.ph-opt.wrong, .ph-opt.wrong {
 .svg-mini { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 400; }
 .svg-col-head { fill: var(--text); font-size: var(--svg-fs-head); font-weight: 700; }
 .svg-axis-title { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 600; }
-.svg-formula { fill: var(--text); font-size: 1.15em; font-weight: 500; font-family: var(--font-math); }
-.svg-math { font-family: var(--font-math); font-size: 1.05em; }
+.svg-formula { fill: var(--text); font-size: calc(var(--svg-fs-body) * 1.04); font-weight: 400; font-family: var(--font-math); font-style: normal; }
+.svg-math { font-family: var(--font-math); font-style: normal; }
+tspan.svg-math { font-size: 1.04em; }
+.svg-mini.svg-math, .svg-axis-title.svg-math, .svg-lbl-primary.svg-math, .svg-lbl-success.svg-math, .svg-lbl-warn.svg-math, .svg-lbl-danger.svg-math { font-size: calc(var(--svg-fs-sub) * 1.04); }
+.svg-lbl.svg-math, .svg-lbl-bold.svg-math { font-size: calc(var(--svg-fs-body) * 1.04); }
 .svg-var { font-style: italic; }
 .svg-sub, .svg-sup { font-size: 72%; }
 sub, sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }

@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=172">
+  <link rel="stylesheet" href="/styles.css?v=174">
 </head>
 <body>
 
@@ -38,6 +38,7 @@
 
     <nav class="nav-tabs" aria-label="Hauptnavigation">
       <button class="tab-btn" data-view="learn" id="tabLearn">Übersicht</button>
+      <button class="tab-btn" data-view="study" id="tabStudy" hidden>Lernen</button>
       <button class="tab-btn" data-view="quiz" id="tabQuiz">Kreuzen</button>
       <button class="tab-btn" data-view="stats" id="tabStats">Statistik</button>
     </nav>
@@ -482,6 +483,68 @@
   </div>
 </div>
 
+<!-- VIEW 2b: LERNEN (Dellas PDF-Reader-Übersicht) -->
+<div class="view-shell view-study" id="viewStudy" hidden>
+  <div class="study-toolbar">
+    <div class="study-toolbar-left">
+      <button type="button" class="study-icon-btn" id="btnStudySidebarToggle" aria-expanded="true" aria-controls="studySidebar" title="Inhaltsverzeichnis ein-/ausklappen" aria-label="Inhaltsverzeichnis ein-/ausklappen">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="3.5" width="15" height="13" rx="2"/>
+          <line x1="7.5" y1="3.5" x2="7.5" y2="16.5"/>
+          <line x1="4.7" y1="7" x2="5.6" y2="7"/>
+          <line x1="4.7" y1="10" x2="5.6" y2="10"/>
+          <line x1="4.7" y1="13" x2="5.6" y2="13"/>
+        </svg>
+      </button>
+      <span class="study-toolbar-sep" aria-hidden="true"></span>
+      <span class="study-doc-title">Dellas Pharmakologie</span>
+      <span class="study-doc-sub" id="studyDocSub">Kap. 01–46</span>
+    </div>
+
+    <div class="study-toolbar-right">
+      <div class="study-search-box">
+        <span class="study-search-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="7" cy="7" r="4.8"/>
+            <line x1="10.6" y1="10.6" x2="14" y2="14"/>
+          </svg>
+        </span>
+        <input type="text" id="studySearchInput" class="study-search-input" placeholder="Suchen…" autocomplete="off" aria-label="Dellas-Übersicht durchsuchen">
+        <span class="study-search-meta" id="studySearchMeta"></span>
+        <button type="button" class="study-search-clear" id="btnStudySearchClear" hidden aria-label="Suche zurücksetzen">×</button>
+      </div>
+      <span class="study-toolbar-sep" aria-hidden="true"></span>
+      <button type="button" class="study-icon-btn" id="btnStudyPrint" title="Drucken / Als PDF speichern" aria-label="Drucken">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 7V3.5h8V7"/>
+          <rect x="3" y="7" width="14" height="7" rx="1.5"/>
+          <path d="M6 12h8v4.5H6z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="study-body">
+    <aside class="study-sidebar" id="studySidebar" aria-label="Inhaltsverzeichnis">
+      <div class="study-sidebar-head">
+        <span class="study-sidebar-title">Inhaltsverzeichnis</span>
+        <button type="button" class="study-icon-btn study-sidebar-close" id="btnStudySidebarClose" title="Sidebar einklappen" aria-label="Inhaltsverzeichnis einklappen">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        </button>
+      </div>
+      <nav class="study-toc-scroll" id="studyTocScroll"></nav>
+    </aside>
+
+    <div class="study-sidebar-backdrop" id="studySidebarBackdrop" aria-hidden="true"></div>
+
+    <main class="study-viewport" id="studyViewport">
+      <div class="study-canvas" id="studyCanvas"></div>
+    </main>
+  </div>
+</div>
+
 <!-- VIEW 3: STATISTIK -->
 <div class="view-shell" id="viewStats" hidden>
   <div class="container-narrow stats-compact">
@@ -710,6 +773,10 @@
         <label class="check-row">
           <input type="checkbox" id="setShowDiagrams">
           <span>Diagramme, Formelkarten &amp; Kurzübersichten anzeigen</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="setShowStudyTab">
+          <span>Tab „Lernen“ (Dellas-Kapitelübersicht) anzeigen</span>
         </label>
       </div>
 
@@ -1008,6 +1075,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=179"></script>
+<script type="module" src="/app.js?v=181"></script>
 </body>
 </html>

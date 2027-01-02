@@ -706,6 +706,7 @@ const abbrHtml = (innerHtml, full) => {
 const sSub = (t) => `<tspan class="svg-sub" dy="3">${t}</tspan><tspan dy="-3">&#8203;</tspan>`;
 const sSup = (t) => `<tspan class="svg-sup" dy="-4">${t}</tspan><tspan dy="4">&#8203;</tspan>`;
 const sVar = (t) => `<tspan class="svg-var">${t}</tspan>`;
+const sMath = (inner) => `<tspan class="svg-math">${inner}</tspan>`;
 const sAbbr = (inner, full) => `<tspan class="ph-abbr" data-full="${escapeHtml(full)}">${inner}</tspan>`;
 const sDrug = (name, aliases = '') => {
   const info = getDrugInfo(name);
@@ -774,9 +775,9 @@ export const DIAGRAMS = {
   <text x="53" y="71" text-anchor="end" class="svg-mini">100 %</text>
   <text x="53" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
   <text x="53" y="207" text-anchor="end" class="svg-mini">0 %</text>
-  <text x="20" y="136" text-anchor="middle" transform="rotate(-90 20 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
+  <text x="20" y="136" text-anchor="middle" transform="rotate(-90 20 136)" class="svg-axis-title">Effekt (% ${sMath(`${sVar('E')}${sSub('max')}`)})</text>
   <text x="189" y="244" text-anchor="middle" class="svg-axis-title">log [Konzentration / Dosis] →</text>
-  <text x="314" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
+  <text x="314" y="63" text-anchor="end" class="svg-mini">${sMath(`${sVar('E')}${sSub('max')}`)}</text>
 
   <!-- Full agonist (Panel 1) -->
   <path d="M 66 202 C 96 202, 114 184, 134 136 C 154 88, 174 70, 212 68 L 314 68" class="svg-curve-text"/>
@@ -797,7 +798,7 @@ export const DIAGRAMS = {
 
   <!-- Partial agonist (Panel 1, Emax = 62%) -->
   <path d="M 70 202 C 102 202, 122 190, 144 161 C 168 134, 190 122, 232 120 L 314 120" class="svg-curve-warn"/>
-  <text x="314" y="113" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100 %</text>
+  <text x="314" y="113" text-anchor="end" class="svg-lbl-warn">${sMath(`${sVar('E')}${sSub('max')}`)} &lt; 100 %</text>
 
   <!-- Non-competitive antagonist (Panel 1, Emax = 40%) -->
   <path d="M 74 202 C 106 202, 128 194, 152 176 C 176 158, 198 152, 238 150 L 314 150" class="svg-curve-danger svg-dashed"/>
@@ -815,9 +816,9 @@ export const DIAGRAMS = {
   <text x="391" y="71" text-anchor="end" class="svg-mini">100 %</text>
   <text x="391" y="139" text-anchor="end" class="svg-mini" font-weight="700">50 %</text>
   <text x="391" y="207" text-anchor="end" class="svg-mini">0 %</text>
-  <text x="358" y="136" text-anchor="middle" transform="rotate(-90 358 136)" class="svg-mini">Effekt (% E${sSub('max')})</text>
+  <text x="358" y="136" text-anchor="middle" transform="rotate(-90 358 136)" class="svg-axis-title">Effekt (% ${sMath(`${sVar('E')}${sSub('max')}`)})</text>
   <text x="527" y="244" text-anchor="middle" class="svg-axis-title">Konzentration / Dosis (linear) →</text>
-  <text x="654" y="63" text-anchor="end" class="svg-mini">E${sSub('max')}</text>
+  <text x="654" y="63" text-anchor="end" class="svg-mini">${sMath(`${sVar('E')}${sSub('max')}`)}</text>
   <text x="398" y="221" text-anchor="middle" class="svg-mini">0</text>
 
   <!-- Full agonist (Panel 2, hyperbola) -->
@@ -839,7 +840,7 @@ export const DIAGRAMS = {
 
   <!-- Partial agonist (Panel 2, hyperbola, Emax = 62%) -->
   <path d="M 398 204 L 401 198.1 L 404 193 L 408 187.1 L 414 181 L 422 174.1 L 430 167.9 L 441 161.8 L 454 156.3 L 469 151.5 L 489 146.9 L 513 142.8 L 541 139.3 L 573 136.4 L 611 133.9 L 654 131.8" class="svg-curve-warn"/>
-  <text x="654" y="124" text-anchor="end" class="svg-lbl-warn">E${sSub('max')} &lt; 100 %</text>
+  <text x="654" y="124" text-anchor="end" class="svg-lbl-warn">${sMath(`${sVar('E')}${sSub('max')}`)} &lt; 100 %</text>
 
   <!-- Non-competitive antagonist (Panel 2, hyperbola, Emax = 40%) -->
   <path d="M 398 204 L 401 199.3 L 404 195.4 L 408 191 L 414 186.6 L 422 181.8 L 430 177.7 L 441 173.8 L 454 170.3 L 469 167.4 L 489 164.6 L 513 162.2 L 541 160.2 L 573 158.6 L 611 157.2 L 654 156" class="svg-curve-danger svg-dashed"/>
@@ -848,16 +849,16 @@ export const DIAGRAMS = {
   <rect x="8" y="264" width="664" height="56" rx="9" class="svg-card"/>
 
   <line x1="24" y1="282" x2="54" y2="282" class="svg-curve-text"/>
-  <text x="62" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">Vollagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} = 100 %)</tspan></text>
+  <text x="62" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">Vollagonist</tspan> <tspan class="svg-mini">(${sMath(`${sVar('E')}${sSub('max')}`)} = 100 %)</tspan></text>
 
   <line x1="348" y1="282" x2="378" y2="282" class="svg-curve-muted svg-dashed"/>
-  <text x="386" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">+ kompetitiver Antagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} =, EC${sSub('50')} ↑)</tspan></text>
+  <text x="386" y="286" class="svg-lbl"><tspan class="svg-lbl-bold">+ kompetitiver Antagonist</tspan> <tspan class="svg-mini">(${sMath(`${sVar('E')}${sSub('max')}`)} =, EC${sSub('50')} ↑)</tspan></text>
 
   <line x1="24" y1="304" x2="54" y2="304" class="svg-curve-warn"/>
   <text x="62" y="308" class="svg-lbl"><tspan class="svg-lbl-bold">Partieller Agonist</tspan> <tspan class="svg-mini">(intrins. Aktivität &lt; 1)</tspan></text>
 
   <line x1="348" y1="304" x2="378" y2="304" class="svg-curve-danger svg-dashed"/>
-  <text x="386" y="308" class="svg-lbl"><tspan class="svg-lbl-bold">+ nicht-kompet. Antagonist</tspan> <tspan class="svg-mini">(E${sSub('max')} ↓)</tspan></text>
+  <text x="386" y="308" class="svg-lbl"><tspan class="svg-lbl-bold">+ nicht-kompet. Antagonist</tspan> <tspan class="svg-mini">(${sMath(`${sVar('E')}${sSub('max')}`)} ↓)</tspan></text>
 </svg>`,
   },
 
@@ -875,7 +876,7 @@ export const DIAGRAMS = {
 
   <!-- 100% Css target line -->
   <line x1="78" y1="46" x2="640" y2="46" class="svg-curve-success svg-dashed-thin"/>
-  <text x="640" y="38" text-anchor="end" class="svg-lbl-success">${sAbbr(`C${sSub('ss')}`, 'Steady-State-Konzentration (Fließgleichgewicht)')} = 100 % (Infusionsrate / ${sAbbr('CL', 'Clearance')})</text>
+  <text x="640" y="38" text-anchor="end" class="svg-lbl-success">${sAbbr(sMath(`${sVar('C')}${sSub('ss')}`), 'Steady-State-Konzentration (Fließgleichgewicht)')} = 100 % (Infusionsrate / ${sAbbr('CL', 'Clearance')})</text>
 
   <!-- Horizontal guide lines -->
   <line x1="78" y1="131" x2="186" y2="131" class="svg-grid"/>
@@ -887,7 +888,7 @@ export const DIAGRAMS = {
   <text x="68" y="92" text-anchor="end" class="svg-mini">75 %</text>
   <text x="68" y="135" text-anchor="end" class="svg-mini">50 %</text>
   <text x="68" y="220" text-anchor="end" class="svg-mini">0 %</text>
-  <text x="26" y="128" text-anchor="middle" transform="rotate(-90 26 128)" class="svg-axis-title">Plasmaspiegel (% C${sSub('ss')})</text>
+  <text x="26" y="128" text-anchor="middle" transform="rotate(-90 26 128)" class="svg-axis-title">Plasmaspiegel (% ${sMath(`${sVar('C')}${sSub('ss')}`)})</text>
 
   <!-- X ticks (0..5 HWZ, step=108px) -->
   <text x="78" y="234" text-anchor="middle" class="svg-mini">0</text>
@@ -896,7 +897,7 @@ export const DIAGRAMS = {
   <text x="402" y="234" text-anchor="middle" class="svg-lbl-bold">3 HWZ</text>
   <text x="510" y="234" text-anchor="middle" class="svg-lbl">4 HWZ</text>
   <text x="618" y="234" text-anchor="middle" class="svg-lbl">5 HWZ</text>
-  <text x="362" y="256" text-anchor="middle" class="svg-axis-title">Zeit in Eliminationshalbwertszeiten (t${sSub('1/2')}) · unabhängig von der Dosis</text>
+  <text x="362" y="256" text-anchor="middle" class="svg-axis-title">Zeit in Eliminationshalbwertszeiten (${sMath(`${sVar('t')}${sSub('1/2')}`)}) · unabhängig von der Dosis</text>
 
   <!-- Vertical drop lines -->
   <line x1="186" y1="131" x2="186" y2="216" class="svg-drop-muted"/>
@@ -927,8 +928,8 @@ export const DIAGRAMS = {
   <!-- Rechen-Tipp box -->
   <rect x="358" y="142" width="276" height="58" rx="8" class="svg-box"/>
   <text x="371" y="162" class="svg-lbl-bold">Rechen-Tipp (Klausurklassiker)</text>
-  <text x="371" y="179" class="svg-mini">Spiegel nach 2 HWZ → <tspan class="svg-math">${sVar('C')}${sSub('ss')} = ${sVar('C')} / 0,75</tspan></text>
-  <text x="371" y="193" class="svg-mini">Abflutung: nach <tspan class="svg-math">${sVar('n')}</tspan> HWZ bleibt <tspan class="svg-math">(½)${sSup(sVar('n'))}</tspan> übrig</text>
+  <text x="371" y="179" class="svg-mini">Spiegel nach 2 HWZ → ${sMath(`${sVar('C')}${sSub('ss')} = ${sVar('C')} / 0,75`)}</text>
+  <text x="371" y="193" class="svg-mini">Abflutung: nach ${sMath(sVar('n'))} HWZ bleibt ${sMath(`(½)${sSup(sVar('n'))}`)} übrig</text>
 </svg>`,
   },
 
@@ -968,7 +969,7 @@ export const DIAGRAMS = {
   <text x="136" y="223" text-anchor="middle" class="svg-mini">1 HWZ</text>
   <text x="216" y="223" text-anchor="middle" class="svg-mini">2 HWZ</text>
   <text x="296" y="223" text-anchor="middle" class="svg-mini">3 HWZ</text>
-  <text x="184" y="241" text-anchor="middle" class="svg-mini svg-math">${sVar('t')}${sSub('1/2')} = 0,693 · ${sVar('V')}${sSub('d')} / CL</text>
+  <text x="184" y="241" text-anchor="middle" class="svg-mini">${sMath(`${sVar('t')}${sSub('1/2')} = 0,693 · ${sVar('V')}${sSub('d')} / CL`)}</text>
 
   <!-- Panel 2: Zero-order kinetics -->
   <rect x="346" y="8" width="326" height="244" rx="9" class="svg-card"/>
@@ -977,7 +978,7 @@ export const DIAGRAMS = {
 
   <line x1="394" y1="62" x2="394" y2="208" class="svg-axis"/>
   <line x1="394" y1="208" x2="652" y2="208" class="svg-axis"/>
-  <text x="386" y="74" text-anchor="end" class="svg-mini svg-math">${sVar('C')}${sSub('0')}</text>
+  <text x="386" y="74" text-anchor="end" class="svg-mini">${sMath(`${sVar('C')}${sSub('0')}`)}</text>
   <text x="386" y="211" text-anchor="end" class="svg-mini">0</text>
 
   <!-- Linear decay -->
@@ -990,13 +991,13 @@ export const DIAGRAMS = {
   <line x1="472" y1="116" x2="550" y2="116" class="svg-drop-muted"/>
   <line x1="550" y1="116" x2="550" y2="162" class="svg-drop-muted"/>
   <text x="511" y="110" text-anchor="middle" class="svg-mini">+1 h</text>
-  <text x="580" y="142" text-anchor="middle" class="svg-lbl-warn">−${sVar('k')} mg/L</text>
+  <text x="580" y="142" text-anchor="middle" class="svg-lbl-warn">${sMath(`−${sVar('k')}`)} mg/L</text>
 
   <text x="394" y="223" text-anchor="middle" class="svg-mini">0 h</text>
   <text x="472" y="223" text-anchor="middle" class="svg-mini">1 h</text>
   <text x="550" y="223" text-anchor="middle" class="svg-mini">2 h</text>
   <text x="628" y="223" text-anchor="middle" class="svg-mini">Zeit</text>
-  <text x="520" y="241" text-anchor="middle" class="svg-mini"><tspan class="svg-math">${sVar('C')}(${sVar('t')}) = ${sVar('C')}${sSub('0')} − ${sVar('k')} · ${sVar('t')}</tspan> (keine konstante HWZ)</text>
+  <text x="520" y="241" text-anchor="middle" class="svg-mini">${sMath(`${sVar('C')}(${sVar('t')}) = ${sVar('C')}${sSub('0')} − ${sVar('k')} · ${sVar('t')}`)} (keine konstante HWZ)</text>
 </svg>`,
   },
 
@@ -1008,18 +1009,18 @@ export const DIAGRAMS = {
 <svg viewBox="0 0 680 260" class="ph-svg" role="img" aria-label="AUC Bioverfügbarkeit i.v. gegen oral sowie Einfluss langsamerer Resorption auf Cmax und tmax">
   <!-- Panel 1: Bioavailability F = AUC oral / AUC iv -->
   <rect x="8" y="8" width="326" height="244" rx="9" class="svg-card"/>
-  <text x="171" y="30" text-anchor="middle" class="svg-lbl-bold">Bioverfügbarkeit <tspan class="svg-math">${sVar('F')}</tspan></text>
-  <text x="171" y="45" text-anchor="middle" class="svg-mini svg-math">${sVar('F')} = AUC${sSub('oral')} / AUC${sSub('i.v.')}</text>
+  <text x="171" y="30" text-anchor="middle" class="svg-lbl-bold">Bioverfügbarkeit ${sMath(sVar('F'))}</text>
+  <text x="171" y="45" text-anchor="middle" class="svg-mini">${sMath(`${sVar('F')} = AUC${sSub('oral')} / AUC${sSub('i.v.')}`)}</text>
 
   <line x1="52" y1="62" x2="52" y2="206" class="svg-axis"/>
   <line x1="52" y1="206" x2="316" y2="206" class="svg-axis"/>
-  <text x="40" y="72" text-anchor="end" class="svg-mini">C</text>
+  <text x="40" y="72" text-anchor="end" class="svg-mini">${sMath(sVar('C'))}</text>
   <text x="310" y="222" text-anchor="end" class="svg-mini">Zeit</text>
 
   <!-- i.v. curve + neutral shaded area -->
   <path d="M 52 70 C 96 120, 160 165, 306 196 L 306 206 L 52 206 Z" class="svg-area-muted"/>
   <path d="M 52 70 C 96 120, 160 165, 306 196" class="svg-curve-text"/>
-  <text x="98" y="84" class="svg-lbl-bold">i.v. (F = 100 %)</text>
+  <text x="98" y="84" class="svg-lbl-bold">i.v. (${sMath(sVar('F'))} = 100 %)</text>
 
   <!-- oral curve + shaded area -->
   <path d="M 52 206 C 76 150, 102 128, 130 132 C 176 140, 234 178, 306 200 L 306 206 Z" class="svg-area-success"/>
@@ -1030,27 +1031,27 @@ export const DIAGRAMS = {
   <!-- Panel 2: Slower absorption, same AUC -->
   <rect x="346" y="8" width="326" height="244" rx="9" class="svg-card"/>
   <text x="509" y="30" text-anchor="middle" class="svg-lbl-bold">Langsamere Resorption (gleiches Ausmaß)</text>
-  <text x="509" y="45" text-anchor="middle" class="svg-mini">C${sSub('max')} ↓ · t${sSub('max')} ↑ (später) · AUC unverändert</text>
+  <text x="509" y="45" text-anchor="middle" class="svg-mini">${sMath(`${sVar('C')}${sSub('max')}`)} ↓ · ${sMath(`${sVar('t')}${sSub('max')}`)} ↑ (später) · AUC unverändert</text>
 
   <line x1="390" y1="62" x2="390" y2="206" class="svg-axis"/>
   <line x1="390" y1="206" x2="654" y2="206" class="svg-axis"/>
-  <text x="380" y="72" text-anchor="end" class="svg-mini">C</text>
+  <text x="380" y="72" text-anchor="end" class="svg-mini">${sMath(sVar('C'))}</text>
   <text x="648" y="222" text-anchor="end" class="svg-mini">Zeit</text>
 
   <!-- Fast oral absorption -->
   <path d="M 390 206 C 408 128, 430 82, 452 84 C 484 88, 530 168, 646 201" class="svg-curve-text"/>
   <circle cx="450" cy="84" r="3.2" class="svg-dot-text"/>
   <line x1="450" y1="84" x2="450" y2="206" class="svg-drop-muted"/>
-  <text x="452" y="74" text-anchor="middle" class="svg-lbl-bold">C${sSub('max')} (nüchtern)</text>
-  <text x="450" y="220" text-anchor="middle" class="svg-mini">t${sSub('max,1')}</text>
+  <text x="452" y="74" text-anchor="middle" class="svg-lbl-bold">${sMath(`${sVar('C')}${sSub('max')}`)} (nüchtern)</text>
+  <text x="450" y="220" text-anchor="middle" class="svg-mini">${sMath(`${sVar('t')}${sSub('max,1')}`)}</text>
 
   <!-- Slow oral absorption -->
   <path d="M 390 206 C 424 176, 472 128, 520 128 C 570 128, 604 162, 650 190" class="svg-curve-warn"/>
   <circle cx="520" cy="128" r="3.2" class="svg-dot-warn"/>
   <line x1="520" y1="128" x2="520" y2="206" class="svg-drop-muted"/>
-  <text x="568" y="118" text-anchor="middle" class="svg-lbl-warn">C${sSub('max')} ↓ (mit Nahrung)</text>
-  <text x="520" y="220" text-anchor="middle" class="svg-mini">t${sSub('max,2')} ↑</text>
-  <text x="515" y="239" text-anchor="middle" class="svg-mini">Gleiche Fläche unter der Kurve → F konstant</text>
+  <text x="568" y="118" text-anchor="middle" class="svg-lbl-warn">${sMath(`${sVar('C')}${sSub('max')}`)} ↓ (mit Nahrung)</text>
+  <text x="520" y="220" text-anchor="middle" class="svg-mini">${sMath(`${sVar('t')}${sSub('max,2')}`)} ↑</text>
+  <text x="515" y="239" text-anchor="middle" class="svg-mini">Gleiche Fläche unter der Kurve → ${sMath(sVar('F'))} konstant</text>
 </svg>`,
   },
 
@@ -1063,13 +1064,13 @@ export const DIAGRAMS = {
   <div class="pk-card">
     <div class="pk-title">Initialdosis (Loading Dose)</div>
     <div class="pk-eq">${V.DL}${eqOp}${V.Cziel} · ${V.Vd}</div>
-    <div class="pk-note">bei oraler Gabe: ÷ ${V.F}<br>${V.Vd} ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
+    <div class="pk-note">bei oraler Gabe: ÷ <span class="math-inline">${V.F}</span><br><span class="math-inline">${V.Vd}</span> ≈ 3 L (Plasma) · 42 L (Gesamtwasser)</div>
   </div>
 
   <div class="pk-card">
-    <div class="pk-title">Erhaltungsdosis (Intervall ${V.tau})</div>
+    <div class="pk-title">Erhaltungsdosis (Intervall <span class="math-inline">${V.tau}</span>)</div>
     <div class="pk-eq">${V.DE}${eqOp}${frac(`${V.CL} · ${V.Css} · ${V.tau}`, V.F)}</div>
-    <div class="pk-note">bei ${abbrHtml('i.v.', 'intravenös (in die Vene)')}-Gabe: ${V.F} = 1<br>Infusionsrate = ${V.CL} · ${V.Css}</div>
+    <div class="pk-note">bei ${abbrHtml('i.v.', 'intravenös (in die Vene)')}-Gabe: <span class="math-inline">${V.F} = 1</span><br>Infusionsrate = <span class="math-inline">${V.CL} · ${V.Css}</span></div>
   </div>
 
   <div class="pk-card">
@@ -1085,15 +1086,15 @@ export const DIAGRAMS = {
   </div>
 
   <div class="pk-card">
-    <div class="pk-title">Bioverfügbarkeit ${V.F}</div>
+    <div class="pk-title">Bioverfügbarkeit <span class="math-inline">${V.F}</span></div>
     <div class="pk-eq">${V.F}${eqOp}${frac(V.AUCoral, V.AUCiv)}</div>
-    <div class="pk-note">gleiche Dosis vorausgesetzt<br>${abbrHtml('i.v.', 'intravenös')} statt ${abbrHtml('p.o.', 'per os (oral)')} (${V.F} = 50 %): Dosis × 0,5</div>
+    <div class="pk-note">gleiche Dosis vorausgesetzt<br>${abbrHtml('i.v.', 'intravenös')} statt ${abbrHtml('p.o.', 'per os (oral)')} (<span class="math-inline">${V.F} = 50 %</span>): Dosis × 0,5</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title">Niere &amp; Gewicht</div>
     <div class="pk-eq">${V.CL} ↓ 50 % → Dosis × 0,5</div>
-    <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: ${V.CL} / ${V.Vd} × (${V.KG} / 70 kg)</div>
+    <div class="pk-note">bei rein renal eliminierten Stoffen<br>Kind: <span class="math-inline">${V.CL} / ${V.Vd}</span> × (${V.KG} / 70 kg)</div>
   </div>
 </div>`,
   },
@@ -1113,19 +1114,19 @@ export const DIAGRAMS = {
   <div class="pk-card">
     <div class="pk-title">Volumen aus Zieldosis</div>
     <div class="pk-eq">${mv('V')}${eqOp}${frac(`${mv('D')}<sub>gesamt</sub>`, mv('c'))}</div>
-    <div class="pk-note">Einheiten angleichen (1 g = 1000 mg)<br>Kind: ${mv('D')}<sub>gesamt</sub> = Dosis/kg · ${V.KG}</div>
+    <div class="pk-note">Einheiten angleichen (1 g = 1000 mg)<br>Kind: <span class="math-inline">${mv('D')}<sub>gesamt</sub></span> = Dosis/kg · ${V.KG}</div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title">Verdünnungsformel</div>
     <div class="pk-eq">${mv('c')}<sub>1</sub> · ${mv('V')}<sub>1</sub>${eqOp}${mv('c')}<sub>2</sub> · ${mv('V')}<sub>2</sub></div>
-    <div class="pk-note">Stammlösung: ${mv('V')}<sub>1</sub> = (${mv('c')}<sub>2</sub> · ${mv('V')}<sub>2</sub>) / ${mv('c')}<sub>1</sub><br>Auffüllen mit Lösungsmittel auf ${mv('V')}<sub>2</sub></div>
+    <div class="pk-note">Stammlösung: <span class="math-inline">${mv('V')}<sub>1</sub> = (${mv('c')}<sub>2</sub> · ${mv('V')}<sub>2</sub>) / ${mv('c')}<sub>1</sub></span><br>Auffüllen mit Lösungsmittel auf <span class="math-inline">${mv('V')}<sub>2</sub></span></div>
   </div>
 
   <div class="pk-card">
     <div class="pk-title">Perfusor / Infusionsrate</div>
     <div class="pk-eq">Rate${eqOp}${frac(`${mv('c')} · Fluss (mL/h)`, `60 min/h · ${V.KG}`)}</div>
-    <div class="pk-note">Ergebnis z. B. in µg/(kg·min)<br>Tagesmenge = Fluss · 24 h · ${mv('c')}</div>
+    <div class="pk-note">Ergebnis z. B. in µg/(kg·min)<br>Tagesmenge = Fluss · 24 h · <span class="math-inline">${mv('c')}</span></div>
   </div>
 
   <div class="pk-card">
@@ -1137,7 +1138,7 @@ export const DIAGRAMS = {
   <div class="pk-card">
     <div class="pk-title">Henderson-Hasselbalch (Base)</div>
     <div class="pk-eq">${frac('[BH<sup>+</sup>]', '[B]')}${eqOp}10<sup>${V.pKa} − ${V.pH}</sup></div>
-    <div class="pk-note">Ungeladen [B] = 1 / (1 + 10<sup>${V.pKa} − ${V.pH}</sup>)<br>Saures Gewebe → LA stärker ionisiert → wirkt schlechter</div>
+    <div class="pk-note">Ungeladen <span class="math-inline">[B] = 1 / (1 + 10<sup>${V.pKa} − ${V.pH}</sup>)</span><br>Saures Gewebe → LA stärker ionisiert → wirkt schlechter</div>
   </div>
 </div>`,
   },

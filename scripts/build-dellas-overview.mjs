@@ -916,6 +916,7 @@ body.sidebar-collapsed .sidebar {
   --svg-fs-head: 10.8px;
   --svg-fs-sub: 10.3px;
   --svg-fs-badge: 9.6px;
+  font-size: var(--svg-fs-body);
 }
 
 @container diagbody (min-width: 660px) {
@@ -987,7 +988,7 @@ body.sidebar-collapsed .sidebar {
 .svg-dot-warn { fill: var(--warning); stroke: var(--surface); stroke-width: 1.1; }
 .svg-dot-danger { fill: var(--danger); stroke: var(--surface); stroke-width: 1.1; }
 .svg-dot-muted { fill: var(--text-muted); stroke: var(--surface); stroke-width: 1.1; }
-.svg-badge-num { fill: var(--surface); font-size: 9.5px; font-weight: 700; }
+.svg-badge-num { fill: var(--surface); font-size: var(--svg-fs-badge); font-weight: 700; }
 .svg-box { fill: var(--surface-alt); stroke: var(--border); stroke-width: 0.85; }
 .svg-box-primary { fill: var(--primary-light); stroke: var(--primary); stroke-width: 0.9; }
 .svg-box-success { fill: var(--success-bg); stroke: var(--success); stroke-width: 0.85; }
@@ -1037,8 +1038,17 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .svg-mini { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 400; }
 .svg-col-head { fill: var(--text); font-size: var(--svg-fs-head); font-weight: 700; }
 .svg-axis-title { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 600; }
-.svg-formula { fill: var(--text); font-size: 1.15em; font-weight: 500; font-family: var(--font-math); }
-.svg-math { font-family: var(--font-math); font-size: 1.05em; }
+.svg-formula { fill: var(--text); font-size: calc(var(--svg-fs-body) * 1.04); font-weight: 400; font-family: var(--font-math); font-style: normal; }
+.svg-math { font-family: var(--font-math); font-style: normal; }
+tspan.svg-math { font-size: 1.04em; }
+.svg-mini.svg-math,
+.svg-axis-title.svg-math,
+.svg-lbl-primary.svg-math,
+.svg-lbl-success.svg-math,
+.svg-lbl-warn.svg-math,
+.svg-lbl-danger.svg-math { font-size: calc(var(--svg-fs-sub) * 1.04); }
+.svg-lbl.svg-math,
+.svg-lbl-bold.svg-math { font-size: calc(var(--svg-fs-body) * 1.04); }
 .svg-var { font-style: italic; }
 .svg-sub, .svg-sup { font-size: 72%; }
 
