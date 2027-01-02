@@ -5996,9 +5996,15 @@ a.study-toc-sublink.is-active:visited {
   transition: background-color 0.35s ease;
 }
 
-.study-block + .study-block {
+.study-block + .study-block,
+.study-page-lead + .study-blocks > .study-block:first-child {
   margin-top: 1.3rem;
   border-top: 1px solid var(--study-border-subtle);
+}
+
+.study-page-lead:has(> .study-block[hidden]) + .study-blocks > .study-block:first-child {
+  margin-top: 0;
+  border-top: none;
 }
 
 .study-block.is-flash {
@@ -6294,6 +6300,17 @@ a.study-ref-link:hover {
     page-break-inside: auto;
   }
 
+  h1,
+  h2,
+  h3,
+  h4,
+  .section-title,
+  .card-head,
+  .exp-title {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
   .diag-card,
   .explanation,
   .option-item {
@@ -6515,19 +6532,32 @@ a.study-ref-link:hover {
   }
 
   body.is-study-view .study-part-divider {
+    display: block !important;
     font-size: 0.68rem;
     padding: 0 0 0.22rem;
     margin: 0.65rem 0 0.4rem;
     color: var(--text-muted);
-    break-after: avoid;
-    page-break-after: avoid;
+    border-bottom: 1px solid var(--border);
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  body.is-study-view .study-part-divider::after {
+    display: none !important;
   }
 
   body.is-study-view .study-part-divider:first-of-type {
     margin-top: 0.1rem;
   }
 
+  body.is-study-view #studyPart1Divider:not([hidden]) ~ #studyPart2Divider {
+    margin-top: 0.1rem;
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
   body.is-study-view .study-page {
+    display: block !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
@@ -6536,58 +6566,88 @@ a.study-ref-link:hover {
     margin: 0 0 0.72rem 0 !important;
   }
 
-  body.is-study-view .study-page:not(:has(.study-block + .study-block)) {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  body.is-study-view .study-page-lead,
+  body.is-study-view .study-page.is-single-block,
+  body.is-study-view .study-page.is-single-visible {
+    display: block !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-column-break-inside: avoid;
   }
 
   body.is-study-view .study-page-head {
+    display: block !important;
     padding-bottom: 0.24rem;
     margin-bottom: 0.36rem;
     border-bottom: 1.2px solid var(--primary);
-    break-after: avoid;
-    page-break-after: avoid;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  body.is-study-view .study-page-head-main {
+    display: block !important;
   }
 
   body.is-study-view .study-page-num {
+    display: inline;
+    margin-right: 0.5rem;
     font-size: 0.7rem;
   }
 
   body.is-study-view .study-page-title {
+    display: inline;
     font-size: 0.96rem;
   }
 
   body.is-study-view .study-block {
+    display: block !important;
     padding-top: 0 !important;
     margin-top: 0 !important;
     margin-bottom: 0.56rem;
     border-top: none !important;
     border-radius: 0 !important;
     background: transparent !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-column-break-inside: avoid;
   }
 
   body.is-study-view .study-block:last-child {
     margin-bottom: 0;
   }
 
-  body.is-study-view .study-block + .study-block {
+  body.is-study-view .study-block + .study-block,
+  body.is-study-view .study-page-lead + .study-blocks > .study-block:first-child {
+    margin-top: 0.56rem !important;
     padding-top: 0.44rem !important;
     border-top: 1px solid var(--study-border-subtle) !important;
   }
 
+  body.is-study-view .study-page-lead:has(> .study-block[hidden]) + .study-blocks > .study-block:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+  }
+
   body.is-study-view .study-block-head {
+    display: table !important;
+    width: 100%;
     margin-bottom: 0.3rem;
-    break-after: avoid;
-    page-break-after: avoid;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
   body.is-study-view .study-block-title {
+    display: table-cell;
+    vertical-align: baseline;
     font-size: 0.83rem;
   }
 
   body.is-study-view .study-block-meta {
+    display: table-cell;
+    vertical-align: baseline;
+    text-align: right;
+    padding-left: 0.75rem;
     font-size: 0.67rem;
   }
 }

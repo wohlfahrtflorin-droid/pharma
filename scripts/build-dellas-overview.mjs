@@ -222,7 +222,8 @@ function renderChapterPage(ch) {
   const prims = primaryByChapter.get(ch.code) || [];
   const refs = refsByChapter.get(ch.code) || [];
   const slug = ch.code.replace('.', '-');
-  const blocksHtml = prims.map(renderDiagramBlock).join('\n');
+  const firstBlockHtml = prims.length > 0 ? renderDiagramBlock(prims[0]) : '';
+  const restBlocksHtml = prims.slice(1).map(renderDiagramBlock).join('\n');
 
   const refsHtml = refs.length > 0
     ? `<div class="doc-refs">
@@ -238,12 +239,25 @@ function renderChapterPage(ch) {
       </div>`
     : '';
 
-  return `<section class="doc-page${prims.length === 0 ? ' is-ref-page' : ''}" id="kap-${slug}" data-chapter="${escapeHtml(ch.code)}" data-part="${ch.part}">
-    <header class="doc-page-head">
+  const headHtml = `<header class="doc-page-head">
       <span class="doc-page-num">Kapitel ${escapeHtml(ch.code)}</span>
       <h2 class="doc-page-title">${escapeHtml(ch.title)}</h2>
-    </header>
-    ${blocksHtml ? `<div class="doc-blocks">${blocksHtml}</div>` : ''}
+    </header>`;
+
+  const pageClasses = ['doc-page'];
+  if (prims.length === 0) pageClasses.push('is-ref-page');
+  if (prims.length === 1) pageClasses.push('is-single-block');
+
+  const contentHtml = firstBlockHtml
+    ? `<div class="doc-page-lead">
+        ${headHtml}
+        ${firstBlockHtml}
+      </div>
+      ${restBlocksHtml ? `<div class="doc-blocks">${restBlocksHtml}</div>` : ''}`
+    : headHtml;
+
+  return `<section class="${pageClasses.join(' ')}" id="kap-${slug}" data-chapter="${escapeHtml(ch.code)}" data-part="${ch.part}">
+    ${contentHtml}
     ${refsHtml}
   </section>`;
 }
@@ -810,9 +824,15 @@ body.sidebar-collapsed .sidebar {
   transition: background-color 0.35s ease;
 }
 
-.doc-block + .doc-block {
+.doc-block + .doc-block,
+.doc-page-lead + .doc-blocks > .doc-block:first-child {
   margin-top: 1.35rem;
   border-top: 1px solid var(--border-subtle);
+}
+
+.doc-page-lead:has(> .doc-block[hidden]) + .doc-blocks > .doc-block:first-child {
+  margin-top: 0;
+  border-top: none;
 }
 
 .doc-block.is-flash {
@@ -1436,19 +1456,32 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   }
 
   .part-divider {
+    display: block !important;
     font-size: 0.68rem;
     padding: 0 0 0.22rem;
     margin: 0.65rem 0 0.4rem;
     color: var(--text-muted);
-    break-after: avoid;
-    page-break-after: avoid;
+    border-bottom: 1px solid var(--border);
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .part-divider::after {
+    display: none !important;
   }
 
   .part-divider:first-of-type {
     margin-top: 0.1rem;
   }
 
+  #part1Divider:not([hidden]) ~ #part2Divider {
+    margin-top: 0.1rem;
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
   .doc-page {
+    display: block !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
@@ -1457,58 +1490,84 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     margin: 0 0 0.72rem 0 !important;
   }
 
-  .doc-page:not(:has(.doc-block + .doc-block)) {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  .doc-page-lead,
+  .doc-page.is-single-block,
+  .doc-page.is-single-visible {
+    display: block !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-column-break-inside: avoid;
   }
 
   .doc-page-head {
+    display: block !important;
     padding-bottom: 0.24rem;
     margin-bottom: 0.36rem;
     border-bottom: 1.2px solid var(--primary);
-    break-after: avoid;
-    page-break-after: avoid;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
   .doc-page-num {
+    display: inline;
+    margin-right: 0.5rem;
     font-size: 0.7rem;
   }
 
   .doc-page-title {
+    display: inline;
     font-size: 0.96rem;
   }
 
   .doc-block {
+    display: block !important;
     padding-top: 0 !important;
     margin-top: 0 !important;
     margin-bottom: 0.56rem;
     border-top: none !important;
     border-radius: 0 !important;
     background: transparent !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-column-break-inside: avoid;
   }
 
   .doc-block:last-child {
     margin-bottom: 0;
   }
 
-  .doc-block + .doc-block {
+  .doc-block + .doc-block,
+  .doc-page-lead + .doc-blocks > .doc-block:first-child {
+    margin-top: 0.56rem !important;
     padding-top: 0.44rem !important;
     border-top: 1px solid var(--border-subtle) !important;
   }
 
+  .doc-page-lead:has(> .doc-block[hidden]) + .doc-blocks > .doc-block:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+  }
+
   .doc-block-head {
+    display: table !important;
+    width: 100%;
     margin-bottom: 0.3rem;
-    break-after: avoid;
-    page-break-after: avoid;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
   .doc-block-title {
+    display: table-cell;
+    vertical-align: baseline;
     font-size: 0.83rem;
   }
 
   .doc-block-meta {
+    display: table-cell;
+    vertical-align: baseline;
+    text-align: right;
+    padding-left: 0.75rem;
     font-size: 0.67rem;
   }
 
@@ -1865,7 +1924,9 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
         for (const page of pages) {
           const pageBlocks = Array.from(page.querySelectorAll('.doc-block'));
-          const hasVisibleBlock = pageBlocks.some((b) => !b.hidden);
+          const visibleCount = pageBlocks.filter((b) => !b.hidden).length;
+          const hasVisibleBlock = visibleCount > 0;
+          page.classList.toggle('is-single-visible', visibleCount === 1);
 
           const refLinks = Array.from(page.querySelectorAll('.doc-ref-link'));
           let hasVisibleRef = false;

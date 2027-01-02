@@ -5499,7 +5499,9 @@ function applyStudySearch() {
 
   for (const page of pages) {
     const pageBlocks = Array.from(page.querySelectorAll('.study-block'));
-    const hasVisibleBlock = pageBlocks.some((b) => !b.hidden);
+    const visibleCount = pageBlocks.filter((b) => !b.hidden).length;
+    const hasVisibleBlock = visibleCount > 0;
+    page.classList.toggle('is-single-visible', visibleCount === 1);
 
     const refLinks = Array.from(page.querySelectorAll('.study-ref-link'));
     let hasVisibleRef = false;
@@ -5706,13 +5708,12 @@ function renderStudyView() {
       ? `<button type="button" class="study-quiz-btn" data-study-quiz="${escapeHtml(catalogChapter)}" title="Fragen zu diesem Kapitel kreuzen">Kreuzen →</button>`
       : '';
 
-    const blocksHtml = prims
-      .map((entry) => {
-        const captionHtml =
-          entry.caption && entry.caption.trim()
-            ? `<div class="diag-caption">${formatPharmaHtml(entry.caption)}</div>`
-            : '';
-        return `<article class="study-block" id="study-diag-${escapeHtml(entry.id)}" data-id="${escapeHtml(entry.id)}">
+    const renderBlockHtml = (entry) => {
+      const captionHtml =
+        entry.caption && entry.caption.trim()
+          ? `<div class="diag-caption">${formatPharmaHtml(entry.caption)}</div>`
+          : '';
+      return `<article class="study-block" id="study-diag-${escapeHtml(entry.id)}" data-id="${escapeHtml(entry.id)}">
           <header class="study-block-head">
             <h3 class="study-block-title">${formatPharmaHtml(entry.title)}</h3>
             <span class="study-block-meta">${escapeHtml(entry.kindLabel)} · ${escapeHtml(entry.chapters)}</span>
@@ -5722,8 +5723,10 @@ function renderStudyView() {
             ${captionHtml}
           </div>
         </article>`;
-      })
-      .join('');
+    };
+
+    const firstBlockHtml = prims.length > 0 ? renderBlockHtml(prims[0]) : '';
+    const restBlocksHtml = prims.slice(1).map(renderBlockHtml).join('');
 
     const refsHtml =
       refs.length > 0
@@ -5738,15 +5741,24 @@ function renderStudyView() {
           </div>`
         : '';
 
-    return `<section class="study-page${prims.length === 0 ? ' is-ref-page' : ''}" id="study-kap-${slug}" data-chapter="${escapeHtml(ch.code)}" data-part="${ch.part}">
-      <header class="study-page-head">
+    const headHtml = `<header class="study-page-head">
         <div class="study-page-head-main">
           <span class="study-page-num">Kapitel ${escapeHtml(ch.code)}</span>
           <h2 class="study-page-title">${escapeHtml(ch.title)}</h2>
         </div>
         ${quizBtnHtml}
-      </header>
-      ${blocksHtml ? `<div class="study-blocks">${blocksHtml}</div>` : ''}
+      </header>`;
+
+    const pageClasses = ['study-page'];
+    if (prims.length === 0) pageClasses.push('is-ref-page');
+    if (prims.length === 1) pageClasses.push('is-single-block');
+
+    const contentHtml = firstBlockHtml
+      ? `<div class="study-page-lead">${headHtml}${firstBlockHtml}</div>${restBlocksHtml ? `<div class="study-blocks">${restBlocksHtml}</div>` : ''}`
+      : headHtml;
+
+    return `<section class="${pageClasses.join(' ')}" id="study-kap-${slug}" data-chapter="${escapeHtml(ch.code)}" data-part="${ch.part}">
+      ${contentHtml}
       ${refsHtml}
     </section>`;
   };
