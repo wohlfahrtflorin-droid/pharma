@@ -9364,6 +9364,7 @@ function bindEvents() {
   const settingsPanelMap = {
     general: $('settingsPanelGeneral'),
     sync: $('settingsPanelSync'),
+    export: $('settingsPanelExport'),
     about: $('settingsPanelAbout'),
   };
   const setSettingsTab = (tabKey) => {

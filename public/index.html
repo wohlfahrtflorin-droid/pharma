@@ -689,9 +689,10 @@
     <div class="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
       <button type="button" class="settings-tab" role="tab" id="settingsTabGeneral" data-settings-switch="general" aria-selected="true" aria-controls="settingsPanelGeneral">Allgemein</button>
       <button type="button" class="settings-tab" role="tab" id="settingsTabSync" data-settings-switch="sync" aria-selected="false" aria-controls="settingsPanelSync">
-        <span>Sync &amp; Export</span>
+        <span>Sync</span>
         <span class="sync-tab-dot" id="settingsSyncDot" hidden title="Geräte-Sync aktiv"></span>
       </button>
+      <button type="button" class="settings-tab" role="tab" id="settingsTabExport" data-settings-switch="export" aria-selected="false" aria-controls="settingsPanelExport">Export</button>
       <button type="button" class="settings-tab" role="tab" id="settingsTabAbout" data-settings-switch="about" aria-selected="false" aria-controls="settingsPanelAbout">Über</button>
     </div>
 
@@ -772,7 +773,9 @@
           </div>
         </div>
       </div>
+    </div>
 
+    <div class="settings-panel" id="settingsPanelExport" role="tabpanel" aria-labelledby="settingsTabExport" hidden>
       <div class="settings-section">
         <div class="section-title">Anki-Deck (Spaced Repetition)</div>
         <p class="muted-sm">Alle 1.085 Übungsfragen (Hauptsammlung, Dosierungen &amp; Wechselwirkungen) nach Klausuren &amp; Dellas-Kapiteln – optional inkl. deinem Website-Lernstand (FSRS &amp; ★-Markierungen).</p>
@@ -1005,6 +1008,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=178"></script>
+<script type="module" src="/app.js?v=179"></script>
 </body>
 </html>
