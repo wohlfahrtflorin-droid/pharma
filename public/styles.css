@@ -2621,7 +2621,7 @@ kbd {
 
 .overall-bar-wrap {
   position: relative;
-  margin-bottom: 0.42rem;
+  margin-bottom: 0.72rem;
 }
 
 .overall-bar {
@@ -2633,31 +2633,15 @@ kbd {
   transition: width 0.22s ease;
 }
 
-.overall-bar-seg.seg-ok,
-.overall-dot.seg-ok { background: var(--success); }
+.overall-bar-seg.seg-ok { background: var(--success); }
+.overall-bar-seg.seg-err { background: var(--danger); }
+.overall-bar-seg.seg-mature { background: #2f9e44; }
+.overall-bar-seg.seg-young { background: #8ce99a; }
+.overall-bar-seg.seg-relearn { background: #f08c7d; }
 
-.overall-bar-seg.seg-err,
-.overall-dot.seg-err { background: var(--danger); }
-
-.overall-bar-seg.seg-mature,
-.overall-dot.seg-mature { background: #2f9e44; }
-
-.overall-bar-seg.seg-young,
-.overall-dot.seg-young { background: #8ce99a; }
-
-.overall-bar-seg.seg-relearn,
-.overall-dot.seg-relearn { background: #f08c7d; }
-
-.overall-dot.seg-open { background: var(--border); }
-
-[data-theme="dark"] .overall-bar-seg.seg-mature,
-[data-theme="dark"] .overall-dot.seg-mature { background: #34d399; }
-
-[data-theme="dark"] .overall-bar-seg.seg-young,
-[data-theme="dark"] .overall-dot.seg-young { background: #1e7d5a; }
-
-[data-theme="dark"] .overall-bar-seg.seg-relearn,
-[data-theme="dark"] .overall-dot.seg-relearn { background: #e67e6e; }
+[data-theme="dark"] .overall-bar-seg.seg-mature { background: #34d399; }
+[data-theme="dark"] .overall-bar-seg.seg-young { background: #1e7d5a; }
+[data-theme="dark"] .overall-bar-seg.seg-relearn { background: #e67e6e; }
 
 .overall-bar-target {
   position: absolute;
@@ -2670,36 +2654,6 @@ kbd {
   border-radius: 2px;
   pointer-events: auto;
   cursor: help;
-}
-
-.overall-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.28rem 0.85rem;
-  margin-bottom: 0.72rem;
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.overall-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-}
-
-.overall-legend-item strong {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.overall-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  flex-shrink: 0;
 }
 
 .overall-footer {

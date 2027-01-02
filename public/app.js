@@ -785,7 +785,6 @@ const els = {
   statsOverallSeg2: $('statsOverallSeg2'),
   statsOverallSeg3: $('statsOverallSeg3'),
   statsOverallTarget: $('statsOverallTarget'),
-  statsOverallLegend: $('statsOverallLegend'),
   statsKpiRow: $('statsKpiRow'),
   statsOverallActivity: $('statsOverallActivity'),
   statsForecastTitle: $('statsForecastTitle'),
@@ -7749,31 +7748,10 @@ function renderStatsView() {
       els.statsOverallTarget.hidden = true;
     }
   }
-  if (els.statsOverallLegend) {
-    const legendItems = isMaturityMode
-      ? [
-          { dot: 'seg-mature', label: 'Klausur-reif', count: matureCount },
-          { dot: 'seg-young', label: 'Jung', count: youngCount },
-          { dot: 'seg-relearn', label: 'Lernen', count: learningCount },
-          { dot: 'seg-open', label: 'Neu', count: newCount },
-        ]
-      : [
-          { dot: 'seg-ok', label: 'Richtig', count: correct },
-          { dot: 'seg-err', label: 'Falsch', count: wrong },
-          { dot: 'seg-open', label: 'Offen', count: openCount },
-        ];
-    els.statsOverallLegend.innerHTML = '';
-    for (const item of legendItems) {
-      const span = document.createElement('span');
-      span.className = 'overall-legend-item';
-      const dot = document.createElement('i');
-      dot.className = `overall-dot ${item.dot}`;
-      const txt = document.createTextNode(`${item.label} `);
-      const num = document.createElement('strong');
-      num.textContent = String(item.count);
-      span.append(dot, txt, num);
-      els.statsOverallLegend.appendChild(span);
-    }
+  if (els.statsOverallBar) {
+    els.statsOverallBar.title = isMaturityMode
+      ? `Klausur-reif: ${matureCount} · Jung: ${youngCount} · Lernen: ${learningCount} · Neu: ${newCount}`
+      : `Richtig: ${correct} · Falsch: ${wrong} · Offen: ${openCount}`;
   }
 
   const progSub =
