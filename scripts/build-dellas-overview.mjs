@@ -130,11 +130,11 @@ const allEntries = Object.keys(DIAGRAM_META)
     const secondaryCodes = codes.slice(1);
     const scopes = getScopesForCodes(codes);
     const isSvg = /<svg\b/i.test(def.svg || '');
-    const kindLabel = meta.category === 'formula'
-      ? (isSvg ? 'Kurve / Diagramm' : 'Formelkarte')
+    const kindLabel = meta.kind || (meta.category === 'formula'
+      ? (isSvg ? 'Diagramm' : 'Formeln')
       : meta.category === 'mechanism'
-        ? (isSvg ? 'SVG-Schema' : 'Mechanismus-Kachel')
-        : 'Wirkstoff-Kachel';
+        ? (isSvg ? 'Schema' : 'Tabelle')
+        : 'Tabelle');
     return {
       id,
       def,
@@ -205,10 +205,12 @@ function renderDiagramCard(entry) {
   return `<details class="diag-card" id="diag-${escapeHtml(entry.id)}" open data-id="${escapeHtml(entry.id)}" data-category="${escapeHtml(entry.meta.category)}" data-scopes="${escapeHtml(scopeIds)}" data-chapters="${escapeHtml(entry.codes.join(' '))}">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">${formatPharmaHtml(entry.def.title)}</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">${escapeHtml(entry.kindLabel)}</span>
+          <span class="diag-head-title">${formatPharmaHtml(entry.def.title)}</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">${escapeHtml(entry.meta.chapters)}</span>
-          <span class="meta-badge meta-cat meta-cat-${escapeHtml(entry.meta.category)}">${escapeHtml(entry.kindLabel)}</span>
           ${scopeBadges}
         </div>
       </div>
@@ -238,7 +240,7 @@ function renderChapterSection(ch) {
           ${refs
             .map(
               (r) =>
-                `<a class="ref-chip" href="#diag-${escapeHtml(r.id)}" data-ref-id="${escapeHtml(r.id)}">↗ ${escapeHtml(r.meta.shortTitle)} <span class="ref-chip-chap">(${escapeHtml(r.meta.chapters)})</span></a>`
+                `<a class="ref-chip" href="#diag-${escapeHtml(r.id)}" data-ref-id="${escapeHtml(r.id)}">↗ ${formatPharmaHtml(r.meta.shortTitle, { glossary: false })} <span class="ref-chip-chap">(${escapeHtml(r.meta.chapters)})</span></a>`
             )
             .join('')}
         </div>
@@ -735,8 +737,32 @@ sub { bottom: -0.22em; }
 .diag-head-left {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
   min-width: 0;
+}
+
+.diag-head-main {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.diag-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.46rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .diag-head-title {

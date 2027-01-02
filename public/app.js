@@ -1,4 +1,4 @@
-import { getDiagram, DIAGRAM_CATEGORIES, getAllDiagramEntries, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=164';
+import { getDiagram, DIAGRAM_CATEGORIES, getAllDiagramEntries, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=165';
 
 const APP_VERSION = 'v133';
 
@@ -6076,10 +6076,8 @@ function renderQuestion() {
     if (fDiag) {
       els.formulaHintBox.hidden = false;
       if (els.formulaHintSummary) {
-        els.formulaHintSummary.textContent =
-          formulaCardId === 'dosierung-formeln'
-            ? '📐 Formelkarte Dosierung & Verdünnung einblenden (Rechenhilfe)'
-            : '📐 Formelkarte Pharmakokinetik einblenden (Rechenhilfe)';
+        const kind = fDiag.kind || 'Formeln';
+        els.formulaHintSummary.innerHTML = `<span class="diag-head-main"><span class="diag-kind-badge">${escapeHtml(kind)}</span><span class="diag-head-title">${formatPharmaHtml(fDiag.title)}</span></span>`;
       }
       if (lastFormulaHintKey !== questionContextKey) {
         setDetailsOpen(els.formulaHintBox, Boolean(state.formulaHintOpen));
@@ -6354,7 +6352,8 @@ function renderQuestion() {
 
         const sum = document.createElement('summary');
         sum.className = 'diag-head';
-        sum.innerHTML = `<span class="diag-head-title">📊 ${formatPharmaHtml(d.title)}</span>`;
+        const kind = d.kind || 'Tabelle';
+        sum.innerHTML = `<span class="diag-head-main"><span class="diag-kind-badge">${escapeHtml(kind)}</span><span class="diag-head-title">${formatPharmaHtml(d.title)}</span></span>`;
 
         const body = document.createElement('div');
         body.className = 'diag-body';

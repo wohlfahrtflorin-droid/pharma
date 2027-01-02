@@ -466,8 +466,32 @@ sub { bottom: -0.22em; }
 .diag-head-left {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
   min-width: 0;
+}
+
+.diag-head-main {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.diag-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.46rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .diag-head-title {
@@ -1152,10 +1176,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-pk-formeln" open data-id="pk-formeln" data-category="formula" data-scopes="allg" data-chapters="01">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Formelkarte Pharmakokinetik (Rechenaufgaben)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Formeln</span>
+          <span class="diag-head-title">Pharmakokinetik</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-cat meta-cat-formula">Formelkarte</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -1205,10 +1231,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 <details class="diag-card" id="diag-dosierung-formeln" open data-id="dosierung-formeln" data-category="formula" data-scopes="allg" data-chapters="01">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Formelkarte Dosierung, Verdünnung &amp; Infusionen</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Formeln</span>
+          <span class="diag-head-title">Dosierung, Verdünnung &amp; Infusion</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 01 · Dosierungen</span>
-          <span class="meta-badge meta-cat meta-cat-formula">Formelkarte</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -1258,10 +1286,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 <details class="diag-card" id="diag-dosis-wirkung" open data-id="dosis-wirkung" data-category="formula" data-scopes="allg" data-chapters="01">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Dosis-Wirkungs-Kurve (Potenz vs. Efficacy – log vs. linear)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Diagramm</span>
+          <span class="diag-head-title">Dosis-Wirkungs-Kurve</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-cat meta-cat-formula">Kurve / Diagramm</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -1373,10 +1403,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 <details class="diag-card" id="diag-steady-state" open data-id="steady-state" data-category="formula" data-scopes="allg" data-chapters="01">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title"><abbr class="ph-abbr" data-full="Fließgleichgewicht, bei dem Zufuhr = Elimination pro Zeiteinheit (erreicht nach ca. 4–5 Halbwertszeiten)" title="Fließgleichgewicht, bei dem Zufuhr = Elimination pro Zeiteinheit (erreicht nach ca. 4–5 Halbwertszeiten)">Steady-State</abbr>-Anflutung bei Dauerinfusion (1. Ordnung)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Diagramm</span>
+          <span class="diag-head-title"><abbr class="ph-abbr" data-full="Fließgleichgewicht, bei dem Zufuhr = Elimination pro Zeiteinheit (erreicht nach ca. 4–5 Halbwertszeiten)" title="Fließgleichgewicht, bei dem Zufuhr = Elimination pro Zeiteinheit (erreicht nach ca. 4–5 Halbwertszeiten)">Steady-State</abbr>-Anflutung</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-cat meta-cat-formula">Kurve / Diagramm</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -1453,10 +1485,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 <details class="diag-card" id="diag-kinetik-ordnung" open data-id="kinetik-ordnung" data-category="formula" data-scopes="allg" data-chapters="01">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Eliminationskinetik: 1. Ordnung vs. 0. Ordnung</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Diagramm</span>
+          <span class="diag-head-title">Eliminationskinetik (1. vs. 0. Ordnung)</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-cat meta-cat-formula">Kurve / Diagramm</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -1530,10 +1564,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 <details class="diag-card" id="diag-auc-bioverfuegbarkeit" open data-id="auc-bioverfuegbarkeit" data-category="formula" data-scopes="allg" data-chapters="01">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title"><abbr class="ph-abbr" data-full="Anteil (F, 0–100 %) einer verabreichten Dosis, der unverändert den systemischen Blutkreislauf erreicht (i.v. = 100 %)" title="Anteil (F, 0–100 %) einer verabreichten Dosis, der unverändert den systemischen Blutkreislauf erreicht (i.v. = 100 %)">Bioverfügbarkeit</abbr> (<abbr class="ph-abbr" data-full="Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)" title="Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)">AUC</abbr>) &amp; Resorptionsgeschwindigkeit (<abbr class="ph-abbr" data-full="Maximale Plasmakonzentration (Spitzenspiegel)" title="Maximale Plasmakonzentration (Spitzenspiegel)"><span class="math-inline"><i class="pk-var">C</i><sub>max</sub></span></abbr> / <abbr class="ph-abbr" data-full="Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration" title="Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration"><span class="math-inline"><i class="pk-var">t</i><sub>max</sub></span></abbr>)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Diagramm</span>
+          <span class="diag-head-title"><abbr class="ph-abbr" data-full="Anteil (F, 0–100 %) einer verabreichten Dosis, der unverändert den systemischen Blutkreislauf erreicht (i.v. = 100 %)" title="Anteil (F, 0–100 %) einer verabreichten Dosis, der unverändert den systemischen Blutkreislauf erreicht (i.v. = 100 %)">Bioverfügbarkeit</abbr> (<abbr class="ph-abbr" data-full="Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)" title="Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)">AUC</abbr>, <abbr class="ph-abbr" data-full="Maximale Plasmakonzentration (Spitzenspiegel)" title="Maximale Plasmakonzentration (Spitzenspiegel)"><span class="math-inline"><i class="pk-var">C</i><sub>max</sub></span></abbr> &amp; <abbr class="ph-abbr" data-full="Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration" title="Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration"><span class="math-inline"><i class="pk-var">t</i><sub>max</sub></span></abbr>)</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-cat meta-cat-formula">Kurve / Diagramm</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -1606,10 +1642,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-adrenozeptor-schema" open data-id="adrenozeptor-schema" data-category="mechanism" data-scopes="allg" data-chapters="02">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Adrenozeptor-Agonisten &amp; -Antagonisten</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Adrenozeptoren (α &amp; β)</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 02</span>
-          <span class="meta-badge meta-cat meta-cat-mechanism">Mechanismus-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -1726,10 +1764,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 <details class="diag-card" id="diag-betablocker-schema" open data-id="betablocker-schema" data-category="drugs" data-scopes="allg modul_herz" data-chapters="02 05 26 27">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Betablocker zum Einsortieren</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Betablocker</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 02 · 05 · 26 · 27</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span>
         </div>
       </div>
@@ -1804,10 +1844,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 <details class="diag-card" id="diag-parasympathikus-schema" open data-id="parasympathikus-schema" data-category="drugs" data-scopes="allg" data-chapters="02 45">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Parasympathikus (M- &amp; N-Rezeptoren)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Parasympathikus (M &amp; N)</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 02 · 45</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -1900,7 +1942,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-anaesthetika-schema" data-ref-id="anaesthetika-schema">↗ Lokalanästhetika, Narkotika &amp; Relaxanzien <span class="ref-chip-chap">(Kap. 17 · 02 · 45)</span></a>
+          <a class="ref-chip" href="#diag-anaesthetika-schema" data-ref-id="anaesthetika-schema">↗ Anästhetika &amp; Muskelrelaxanzien <span class="ref-chip-chap">(Kap. 17 · 02 · 45)</span></a>
         </div>
       </div>
   </section>
@@ -1918,10 +1960,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-raas-schema" open data-id="raas-schema" data-category="mechanism" data-scopes="allg modul_herz" data-chapters="03 26 27">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title"><abbr class="ph-abbr" data-full="Renin-Angiotensin-Aldosteron-System" title="Renin-Angiotensin-Aldosteron-System">RAAS</abbr>-Kaskade &amp; pharmakologische Angriffspunkte (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 3)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Schema</span>
+          <span class="diag-head-title"><abbr class="ph-abbr" data-full="Renin-Angiotensin-Aldosteron-System" title="Renin-Angiotensin-Aldosteron-System">RAAS</abbr>-Kaskade</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 03 · 26 · 27</span>
-          <span class="meta-badge meta-cat meta-cat-mechanism">SVG-Schema</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span>
         </div>
       </div>
@@ -2057,10 +2101,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-vasodilatatoren-schema" open data-id="vasodilatatoren-schema" data-category="drugs" data-scopes="allg modul_herz" data-chapters="04 26 28">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Calciumkanalblocker &amp; Vasodilatatoren</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Calciumkanalblocker &amp; Vasodilatatoren</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 04 · 26 · 28</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span>
         </div>
       </div>
@@ -2162,10 +2208,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-antiarrhythmika-schema" open data-id="antiarrhythmika-schema" data-category="drugs" data-scopes="allg modul_herz" data-chapters="05 30">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Antiarrhythmika (Vaughan-Williams)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Antiarrhythmika (Vaughan-Williams)</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 05 · 30</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span>
         </div>
       </div>
@@ -2276,10 +2324,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-gerinnung-schema" open data-id="gerinnung-schema" data-category="mechanism" data-scopes="allg modul_herz modul_msk" data-chapters="06 29">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Gerinnungskaskade, Thrombozytenhemmer &amp; Antikoagulanzien (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 6)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Schema</span>
+          <span class="diag-head-title">Gerinnung &amp; Antikoagulanzien</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 06 · 29</span>
-          <span class="meta-badge meta-cat meta-cat-mechanism">SVG-Schema</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span><span class="meta-badge meta-scope">Modul MSK</span>
         </div>
       </div>
@@ -2408,10 +2458,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-nephron-diuretika" open data-id="nephron-diuretika" data-category="mechanism" data-scopes="allg" data-chapters="07 31">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Angriffspunkte der Diuretika am Nephron (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 7)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Schema</span>
+          <span class="diag-head-title">Diuretika am Nephron</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 07 · 31</span>
-          <span class="meta-badge meta-cat meta-cat-mechanism">SVG-Schema</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
         </div>
       </div>
@@ -2564,10 +2616,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-glucocorticoide-schema" open data-id="glucocorticoide-schema" data-category="drugs" data-scopes="allg modul_system" data-chapters="09.2">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Glucocorticoide (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 9.2–9.3)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Glukokortikoide &amp; Mineralokortikoide</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 09.2</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul System</span>
         </div>
       </div>
@@ -2637,10 +2691,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-sexualhormone-schema" open data-id="sexualhormone-schema" data-category="drugs" data-scopes="modul_system" data-chapters="09.4">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Sexualhormone &amp; Hormontherapie (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 9.4)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Sexualhormone</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 09.4</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Modul System</span>
         </div>
       </div>
@@ -2723,10 +2779,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-histamin-migraene-schema" open data-id="histamin-migraene-schema" data-category="drugs" data-scopes="modul_system" data-chapters="10 39">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Histamin, <abbr class="ph-abbr" data-full="Akute, potenziell lebensbedrohliche systemische allergische Sofortreaktion (Schock, Bronchospasmus, Urtikaria; 1. Wahl: Adrenalin i.m.)" title="Akute, potenziell lebensbedrohliche systemische allergische Sofortreaktion (Schock, Bronchospasmus, Urtikaria; 1. Wahl: Adrenalin i.m.)">Anaphylaxie</abbr> &amp; Migräne (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 10 &amp; 39)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Histamin, <abbr class="ph-abbr" data-full="Akute, potenziell lebensbedrohliche systemische allergische Sofortreaktion (Schock, Bronchospasmus, Urtikaria; 1. Wahl: Adrenalin i.m.)" title="Akute, potenziell lebensbedrohliche systemische allergische Sofortreaktion (Schock, Bronchospasmus, Urtikaria; 1. Wahl: Adrenalin i.m.)">Anaphylaxie</abbr> &amp; Migräne</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 10 · 39</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Modul System</span>
         </div>
       </div>
@@ -2820,10 +2878,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-antidiabetika-schema" open data-id="antidiabetika-schema" data-category="drugs" data-scopes="allg modul_niere" data-chapters="11 37">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Antidiabetika zum Einsortieren</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Insuline &amp; Antidiabetika</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 11 · 37</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Niere</span>
         </div>
       </div>
@@ -2922,10 +2982,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-schilddruese-schema" open data-id="schilddruese-schema" data-category="drugs" data-scopes="allg modul_niere modul_msk" data-chapters="12.2 12.3 35">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Schilddrüsenpharmaka (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 12.2–12.3 &amp; 35)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Schilddrüsenhormone &amp; Thyreostatika</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 12.2 · 12.3 · 35</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Niere</span><span class="meta-badge meta-scope">Modul MSK</span>
         </div>
       </div>
@@ -3004,10 +3066,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-lipide-gicht-schema" open data-id="lipide-gicht-schema" data-category="drugs" data-scopes="modul_gastro modul_msk" data-chapters="13 38">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Lipidsenker &amp; Gichttherapie</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Lipid- &amp; Harnsäuresenker</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 13 · 38</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Modul Gastro</span><span class="meta-badge meta-scope">Modul MSK</span>
         </div>
       </div>
@@ -3097,10 +3161,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-asthma-copd-schema" open data-id="asthma-copd-schema" data-category="drugs" data-scopes="allg modul_lunge" data-chapters="14 33">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Asthma &amp; <abbr class="ph-abbr" data-full="Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)" title="Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)">COPD</abbr></span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Asthma &amp; <abbr class="ph-abbr" data-full="Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)" title="Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)">COPD</abbr></span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 14 · 33</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Lunge</span>
         </div>
       </div>
@@ -3195,10 +3261,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-gi-trakt-schema" open data-id="gi-trakt-schema" data-category="drugs" data-scopes="modul_gastro" data-chapters="15 34">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Magen-Darm-Pharmaka &amp; Antiemetika</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title"><abbr class="ph-abbr" data-full="Gastrointestinal (Magen-Darm-Trakt betreffend)" title="Gastrointestinal (Magen-Darm-Trakt betreffend)">GI</abbr>-Trakt &amp; Antiemetika</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 15 · 34</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Modul Gastro</span>
         </div>
       </div>
@@ -3295,10 +3363,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-analgetika-schema" open data-id="analgetika-schema" data-category="drugs" data-scopes="modul_msk modul_system" data-chapters="16 39">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Analgetika (<abbr class="ph-abbr" data-full="Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)" title="Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)">NSAR</abbr>, Nicht-Opioide &amp; Opioide)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Analgetika (<abbr class="ph-abbr" data-full="Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)" title="Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)">NSAR</abbr> &amp; Opioide)</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 16 · 39</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Modul MSK</span><span class="meta-badge meta-scope">Modul System</span>
         </div>
       </div>
@@ -3378,10 +3448,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-anaesthetika-schema" open data-id="anaesthetika-schema" data-category="drugs" data-scopes="allg modul_msk" data-chapters="17 02 45">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Lokalanästhetika, Narkotika &amp; Muskelrelaxanzien (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 17 · 02 · 45)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Anästhetika &amp; Muskelrelaxanzien</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 17 · 02 · 45</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul MSK</span>
         </div>
       </div>
@@ -3476,10 +3548,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-sedativa-hypnotika-schema" open data-id="sedativa-hypnotika-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="18 43">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Benzodiazepine, Z-Substanzen &amp; Barbiturate (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 18)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Benzodiazepine &amp; Hypnotika</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 18 · 43</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
         </div>
       </div>
@@ -3550,10 +3624,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-neuroleptika-schema" open data-id="neuroleptika-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="19 43">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Antipsychotika / Neuroleptika (1. &amp; 2. Generation)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Neuroleptika (Antipsychotika)</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 19 · 43</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
         </div>
       </div>
@@ -3628,10 +3704,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-antidepressiva-schema" open data-id="antidepressiva-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="20 19 43">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Antidepressiva &amp; Phasenprophylaktika</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Antidepressiva &amp; Phasenprophylaxe</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 20 · 19 · 43</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
         </div>
       </div>
@@ -3724,10 +3802,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-antiepileptika-schema" open data-id="antiepileptika-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="21 42">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Antikonvulsiva / Anfallssuppressiva (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 21 · 42)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Antiepileptika</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 21 · 42</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
         </div>
       </div>
@@ -3812,10 +3892,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-parkinson-schema" open data-id="parkinson-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="22 42">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Antiparkinsonmittel (Dellas <abbr class="ph-abbr" data-full="Kapitel" title="Kapitel">Kap.</abbr> 22 · 42)</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Antiparkinsonmittel</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 22 · 42</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
         </div>
       </div>
@@ -3899,10 +3981,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-antibiotika-schema" open data-id="antibiotika-schema" data-category="drugs" data-scopes="allg modul_system" data-chapters="23 41">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Antibiotika nach Wirkmechanismus</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Antibiotika &amp; Tuberkulostatika</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 23 · 41</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul System</span>
         </div>
       </div>
@@ -4003,10 +4087,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 <details class="diag-card" id="diag-antimykotika-virostatika-schema" open data-id="antimykotika-virostatika-schema" data-category="drugs" data-scopes="allg modul_system" data-chapters="23">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Antimykotika, Virostatika &amp; Antiparasitika</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Antimykotika, Virustatika &amp; Antiparasitika</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 23</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul System</span>
         </div>
       </div>
@@ -4101,10 +4187,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-zytostatika-schema" open data-id="zytostatika-schema" data-category="drugs" data-scopes="modul_system" data-chapters="24">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Zytostatika &amp; Immuntherapie</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Zytostatika &amp; Immuntherapie</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 24</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Modul System</span>
         </div>
       </div>
@@ -4220,10 +4308,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-immunsuppressiva-schema" open data-id="immunsuppressiva-schema" data-category="drugs" data-scopes="modul_system" data-chapters="25 40">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Immunsuppressiva &amp; Rheuma-<abbr class="ph-abbr" data-full="Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)" title="Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)">DMARDs</abbr></span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Immunsuppressiva &amp; <abbr class="ph-abbr" data-full="Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)" title="Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)">DMARDs</abbr></span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 25 · 40</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">Modul System</span>
         </div>
       </div>
@@ -4378,7 +4468,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-gerinnung-schema" data-ref-id="gerinnung-schema">↗ Gerinnungskaskade, Thrombozytenhemmer &amp; Antikoagulanzien <span class="ref-chip-chap">(Kap. 06 · 29)</span></a>
+          <a class="ref-chip" href="#diag-gerinnung-schema" data-ref-id="gerinnung-schema">↗ Gerinnung &amp; Antikoagulanzien <span class="ref-chip-chap">(Kap. 06 · 29)</span></a>
         </div>
       </div>
   </section>
@@ -4416,7 +4506,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-nephron-diuretika" data-ref-id="nephron-diuretika">↗ Nephron &amp; Diuretika-Angriffspunkte <span class="ref-chip-chap">(Kap. 07 · 31)</span></a>
+          <a class="ref-chip" href="#diag-nephron-diuretika" data-ref-id="nephron-diuretika">↗ Diuretika am Nephron <span class="ref-chip-chap">(Kap. 07 · 31)</span></a>
         </div>
       </div>
   </section>
@@ -4473,7 +4563,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-schilddruese-schema" data-ref-id="schilddruese-schema">↗ Schilddrüse &amp; Thyreostatika <span class="ref-chip-chap">(Kap. 12.2 · 12.3 · 35)</span></a>
+          <a class="ref-chip" href="#diag-schilddruese-schema" data-ref-id="schilddruese-schema">↗ Schilddrüsenhormone &amp; Thyreostatika <span class="ref-chip-chap">(Kap. 12.2 · 12.3 · 35)</span></a>
         </div>
       </div>
   </section>
@@ -4492,7 +4582,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-antidiabetika-schema" data-ref-id="antidiabetika-schema">↗ Antidiabetika &amp; Insuline <span class="ref-chip-chap">(Kap. 11 · 37)</span></a>
+          <a class="ref-chip" href="#diag-antidiabetika-schema" data-ref-id="antidiabetika-schema">↗ Insuline &amp; Antidiabetika <span class="ref-chip-chap">(Kap. 11 · 37)</span></a>
         </div>
       </div>
   </section>
@@ -4511,7 +4601,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-lipide-gicht-schema" data-ref-id="lipide-gicht-schema">↗ Lipidsenker &amp; Gichttherapie <span class="ref-chip-chap">(Kap. 13 · 38)</span></a>
+          <a class="ref-chip" href="#diag-lipide-gicht-schema" data-ref-id="lipide-gicht-schema">↗ Lipid- &amp; Harnsäuresenker <span class="ref-chip-chap">(Kap. 13 · 38)</span></a>
         </div>
       </div>
   </section>
@@ -4587,7 +4677,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-antiepileptika-schema" data-ref-id="antiepileptika-schema">↗ Antikonvulsiva (Anfallssuppressiva) <span class="ref-chip-chap">(Kap. 21 · 42)</span></a><a class="ref-chip" href="#diag-parkinson-schema" data-ref-id="parkinson-schema">↗ Antiparkinsonmittel <span class="ref-chip-chap">(Kap. 22 · 42)</span></a>
+          <a class="ref-chip" href="#diag-antiepileptika-schema" data-ref-id="antiepileptika-schema">↗ Antiepileptika <span class="ref-chip-chap">(Kap. 21 · 42)</span></a><a class="ref-chip" href="#diag-parkinson-schema" data-ref-id="parkinson-schema">↗ Antiparkinsonmittel <span class="ref-chip-chap">(Kap. 22 · 42)</span></a>
         </div>
       </div>
   </section>
@@ -4606,7 +4696,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-sedativa-hypnotika-schema" data-ref-id="sedativa-hypnotika-schema">↗ Sedativa, Hypnotika &amp; Benzodiazepine <span class="ref-chip-chap">(Kap. 18 · 43)</span></a><a class="ref-chip" href="#diag-neuroleptika-schema" data-ref-id="neuroleptika-schema">↗ Antipsychotika / Neuroleptika <span class="ref-chip-chap">(Kap. 19 · 43)</span></a><a class="ref-chip" href="#diag-antidepressiva-schema" data-ref-id="antidepressiva-schema">↗ Antidepressiva &amp; Phasenprophylaxe <span class="ref-chip-chap">(Kap. 20 · 19 · 43)</span></a>
+          <a class="ref-chip" href="#diag-sedativa-hypnotika-schema" data-ref-id="sedativa-hypnotika-schema">↗ Benzodiazepine &amp; Hypnotika <span class="ref-chip-chap">(Kap. 18 · 43)</span></a><a class="ref-chip" href="#diag-neuroleptika-schema" data-ref-id="neuroleptika-schema">↗ Neuroleptika (Antipsychotika) <span class="ref-chip-chap">(Kap. 19 · 43)</span></a><a class="ref-chip" href="#diag-antidepressiva-schema" data-ref-id="antidepressiva-schema">↗ Antidepressiva &amp; Phasenprophylaxe <span class="ref-chip-chap">(Kap. 20 · 19 · 43)</span></a>
         </div>
       </div>
   </section>
@@ -4625,7 +4715,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="ref-strip">
         <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
         <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-parasympathikus-schema" data-ref-id="parasympathikus-schema">↗ Parasympathikus &amp; Muskelrelaxanzien <span class="ref-chip-chap">(Kap. 02 · 45)</span></a><a class="ref-chip" href="#diag-anaesthetika-schema" data-ref-id="anaesthetika-schema">↗ Lokalanästhetika, Narkotika &amp; Relaxanzien <span class="ref-chip-chap">(Kap. 17 · 02 · 45)</span></a>
+          <a class="ref-chip" href="#diag-parasympathikus-schema" data-ref-id="parasympathikus-schema">↗ Parasympathikus (M &amp; N) <span class="ref-chip-chap">(Kap. 02 · 45)</span></a><a class="ref-chip" href="#diag-anaesthetika-schema" data-ref-id="anaesthetika-schema">↗ Anästhetika &amp; Muskelrelaxanzien <span class="ref-chip-chap">(Kap. 17 · 02 · 45)</span></a>
         </div>
       </div>
   </section>
@@ -4643,10 +4733,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <div class="chapter-cards"><details class="diag-card" id="diag-antidote-schema" open data-id="antidote-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="46">
     <summary class="diag-head">
       <div class="diag-head-left">
-        <span class="diag-head-title">Kurzübersicht: Vergiftungen &amp; spezifische Antidote</span>
+        <div class="diag-head-main">
+          <span class="diag-kind-badge">Tabelle</span>
+          <span class="diag-head-title">Vergiftungen &amp; Antidote</span>
+        </div>
         <div class="diag-meta-row">
           <span class="meta-badge meta-chap">Kap. 46</span>
-          <span class="meta-badge meta-cat meta-cat-drugs">Wirkstoff-Kachel</span>
           <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
         </div>
       </div>

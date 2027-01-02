@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import zlib from 'node:zlib';
-import { DIAGRAMS, formatPharmaHtml, formatExplanationHtml, SOLUTION_FORMULAS } from '../public/diagrams.js';
+import { DIAGRAMS, DIAGRAM_META, formatPharmaHtml, formatExplanationHtml, SOLUTION_FORMULAS } from '../public/diagrams.js';
 
 const ROOT = process.cwd();
 const QUESTIONS_PATH = path.join(ROOT, 'public', 'data', 'questions.json');
@@ -445,6 +445,9 @@ button.ph-opt.wrong, .ph-opt.wrong {
 .ph-diagrams { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 .ph-diag-card { border: 1px solid var(--border); border-radius: 9px; background: var(--surface); overflow: hidden; }
 .ph-diag-card summary { padding: 7px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; background: var(--surface-alt); color: var(--text); }
+.ph-diag-head { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; vertical-align: middle; }
+.ph-diag-kind { display: inline-flex; align-items: center; padding: 1px 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.35; white-space: nowrap; }
+.ph-diag-title { line-height: 1.3; }
 .ph-diag-body { padding: 9px 11px; container-type: inline-size; container-name: diagbody; }
 .ph-diag-cap { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
 .ph-svg { width: 100%; height: auto; display: block; font-family: inherit; --svg-fs-body: 11.5px; --svg-fs-head: 10.8px; --svg-fs-sub: 10.3px; --svg-fs-badge: 9.6px; }
@@ -1240,7 +1243,8 @@ function buildApkg({ outFilename, parentDeckName, modelId, modelName, parentDeck
         const capHtml = d.caption && d.caption.trim()
           ? `<div class="ph-diag-cap">${formatPharmaHtml(d.caption)}</div>`
           : '';
-        return `<details class="ph-diag-card"${openAttr}><summary>📊 ${formatPharmaHtml(d.title)}</summary><div class="ph-diag-body">${d.svg.trim()}${capHtml}</div></details>`;
+        const kind = DIAGRAM_META[did]?.kind || 'Tabelle';
+        return `<details class="ph-diag-card"${openAttr}><summary><span class="ph-diag-head"><span class="ph-diag-kind">${escapeHtml(kind)}</span><span class="ph-diag-title">${formatPharmaHtml(d.title)}</span></span></summary><div class="ph-diag-body">${d.svg.trim()}${capHtml}</div></details>`;
       })
       .filter(Boolean)
       .join('');

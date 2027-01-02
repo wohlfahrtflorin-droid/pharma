@@ -756,7 +756,7 @@ const halfN = `(½)<sup>${mv('n')}</sup>`;
 
 export const DIAGRAMS = {
   'dosis-wirkung': {
-    title: 'Dosis-Wirkungs-Kurve (Potenz vs. Efficacy – log vs. linear)',
+    title: 'Dosis-Wirkungs-Kurve',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -862,7 +862,7 @@ export const DIAGRAMS = {
   },
 
   'steady-state': {
-    title: 'Steady-State-Anflutung bei Dauerinfusion (1. Ordnung)',
+    title: 'Steady-State-Anflutung',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -933,7 +933,7 @@ export const DIAGRAMS = {
   },
 
   'kinetik-ordnung': {
-    title: 'Eliminationskinetik: 1. Ordnung vs. 0. Ordnung',
+    title: 'Eliminationskinetik (1. vs. 0. Ordnung)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1001,7 +1001,7 @@ export const DIAGRAMS = {
   },
 
   'auc-bioverfuegbarkeit': {
-    title: 'Bioverfügbarkeit (AUC) & Resorptionsgeschwindigkeit (Cmax / tmax)',
+    title: 'Bioverfügbarkeit (AUC, Cmax & tmax)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1055,7 +1055,7 @@ export const DIAGRAMS = {
   },
 
   'pk-formeln': {
-    title: 'Formelkarte Pharmakokinetik (Rechenaufgaben)',
+    title: 'Pharmakokinetik',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1099,7 +1099,7 @@ export const DIAGRAMS = {
   },
 
   'dosierung-formeln': {
-    title: 'Formelkarte Dosierung, Verdünnung & Infusionen',
+    title: 'Dosierung, Verdünnung & Infusion',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1143,7 +1143,7 @@ export const DIAGRAMS = {
   },
 
   'raas-schema': {
-    title: 'RAAS-Kaskade & pharmakologische Angriffspunkte (Dellas Kap. 3)',
+    title: 'RAAS-Kaskade',
     caption: '',
     defaultOpen: false,
     svg: `
@@ -1260,7 +1260,7 @@ export const DIAGRAMS = {
   },
 
   'gerinnung-schema': {
-    title: 'Gerinnungskaskade, Thrombozytenhemmer & Antikoagulanzien (Dellas Kap. 6)',
+    title: 'Gerinnung & Antikoagulanzien',
     caption: '',
     defaultOpen: false,
     svg: `
@@ -1370,7 +1370,7 @@ export const DIAGRAMS = {
   },
 
   'nephron-diuretika': {
-    title: 'Angriffspunkte der Diuretika am Nephron (Dellas Kap. 7)',
+    title: 'Diuretika am Nephron',
     caption: '',
     defaultOpen: false,
     svg: `
@@ -1504,7 +1504,7 @@ export const DIAGRAMS = {
   },
 
   'betablocker-schema': {
-    title: 'Kurzübersicht: Betablocker zum Einsortieren',
+    title: 'Betablocker',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1573,7 +1573,7 @@ export const DIAGRAMS = {
   },
 
   'adrenozeptor-schema': {
-    title: 'Kurzübersicht: Adrenozeptor-Agonisten & -Antagonisten',
+    title: 'Adrenozeptoren (α & β)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1684,7 +1684,7 @@ export const DIAGRAMS = {
   },
 
   'parasympathikus-schema': {
-    title: 'Kurzübersicht: Parasympathikus (M- & N-Rezeptoren)',
+    title: 'Parasympathikus (M & N)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1771,7 +1771,7 @@ export const DIAGRAMS = {
   },
 
   'antibiotika-schema': {
-    title: 'Kurzübersicht: Antibiotika nach Wirkmechanismus',
+    title: 'Antibiotika & Tuberkulostatika',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1866,7 +1866,7 @@ export const DIAGRAMS = {
   },
 
   'antiarrhythmika-schema': {
-    title: 'Kurzübersicht: Antiarrhythmika (Vaughan-Williams)',
+    title: 'Antiarrhythmika (Vaughan-Williams)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -1953,7 +1953,7 @@ export const DIAGRAMS = {
   },
 
   'asthma-copd-schema': {
-    title: 'Kurzübersicht: Asthma & COPD',
+    title: 'Asthma & COPD',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2029,7 +2029,7 @@ export const DIAGRAMS = {
   },
 
   'antidiabetika-schema': {
-    title: 'Kurzübersicht: Antidiabetika zum Einsortieren',
+    title: 'Insuline & Antidiabetika',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2109,7 +2109,7 @@ export const DIAGRAMS = {
   },
 
   'analgetika-schema': {
-    title: 'Kurzübersicht: Analgetika (NSAR, Nicht-Opioide & Opioide)',
+    title: 'Analgetika (NSAR & Opioide)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2170,7 +2170,7 @@ export const DIAGRAMS = {
   },
 
   'vasodilatatoren-schema': {
-    title: 'Kurzübersicht: Calciumkanalblocker & Vasodilatatoren',
+    title: 'Calciumkanalblocker & Vasodilatatoren',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2253,7 +2253,7 @@ export const DIAGRAMS = {
   },
 
   'zytostatika-schema': {
-    title: 'Kurzübersicht: Zytostatika & Immuntherapie',
+    title: 'Zytostatika & Immuntherapie',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2350,7 +2350,7 @@ export const DIAGRAMS = {
   },
 
   'gi-trakt-schema': {
-    title: 'Kurzübersicht: Magen-Darm-Pharmaka & Antiemetika',
+    title: 'GI-Trakt & Antiemetika',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2428,7 +2428,7 @@ export const DIAGRAMS = {
   },
 
   'antimykotika-virostatika-schema': {
-    title: 'Kurzübersicht: Antimykotika, Virostatika & Antiparasitika',
+    title: 'Antimykotika, Virustatika & Antiparasitika',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2504,7 +2504,7 @@ export const DIAGRAMS = {
   },
 
   'antidote-schema': {
-    title: 'Kurzübersicht: Vergiftungen & spezifische Antidote',
+    title: 'Vergiftungen & Antidote',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2609,7 +2609,7 @@ export const DIAGRAMS = {
   },
 
   'antiepileptika-schema': {
-    title: 'Kurzübersicht: Antikonvulsiva / Anfallssuppressiva (Dellas Kap. 21 · 42)',
+    title: 'Antiepileptika',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2675,7 +2675,7 @@ export const DIAGRAMS = {
   },
 
   'immunsuppressiva-schema': {
-    title: 'Kurzübersicht: Immunsuppressiva & Rheuma-DMARDs',
+    title: 'Immunsuppressiva & DMARDs',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2749,7 +2749,7 @@ export const DIAGRAMS = {
   },
 
   'lipide-gicht-schema': {
-    title: 'Kurzübersicht: Lipidsenker & Gichttherapie',
+    title: 'Lipid- & Harnsäuresenker',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2820,7 +2820,7 @@ export const DIAGRAMS = {
   },
 
   'schilddruese-schema': {
-    title: 'Kurzübersicht: Schilddrüsenpharmaka (Dellas Kap. 12.2–12.3 & 35)',
+    title: 'Schilddrüsenhormone & Thyreostatika',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2880,7 +2880,7 @@ export const DIAGRAMS = {
   },
 
   'neuroleptika-schema': {
-    title: 'Kurzübersicht: Antipsychotika / Neuroleptika (1. & 2. Generation)',
+    title: 'Neuroleptika (Antipsychotika)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2931,7 +2931,7 @@ export const DIAGRAMS = {
   },
 
   'antidepressiva-schema': {
-    title: 'Kurzübersicht: Antidepressiva & Phasenprophylaktika',
+    title: 'Antidepressiva & Phasenprophylaxe',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3005,7 +3005,7 @@ export const DIAGRAMS = {
   },
 
   'glucocorticoide-schema': {
-    title: 'Kurzübersicht: Glucocorticoide (Dellas Kap. 9.2–9.3)',
+    title: 'Glukokortikoide & Mineralokortikoide',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3056,7 +3056,7 @@ export const DIAGRAMS = {
   },
 
   'sexualhormone-schema': {
-    title: 'Kurzübersicht: Sexualhormone & Hormontherapie (Dellas Kap. 9.4)',
+    title: 'Sexualhormone',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3120,7 +3120,7 @@ export const DIAGRAMS = {
   },
 
   'histamin-migraene-schema': {
-    title: 'Kurzübersicht: Histamin, Anaphylaxie & Migräne (Dellas Kap. 10 & 39)',
+    title: 'Histamin, Anaphylaxie & Migräne',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3195,7 +3195,7 @@ export const DIAGRAMS = {
   },
 
   'anaesthetika-schema': {
-    title: 'Kurzübersicht: Lokalanästhetika, Narkotika & Muskelrelaxanzien (Dellas Kap. 17 · 02 · 45)',
+    title: 'Anästhetika & Muskelrelaxanzien',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3271,7 +3271,7 @@ export const DIAGRAMS = {
   },
 
   'sedativa-hypnotika-schema': {
-    title: 'Kurzübersicht: Benzodiazepine, Z-Substanzen & Barbiturate (Dellas Kap. 18)',
+    title: 'Benzodiazepine & Hypnotika',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3323,7 +3323,7 @@ export const DIAGRAMS = {
   },
 
   'parkinson-schema': {
-    title: 'Kurzübersicht: Antiparkinsonmittel (Dellas Kap. 22 · 42)',
+    title: 'Antiparkinsonmittel',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3396,40 +3396,40 @@ export const DIAGRAM_CATEGORIES = [
 ];
 
 export const DIAGRAM_META = {
-  'pk-formeln': { category: 'formula', shortTitle: 'Formelkarte Pharmakokinetik', chapters: 'Kap. 01' },
-  'dosierung-formeln': { category: 'formula', shortTitle: 'Formelkarte Dosierung & Verdünnung', chapters: 'Kap. 01 · Dosierungen' },
-  'dosis-wirkung': { category: 'formula', shortTitle: 'Dosis-Wirkungs-Kurve', chapters: 'Kap. 01' },
-  'steady-state': { category: 'formula', shortTitle: 'Steady-State-Anflutung', chapters: 'Kap. 01' },
-  'kinetik-ordnung': { category: 'formula', shortTitle: 'Eliminationskinetik (1. vs. 0. Ordnung)', chapters: 'Kap. 01' },
-  'auc-bioverfuegbarkeit': { category: 'formula', shortTitle: 'Bioverfügbarkeit (AUC / Cmax / tmax)', chapters: 'Kap. 01' },
-  'raas-schema': { category: 'mechanism', shortTitle: 'RAAS-Kaskade', chapters: 'Kap. 03 · 26 · 27' },
-  'gerinnung-schema': { category: 'mechanism', shortTitle: 'Gerinnungskaskade, Thrombozytenhemmer & Antikoagulanzien', chapters: 'Kap. 06 · 29' },
-  'nephron-diuretika': { category: 'mechanism', shortTitle: 'Nephron & Diuretika-Angriffspunkte', chapters: 'Kap. 07 · 31' },
-  'adrenozeptor-schema': { category: 'mechanism', shortTitle: 'Adrenozeptoren (α₁/α₂/β₁/β₂)', chapters: 'Kap. 02' },
-  'betablocker-schema': { category: 'drugs', shortTitle: 'Betablocker', chapters: 'Kap. 02 · 05 · 26 · 27' },
-  'parasympathikus-schema': { category: 'drugs', shortTitle: 'Parasympathikus & Muskelrelaxanzien', chapters: 'Kap. 02 · 45' },
-  'vasodilatatoren-schema': { category: 'drugs', shortTitle: 'Calciumkanalblocker & Vasodilatatoren', chapters: 'Kap. 04 · 26 · 28' },
-  'antiarrhythmika-schema': { category: 'drugs', shortTitle: 'Antiarrhythmika (Vaughan-Williams)', chapters: 'Kap. 05 · 30' },
-  'asthma-copd-schema': { category: 'drugs', shortTitle: 'Asthma & COPD', chapters: 'Kap. 14 · 33' },
-  'gi-trakt-schema': { category: 'drugs', shortTitle: 'GI-Trakt & Antiemetika', chapters: 'Kap. 15 · 34' },
-  'antidiabetika-schema': { category: 'drugs', shortTitle: 'Antidiabetika & Insuline', chapters: 'Kap. 11 · 37' },
-  'schilddruese-schema': { category: 'drugs', shortTitle: 'Schilddrüse & Thyreostatika', chapters: 'Kap. 12.2 · 12.3 · 35' },
-  'glucocorticoide-schema': { category: 'drugs', shortTitle: 'Glukokortikoide & Mineralokortikoide', chapters: 'Kap. 09.2' },
-  'sexualhormone-schema': { category: 'drugs', shortTitle: 'Sexualhormone & Hormontherapie', chapters: 'Kap. 09.4' },
-  'lipide-gicht-schema': { category: 'drugs', shortTitle: 'Lipidsenker & Gichttherapie', chapters: 'Kap. 13 · 38' },
-  'histamin-migraene-schema': { category: 'drugs', shortTitle: 'Histamin, Anaphylaxie & Migräne', chapters: 'Kap. 10 · 39' },
-  'analgetika-schema': { category: 'drugs', shortTitle: 'Analgetika (NSAR & Opioide)', chapters: 'Kap. 16 · 39' },
-  'anaesthetika-schema': { category: 'drugs', shortTitle: 'Lokalanästhetika, Narkotika & Relaxanzien', chapters: 'Kap. 17 · 02 · 45' },
-  'sedativa-hypnotika-schema': { category: 'drugs', shortTitle: 'Sedativa, Hypnotika & Benzodiazepine', chapters: 'Kap. 18 · 43' },
-  'neuroleptika-schema': { category: 'drugs', shortTitle: 'Antipsychotika / Neuroleptika', chapters: 'Kap. 19 · 43' },
-  'antidepressiva-schema': { category: 'drugs', shortTitle: 'Antidepressiva & Phasenprophylaxe', chapters: 'Kap. 20 · 19 · 43' },
-  'antiepileptika-schema': { category: 'drugs', shortTitle: 'Antikonvulsiva (Anfallssuppressiva)', chapters: 'Kap. 21 · 42' },
-  'parkinson-schema': { category: 'drugs', shortTitle: 'Antiparkinsonmittel', chapters: 'Kap. 22 · 42' },
-  'antibiotika-schema': { category: 'drugs', shortTitle: 'Antibiotika & Tuberkulostatika', chapters: 'Kap. 23 · 41' },
-  'antimykotika-virostatika-schema': { category: 'drugs', shortTitle: 'Antimykotika, Virustatika & Parasiten', chapters: 'Kap. 23' },
-  'zytostatika-schema': { category: 'drugs', shortTitle: 'Zytostatika & Immuntherapie', chapters: 'Kap. 24' },
-  'immunsuppressiva-schema': { category: 'drugs', shortTitle: 'Immunsuppressiva & DMARDs', chapters: 'Kap. 25 · 40' },
-  'antidote-schema': { category: 'drugs', shortTitle: 'Toxikologie & Antidote', chapters: 'Kap. 46' },
+  'pk-formeln': { category: 'formula', kind: 'Formeln', shortTitle: 'Pharmakokinetik', chapters: 'Kap. 01' },
+  'dosierung-formeln': { category: 'formula', kind: 'Formeln', shortTitle: 'Dosierung, Verdünnung & Infusion', chapters: 'Kap. 01 · Dosierungen' },
+  'dosis-wirkung': { category: 'formula', kind: 'Diagramm', shortTitle: 'Dosis-Wirkungs-Kurve', chapters: 'Kap. 01' },
+  'steady-state': { category: 'formula', kind: 'Diagramm', shortTitle: 'Steady-State-Anflutung', chapters: 'Kap. 01' },
+  'kinetik-ordnung': { category: 'formula', kind: 'Diagramm', shortTitle: 'Eliminationskinetik (1. vs. 0. Ordnung)', chapters: 'Kap. 01' },
+  'auc-bioverfuegbarkeit': { category: 'formula', kind: 'Diagramm', shortTitle: 'Bioverfügbarkeit (AUC, Cmax & tmax)', chapters: 'Kap. 01' },
+  'raas-schema': { category: 'mechanism', kind: 'Schema', shortTitle: 'RAAS-Kaskade', chapters: 'Kap. 03 · 26 · 27' },
+  'gerinnung-schema': { category: 'mechanism', kind: 'Schema', shortTitle: 'Gerinnung & Antikoagulanzien', chapters: 'Kap. 06 · 29' },
+  'nephron-diuretika': { category: 'mechanism', kind: 'Schema', shortTitle: 'Diuretika am Nephron', chapters: 'Kap. 07 · 31' },
+  'adrenozeptor-schema': { category: 'mechanism', kind: 'Tabelle', shortTitle: 'Adrenozeptoren (α & β)', chapters: 'Kap. 02' },
+  'betablocker-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Betablocker', chapters: 'Kap. 02 · 05 · 26 · 27' },
+  'parasympathikus-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Parasympathikus (M & N)', chapters: 'Kap. 02 · 45' },
+  'vasodilatatoren-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Calciumkanalblocker & Vasodilatatoren', chapters: 'Kap. 04 · 26 · 28' },
+  'antiarrhythmika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Antiarrhythmika (Vaughan-Williams)', chapters: 'Kap. 05 · 30' },
+  'asthma-copd-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Asthma & COPD', chapters: 'Kap. 14 · 33' },
+  'gi-trakt-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'GI-Trakt & Antiemetika', chapters: 'Kap. 15 · 34' },
+  'antidiabetika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Insuline & Antidiabetika', chapters: 'Kap. 11 · 37' },
+  'schilddruese-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Schilddrüsenhormone & Thyreostatika', chapters: 'Kap. 12.2 · 12.3 · 35' },
+  'glucocorticoide-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Glukokortikoide & Mineralokortikoide', chapters: 'Kap. 09.2' },
+  'sexualhormone-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Sexualhormone', chapters: 'Kap. 09.4' },
+  'lipide-gicht-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Lipid- & Harnsäuresenker', chapters: 'Kap. 13 · 38' },
+  'histamin-migraene-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Histamin, Anaphylaxie & Migräne', chapters: 'Kap. 10 · 39' },
+  'analgetika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Analgetika (NSAR & Opioide)', chapters: 'Kap. 16 · 39' },
+  'anaesthetika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Anästhetika & Muskelrelaxanzien', chapters: 'Kap. 17 · 02 · 45' },
+  'sedativa-hypnotika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Benzodiazepine & Hypnotika', chapters: 'Kap. 18 · 43' },
+  'neuroleptika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Neuroleptika (Antipsychotika)', chapters: 'Kap. 19 · 43' },
+  'antidepressiva-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Antidepressiva & Phasenprophylaxe', chapters: 'Kap. 20 · 19 · 43' },
+  'antiepileptika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Antiepileptika', chapters: 'Kap. 21 · 42' },
+  'parkinson-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Antiparkinsonmittel', chapters: 'Kap. 22 · 42' },
+  'antibiotika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Antibiotika & Tuberkulostatika', chapters: 'Kap. 23 · 41' },
+  'antimykotika-virostatika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Antimykotika, Virustatika & Antiparasitika', chapters: 'Kap. 23' },
+  'zytostatika-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Zytostatika & Immuntherapie', chapters: 'Kap. 24' },
+  'immunsuppressiva-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Immunsuppressiva & DMARDs', chapters: 'Kap. 25 · 40' },
+  'antidote-schema': { category: 'drugs', kind: 'Tabelle', shortTitle: 'Vergiftungen & Antidote', chapters: 'Kap. 46' },
 };
 
 export function getAllDiagramEntries() {
@@ -3438,12 +3438,17 @@ export function getAllDiagramEntries() {
     .map((id) => ({
       id,
       ...DIAGRAMS[id],
-      ...(DIAGRAM_META[id] || { category: 'drugs', shortTitle: DIAGRAMS[id].title, chapters: '' }),
+      ...(DIAGRAM_META[id] || { category: 'drugs', kind: 'Tabelle', shortTitle: DIAGRAMS[id].title, chapters: '' }),
     }));
 }
 
 export function getDiagram(id) {
-  return DIAGRAMS[id] || null;
+  const def = DIAGRAMS[id];
+  if (!def) return null;
+  return {
+    ...def,
+    kind: DIAGRAM_META[id]?.kind || 'Tabelle',
+  };
 }
 
 // Structured step-by-step HTML formulas (Originalformel -> Eingesetzt -> Lösung)
