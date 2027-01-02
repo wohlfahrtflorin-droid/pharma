@@ -1366,7 +1366,10 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
 @media print {
   :root,
-  [data-theme="dark"] {
+  html,
+  [data-theme="dark"],
+  html[data-theme="dark"] {
+    color-scheme: light !important;
     --reader-bg: #ffffff;
     --toolbar-bg: #ffffff;
     --sidebar-bg: #ffffff;
@@ -2081,11 +2084,26 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
         setTheme(cur === 'dark' ? 'light' : 'dark');
       });
 
-      btnPrint.addEventListener('click', () => {
+      let savedPrintTheme = null;
+      function enterPrintMode() {
         hideTip();
+        if (savedPrintTheme === null) {
+          savedPrintTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      }
+      function exitPrintMode() {
+        if (savedPrintTheme !== null) {
+          document.documentElement.setAttribute('data-theme', savedPrintTheme);
+          savedPrintTheme = null;
+        }
+      }
+      btnPrint.addEventListener('click', () => {
+        enterPrintMode();
         window.print();
       });
-      window.addEventListener('beforeprint', hideTip);
+      window.addEventListener('beforeprint', enterPrintMode);
+      window.addEventListener('afterprint', exitPrintMode);
 
       // Floating tooltip for drugs & abbreviations
       const tipBox = document.getElementById('tipBox');

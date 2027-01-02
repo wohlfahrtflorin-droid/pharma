@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=176">
+  <link rel="stylesheet" href="/styles.css?v=178">
 </head>
 <body>
 
@@ -553,16 +553,43 @@
     </div>
 
     <!-- Gesamtfortschritt & Kern-KPIs -->
-    <section class="card stats-card">
-      <div class="card-head">
-        <h2 class="section-title">Gesamtfortschritt</h2>
-        <span class="muted-sm" id="statsOverallCount"></span>
+    <section class="card stats-card" id="statsOverallCard">
+      <div class="card-head overall-card-head">
+        <div class="overall-head-left">
+          <h2 class="section-title">Gesamtfortschritt</h2>
+          <span class="overall-status-pill" id="statsPlanBadge" hidden></span>
+        </div>
+        <div class="overall-head-right">
+          <span class="muted-sm overall-count" id="statsOverallCount"></span>
+          <div class="seg-control seg-control-sm" id="overallBarModeControl" role="radiogroup" aria-label="Fortschrittsbalken umschalten">
+            <label class="seg-opt">
+              <input type="radio" name="overallBarMode" value="status" checked>
+              <span>Status</span>
+            </label>
+            <label class="seg-opt">
+              <input type="radio" name="overallBarMode" value="maturity">
+              <span>Reife</span>
+            </label>
+          </div>
+        </div>
       </div>
-      <div class="dual-bar" style="margin-bottom:0.75rem;">
-        <div class="dual-bar-ok" id="statsOverallOk" style="width:0%"></div>
-        <div class="dual-bar-err" id="statsOverallErr" style="width:0%"></div>
+
+      <div class="overall-bar-wrap">
+        <div class="dual-bar overall-bar" id="statsOverallBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="overall-bar-seg" id="statsOverallSeg1" style="width:0%"></div>
+          <div class="overall-bar-seg" id="statsOverallSeg2" style="width:0%"></div>
+          <div class="overall-bar-seg" id="statsOverallSeg3" style="width:0%"></div>
+        </div>
+        <div class="overall-bar-target" id="statsOverallTarget" hidden></div>
       </div>
+      <div class="overall-legend" id="statsOverallLegend"></div>
+
       <div class="stats-summary-grid" id="statsKpiRow"></div>
+
+      <div class="overall-footer" id="statsOverallFooter">
+        <div class="overall-activity" id="statsOverallActivity"></div>
+        <div class="overall-quick-actions" id="statsOverallActions"></div>
+      </div>
     </section>
 
     <!-- Prognostizierte Wiederholungen bis zur Klausur (Anki-Stil) -->
@@ -1075,6 +1102,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=183"></script>
+<script type="module" src="/app.js?v=185"></script>
 </body>
 </html>

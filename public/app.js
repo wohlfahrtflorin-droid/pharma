@@ -615,6 +615,7 @@ let sessionListFilter = 'all'; // 'all' | 'active' | 'done' | 'study' | 'exam'
 let newSessionMode = 'study'; // 'study' | 'exam'
 let forecastRange = 'exam'; // '30' | '90' | 'exam'
 let forecastTimeMode = false;
+let overallBarMode = 'status'; // 'status' | 'maturity'
 
 // Dedicated Exam Session state
 let examSession = null;
@@ -776,10 +777,18 @@ const els = {
 
   // Stats view
   statsScopeChips: $('statsScopeChips'),
+  statsPlanBadge: $('statsPlanBadge'),
   statsOverallCount: $('statsOverallCount'),
-  statsOverallOk: $('statsOverallOk'),
-  statsOverallErr: $('statsOverallErr'),
+  overallBarModeControl: $('overallBarModeControl'),
+  statsOverallBar: $('statsOverallBar'),
+  statsOverallSeg1: $('statsOverallSeg1'),
+  statsOverallSeg2: $('statsOverallSeg2'),
+  statsOverallSeg3: $('statsOverallSeg3'),
+  statsOverallTarget: $('statsOverallTarget'),
+  statsOverallLegend: $('statsOverallLegend'),
   statsKpiRow: $('statsKpiRow'),
+  statsOverallActivity: $('statsOverallActivity'),
+  statsOverallActions: $('statsOverallActions'),
   statsForecastTitle: $('statsForecastTitle'),
   statsForecastMeta: $('statsForecastMeta'),
   forecastControls: $('forecastControls'),
@@ -7577,17 +7586,66 @@ async function exitExam({ goToLearn = false } = {}) {
   return true;
 }
 
+function getGradeShortFromPct(pct) {
+  const n = Number(pct) || 0;
+  if (n >= 90) return 'Note 1';
+  if (n >= 80) return 'Note 2';
+  if (n >= 70) return 'Note 3';
+  if (n >= 60) return 'Note 4';
+  return '< 60 %';
+}
+
+function computeStudyStreakDays() {
+  const log = state.srsDailyLog && typeof state.srsDailyLog === 'object' ? state.srsDailyLog : {};
+  const todayKey = getLocalDayKey(new Date());
+  const todayEntry = log[todayKey];
+  const todayActive = Boolean(todayEntry && (Number(todayEntry.reviewed) || 0) > 0);
+  let offset = todayActive ? 0 : 1;
+  let streakDays = 0;
+  while (offset < 3650) {
+    const d = new Date();
+    d.setDate(d.getDate() - offset);
+    const entry = log[getLocalDayKey(d)];
+    if (entry && (Number(entry.reviewed) || 0) > 0) {
+      streakDays++;
+      offset++;
+    } else {
+      break;
+    }
+  }
+  return { streakDays, todayActive };
+}
+
+async function startLeechSession(leechIds) {
+  if (!Array.isArray(leechIds) || leechIds.length === 0) return;
+  if (examSession && !(await exitExam())) return;
+  startNewSession({
+    title: 'Oft falsch (Problemfragen)',
+    questionIds: leechIds,
+    filters: {
+      chapters: [],
+      subtopics: [],
+      statuses: [],
+      drug: null,
+      search: '',
+    },
+  });
+  switchView('quiz');
+}
+
 // Statistics View
 function renderStatsView() {
   renderExamScopeLists();
   updateScopeLabels();
   const pool = getScopedQuestions();
+  const srsSummary = computeSrsScopeSummary();
 
   let answered = 0;
   let correct = 0;
   let wrong = 0;
   let marked = 0;
   let uncertain = 0;
+  const leechEntries = [];
 
   const chStats = new Map();
   for (const q of pool) {
@@ -7613,44 +7671,205 @@ function renderStatsView() {
       cs.marked++;
     }
     if (q.uncertain) uncertain++;
+    const card = state.srs && state.srs[q.id];
+    if (card && (Number(card.lapses) || 0) >= 2) {
+      leechEntries.push({
+        id: q.id,
+        lapses: Number(card.lapses) || 0,
+        difficulty: Number(card.difficulty) || 5,
+      });
+    }
   }
+  leechEntries.sort((a, b) => b.lapses - a.lapses || b.difficulty - a.difficulty);
+  const leechIds = leechEntries.map((x) => x.id);
 
-  const srsSummary = computeSrsScopeSummary();
-  const { gradeCfg } = srsSummary;
+  const { gradeCfg, plan, daysLeft } = srsSummary;
   const totalPool = pool.length;
+  const openCount = Math.max(0, totalPool - answered);
   const progressPct = totalPool ? Math.round((answered / totalPool) * 100) : 0;
-  const acc = answered ? `${Math.round((correct / answered) * 100)}%` : '–';
+  const accNum = answered ? Math.round((correct / answered) * 100) : null;
+  const acc = accNum !== null ? `${accNum}%` : '–';
+  const targetPct = srsSummary.targetMinPct || gradeCfg.minPct;
+  const hasExam = daysLeft != null && daysLeft >= 0 && Boolean(plan.examDate);
 
+  const matureCount = srsSummary.examReadyCount;
+  const youngCount = Math.max(0, srsSummary.reviewCount - srsSummary.examReadyCount);
+  const learningCount = srsSummary.learningCount;
+  const newCount = srsSummary.newIds.length;
+  const readyPct = totalPool ? Math.round((matureCount / totalPool) * 100) : 0;
+
+  // Header status badge (countdown + schedule health)
+  if (els.statsPlanBadge) {
+    if (hasExam) {
+      const countdown =
+        daysLeft === 0 ? 'Heute Klausur' : daysLeft === 1 ? 'Morgen Klausur' : `Noch ${daysLeft} T.`;
+      let statusTxt = '';
+      let tone = 'is-ok';
+      if (newCount === 0 && srsSummary.dueIds.length === 0) {
+        statusTxt = 'Alles im Plan';
+        tone = 'is-ok';
+      } else if (srsSummary.needsGradeAdjustment || (srsSummary.realBufferDays != null && srsSummary.realBufferDays < 0)) {
+        statusTxt = srsSummary.autoDailyNew > 0 ? `Knapp (${srsSummary.autoDailyNew} neu/Tag)` : 'Knapp';
+        tone = 'is-err';
+      } else if (srsSummary.realBufferDays != null && srsSummary.realBufferDays >= 3) {
+        statusTxt = `Im Plan · ${srsSummary.realBufferDays} T. Puffer`;
+        tone = 'is-ok';
+      } else if (srsSummary.realBufferDays != null && srsSummary.realBufferDays > 0) {
+        statusTxt = `${srsSummary.realBufferDays} T. Puffer`;
+        tone = 'is-warn';
+      } else {
+        statusTxt = 'Im Plan';
+        tone = 'is-warn';
+      }
+      els.statsPlanBadge.textContent = `${countdown} · ${statusTxt}`;
+      els.statsPlanBadge.className = `overall-status-pill ${tone}`;
+      els.statsPlanBadge.title =
+        `Klausur: ${formatIsoDateDE(plan.examDate)} · Ziel: ${gradeCfg.label} (≥ ${targetPct}%)` +
+        (newCount > 0 ? ` · Neuer Stoff vorauss. durch am ${srsSummary.finishDateDE}` : ' · Alle Fragen mindestens einmal gelernt');
+      els.statsPlanBadge.hidden = false;
+    } else {
+      els.statsPlanBadge.hidden = true;
+    }
+  }
+
+  // Sync bar mode toggle
+  if (els.overallBarModeControl) {
+    els.overallBarModeControl.querySelectorAll('input[name="overallBarMode"]').forEach((inp) => {
+      inp.checked = inp.value === overallBarMode;
+    });
+  }
+
+  const isMaturityMode = overallBarMode === 'maturity';
   if (els.statsOverallCount) {
-    els.statsOverallCount.textContent = `${answered}/${totalPool}`;
+    els.statsOverallCount.textContent = isMaturityMode
+      ? `${matureCount}/${totalPool} reif`
+      : `${answered}/${totalPool}`;
   }
-  if (els.statsOverallOk) {
-    els.statsOverallOk.style.width = totalPool ? `${(correct / totalPool) * 100}%` : '0%';
+
+  // Bar segments + target marker + legend
+  const pctOf = (n) => (totalPool ? `${(n / totalPool) * 100}%` : '0%');
+  if (els.statsOverallBar) {
+    els.statsOverallBar.setAttribute('aria-valuenow', String(isMaturityMode ? readyPct : progressPct));
   }
-  if (els.statsOverallErr) {
-    els.statsOverallErr.style.width = totalPool ? `${(wrong / totalPool) * 100}%` : '0%';
+  if (els.statsOverallSeg1 && els.statsOverallSeg2 && els.statsOverallSeg3) {
+    if (isMaturityMode) {
+      els.statsOverallSeg1.className = 'overall-bar-seg seg-mature';
+      els.statsOverallSeg1.style.width = pctOf(matureCount);
+      els.statsOverallSeg2.className = 'overall-bar-seg seg-young';
+      els.statsOverallSeg2.style.width = pctOf(youngCount);
+      els.statsOverallSeg3.className = 'overall-bar-seg seg-relearn';
+      els.statsOverallSeg3.style.width = pctOf(learningCount);
+    } else {
+      els.statsOverallSeg1.className = 'overall-bar-seg seg-ok';
+      els.statsOverallSeg1.style.width = pctOf(correct);
+      els.statsOverallSeg2.className = 'overall-bar-seg seg-err';
+      els.statsOverallSeg2.style.width = pctOf(wrong);
+      els.statsOverallSeg3.className = 'overall-bar-seg';
+      els.statsOverallSeg3.style.width = '0%';
+    }
   }
+  if (els.statsOverallTarget) {
+    if (totalPool > 0 && targetPct > 0 && targetPct < 100) {
+      els.statsOverallTarget.style.left = `${targetPct}%`;
+      els.statsOverallTarget.title = `Zielmarke: ${targetPct} % (${gradeCfg.label})`;
+      els.statsOverallTarget.hidden = false;
+    } else {
+      els.statsOverallTarget.hidden = true;
+    }
+  }
+  if (els.statsOverallLegend) {
+    const legendItems = isMaturityMode
+      ? [
+          { dot: 'seg-mature', label: 'Klausur-reif', count: matureCount },
+          { dot: 'seg-young', label: 'Jung', count: youngCount },
+          { dot: 'seg-relearn', label: 'Lernen', count: learningCount },
+          { dot: 'seg-open', label: 'Neu', count: newCount },
+        ]
+      : [
+          { dot: 'seg-ok', label: 'Richtig', count: correct },
+          { dot: 'seg-err', label: 'Falsch', count: wrong },
+          { dot: 'seg-open', label: 'Offen', count: openCount },
+        ];
+    els.statsOverallLegend.innerHTML = '';
+    for (const item of legendItems) {
+      const span = document.createElement('span');
+      span.className = 'overall-legend-item';
+      const dot = document.createElement('i');
+      dot.className = `overall-dot ${item.dot}`;
+      const txt = document.createTextNode(`${item.label} `);
+      const num = document.createElement('strong');
+      num.textContent = String(item.count);
+      span.append(dot, txt, num);
+      els.statsOverallLegend.appendChild(span);
+    }
+  }
+
+  const progSub =
+    openCount > 0 ? `${answered}/${totalPool} · ${openCount} offen` : `Alle ${totalPool} gekreuzt`;
+  const progTitle =
+    openCount > 0
+      ? `${answered} von ${totalPool} Fragen beantwortet (${openCount} offen, ca. ${formatEstTimeShort(openCount)} neuer Stoff)`
+      : `Alle ${totalPool} Fragen mindestens einmal beantwortet`;
+
+  const accSub =
+    answered > 0 ? `${correct} richtig · ${wrong} falsch` : 'Noch keine Antworten';
+  const accCls =
+    accNum === null ? '' : accNum >= targetPct ? 'ok' : accNum < 60 ? 'err' : '';
+
+  const curGradeShort = getGradeShortFromPct(srsSummary.expectedExamPct);
+  const forecastSub =
+    hasExam && newCount > 0
+      ? `Plan → ~${srsSummary.projectedExamPct}% · Ziel ${targetPct}%`
+      : `${curGradeShort} · Ziel ≥ ${targetPct}%`;
+  const forecastTitle =
+    `Stand heute: ~${srsSummary.expectedExamPct}% (${curGradeShort})` +
+    (srsSummary.studiedCount > 0 ? ` · Auf gelernte Fragen: ~${srsSummary.studiedExamPct}%` : '') +
+    (hasExam ? ` · Mit Lernplan am Klausurtag: ~${srsSummary.projectedExamPct}%` : '') +
+    ` · Ziel: ${gradeCfg.label} (≥ ${targetPct}%)`;
+  const forecastCls =
+    srsSummary.expectedExamPct >= targetPct
+      ? 'ok'
+      : answered > 0 && srsSummary.expectedExamPct < 60
+        ? 'err'
+        : '';
+
+  const readySub =
+    `${readyPct}% sicher` +
+    (srsSummary.dueIds.length > 0
+      ? ` · ${srsSummary.dueIds.length} fällig`
+      : newCount > 0
+        ? ` · ~${formatEstTimeShort(newCount)} neu`
+        : ' · aktuell');
+  const readyTitle = `${matureCount} klausur-reif, ${youngCount} jung, ${learningCount} im Lernen/Erneut, ${newCount} neu`;
 
   const tiles = [
     {
       val: `${progressPct}%`,
       lbl: 'Fortschritt',
-      cls: '',
+      sub: progSub,
+      title: progTitle,
+      cls: progressPct === 100 ? 'ok' : '',
     },
     {
       val: acc,
       lbl: 'Trefferquote',
-      cls: '',
+      sub: accSub,
+      title: answered > 0 ? `Aktuelle Quote über ${answered} beantwortete Fragen` : '',
+      cls: accCls,
     },
     {
       val: `~${srsSummary.expectedExamPct}%`,
       lbl: 'Klausur-Prognose',
-      cls: srsSummary.expectedExamPct >= (srsSummary.targetMinPct || gradeCfg.minPct) ? 'ok' : '',
+      sub: forecastSub,
+      title: forecastTitle,
+      cls: forecastCls,
     },
     {
-      val: `${srsSummary.examReadyCount} / ${srsSummary.totalPool}`,
+      val: `${matureCount} / ${totalPool}`,
       lbl: 'Klausur-reif',
-      cls: srsSummary.examReadyCount > 0 ? 'ok' : '',
+      sub: readySub,
+      title: readyTitle,
+      cls: matureCount > 0 ? 'ok' : '',
     },
   ];
 
@@ -7658,14 +7877,108 @@ function renderStatsView() {
   for (const t of tiles) {
     const tile = document.createElement('div');
     tile.className = 'stats-tile';
+    if (t.title) tile.title = t.title;
     const v = document.createElement('div');
     v.className = 'stats-tile-val' + (t.cls ? ' ' + t.cls : '');
     v.textContent = t.val;
     const l = document.createElement('div');
     l.className = 'stats-tile-lbl';
     l.textContent = t.lbl;
-    tile.append(v, l);
+    const sub = document.createElement('div');
+    sub.className = 'stats-tile-sub';
+    sub.textContent = t.sub;
+    tile.append(v, l, sub);
     els.statsKpiRow.appendChild(tile);
+  }
+
+  // Compact footer: left = streak & today's activity (+ last exam sim), right = quick-launch action chips
+  if (els.statsOverallActivity) {
+    const { streakDays, todayActive } = computeStudyStreakDays();
+    const todayLog = srsSummary.todayLog || getTodaySrsLog();
+    const todayRev = Number(todayLog.reviewed) || 0;
+    const todayAcc = todayRev > 0 ? Math.round(((Number(todayLog.correct) || 0) / todayRev) * 100) : null;
+    const curScopeLabel = getScopeSummary().label;
+    const lastExam = (state.examHistory || []).find((h) => h && h.scopeLabel === curScopeLabel) || null;
+
+    els.statsOverallActivity.innerHTML = '';
+
+    const streakEl = document.createElement('span');
+    streakEl.className = 'overall-act-item' + (streakDays > 0 && todayActive ? ' is-active' : '');
+    streakEl.textContent =
+      streakDays > 0
+        ? `Serie: ${streakDays} ${streakDays === 1 ? 'Tag' : 'Tage'}`
+        : 'Serie: 0 Tage';
+    streakEl.title =
+      streakDays > 0
+        ? todayActive
+          ? `${streakDays} Tage in Folge gelernt (heute aktiv)`
+          : `${streakDays} Tage in Folge bis gestern – heute noch offen`
+        : 'Noch keine aktive Lernserie';
+    els.statsOverallActivity.appendChild(streakEl);
+
+    const todayEl = document.createElement('span');
+    todayEl.className = 'overall-act-item';
+    todayEl.textContent =
+      todayRev > 0
+        ? `Heute: ${todayRev} (${todayAcc}%)`
+        : 'Heute: 0 Fragen';
+    todayEl.title =
+      todayRev > 0
+        ? `Heute ${todayRev} Fragen beantwortet (${todayLog.correct || 0} richtig, ${todayLog.newLearned || 0} neu)`
+        : 'Heute noch keine Fragen beantwortet';
+    els.statsOverallActivity.appendChild(todayEl);
+
+    if (lastExam) {
+      const simEl = document.createElement('span');
+      simEl.className = 'overall-act-item' + (lastExam.passed ? ' is-ok' : ' is-err');
+      simEl.textContent = `Letzte Simulation: ${lastExam.pct}%`;
+      simEl.title = `${lastExam.correct}/${lastExam.total} richtig (${lastExam.passed ? 'Bestanden' : 'Nicht bestanden'})`;
+      els.statsOverallActivity.appendChild(simEl);
+    }
+  }
+
+  if (els.statsOverallActions) {
+    els.statsOverallActions.innerHTML = '';
+    const actions = [
+      {
+        label: `Fehler (${wrong})`,
+        title: `${wrong} falsch beantwortete Fragen im aktuellen Bereich kreuzen`,
+        disabled: wrong === 0,
+        tone: wrong > 0 ? 'is-err' : '',
+        onClick: () => jumpToFilter('ALL', 'WRONG'),
+      },
+      {
+        label: `Oft falsch (${leechIds.length})`,
+        title: `${leechIds.length} Problemfragen mit ≥ 2 Fehlversuchen (Lapses) gezielt üben`,
+        disabled: leechIds.length === 0,
+        tone: leechIds.length > 0 ? 'is-warn' : '',
+        onClick: () => startLeechSession(leechIds),
+      },
+      {
+        label: `Markiert ★ (${marked})`,
+        title: `${marked} markierte Fragen kreuzen`,
+        disabled: marked === 0,
+        tone: '',
+        onClick: () => jumpToFilter('ALL', 'MARKED'),
+      },
+      {
+        label: `Offen (${openCount})`,
+        title: `${openCount} noch offene Fragen kreuzen`,
+        disabled: openCount === 0,
+        tone: '',
+        onClick: () => jumpToFilter('ALL', 'UNANSWERED'),
+      },
+    ];
+    for (const act of actions) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-xs overall-action-btn' + (act.tone ? ' ' + act.tone : '');
+      btn.textContent = act.label;
+      btn.title = act.title;
+      btn.disabled = act.disabled;
+      btn.addEventListener('click', act.onClick);
+      els.statsOverallActions.appendChild(btn);
+    }
   }
 
   renderPlanAnalytics(srsSummary);
@@ -7930,9 +8243,11 @@ async function jumpToFilter(chapterVal, statusVal) {
         ? 'Fehler'
         : statusVal === 'UNANSWERED'
           ? 'Offen'
-          : statusVal === 'WEAK'
-            ? 'Fehler + Markiert'
-            : null;
+          : statusVal === 'MARKED'
+            ? 'Markiert'
+            : statusVal === 'WEAK'
+              ? 'Fehler + Markiert'
+              : null;
   const title = buildSessionTitle({
     chapters: [...selectedChapters],
     subtopics: [...selectedSubtopics],
@@ -9934,22 +10249,33 @@ function bindEvents() {
     });
   }
   let savedPrintTitle = null;
-  window.addEventListener('beforeprint', () => {
+  let savedPrintTheme = null;
+  const enterPrintMode = () => {
     hideAbbrTooltip();
-    if (activeView === 'study') {
+    if (savedPrintTheme === null) {
+      savedPrintTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+    if (activeView === 'study' && savedPrintTitle === null) {
       savedPrintTitle = document.title;
       document.title = 'Dellas Pharmakologie – Übersicht';
     }
-  });
-  window.addEventListener('afterprint', () => {
+  };
+  const exitPrintMode = () => {
+    if (savedPrintTheme !== null) {
+      document.documentElement.setAttribute('data-theme', savedPrintTheme);
+      savedPrintTheme = null;
+    }
     if (savedPrintTitle !== null) {
       document.title = savedPrintTitle;
       savedPrintTitle = null;
     }
-  });
+  };
+  window.addEventListener('beforeprint', enterPrintMode);
+  window.addEventListener('afterprint', exitPrintMode);
   if (els.btnStudyPrint) {
     els.btnStudyPrint.addEventListener('click', () => {
-      hideAbbrTooltip();
+      enterPrintMode();
       window.print();
     });
   }
@@ -10289,6 +10615,14 @@ function bindEvents() {
       if (e.target && e.target.name === 'fcRange') {
         forecastRange = e.target.value || 'exam';
         renderPlanAnalytics();
+      }
+    });
+  }
+  if (els.overallBarModeControl) {
+    els.overallBarModeControl.addEventListener('change', (e) => {
+      if (e.target && e.target.name === 'overallBarMode') {
+        overallBarMode = e.target.value === 'maturity' ? 'maturity' : 'status';
+        renderStatsView();
       }
     });
   }

@@ -6204,7 +6204,10 @@ a.study-ref-link:hover {
 
 @media print {
   :root,
-  [data-theme="dark"] {
+  html,
+  [data-theme="dark"],
+  html[data-theme="dark"] {
+    color-scheme: light !important;
     --bg: #ffffff;
     --study-reader-bg: #ffffff;
     --study-toolbar-bg: #ffffff;
@@ -6224,6 +6227,7 @@ a.study-ref-link:hover {
     --success-border: #86cfa9;
     --danger: #a61e16;
     --danger-solid: #a61e16;
+    --danger-solid-hover: #a61e16;
     --danger-bg: #fdf1f0;
     --danger-border: #f0a8a3;
     --warning: #9a3d06;
@@ -6232,10 +6236,19 @@ a.study-ref-link:hover {
     --study: #0f6b64;
     --study-bg: #eaf7f5;
     --study-border: #7fd4cb;
+    --mark: #c27803;
+    --highlight-bg: #fef08a;
+    --highlight-bg-hover: #fef08a;
+    --highlight-text: #111827;
     --shadow: none;
     --shadow-lg: none;
     --study-page-shadow: none;
   }
+
+  [data-theme="dark"] .anki-bar-mature { fill: #2f9e44; }
+  [data-theme="dark"] .anki-bar-young { fill: #8ce99a; }
+  [data-theme="dark"] .anki-bar-relearn { fill: #f08c7d; }
+  [data-theme="dark"] .anki-bar-new { fill: #f59f45; }
 
   * {
     -webkit-print-color-adjust: exact !important;
