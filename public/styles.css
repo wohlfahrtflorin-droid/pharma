@@ -1550,33 +1550,33 @@ body.sidebar-resizing * {
 
 /* Inline SVG Diagrams & Formula Cards (Light & Dark Mode) */
 .formula-hint {
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.65rem;
 }
 
 .formula-hint:has(+ .calc-notes:not([hidden])) {
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.35rem;
 }
 
 .calc-notes {
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.65rem;
 }
 
 .calc-notes-title {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.42rem;
   min-width: 0;
 }
 
 .calc-notes-badge {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
   color: var(--primary);
   background: var(--primary-light);
-  padding: 0.1rem 0.48rem;
+  padding: 0.04rem 0.42rem;
   border-radius: 999px;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .calc-notes-body {
@@ -1649,15 +1649,15 @@ body.sidebar-resizing * {
 }
 
 .exp-diagrams {
-  margin-top: 0.9rem;
+  margin-top: 0.65rem;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.35rem;
 }
 
 .diag-card {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   overflow: hidden;
 }
@@ -1668,35 +1668,40 @@ body.sidebar-resizing * {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.6rem 0.9rem;
-  font-size: 0.84rem;
-  font-weight: 700;
+  padding: 0.32rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--text);
   background: var(--surface-alt);
   cursor: pointer;
   user-select: none;
+  transition: background-color 0.12s ease;
+}
+
+.diag-head:hover {
+  background: var(--surface-hover);
 }
 
 .diag-head-main {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.42rem;
   min-width: 0;
 }
 
 .diag-kind-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.08rem 0.46rem;
+  padding: 0.03rem 0.38rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  line-height: 1.35;
+  line-height: 1.3;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -1713,7 +1718,8 @@ body.sidebar-resizing * {
   content: '▾';
   flex-shrink: 0;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1;
   transition: transform 0.16s ease;
   transform: rotate(-90deg);
 }
