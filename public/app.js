@@ -783,7 +783,6 @@ const els = {
   statsOverallSeg2: $('statsOverallSeg2'),
   statsOverallTarget: $('statsOverallTarget'),
   statsKpiRow: $('statsKpiRow'),
-  statsOverallActivity: $('statsOverallActivity'),
   statsForecastTitle: $('statsForecastTitle'),
   statsForecastMeta: $('statsForecastMeta'),
   forecastControls: $('forecastControls'),
@@ -7591,27 +7590,6 @@ function getGradeShortFromPct(pct) {
   return '< 60 %';
 }
 
-function computeStudyStreakDays() {
-  const log = state.srsDailyLog && typeof state.srsDailyLog === 'object' ? state.srsDailyLog : {};
-  const todayKey = getLocalDayKey(new Date());
-  const todayEntry = log[todayKey];
-  const todayActive = Boolean(todayEntry && (Number(todayEntry.reviewed) || 0) > 0);
-  let offset = todayActive ? 0 : 1;
-  let streakDays = 0;
-  while (offset < 3650) {
-    const d = new Date();
-    d.setDate(d.getDate() - offset);
-    const entry = log[getLocalDayKey(d)];
-    if (entry && (Number(entry.reviewed) || 0) > 0) {
-      streakDays++;
-      offset++;
-    } else {
-      break;
-    }
-  }
-  return { streakDays, todayActive };
-}
-
 // Statistics View
 function renderStatsView() {
   renderExamScopeLists();
@@ -7821,49 +7799,6 @@ function renderStatsView() {
     sub.textContent = t.sub;
     tile.append(v, l, sub);
     els.statsKpiRow.appendChild(tile);
-  }
-
-  // Compact footer: streak & today's activity (+ last exam sim)
-  if (els.statsOverallActivity) {
-    const { streakDays, todayActive } = computeStudyStreakDays();
-    const curScopeLabel = getScopeSummary().label;
-    const lastExam = (state.examHistory || []).find((h) => h && h.scopeLabel === curScopeLabel) || null;
-
-    els.statsOverallActivity.innerHTML = '';
-
-    const streakEl = document.createElement('span');
-    streakEl.className = 'overall-act-item' + (streakDays > 0 && todayActive ? ' is-active' : '');
-    streakEl.textContent =
-      streakDays > 0
-        ? `Serie: ${streakDays} ${streakDays === 1 ? 'Tag' : 'Tage'}`
-        : 'Serie: 0 Tage';
-    streakEl.title =
-      streakDays > 0
-        ? todayActive
-          ? `${streakDays} Tage in Folge gelernt (heute aktiv)`
-          : `${streakDays} Tage in Folge bis gestern – heute noch offen`
-        : 'Noch keine aktive Lernserie';
-    els.statsOverallActivity.appendChild(streakEl);
-
-    const todayEl = document.createElement('span');
-    todayEl.className = 'overall-act-item';
-    todayEl.textContent =
-      todayRev > 0
-        ? `Heute: ${todayRev} ${todayRev === 1 ? 'Frage' : 'Fragen'}`
-        : 'Heute: 0 Fragen';
-    todayEl.title =
-      todayRev > 0
-        ? `Heute ${todayRev} Fragen beantwortet (${todayCorrect} richtig, ${todayLog.newLearned || 0} neu)`
-        : 'Heute noch keine Fragen beantwortet';
-    els.statsOverallActivity.appendChild(todayEl);
-
-    if (lastExam) {
-      const simEl = document.createElement('span');
-      simEl.className = 'overall-act-item' + (lastExam.passed ? ' is-ok' : ' is-err');
-      simEl.textContent = `Letzte Simulation: ${lastExam.pct}%`;
-      simEl.title = `${lastExam.correct}/${lastExam.total} richtig (${lastExam.passed ? 'Bestanden' : 'Nicht bestanden'})`;
-      els.statsOverallActivity.appendChild(simEl);
-    }
   }
 
   renderPlanAnalytics(srsSummary);

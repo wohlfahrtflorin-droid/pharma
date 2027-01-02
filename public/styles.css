@@ -2649,55 +2649,6 @@ kbd {
   cursor: help;
 }
 
-.overall-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  margin-top: 0.72rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--border);
-}
-
-.overall-activity {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.22rem 0.55rem;
-  font-size: 0.76rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.overall-act-item {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.overall-act-item + .overall-act-item::before {
-  content: '·';
-  margin-right: 0.55rem;
-  color: var(--text-muted);
-  opacity: 0.65;
-}
-
-.overall-act-item.is-active {
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.overall-act-item.is-ok {
-  color: var(--success);
-  font-weight: 600;
-}
-
-.overall-act-item.is-err {
-  color: var(--danger);
-  font-weight: 600;
-}
-
 @media (max-width: 720px) {
   .stats-summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
