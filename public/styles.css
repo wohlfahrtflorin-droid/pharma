@@ -6668,9 +6668,13 @@ a.study-ref-link:hover {
   }
 
   /* Lernen (Dellas PDF-Reader) Print Layout */
+  html:has(body.is-study-view) {
+    font-size: 13.5px !important;
+  }
+
   body.is-study-view {
     font-size: 13.5px;
-    line-height: 1.42;
+    line-height: 1.44;
   }
 
   body.is-study-view .view-study {

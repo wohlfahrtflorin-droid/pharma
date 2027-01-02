@@ -4,6 +4,7 @@ import {
   DIAGRAMS,
   DIAGRAM_META,
   formatPharmaHtml,
+  applyGermanTypography,
   escapeHtml,
   getDrugInfo,
 } from '../public/diagrams.js';
@@ -201,9 +202,9 @@ function renderTocGroup(partId, partTitle, chapters) {
 }
 
 function renderDiagramBlock(entry) {
-  const enrichedBody = enrichDrugTooltips(entry.def.svg || '');
+  const enrichedBody = applyGermanTypography(enrichDrugTooltips(entry.def.svg || ''));
   const captionHtml = entry.def.caption && entry.def.caption.trim()
-    ? `<div class="diag-caption">${formatPharmaHtml(entry.def.caption)}</div>`
+    ? `<div class="diag-caption">${applyGermanTypography(formatPharmaHtml(entry.def.caption))}</div>`
     : '';
 
   return `<article class="doc-block" id="diag-${escapeHtml(entry.id)}" data-id="${escapeHtml(entry.id)}" data-chapters="${escapeHtml(entry.codes.join(' '))}">
@@ -1409,7 +1410,43 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     background: #ffffff !important;
     color: var(--text) !important;
     font-size: 13.5px;
-    line-height: 1.42;
+    line-height: 1.44;
+    orphans: 3;
+    widows: 3;
+  }
+
+  h1,
+  h2,
+  h3,
+  .doc-page-title,
+  .doc-block-title,
+  .pk-title,
+  .ov-title {
+    text-wrap: balance;
+  }
+
+  .ov-matrix td,
+  .ov-cell-list li,
+  .ov-note,
+  .pk-note,
+  .diag-caption {
+    text-wrap: pretty;
+  }
+
+  .ov-sub,
+  .ov-note,
+  .pk-note,
+  .diag-caption {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 9 4 4;
+  }
+
+  .ov-drug,
+  .ov-badge,
+  .ov-flag {
+    hyphens: none;
+    -webkit-hyphens: none;
   }
 
   .toolbar,
@@ -1483,6 +1520,16 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     page-break-before: always !important;
   }
 
+  /* Clean textbook section page breaks when printing the full overview */
+  body:not(.is-searching) #kap-02,
+  body:not(.is-searching) #kap-09-2,
+  body:not(.is-searching) #kap-14,
+  body:not(.is-searching) #kap-17,
+  body:not(.is-searching) #kap-23 {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
   .doc-page {
     display: block !important;
     border: none !important;
@@ -1490,7 +1537,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     border-radius: 0 !important;
     background: transparent !important;
     padding: 0 !important;
-    margin: 0 0 0.72rem 0 !important;
+    margin: 0 0 0.88rem 0 !important;
   }
 
   .doc-page-lead,
@@ -1651,8 +1698,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   }
 
   .ov-matrix {
-    font-size: 0.74rem;
-    line-height: 1.34;
+    font-size: 0.735rem;
+    line-height: 1.37;
+  }
+
+  .ov-cell-list {
+    gap: 0.2rem;
   }
 
   .ov-matrix thead {
@@ -1903,6 +1954,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
       function applySearch() {
         const q = (searchInput.value || '').trim().toLowerCase();
+        body.classList.toggle('is-searching', q.length > 0);
         btnSearchClear.hidden = q.length === 0;
         let visibleBlocks = 0;
 

@@ -4079,6 +4079,37 @@ export function renderSolutionFormula(def) {
   return `<div class="sol-calc"><div class="${gridClass}">${stepsHtml}</div>${outerNoteHtml}</div>`;
 }
 
+export function applyGermanTypography(html) {
+  if (!html) return '';
+  const str = String(html);
+  // Skip pure SVG diagrams (SVG <text> uses fixed coordinates)
+  if (/^\s*<svg\b/i.test(str)) return str;
+  // Bind drug + inline status/warning flags + trailing punctuation (, ) .) together cleanly
+  const bound = str.replace(
+    /(<span\s+class="ov-drug\b[^>]*>[^<]*<\/span>)\s+(<span\s+class="ov-flag\b[^>]*>[^<]*<\/span>)([,.)]*)|(<span\s+class="ov-flag\b[^>]*>[^<]*<\/span>)([,.)]+)/gi,
+    (m, drug, flag1, punct1, flag2, punct2) =>
+      drug
+        ? `<span style="white-space:nowrap">${drug}\u00A0${flag1}${punct1}</span>`
+        : `<span style="white-space:nowrap">${flag2}${punct2}</span>`
+  );
+  return bound.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => {
+    if (tag) return tag;
+    return text
+      // Keep German reference prefixes with their numbers (Kap. 02, Tab. 9.2, S. 255, Kl. III, Stufe 1)
+      .replace(/\b(Kap\.|Tab\.|Abb\.|S\.|Kl\.|Stufe)\s+(\d|[IVX])/g, '$1\u00A0$2')
+      // Keep ordinals with their noun (1. Gen., 2. Gen., 1. Wahl, 0. Ord.)
+      .replace(/\b(\d+\.)\s+(Gen\.|Wahl|Ord\.)/g, '$1\u00A0$2')
+      // Keep numbers with units (6–24 h, 36 h, 12 J., 5 d, 50 %, 70 kg, 10 mg, 3 Monate)
+      .replace(/(\d+(?:[.,–-]\d+)?)\s+(h|d|min|s|J\.|%|mg|µg|g|mL|L|kg|HWZ|Monate)\b/g, '$1\u00A0$2')
+      // Keep short German multi-part abbreviations together (a. H., i. v., p. o., i. m., z. B., u. a.)
+      .replace(/\b(a\.|i\.|p\.|z\.|u\.)\s+([A-Za-z]\.)/g, '$1\u00A0$2')
+      // Keep trailing chapter ranges like "19.5 & 43)" or "02 / 45)" together
+      .replace(/(\d)\s+(&amp;|&|\/)\s+(\d)/g, '$1\u00A0$2\u00A0$3')
+      // Keep leading plus sign before short targets (+ T4, + MCP) together
+      .replace(/(\+)\s+(T\b|MCP\b|α|β|Kl\.)/g, '$1\u00A0$2');
+  });
+}
+
 export function formatExplanationHtml(q) {
   const f = q && SOLUTION_FORMULAS[q.id];
   if (f) return renderSolutionFormula(f);
