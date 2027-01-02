@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pharma Kacheln &amp; Diagramme – sortiert nach Dellas-Lehrkapiteln</title>
+  <title>Dellas Pharmakologie – Übersicht</title>
   <style>
 :root {
-  --bg: #f3f5f9;
+  --reader-bg: #e9ecf1;
+  --toolbar-bg: #f7f8fa;
+  --sidebar-bg: #f8f9fb;
   --surface: #ffffff;
-  --surface-alt: #f0f4fa;
-  --surface-hover: #e7eef8;
-  --text: #162032;
-  --text-muted: #58667e;
-  --border: #dce3ee;
+  --surface-alt: #f5f7fa;
+  --surface-hover: #edf1f7;
+  --text: #18212f;
+  --text-muted: #5c687c;
+  --border: #d9e0ea;
+  --border-subtle: #e7ecf3;
   --primary: #1d5bb8;
   --primary-hover: #174996;
   --primary-light: #e7f0fd;
@@ -25,24 +28,27 @@
   --warning-bg: #fff8e6;
   --study: #0f766e;
   --study-bg: #e6f7f5;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+  --toolbar-h: 46px;
+  --sidebar-w: 288px;
+  --page-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.16);
   --font-math: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Libertinus Math", "Times New Roman", Georgia, serif;
 }
 
 [data-theme="dark"] {
-  --bg: #0c121d;
-  --surface: #151e2e;
-  --surface-alt: #1d293e;
-  --surface-hover: #24334d;
+  --reader-bg: #111621;
+  --toolbar-bg: #182030;
+  --sidebar-bg: #151c2a;
+  --surface: #1b2436;
+  --surface-alt: #222d42;
+  --surface-hover: #29364f;
   --text: #e8eef7;
   --text-muted: #93a4bd;
-  --border: #273651;
-  --primary: #5294ff;
-  --primary-hover: #71a8ff;
-  --primary-light: #1a2c4d;
+  --border: #2c3a54;
+  --border-subtle: #25324a;
+  --primary: #5c9bff;
+  --primary-hover: #79adff;
+  --primary-light: #1e3152;
   --success: #34d399;
   --success-bg: #0e2c22;
   --success-border: #1e6b4f;
@@ -52,24 +58,25 @@
   --warning-bg: #32250b;
   --study: #2dd4bf;
   --study-bg: #0f2c2a;
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --page-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 86px;
+html, body {
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-  background: var(--bg);
+  background: var(--reader-bg);
   color: var(--text);
-  line-height: 1.55;
-  min-height: 100vh;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
 }
 
 sub, sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
@@ -81,184 +88,333 @@ sub { bottom: -0.22em; }
 .pk-var { font-style: italic; padding-right: 0.04em; }
 .pk-op { display: inline-block; margin: 0 0.5em; }
 
-/* Topbar */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow);
-}
-
-.topbar-inner {
-  max-width: 1460px;
-  margin: 0 auto;
-  padding: 0.65rem 1.2rem;
+/* Slim PDF-Reader Toolbar */
+.toolbar {
+  height: var(--toolbar-h);
+  flex-shrink: 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem 1rem;
+  gap: 0.75rem;
+  padding: 0 0.75rem;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--border);
+  z-index: 40;
+  user-select: none;
 }
 
-.brand-wrap {
+.toolbar-left,
+.toolbar-right {
   display: flex;
-  flex-direction: column;
-  gap: 0.08rem;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
 }
 
-.brand-title {
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 0.15rem;
+  flex-shrink: 0;
+}
+
+.doc-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doc-subtitle {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-hover);
   color: var(--text);
 }
 
-.brand-sub {
-  font-size: 0.76rem;
-  color: var(--text-muted);
+.icon-btn[aria-pressed="true"],
+.icon-btn[aria-expanded="true"] {
+  background: var(--primary-light);
+  color: var(--primary);
 }
 
-.controls-bar {
+.search-box {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  width: 230px;
+  max-width: 42vw;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.55rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  display: inline-flex;
 }
 
 .search-input {
-  width: 240px;
-  max-width: 100%;
-  padding: 0.42rem 0.72rem;
+  width: 100%;
+  height: 30px;
+  padding: 0 3.6rem 0 1.85rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 0.84rem;
-}
-
-.search-input:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-  background: var(--surface);
-}
-
-.scope-select {
-  padding: 0.42rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.42rem 0.72rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  border-radius: 6px;
   background: var(--surface);
   color: var(--text);
   font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.btn:hover {
-  background: var(--surface-hover);
-  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
-}
-
-.btn.is-active {
-  background: var(--primary);
+.search-input:focus {
   border-color: var(--primary);
-  color: #ffffff;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
-.cat-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-/* Main two-column layout */
-.page-shell {
-  max-width: 1460px;
-  margin: 0 auto;
-  padding: 1.15rem 1.2rem 3rem;
-  display: grid;
-  grid-template-columns: 290px minmax(0, 1fr);
-  gap: 1.35rem;
-  align-items: start;
-}
-
-.toc-sidebar {
-  position: sticky;
-  top: 76px;
-  max-height: calc(100vh - 96px);
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.85rem;
-  box-shadow: var(--shadow);
-}
-
-.toc-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.6rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.toc-head-title {
-  font-size: 0.82rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.search-input::placeholder {
   color: var(--text-muted);
 }
 
-.toc-group {
-  margin-bottom: 0.8rem;
+.search-meta {
+  position: absolute;
+  right: 1.55rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
-.toc-group:last-child {
-  margin-bottom: 0;
+.search-clear {
+  position: absolute;
+  right: 0.25rem;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.toc-group-title {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--primary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 0.25rem 0.4rem 0.32rem;
+.search-clear:hover {
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
-.toc-link {
+/* Split Reader Body */
+.reader-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Left Collapsible Sidebar (TOC / Bookmarks) */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  transition: margin-left 0.2s ease, opacity 0.18s ease;
+  z-index: 30;
+}
+
+body.sidebar-collapsed .sidebar {
+  margin-left: calc(var(--sidebar-w) * -1);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0.65rem 0.7rem 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.sidebar-close {
+  width: 26px;
+  height: 26px;
+}
+
+.toc-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.45rem 0.5rem 1.25rem;
+  scrollbar-width: thin;
+}
+
+.toc-part {
+  margin-bottom: 0.55rem;
+}
+
+.toc-part:last-child {
+  margin-bottom: 0;
+}
+
+.toc-part-head {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toc-part-head::-webkit-details-marker { display: none; }
+.toc-part-head::marker { display: none; content: ''; }
+
+.toc-part-head:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.toc-part-chevron {
+  display: inline-flex;
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.toc-part[open] > .toc-part-head .toc-part-chevron {
+  transform: rotate(90deg);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+}
+
+.toc-list {
+  margin-top: 0.12rem;
+}
+
+.toc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.toc-chevron,
+.toc-chevron-spacer {
+  width: 20px;
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toc-chevron {
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.15s ease;
+}
+
+.toc-chevron:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.toc-chevron[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.toc-chevron svg {
+  transition: transform 0.15s ease;
+}
+
+.toc-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
   gap: 0.45rem;
-  padding: 0.3rem 0.45rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.35rem;
   border-radius: 6px;
   text-decoration: none;
   color: var(--text);
-  font-size: 0.78rem;
-  line-height: 1.32;
+  font-size: 0.8rem;
+  line-height: 1.35;
   transition: background 0.12s ease, color 0.12s ease;
 }
 
+.toc-item.is-ref-only .toc-link {
+  color: var(--text-muted);
+}
+
 .toc-link:hover {
-  background: var(--surface-alt);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.toc-link.is-active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.toc-code {
+  flex-shrink: 0;
+  min-width: 1.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.toc-link.is-active .toc-code {
   color: var(--primary);
 }
 
@@ -268,305 +424,236 @@ sub { bottom: -0.22em; }
   white-space: nowrap;
 }
 
-.toc-count {
+.toc-ref-mark {
+  margin-left: auto;
   flex-shrink: 0;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.toc-sublist {
+  margin: 0.08rem 0 0.28rem 1.35rem;
+  padding-left: 0.55rem;
+  border-left: 1px solid var(--border);
+}
+
+.toc-sublink {
+  display: block;
+  padding: 0.24rem 0.45rem;
+  border-radius: 5px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  line-height: 1.32;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.toc-sublink:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.toc-sublink.is-active {
   background: var(--primary-light);
   color: var(--primary);
-}
-
-.toc-count-ref {
-  background: var(--surface-alt);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-}
-
-/* Content column */
-.content-col {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.part-banner {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius);
-  background: var(--primary-light);
-  border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border));
-}
-
-.part-banner h1 {
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--primary);
-}
-
-.part-banner span {
-  font-size: 0.78rem;
-  color: var(--text-muted);
   font-weight: 600;
 }
 
-.chapter-section {
+.sidebar-backdrop {
+  display: none;
+}
+
+/* Document Viewport (PDF Canvas) */
+.doc-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  padding: 1.5rem 1.75rem 3.5rem;
+}
+
+.doc-canvas {
+  max-width: 960px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
+  gap: 1.25rem;
+}
+
+.part-divider {
+  display: flex;
+  align-items: center;
   gap: 0.75rem;
-}
-
-.chapter-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.85rem;
-  padding-bottom: 0.42rem;
-  border-bottom: 2px solid var(--border);
-}
-
-.chapter-header-main {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-}
-
-.chapter-code-pill {
-  flex-shrink: 0;
+  padding: 0.5rem 0.2rem 0.1rem;
+  color: var(--text-muted);
   font-size: 0.74rem;
-  font-weight: 800;
-  padding: 0.16rem 0.55rem;
-  border-radius: 999px;
-  background: var(--primary);
-  color: #ffffff;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-.chapter-title {
-  font-size: 1.04rem;
-  font-weight: 800;
+.part-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Paper Page per Chapter */
+.doc-page {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--page-shadow);
+  padding: 1.65rem 1.9rem 1.75rem;
+  scroll-margin-top: 1.25rem;
+}
+
+.doc-page.is-ref-page {
+  padding: 1.1rem 1.9rem 1.2rem;
+}
+
+.doc-page-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-page.is-ref-page .doc-page-head {
+  padding-bottom: 0.5rem;
+  border-bottom-color: var(--border-subtle);
+}
+
+.doc-page-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.doc-page-title {
+  font-size: 1.16rem;
+  font-weight: 700;
   color: var(--text);
+  letter-spacing: -0.01em;
   line-height: 1.3;
 }
 
-.chapter-header-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-
-.chap-scope-pill {
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-}
-
-.chapter-cards {
+.doc-blocks {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
 }
 
-.ref-strip {
+.doc-block {
+  padding-top: 1.2rem;
+  scroll-margin-top: 1.25rem;
+  border-radius: 6px;
+  transition: background-color 0.35s ease;
+}
+
+.doc-block + .doc-block {
+  margin-top: 1.35rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.doc-block.is-flash {
+  background: color-mix(in srgb, var(--primary-light) 45%, transparent);
+}
+
+.doc-block-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.65rem;
-  padding: 0.58rem 0.82rem;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  font-size: 0.78rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 0.8rem;
+  margin-bottom: 0.75rem;
 }
 
-.ref-strip-label {
-  color: var(--text-muted);
+.doc-block-title {
+  font-size: 0.94rem;
   font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
 }
 
-.ref-chip-list {
+.doc-block-meta {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.doc-refs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.38rem;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.79rem;
 }
 
-.ref-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
+.doc-page.is-ref-page .doc-refs {
+  margin-top: 0.65rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+.doc-refs-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.doc-refs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+
+.doc-ref-link {
   color: var(--primary);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 0.76rem;
-  transition: background 0.12s ease, border-color 0.12s ease;
-}
-
-.ref-chip:hover {
-  background: var(--primary-light);
-  border-color: var(--primary);
-}
-
-.ref-chip-chap {
-  color: var(--text-muted);
   font-weight: 500;
+}
+
+.doc-ref-link:hover {
+  text-decoration: underline;
+}
+
+.doc-ref-chap {
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
 .empty-notice {
   text-align: center;
-  padding: 2.5rem 1.2rem;
+  padding: 2.5rem 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 6px;
   color: var(--text-muted);
-}
-
-/* Exact Diagram / Card / Formula / Matrix CSS from public/styles.css */
-.diag-card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-
-.diag-card.is-flash {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 45%, transparent);
-}
-
-.diag-head {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.65rem 0.95rem;
   font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text);
-  background: var(--surface-alt);
-  cursor: pointer;
-  user-select: none;
 }
 
-.diag-head-left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-}
-
-.diag-head-main {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  min-width: 0;
-}
-
-.diag-kind-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.08rem 0.46rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.35;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.diag-head-title {
-  min-width: 0;
-  line-height: 1.3;
-}
-
-.diag-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-
-.meta-badge {
-  display: inline-block;
-  padding: 0.06rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.meta-chap {
-  background: var(--primary-light);
-  color: var(--primary);
-}
-
-.meta-cat-formula {
-  background: var(--warning-bg);
-  color: var(--warning);
-}
-
-.meta-cat-mechanism {
-  background: var(--study-bg);
-  color: var(--study);
-}
-
-.meta-cat-drugs {
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-.meta-scope {
-  background: var(--surface);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  font-weight: 600;
-}
-
-.diag-head::-webkit-details-marker { display: none; }
-.diag-head::marker { display: none; content: ''; }
-
-.diag-head::after {
-  content: '▾';
-  flex-shrink: 0;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  transition: transform 0.16s ease;
-  transform: rotate(-90deg);
-}
-
-.diag-card[open] > .diag-head::after {
-  transform: rotate(0deg);
-}
-
+/* Diagram / Formula / Matrix CSS */
 .diag-body {
-  padding: 0.9rem 1rem 1rem;
   container-type: inline-size;
   container-name: diagbody;
 }
 
 .diag-caption {
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   color: var(--text-muted);
-  margin-top: 0.6rem;
+  margin-top: 0.65rem;
   line-height: 1.5;
 }
 
@@ -715,8 +802,8 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .pk-card {
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.75rem 0.85rem;
+  border-radius: 8px;
+  padding: 0.72rem 0.82rem;
   display: flex;
   flex-direction: column;
   gap: 0.42rem;
@@ -738,11 +825,11 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .ov-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  padding: 0.68rem 0.82rem;
   display: flex;
   flex-direction: column;
-  gap: 0.38rem;
+  gap: 0.36rem;
 }
 
 .ov-title { font-size: 0.8rem; font-weight: 700; line-height: 1.25; }
@@ -760,7 +847,7 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .ov-matrix-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--surface);
 }
 
@@ -901,7 +988,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   z-index: 120;
   max-width: min(360px, calc(100vw - 16px));
   padding: 0.48rem 0.72rem;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--text);
   color: var(--surface);
   font-size: 0.8rem;
@@ -912,13 +999,44 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   word-wrap: break-word;
 }
 
-@media (max-width: 1024px) {
-  .page-shell {
-    grid-template-columns: 1fr;
+/* Mobile / narrow screens: slide-over drawer sidebar */
+@media (max-width: 900px) {
+  .doc-subtitle { display: none; }
+  .doc-viewport { padding: 1rem 0.85rem 2.5rem; }
+  .doc-page { padding: 1.15rem 1.1rem 1.25rem; }
+  .doc-page.is-ref-page { padding: 0.9rem 1.1rem 1rem; }
+
+  .sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 84vw);
+    margin-left: 0 !important;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(0);
+    transition: transform 0.2s ease;
   }
-  .toc-sidebar {
-    position: static;
-    max-height: none;
+
+  body.sidebar-collapsed .sidebar {
+    transform: translateX(-105%);
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 25;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+
+  body.sidebar-collapsed .sidebar-backdrop {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
@@ -926,266 +1044,646 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   .pk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .pk-grid, .ov-grid { grid-template-columns: 1fr; }
-  .search-input { width: 100%; }
+  .search-box { width: 160px; }
 }
 
 @media print {
-  .topbar, .toc-sidebar, .ref-strip { display: none !important; }
-  .page-shell { display: block; padding: 0; }
-  .diag-card { break-inside: avoid; box-shadow: none; margin-bottom: 1rem; }
-  body { background: #ffffff; color: #111111; }
+  html, body { height: auto; overflow: visible; background: #ffffff; color: #111111; }
+  .toolbar, .sidebar, .sidebar-backdrop, .doc-refs, .abbr-tooltip { display: none !important; }
+  .reader-body, .doc-viewport { display: block; overflow: visible; padding: 0; }
+  .doc-canvas { max-width: none; gap: 1rem; }
+  .doc-page { border: none; box-shadow: none; padding: 0.5rem 0 1rem; border-radius: 0; }
+  .doc-block { break-inside: avoid; }
 }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-wrap">
-        <span class="brand-title">Pharma Kacheln &amp; Diagramme – Dellas-Kapitelübersicht</span>
-        <span class="brand-sub" id="summaryCount">34 Übersichten, Formelkarten &amp; SVG-Diagramme · sortiert nach Claudia Dellas (Kap. 01–46)</span>
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <button type="button" class="icon-btn" id="btnSidebarToggle" aria-expanded="true" aria-controls="tocSidebar" title="Inhaltsverzeichnis ein-/ausklappen">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="3.5" width="15" height="13" rx="2"/>
+          <line x1="7.5" y1="3.5" x2="7.5" y2="16.5"/>
+          <line x1="4.7" y1="7" x2="5.6" y2="7"/>
+          <line x1="4.7" y1="10" x2="5.6" y2="10"/>
+          <line x1="4.7" y1="13" x2="5.6" y2="13"/>
+        </svg>
+      </button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <span class="doc-title">Dellas Pharmakologie</span>
+      <span class="doc-subtitle">Kap. 01–46 · 34 Übersichten</span>
+    </div>
+
+    <div class="toolbar-right">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="7" cy="7" r="4.8"/>
+            <line x1="10.6" y1="10.6" x2="14" y2="14"/>
+          </svg>
+        </span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Suchen…" autocomplete="off" aria-label="Dokument durchsuchen">
+        <span class="search-meta" id="searchMeta"></span>
+        <button type="button" class="search-clear" id="btnSearchClear" hidden aria-label="Suche zurücksetzen">×</button>
       </div>
-      <div class="controls-bar">
-        <input type="search" id="searchInput" class="search-input" placeholder="Wirkstoff, Kapitel oder Begriff suchen…">
-        <select id="scopeSelect" class="scope-select" aria-label="Prüfungsbereich filtern">
-          <option value="all">Alle Klausuren / Kapitel</option>
-          <option value="allg">Allg. Pharma (5. Sem.)</option>
-          <option value="modul_herz">Modul Herz</option>
-          <option value="modul_lunge">Modul Lunge</option>
-          <option value="modul_niere">Modul Niere</option>
-          <option value="modul_gastro">Modul Gastro</option>
-          <option value="modul_msk">Modul MSK</option>
-          <option value="modul_system">Modul System</option>
-          <option value="zns_tox">ZNS, Psyche &amp; Weitere</option>
-        </select>
-        <div class="cat-pills" role="group" aria-label="Kategorie filtern">
-          <button type="button" class="btn is-active" data-cat="all">Alle (34)</button>
-          <button type="button" class="btn" data-cat="formula">Formeln &amp; Kurven (6)</button>
-          <button type="button" class="btn" data-cat="mechanism">Mechanismen (4)</button>
-          <button type="button" class="btn" data-cat="drugs">Wirkstoffe (24)</button>
-        </div>
-        <button type="button" class="btn" id="btnToggleAll" title="Alle Kacheln ein- oder ausklappen">Alle einklappen</button>
-        <button type="button" class="btn" id="btnTheme" title="Hell-/Dunkelmodus umschalten">🌙 Dark</button>
-        <button type="button" class="btn" id="btnPrint" title="Drucken oder als PDF speichern">🖨 Drucken</button>
-      </div>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <button type="button" class="icon-btn" id="btnTheme" title="Hell-/Dunkelmodus umschalten" aria-label="Hell-/Dunkelmodus umschalten">
+        <svg id="iconMoon" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.8 6.8 0 1 0 8.8 8.8z"/>
+        </svg>
+        <svg id="iconSun" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <circle cx="10" cy="10" r="3.5"/>
+          <path d="M10 2.5v2M10 15.5v2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M2.5 10h2M15.5 10h2M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnPrint" title="Drucken / Als PDF speichern" aria-label="Drucken">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 7V3.5h8V7"/>
+          <rect x="3" y="7" width="14" height="7" rx="1.5"/>
+          <path d="M6 12h8v4.5H6z"/>
+        </svg>
+      </button>
     </div>
   </header>
 
-  <div class="page-shell">
-    <aside class="toc-sidebar" aria-label="Dellas-Kapitelverzeichnis">
-      <div class="toc-head">
-        <span class="toc-head-title">Dellas-Lehrkapitel</span>
-        <span class="toc-count" id="tocVisibleCount">34</span>
+  <div class="reader-body">
+    <aside class="sidebar" id="tocSidebar" aria-label="Inhaltsverzeichnis">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Inhaltsverzeichnis</span>
+        <button type="button" class="icon-btn sidebar-close" id="btnSidebarClose" title="Sidebar einklappen" aria-label="Inhaltsverzeichnis einklappen">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        </button>
       </div>
-      <div class="toc-group">
-    <div class="toc-group-title">Teil I · Allgemeine Pharma (Kap. 01–25)</div>
-    <a class="toc-link" href="#kap-01" data-toc-chapter="01">
-        <span class="toc-label">01 – Grundlagen der Pharmakologie</span>
-        <span class="toc-count">6</span>
-      </a>
-<a class="toc-link" href="#kap-02" data-toc-chapter="02">
-        <span class="toc-label">02 – Vegetatives Nervensystem</span>
-        <span class="toc-count">3</span>
-      </a>
-<a class="toc-link" href="#kap-03" data-toc-chapter="03">
-        <span class="toc-label">03 – Renin-Angiotensin-Aldosteron-System</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-04" data-toc-chapter="04">
-        <span class="toc-label">04 – Gefäßwirksame Pharmaka</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-05" data-toc-chapter="05">
-        <span class="toc-label">05 – Antiarrhythmika</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-06" data-toc-chapter="06">
-        <span class="toc-label">06 – Arzneimittel im Gerinnungssystem</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-07" data-toc-chapter="07">
-        <span class="toc-label">07 – Diuretika</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-09-2" data-toc-chapter="09.2">
-        <span class="toc-label">09.2 – Glukokortikoide (inkl. 9.3 Mineralokortikoide)</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-09-4" data-toc-chapter="09.4">
-        <span class="toc-label">09.4 – Sexualhormone (Steroidhormone)</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-10" data-toc-chapter="10">
-        <span class="toc-label">10 – Gewebehormone (Histamin, Serotonin &amp; Eikosanoide)</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-11" data-toc-chapter="11">
-        <span class="toc-label">11 – Pankreashormone &amp; Antidiabetika</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-12-2" data-toc-chapter="12.2">
-        <span class="toc-label">12.2–12.3 – Schilddrüsenhormone &amp; Thyreostatika</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-13" data-toc-chapter="13">
-        <span class="toc-label">13 – Lipid- &amp; Harnsäuresenker</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-14" data-toc-chapter="14">
-        <span class="toc-label">14 – Pharmaka bei Lungenerkrankungen</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-15" data-toc-chapter="15">
-        <span class="toc-label">15 – Magen- &amp; Darmfunktion</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-16" data-toc-chapter="16">
-        <span class="toc-label">16 – Analgetika</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-17" data-toc-chapter="17">
-        <span class="toc-label">17 – Anästhetika</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-18" data-toc-chapter="18">
-        <span class="toc-label">18 – Sedativa &amp; Hypnotika</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-19" data-toc-chapter="19">
-        <span class="toc-label">19 – Neuroleptika (Antipsychotika) &amp; Lithiumsalze</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-20" data-toc-chapter="20">
-        <span class="toc-label">20 – Antidepressiva &amp; Antidementiva</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-21" data-toc-chapter="21">
-        <span class="toc-label">21 – Antikonvulsiva (Anfallssuppressiva)</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-22" data-toc-chapter="22">
-        <span class="toc-label">22 – Antiparkinsonmittel</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-23" data-toc-chapter="23">
-        <span class="toc-label">23 – Antimikrobielle Substanzen</span>
-        <span class="toc-count">2</span>
-      </a>
-<a class="toc-link" href="#kap-24" data-toc-chapter="24">
-        <span class="toc-label">24 – Zytostatika</span>
-        <span class="toc-count">1</span>
-      </a>
-<a class="toc-link" href="#kap-25" data-toc-chapter="25">
-        <span class="toc-label">25 – Immunsystem &amp; Immunsuppressiva</span>
-        <span class="toc-count">1</span>
-      </a>
-  </div>
-      <div class="toc-group">
-    <div class="toc-group-title">Teil II · Spezielle Pharma (Kap. 26–46)</div>
-    <a class="toc-link" href="#kap-26" data-toc-chapter="26">
-        <span class="toc-label">26 – Blutdrucktherapie</span>
-        <span class="toc-count toc-count-ref" title="3 verknüpfte Übersicht(en) aus Teil I">↗ 3</span>
-      </a>
-<a class="toc-link" href="#kap-27" data-toc-chapter="27">
-        <span class="toc-label">27 – Therapie der Herzinsuffizienz</span>
-        <span class="toc-count toc-count-ref" title="2 verknüpfte Übersicht(en) aus Teil I">↗ 2</span>
-      </a>
-<a class="toc-link" href="#kap-28" data-toc-chapter="28">
-        <span class="toc-label">28 – Therapie der koronaren Herzkrankheit</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-29" data-toc-chapter="29">
-        <span class="toc-label">29 – Antithrombotische &amp; thrombolytische Therapie</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-30" data-toc-chapter="30">
-        <span class="toc-label">30 – Therapie von Herzrhythmusstörungen</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-31" data-toc-chapter="31">
-        <span class="toc-label">31 – Wasser-, Elektrolyt- &amp; Säure-Basen-Haushalt</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-33" data-toc-chapter="33">
-        <span class="toc-label">33 – Therapie von Atemwegserkrankungen</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-34" data-toc-chapter="34">
-        <span class="toc-label">34 – Therapie von Erkrankungen im GI-Trakt</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-35" data-toc-chapter="35">
-        <span class="toc-label">35 – Therapie von Schilddrüsenerkrankungen</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-37" data-toc-chapter="37">
-        <span class="toc-label">37 – Therapie des Diabetes mellitus</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-38" data-toc-chapter="38">
-        <span class="toc-label">38 – Therapie von Hyperlipoproteinämien &amp; Gicht</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-39" data-toc-chapter="39">
-        <span class="toc-label">39 – Praktische Schmerztherapie</span>
-        <span class="toc-count toc-count-ref" title="2 verknüpfte Übersicht(en) aus Teil I">↗ 2</span>
-      </a>
-<a class="toc-link" href="#kap-40" data-toc-chapter="40">
-        <span class="toc-label">40 – Therapie rheumatischer Erkrankungen</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-41" data-toc-chapter="41">
-        <span class="toc-label">41 – Antimikrobielle Therapie</span>
-        <span class="toc-count toc-count-ref" title="1 verknüpfte Übersicht(en) aus Teil I">↗ 1</span>
-      </a>
-<a class="toc-link" href="#kap-42" data-toc-chapter="42">
-        <span class="toc-label">42 – Therapie neurologischer Erkrankungen</span>
-        <span class="toc-count toc-count-ref" title="2 verknüpfte Übersicht(en) aus Teil I">↗ 2</span>
-      </a>
-<a class="toc-link" href="#kap-43" data-toc-chapter="43">
-        <span class="toc-label">43 – Therapie psychiatrischer Erkrankungen</span>
-        <span class="toc-count toc-count-ref" title="3 verknüpfte Übersicht(en) aus Teil I">↗ 3</span>
-      </a>
-<a class="toc-link" href="#kap-45" data-toc-chapter="45">
-        <span class="toc-label">45 – Gynäkologie, Urologie &amp; Anästhesie</span>
-        <span class="toc-count toc-count-ref" title="2 verknüpfte Übersicht(en) aus Teil I">↗ 2</span>
-      </a>
-<a class="toc-link" href="#kap-46" data-toc-chapter="46">
-        <span class="toc-label">46 – Therapie von Vergiftungen</span>
-        <span class="toc-count">1</span>
-      </a>
-  </div>
+      <nav class="toc-scroll" id="tocScroll">
+        <details class="toc-part" data-part="1" open>
+    <summary class="toc-part-head">
+      <span class="toc-part-chevron"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></span>
+      <span>Teil I · Allgemeine Pharma</span>
+    </summary>
+    <ul class="toc-list">
+      <li class="toc-item" data-toc-chapter="01">
+        <div class="toc-row">
+          <button type="button" class="toc-chevron" aria-expanded="false" aria-label="Unterpunkte für Kapitel 01 umschalten"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>
+          <a class="toc-link" href="#kap-01" data-target="kap-01" title="Kap. 01 – Grundlagen der Pharmakologie">
+            <span class="toc-code">01</span>
+            <span class="toc-label">Grundlagen der Pharmakologie</span>
+            
+          </a>
+        </div>
+        <ul class="toc-sublist" hidden>
+            <li data-toc-diag="pk-formeln">
+                  <a class="toc-sublink" href="#diag-pk-formeln" data-target="diag-pk-formeln" title="Pharmakokinetik">
+                    Pharmakokinetik
+                  </a>
+                </li>
+<li data-toc-diag="dosierung-formeln">
+                  <a class="toc-sublink" href="#diag-dosierung-formeln" data-target="diag-dosierung-formeln" title="Dosierung, Verdünnung &amp; Infusion">
+                    Dosierung, Verdünnung &amp; Infusion
+                  </a>
+                </li>
+<li data-toc-diag="dosis-wirkung">
+                  <a class="toc-sublink" href="#diag-dosis-wirkung" data-target="diag-dosis-wirkung" title="Dosis-Wirkungs-Kurve">
+                    Dosis-Wirkungs-Kurve
+                  </a>
+                </li>
+<li data-toc-diag="steady-state">
+                  <a class="toc-sublink" href="#diag-steady-state" data-target="diag-steady-state" title="Steady-State-Anflutung">
+                    Steady-State-Anflutung
+                  </a>
+                </li>
+<li data-toc-diag="kinetik-ordnung">
+                  <a class="toc-sublink" href="#diag-kinetik-ordnung" data-target="diag-kinetik-ordnung" title="Eliminationskinetik (1. vs. 0. Ordnung)">
+                    Eliminationskinetik (1. vs. 0. Ordnung)
+                  </a>
+                </li>
+<li data-toc-diag="auc-bioverfuegbarkeit">
+                  <a class="toc-sublink" href="#diag-auc-bioverfuegbarkeit" data-target="diag-auc-bioverfuegbarkeit" title="Bioverfügbarkeit (AUC, Cmax &amp; tmax)">
+                    Bioverfügbarkeit (AUC, Cmax &amp; tmax)
+                  </a>
+                </li>
+          </ul>
+      </li>
+<li class="toc-item" data-toc-chapter="02">
+        <div class="toc-row">
+          <button type="button" class="toc-chevron" aria-expanded="false" aria-label="Unterpunkte für Kapitel 02 umschalten"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>
+          <a class="toc-link" href="#kap-02" data-target="kap-02" title="Kap. 02 – Vegetatives Nervensystem">
+            <span class="toc-code">02</span>
+            <span class="toc-label">Vegetatives Nervensystem</span>
+            
+          </a>
+        </div>
+        <ul class="toc-sublist" hidden>
+            <li data-toc-diag="adrenozeptor-schema">
+                  <a class="toc-sublink" href="#diag-adrenozeptor-schema" data-target="diag-adrenozeptor-schema" title="Adrenozeptoren (α &amp; β)">
+                    Adrenozeptoren (α &amp; β)
+                  </a>
+                </li>
+<li data-toc-diag="betablocker-schema">
+                  <a class="toc-sublink" href="#diag-betablocker-schema" data-target="diag-betablocker-schema" title="Betablocker">
+                    Betablocker
+                  </a>
+                </li>
+<li data-toc-diag="parasympathikus-schema">
+                  <a class="toc-sublink" href="#diag-parasympathikus-schema" data-target="diag-parasympathikus-schema" title="Parasympathikus (M &amp; N)">
+                    Parasympathikus (M &amp; N)
+                  </a>
+                </li>
+          </ul>
+      </li>
+<li class="toc-item" data-toc-chapter="03">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-03" data-target="kap-03" title="Kap. 03 – Renin-Angiotensin-Aldosteron-System">
+            <span class="toc-code">03</span>
+            <span class="toc-label">Renin-Angiotensin-Aldosteron-System</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="04">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-04" data-target="kap-04" title="Kap. 04 – Gefäßwirksame Pharmaka">
+            <span class="toc-code">04</span>
+            <span class="toc-label">Gefäßwirksame Pharmaka</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="05">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-05" data-target="kap-05" title="Kap. 05 – Antiarrhythmika">
+            <span class="toc-code">05</span>
+            <span class="toc-label">Antiarrhythmika</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="06">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-06" data-target="kap-06" title="Kap. 06 – Arzneimittel im Gerinnungssystem">
+            <span class="toc-code">06</span>
+            <span class="toc-label">Arzneimittel im Gerinnungssystem</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="07">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-07" data-target="kap-07" title="Kap. 07 – Diuretika">
+            <span class="toc-code">07</span>
+            <span class="toc-label">Diuretika</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="09.2">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-09-2" data-target="kap-09-2" title="Kap. 09.2 – Glukokortikoide (inkl. 9.3 Mineralokortikoide)">
+            <span class="toc-code">09.2</span>
+            <span class="toc-label">Glukokortikoide (inkl. 9.3 Mineralokortikoide)</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="09.4">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-09-4" data-target="kap-09-4" title="Kap. 09.4 – Sexualhormone (Steroidhormone)">
+            <span class="toc-code">09.4</span>
+            <span class="toc-label">Sexualhormone (Steroidhormone)</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="10">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-10" data-target="kap-10" title="Kap. 10 – Gewebehormone (Histamin, Serotonin &amp; Eikosanoide)">
+            <span class="toc-code">10</span>
+            <span class="toc-label">Gewebehormone (Histamin, Serotonin &amp; Eikosanoide)</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="11">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-11" data-target="kap-11" title="Kap. 11 – Pankreashormone &amp; Antidiabetika">
+            <span class="toc-code">11</span>
+            <span class="toc-label">Pankreashormone &amp; Antidiabetika</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="12.2">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-12-2" data-target="kap-12-2" title="Kap. 12.2 – Schilddrüsenhormone &amp; Thyreostatika">
+            <span class="toc-code">12.2</span>
+            <span class="toc-label">Schilddrüsenhormone &amp; Thyreostatika</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="13">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-13" data-target="kap-13" title="Kap. 13 – Lipid- &amp; Harnsäuresenker">
+            <span class="toc-code">13</span>
+            <span class="toc-label">Lipid- &amp; Harnsäuresenker</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="14">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-14" data-target="kap-14" title="Kap. 14 – Pharmaka bei Lungenerkrankungen">
+            <span class="toc-code">14</span>
+            <span class="toc-label">Pharmaka bei Lungenerkrankungen</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="15">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-15" data-target="kap-15" title="Kap. 15 – Magen- &amp; Darmfunktion">
+            <span class="toc-code">15</span>
+            <span class="toc-label">Magen- &amp; Darmfunktion</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="16">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-16" data-target="kap-16" title="Kap. 16 – Analgetika">
+            <span class="toc-code">16</span>
+            <span class="toc-label">Analgetika</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="17">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-17" data-target="kap-17" title="Kap. 17 – Anästhetika">
+            <span class="toc-code">17</span>
+            <span class="toc-label">Anästhetika</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="18">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-18" data-target="kap-18" title="Kap. 18 – Sedativa &amp; Hypnotika">
+            <span class="toc-code">18</span>
+            <span class="toc-label">Sedativa &amp; Hypnotika</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="19">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-19" data-target="kap-19" title="Kap. 19 – Neuroleptika (Antipsychotika) &amp; Lithiumsalze">
+            <span class="toc-code">19</span>
+            <span class="toc-label">Neuroleptika (Antipsychotika) &amp; Lithiumsalze</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="20">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-20" data-target="kap-20" title="Kap. 20 – Antidepressiva &amp; Antidementiva">
+            <span class="toc-code">20</span>
+            <span class="toc-label">Antidepressiva &amp; Antidementiva</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="21">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-21" data-target="kap-21" title="Kap. 21 – Antikonvulsiva (Anfallssuppressiva)">
+            <span class="toc-code">21</span>
+            <span class="toc-label">Antikonvulsiva (Anfallssuppressiva)</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="22">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-22" data-target="kap-22" title="Kap. 22 – Antiparkinsonmittel">
+            <span class="toc-code">22</span>
+            <span class="toc-label">Antiparkinsonmittel</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="23">
+        <div class="toc-row">
+          <button type="button" class="toc-chevron" aria-expanded="false" aria-label="Unterpunkte für Kapitel 23 umschalten"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>
+          <a class="toc-link" href="#kap-23" data-target="kap-23" title="Kap. 23 – Antimikrobielle Substanzen">
+            <span class="toc-code">23</span>
+            <span class="toc-label">Antimikrobielle Substanzen</span>
+            
+          </a>
+        </div>
+        <ul class="toc-sublist" hidden>
+            <li data-toc-diag="antibiotika-schema">
+                  <a class="toc-sublink" href="#diag-antibiotika-schema" data-target="diag-antibiotika-schema" title="Antibiotika &amp; Tuberkulostatika">
+                    Antibiotika &amp; Tuberkulostatika
+                  </a>
+                </li>
+<li data-toc-diag="antimykotika-virostatika-schema">
+                  <a class="toc-sublink" href="#diag-antimykotika-virostatika-schema" data-target="diag-antimykotika-virostatika-schema" title="Antimykotika, Virustatika &amp; Antiparasitika">
+                    Antimykotika, Virustatika &amp; Antiparasitika
+                  </a>
+                </li>
+          </ul>
+      </li>
+<li class="toc-item" data-toc-chapter="24">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-24" data-target="kap-24" title="Kap. 24 – Zytostatika">
+            <span class="toc-code">24</span>
+            <span class="toc-label">Zytostatika</span>
+            
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="25">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-25" data-target="kap-25" title="Kap. 25 – Immunsystem &amp; Immunsuppressiva">
+            <span class="toc-code">25</span>
+            <span class="toc-label">Immunsystem &amp; Immunsuppressiva</span>
+            
+          </a>
+        </div>
+        
+      </li>
+    </ul>
+  </details>
+        <details class="toc-part" data-part="2" open>
+    <summary class="toc-part-head">
+      <span class="toc-part-chevron"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></span>
+      <span>Teil II · Spezielle Pharma</span>
+    </summary>
+    <ul class="toc-list">
+      <li class="toc-item is-ref-only" data-toc-chapter="26">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-26" data-target="kap-26" title="Kap. 26 – Blutdrucktherapie">
+            <span class="toc-code">26</span>
+            <span class="toc-label">Blutdrucktherapie</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="27">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-27" data-target="kap-27" title="Kap. 27 – Therapie der Herzinsuffizienz">
+            <span class="toc-code">27</span>
+            <span class="toc-label">Therapie der Herzinsuffizienz</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="28">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-28" data-target="kap-28" title="Kap. 28 – Therapie der koronaren Herzkrankheit">
+            <span class="toc-code">28</span>
+            <span class="toc-label">Therapie der koronaren Herzkrankheit</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="29">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-29" data-target="kap-29" title="Kap. 29 – Antithrombotische &amp; thrombolytische Therapie">
+            <span class="toc-code">29</span>
+            <span class="toc-label">Antithrombotische &amp; thrombolytische Therapie</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="30">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-30" data-target="kap-30" title="Kap. 30 – Therapie von Herzrhythmusstörungen">
+            <span class="toc-code">30</span>
+            <span class="toc-label">Therapie von Herzrhythmusstörungen</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="31">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-31" data-target="kap-31" title="Kap. 31 – Wasser-, Elektrolyt- &amp; Säure-Basen-Haushalt">
+            <span class="toc-code">31</span>
+            <span class="toc-label">Wasser-, Elektrolyt- &amp; Säure-Basen-Haushalt</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="33">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-33" data-target="kap-33" title="Kap. 33 – Therapie von Atemwegserkrankungen">
+            <span class="toc-code">33</span>
+            <span class="toc-label">Therapie von Atemwegserkrankungen</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="34">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-34" data-target="kap-34" title="Kap. 34 – Therapie von Erkrankungen im GI-Trakt">
+            <span class="toc-code">34</span>
+            <span class="toc-label">Therapie von Erkrankungen im GI-Trakt</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="35">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-35" data-target="kap-35" title="Kap. 35 – Therapie von Schilddrüsenerkrankungen">
+            <span class="toc-code">35</span>
+            <span class="toc-label">Therapie von Schilddrüsenerkrankungen</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="37">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-37" data-target="kap-37" title="Kap. 37 – Therapie des Diabetes mellitus">
+            <span class="toc-code">37</span>
+            <span class="toc-label">Therapie des Diabetes mellitus</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="38">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-38" data-target="kap-38" title="Kap. 38 – Therapie von Hyperlipoproteinämien &amp; Gicht">
+            <span class="toc-code">38</span>
+            <span class="toc-label">Therapie von Hyperlipoproteinämien &amp; Gicht</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="39">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-39" data-target="kap-39" title="Kap. 39 – Praktische Schmerztherapie">
+            <span class="toc-code">39</span>
+            <span class="toc-label">Praktische Schmerztherapie</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="40">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-40" data-target="kap-40" title="Kap. 40 – Therapie rheumatischer Erkrankungen">
+            <span class="toc-code">40</span>
+            <span class="toc-label">Therapie rheumatischer Erkrankungen</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="41">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-41" data-target="kap-41" title="Kap. 41 – Antimikrobielle Therapie">
+            <span class="toc-code">41</span>
+            <span class="toc-label">Antimikrobielle Therapie</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="42">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-42" data-target="kap-42" title="Kap. 42 – Therapie neurologischer Erkrankungen">
+            <span class="toc-code">42</span>
+            <span class="toc-label">Therapie neurologischer Erkrankungen</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="43">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-43" data-target="kap-43" title="Kap. 43 – Therapie psychiatrischer Erkrankungen">
+            <span class="toc-code">43</span>
+            <span class="toc-label">Therapie psychiatrischer Erkrankungen</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item is-ref-only" data-toc-chapter="45">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-45" data-target="kap-45" title="Kap. 45 – Gynäkologie, Urologie &amp; Anästhesie">
+            <span class="toc-code">45</span>
+            <span class="toc-label">Gynäkologie, Urologie &amp; Anästhesie</span>
+            <span class="toc-ref-mark" title="Verweise auf Teil I">↗</span>
+          </a>
+        </div>
+        
+      </li>
+<li class="toc-item" data-toc-chapter="46">
+        <div class="toc-row">
+          <span class="toc-chevron-spacer" aria-hidden="true"></span>
+          <a class="toc-link" href="#kap-46" data-target="kap-46" title="Kap. 46 – Therapie von Vergiftungen">
+            <span class="toc-code">46</span>
+            <span class="toc-label">Therapie von Vergiftungen</span>
+            
+          </a>
+        </div>
+        
+      </li>
+    </ul>
+  </details>
+      </nav>
     </aside>
 
-    <main class="content-col" id="mainContent">
-      <div class="part-banner" id="part1Banner">
-        <h1>Teil I – Allgemeine Pharmakologie (Dellas Kap. 01–25)</h1>
-        <span>Grundlagen, Rezeptoren, Wirkstoffklassen &amp; Kaskaden</span>
-      </div>
-      <section class="chapter-section" id="kap-01" data-chapter="01" data-part="1" data-scopes="allg" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 01</span>
-        <h2 class="chapter-title">Grundlagen der Pharmakologie</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-pk-formeln" open data-id="pk-formeln" data-category="formula" data-scopes="allg" data-chapters="01">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Formeln</span>
-          <span class="diag-head-title">Pharmakokinetik</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <main class="doc-viewport" id="docViewport">
+      <div class="doc-canvas">
+        <div class="part-divider" id="part1Divider">Teil I · Allgemeine Pharmakologie (Kap. 01–25)</div>
+        <section class="doc-page" id="kap-01" data-chapter="01" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 01</span>
+      <h2 class="doc-page-title">Grundlagen der Pharmakologie</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-pk-formeln" data-id="pk-formeln" data-chapters="01">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Pharmakokinetik</h3>
+      <span class="doc-block-meta">Formeln · Kap. 01</span>
+    </header>
     <div class="diag-body">
       
 <div class="pk-grid" role="region" aria-label="Formelkarte Pharmakokinetik">
@@ -1227,20 +1725,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details>
-<details class="diag-card" id="diag-dosierung-formeln" open data-id="dosierung-formeln" data-category="formula" data-scopes="allg" data-chapters="01">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Formeln</span>
-          <span class="diag-head-title">Dosierung, Verdünnung &amp; Infusion</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 01 · Dosierungen</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+  </article>
+<article class="doc-block" id="diag-dosierung-formeln" data-id="dosierung-formeln" data-chapters="01">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Dosierung, Verdünnung &amp; Infusion</h3>
+      <span class="doc-block-meta">Formeln · Kap. 01 · Dosierungen</span>
+    </header>
     <div class="diag-body">
       
 <div class="pk-grid" role="region" aria-label="Formelkarte Dosierung, Verdünnung und Infusionen">
@@ -1282,20 +1772,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details>
-<details class="diag-card" id="diag-dosis-wirkung" open data-id="dosis-wirkung" data-category="formula" data-scopes="allg" data-chapters="01">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Diagramm</span>
-          <span class="diag-head-title">Dosis-Wirkungs-Kurve</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+  </article>
+<article class="doc-block" id="diag-dosis-wirkung" data-id="dosis-wirkung" data-chapters="01">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Dosis-Wirkungs-Kurve</h3>
+      <span class="doc-block-meta">Diagramm · Kap. 01</span>
+    </header>
     <div class="diag-body">
       
 <svg viewBox="0 0 680 328" class="ph-svg" role="img" aria-label="Vergleich der Dosis-Wirkungs-Kurve mit logarithmischer (sigmoidal) und linearer X-Achse (Hyperbel) für Vollagonist, kompetitiven Antagonist, partiellen Agonist und nicht-kompetitiven Antagonist">
@@ -1399,20 +1881,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </svg>
       
     </div>
-  </details>
-<details class="diag-card" id="diag-steady-state" open data-id="steady-state" data-category="formula" data-scopes="allg" data-chapters="01">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Diagramm</span>
-          <span class="diag-head-title"><abbr class="ph-abbr" data-full="Fließgleichgewicht, bei dem Zufuhr = Elimination pro Zeiteinheit (erreicht nach ca. 4–5 Halbwertszeiten)" title="Fließgleichgewicht, bei dem Zufuhr = Elimination pro Zeiteinheit (erreicht nach ca. 4–5 Halbwertszeiten)">Steady-State</abbr>-Anflutung</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+  </article>
+<article class="doc-block" id="diag-steady-state" data-id="steady-state" data-chapters="01">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title"><abbr class="ph-abbr" data-full="Fließgleichgewicht, bei dem Zufuhr = Elimination pro Zeiteinheit (erreicht nach ca. 4–5 Halbwertszeiten)" title="Fließgleichgewicht, bei dem Zufuhr = Elimination pro Zeiteinheit (erreicht nach ca. 4–5 Halbwertszeiten)">Steady-State</abbr>-Anflutung</h3>
+      <span class="doc-block-meta">Diagramm · Kap. 01</span>
+    </header>
     <div class="diag-body">
       
 <svg viewBox="0 0 680 278" class="ph-svg" role="img" aria-label="Steady-State Anflutungskurve nach 1 bis 5 Halbwertszeiten">
@@ -1481,20 +1955,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </svg>
       
     </div>
-  </details>
-<details class="diag-card" id="diag-kinetik-ordnung" open data-id="kinetik-ordnung" data-category="formula" data-scopes="allg" data-chapters="01">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Diagramm</span>
-          <span class="diag-head-title">Eliminationskinetik (1. vs. 0. Ordnung)</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+  </article>
+<article class="doc-block" id="diag-kinetik-ordnung" data-id="kinetik-ordnung" data-chapters="01">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Eliminationskinetik (1. vs. 0. Ordnung)</h3>
+      <span class="doc-block-meta">Diagramm · Kap. 01</span>
+    </header>
     <div class="diag-body">
       
 <svg viewBox="0 0 680 260" class="ph-svg" role="img" aria-label="Vergleich Kinetik 1. Ordnung exponentiell und Kinetik 0. Ordnung linear">
@@ -1560,20 +2026,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </svg>
       
     </div>
-  </details>
-<details class="diag-card" id="diag-auc-bioverfuegbarkeit" open data-id="auc-bioverfuegbarkeit" data-category="formula" data-scopes="allg" data-chapters="01">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Diagramm</span>
-          <span class="diag-head-title"><abbr class="ph-abbr" data-full="Anteil (F, 0–100 %) einer verabreichten Dosis, der unverändert den systemischen Blutkreislauf erreicht (i.v. = 100 %)" title="Anteil (F, 0–100 %) einer verabreichten Dosis, der unverändert den systemischen Blutkreislauf erreicht (i.v. = 100 %)">Bioverfügbarkeit</abbr> (<abbr class="ph-abbr" data-full="Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)" title="Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)">AUC</abbr>, <abbr class="ph-abbr" data-full="Maximale Plasmakonzentration (Spitzenspiegel)" title="Maximale Plasmakonzentration (Spitzenspiegel)"><span class="math-inline"><i class="pk-var">C</i><sub>max</sub></span></abbr> &amp; <abbr class="ph-abbr" data-full="Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration" title="Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration"><span class="math-inline"><i class="pk-var">t</i><sub>max</sub></span></abbr>)</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 01</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+  </article>
+<article class="doc-block" id="diag-auc-bioverfuegbarkeit" data-id="auc-bioverfuegbarkeit" data-chapters="01">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title"><abbr class="ph-abbr" data-full="Anteil (F, 0–100 %) einer verabreichten Dosis, der unverändert den systemischen Blutkreislauf erreicht (i.v. = 100 %)" title="Anteil (F, 0–100 %) einer verabreichten Dosis, der unverändert den systemischen Blutkreislauf erreicht (i.v. = 100 %)">Bioverfügbarkeit</abbr> (<abbr class="ph-abbr" data-full="Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)" title="Area under the Curve (Fläche unter der Konzentrations-Zeit-Kurve)">AUC</abbr>, <abbr class="ph-abbr" data-full="Maximale Plasmakonzentration (Spitzenspiegel)" title="Maximale Plasmakonzentration (Spitzenspiegel)"><span class="math-inline"><i class="pk-var">C</i><sub>max</sub></span></abbr> &amp; <abbr class="ph-abbr" data-full="Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration" title="Zeitpunkt bis zum Erreichen der maximalen Plasmakonzentration"><span class="math-inline"><i class="pk-var">t</i><sub>max</sub></span></abbr>)</h3>
+      <span class="doc-block-meta">Diagramm · Kap. 01</span>
+    </header>
     <div class="diag-body">
       
 <svg viewBox="0 0 680 260" class="ph-svg" role="img" aria-label="AUC Bioverfügbarkeit i.v. gegen oral sowie Einfluss langsamerer Resorption auf Cmax und tmax">
@@ -1625,33 +2083,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </svg>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-02" data-chapter="02" data-part="1" data-scopes="allg modul_herz modul_msk" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 02</span>
-        <h2 class="chapter-title">Vegetatives Nervensystem</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-adrenozeptor-schema" open data-id="adrenozeptor-schema" data-category="mechanism" data-scopes="allg" data-chapters="02">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Adrenozeptoren (α &amp; β)</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 02</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-02" data-chapter="02" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 02</span>
+      <h2 class="doc-page-title">Vegetatives Nervensystem</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-adrenozeptor-schema" data-id="adrenozeptor-schema" data-chapters="02">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Adrenozeptoren (α &amp; β)</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 02</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Adrenozeptor-Kurzübersicht">
@@ -1760,20 +2205,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details>
-<details class="diag-card" id="diag-betablocker-schema" open data-id="betablocker-schema" data-category="drugs" data-scopes="allg modul_herz" data-chapters="02 05 26 27">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Betablocker</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 02 · 05 · 26 · 27</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span>
-        </div>
-      </div>
-    </summary>
+  </article>
+<article class="doc-block" id="diag-betablocker-schema" data-id="betablocker-schema" data-chapters="02 05 26 27">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Betablocker</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 02 · 05 · 26 · 27</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Betablocker-Kurzübersicht">
@@ -1840,20 +2277,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details>
-<details class="diag-card" id="diag-parasympathikus-schema" open data-id="parasympathikus-schema" data-category="drugs" data-scopes="allg" data-chapters="02 45">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Parasympathikus (M &amp; N)</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 02 · 45</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+  </article>
+<article class="doc-block" id="diag-parasympathikus-schema" data-id="parasympathikus-schema" data-chapters="02 45">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Parasympathikus (M &amp; N)</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 02 · 45</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Parasympathikus-Kurzübersicht">
@@ -1938,38 +2367,25 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-anaesthetika-schema" data-ref-id="anaesthetika-schema">↗ Anästhetika &amp; Muskelrelaxanzien <span class="ref-chip-chap">(Kap. 17 · 02 · 45)</span></a>
+  </article></div>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-anaesthetika-schema" data-ref-id="anaesthetika-schema">↗ Anästhetika &amp; Muskelrelaxanzien <span class="doc-ref-chap">(Kap. 17 · 02 · 45)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-03" data-chapter="03" data-part="1" data-scopes="allg modul_herz" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 03</span>
-        <h2 class="chapter-title">Renin-Angiotensin-Aldosteron-System</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-raas-schema" open data-id="raas-schema" data-category="mechanism" data-scopes="allg modul_herz" data-chapters="03 26 27">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Schema</span>
-          <span class="diag-head-title"><abbr class="ph-abbr" data-full="Renin-Angiotensin-Aldosteron-System" title="Renin-Angiotensin-Aldosteron-System">RAAS</abbr>-Kaskade</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 03 · 26 · 27</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-03" data-chapter="03" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 03</span>
+      <h2 class="doc-page-title">Renin-Angiotensin-Aldosteron-System</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-raas-schema" data-id="raas-schema" data-chapters="03 26 27">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title"><abbr class="ph-abbr" data-full="Renin-Angiotensin-Aldosteron-System" title="Renin-Angiotensin-Aldosteron-System">RAAS</abbr>-Kaskade</h3>
+      <span class="doc-block-meta">Schema · Kap. 03 · 26 · 27</span>
+    </header>
     <div class="diag-body">
       
 <svg viewBox="0 0 680 358" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen, ARNI und Aldosteron-Antagonisten">
@@ -2084,33 +2500,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </svg>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-04" data-chapter="04" data-part="1" data-scopes="allg modul_herz" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 04</span>
-        <h2 class="chapter-title">Gefäßwirksame Pharmaka</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-vasodilatatoren-schema" open data-id="vasodilatatoren-schema" data-category="drugs" data-scopes="allg modul_herz" data-chapters="04 26 28">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Calciumkanalblocker &amp; Vasodilatatoren</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 04 · 26 · 28</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-04" data-chapter="04" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 04</span>
+      <h2 class="doc-page-title">Gefäßwirksame Pharmaka</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-vasodilatatoren-schema" data-id="vasodilatatoren-schema" data-chapters="04 26 28">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Calciumkanalblocker &amp; Vasodilatatoren</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 04 · 26 · 28</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Calciumkanalblocker- und Vasodilatatoren-Kurzübersicht">
@@ -2191,33 +2594,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-05" data-chapter="05" data-part="1" data-scopes="allg modul_herz" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 05</span>
-        <h2 class="chapter-title">Antiarrhythmika</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-antiarrhythmika-schema" open data-id="antiarrhythmika-schema" data-category="drugs" data-scopes="allg modul_herz" data-chapters="05 30">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Antiarrhythmika (Vaughan-Williams)</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 05 · 30</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-05" data-chapter="05" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 05</span>
+      <h2 class="doc-page-title">Antiarrhythmika</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-antiarrhythmika-schema" data-id="antiarrhythmika-schema" data-chapters="05 30">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Antiarrhythmika (Vaughan-Williams)</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 05 · 30</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antiarrhythmika-Kurzübersicht">
@@ -2302,38 +2692,25 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-betablocker-schema" data-ref-id="betablocker-schema">↗ Betablocker <span class="ref-chip-chap">(Kap. 02 · 05 · 26 · 27)</span></a>
+  </article></div>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-betablocker-schema" data-ref-id="betablocker-schema">↗ Betablocker <span class="doc-ref-chap">(Kap. 02 · 05 · 26 · 27)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-06" data-chapter="06" data-part="1" data-scopes="allg modul_msk modul_herz" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 06</span>
-        <h2 class="chapter-title">Arzneimittel im Gerinnungssystem</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span><span class="chap-scope-pill">Modul MSK</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-gerinnung-schema" open data-id="gerinnung-schema" data-category="mechanism" data-scopes="allg modul_herz modul_msk" data-chapters="06 29">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Schema</span>
-          <span class="diag-head-title">Gerinnung &amp; Antikoagulanzien</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 06 · 29</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Herz</span><span class="meta-badge meta-scope">Modul MSK</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-06" data-chapter="06" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 06</span>
+      <h2 class="doc-page-title">Arzneimittel im Gerinnungssystem</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-gerinnung-schema" data-id="gerinnung-schema" data-chapters="06 29">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Gerinnung &amp; Antikoagulanzien</h3>
+      <span class="doc-block-meta">Schema · Kap. 06 · 29</span>
+    </header>
     <div class="diag-body">
       
 <svg viewBox="0 0 680 398" class="ph-svg" role="img" aria-label="Gerinnungskaskade mit Angriffspunkten von Thrombozytenfunktionshemmern, Vitamin-K-Antagonisten, Heparin, NMH, Fondaparinux, DOAKs und Fibrinolytika">
@@ -2441,33 +2818,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </svg>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-07" data-chapter="07" data-part="1" data-scopes="allg" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 07</span>
-        <h2 class="chapter-title">Diuretika</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-nephron-diuretika" open data-id="nephron-diuretika" data-category="mechanism" data-scopes="allg" data-chapters="07 31">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Schema</span>
-          <span class="diag-head-title">Diuretika am Nephron</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 07 · 31</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-07" data-chapter="07" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 07</span>
+      <h2 class="doc-page-title">Diuretika</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-nephron-diuretika" data-id="nephron-diuretika" data-chapters="07 31">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Diuretika am Nephron</h3>
+      <span class="doc-block-meta">Schema · Kap. 07 · 31</span>
+    </header>
     <div class="diag-body">
       
 <svg viewBox="0 0 680 362" class="ph-svg" role="img" aria-label="Nephron-Schema mit Angriffspunkten von osmotischen Diuretika, Carboanhydrasehemmern, Schleifendiuretika, Thiaziden, kaliumsparenden Diuretika und Vaptanen">
@@ -2599,33 +2963,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </svg>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-09-2" data-chapter="09.2" data-part="1" data-scopes="allg modul_system" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 09.2</span>
-        <h2 class="chapter-title">Glukokortikoide (inkl. 9.3 Mineralokortikoide)</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span><span class="chap-scope-pill">Modul System</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-glucocorticoide-schema" open data-id="glucocorticoide-schema" data-category="drugs" data-scopes="allg modul_system" data-chapters="09.2">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Glukokortikoide &amp; Mineralokortikoide</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 09.2</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul System</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-09-2" data-chapter="09.2" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 09.2</span>
+      <h2 class="doc-page-title">Glukokortikoide (inkl. 9.3 Mineralokortikoide)</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-glucocorticoide-schema" data-id="glucocorticoide-schema" data-chapters="09.2">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Glukokortikoide &amp; Mineralokortikoide</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 09.2</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Glucocorticoide-Kurzübersicht">
@@ -2674,33 +3025,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-09-4" data-chapter="09.4" data-part="1" data-scopes="modul_system" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 09.4</span>
-        <h2 class="chapter-title">Sexualhormone (Steroidhormone)</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul System</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-sexualhormone-schema" open data-id="sexualhormone-schema" data-category="drugs" data-scopes="modul_system" data-chapters="09.4">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Sexualhormone</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 09.4</span>
-          <span class="meta-badge meta-scope">Modul System</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-09-4" data-chapter="09.4" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 09.4</span>
+      <h2 class="doc-page-title">Sexualhormone (Steroidhormone)</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-sexualhormone-schema" data-id="sexualhormone-schema" data-chapters="09.4">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Sexualhormone</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 09.4</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Sexualhormone-Kurzübersicht">
@@ -2762,33 +3100,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-10" data-chapter="10" data-part="1" data-scopes="zns_tox modul_system" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 10</span>
-        <h2 class="chapter-title">Gewebehormone (Histamin, Serotonin &amp; Eikosanoide)</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-histamin-migraene-schema" open data-id="histamin-migraene-schema" data-category="drugs" data-scopes="modul_system" data-chapters="10 39">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Histamin, <abbr class="ph-abbr" data-full="Akute, potenziell lebensbedrohliche systemische allergische Sofortreaktion (Schock, Bronchospasmus, Urtikaria; 1. Wahl: Adrenalin i.m.)" title="Akute, potenziell lebensbedrohliche systemische allergische Sofortreaktion (Schock, Bronchospasmus, Urtikaria; 1. Wahl: Adrenalin i.m.)">Anaphylaxie</abbr> &amp; Migräne</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 10 · 39</span>
-          <span class="meta-badge meta-scope">Modul System</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-10" data-chapter="10" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 10</span>
+      <h2 class="doc-page-title">Gewebehormone (Histamin, Serotonin &amp; Eikosanoide)</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-histamin-migraene-schema" data-id="histamin-migraene-schema" data-chapters="10 39">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Histamin, <abbr class="ph-abbr" data-full="Akute, potenziell lebensbedrohliche systemische allergische Sofortreaktion (Schock, Bronchospasmus, Urtikaria; 1. Wahl: Adrenalin i.m.)" title="Akute, potenziell lebensbedrohliche systemische allergische Sofortreaktion (Schock, Bronchospasmus, Urtikaria; 1. Wahl: Adrenalin i.m.)">Anaphylaxie</abbr> &amp; Migräne</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 10 · 39</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Histamin-, Anaphylaxie- und Migräne-Kurzübersicht">
@@ -2861,33 +3186,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-11" data-chapter="11" data-part="1" data-scopes="allg modul_niere" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 11</span>
-        <h2 class="chapter-title">Pankreashormone &amp; Antidiabetika</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-antidiabetika-schema" open data-id="antidiabetika-schema" data-category="drugs" data-scopes="allg modul_niere" data-chapters="11 37">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Insuline &amp; Antidiabetika</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 11 · 37</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Niere</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-11" data-chapter="11" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 11</span>
+      <h2 class="doc-page-title">Pankreashormone &amp; Antidiabetika</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-antidiabetika-schema" data-id="antidiabetika-schema" data-chapters="11 37">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Insuline &amp; Antidiabetika</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 11 · 37</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antidiabetika-Kurzübersicht">
@@ -2965,33 +3277,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-12-2" data-chapter="12.2" data-part="1" data-scopes="allg modul_msk modul_niere" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 12.2</span>
-        <h2 class="chapter-title">12.3 – Schilddrüsenhormone &amp; Thyreostatika</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span><span class="chap-scope-pill">Modul MSK</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-schilddruese-schema" open data-id="schilddruese-schema" data-category="drugs" data-scopes="allg modul_niere modul_msk" data-chapters="12.2 12.3 35">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Schilddrüsenhormone &amp; Thyreostatika</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 12.2 · 12.3 · 35</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Niere</span><span class="meta-badge meta-scope">Modul MSK</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-12-2" data-chapter="12.2" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 12.2</span>
+      <h2 class="doc-page-title">Schilddrüsenhormone &amp; Thyreostatika</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-schilddruese-schema" data-id="schilddruese-schema" data-chapters="12.2 12.3 35">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Schilddrüsenhormone &amp; Thyreostatika</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 12.2 · 12.3 · 35</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Schilddrüsenpharmaka-Kurzübersicht">
@@ -3049,33 +3348,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-13" data-chapter="13" data-part="1" data-scopes="modul_gastro modul_msk" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 13</span>
-        <h2 class="chapter-title">Lipid- &amp; Harnsäuresenker</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Gastro</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-lipide-gicht-schema" open data-id="lipide-gicht-schema" data-category="drugs" data-scopes="modul_gastro modul_msk" data-chapters="13 38">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Lipid- &amp; Harnsäuresenker</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 13 · 38</span>
-          <span class="meta-badge meta-scope">Modul Gastro</span><span class="meta-badge meta-scope">Modul MSK</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-13" data-chapter="13" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 13</span>
+      <h2 class="doc-page-title">Lipid- &amp; Harnsäuresenker</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-lipide-gicht-schema" data-id="lipide-gicht-schema" data-chapters="13 38">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Lipid- &amp; Harnsäuresenker</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 13 · 38</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Lipidsenker- und Gicht-Kurzübersicht">
@@ -3144,33 +3430,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-14" data-chapter="14" data-part="1" data-scopes="allg modul_lunge" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 14</span>
-        <h2 class="chapter-title">Pharmaka bei Lungenerkrankungen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-asthma-copd-schema" open data-id="asthma-copd-schema" data-category="drugs" data-scopes="allg modul_lunge" data-chapters="14 33">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Asthma &amp; <abbr class="ph-abbr" data-full="Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)" title="Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)">COPD</abbr></span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 14 · 33</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul Lunge</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-14" data-chapter="14" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 14</span>
+      <h2 class="doc-page-title">Pharmaka bei Lungenerkrankungen</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-asthma-copd-schema" data-id="asthma-copd-schema" data-chapters="14 33">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Asthma &amp; <abbr class="ph-abbr" data-full="Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)" title="Chronisch-obstruktive Lungenerkrankung (Chronic Obstructive Pulmonary Disease)">COPD</abbr></h3>
+      <span class="doc-block-meta">Tabelle · Kap. 14 · 33</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Asthma- und COPD-Kurzübersicht">
@@ -3244,33 +3517,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-15" data-chapter="15" data-part="1" data-scopes="modul_gastro" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 15</span>
-        <h2 class="chapter-title">Magen- &amp; Darmfunktion</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Gastro</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-gi-trakt-schema" open data-id="gi-trakt-schema" data-category="drugs" data-scopes="modul_gastro" data-chapters="15 34">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title"><abbr class="ph-abbr" data-full="Gastrointestinal (Magen-Darm-Trakt betreffend)" title="Gastrointestinal (Magen-Darm-Trakt betreffend)">GI</abbr>-Trakt &amp; Antiemetika</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 15 · 34</span>
-          <span class="meta-badge meta-scope">Modul Gastro</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-15" data-chapter="15" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 15</span>
+      <h2 class="doc-page-title">Magen- &amp; Darmfunktion</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-gi-trakt-schema" data-id="gi-trakt-schema" data-chapters="15 34">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title"><abbr class="ph-abbr" data-full="Gastrointestinal (Magen-Darm-Trakt betreffend)" title="Gastrointestinal (Magen-Darm-Trakt betreffend)">GI</abbr>-Trakt &amp; Antiemetika</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 15 · 34</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Magen-Darm- und Antiemetika-Kurzübersicht">
@@ -3346,33 +3606,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-16" data-chapter="16" data-part="1" data-scopes="modul_msk modul_system" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 16</span>
-        <h2 class="chapter-title">Analgetika</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul MSK</span><span class="chap-scope-pill">Modul System</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-analgetika-schema" open data-id="analgetika-schema" data-category="drugs" data-scopes="modul_msk modul_system" data-chapters="16 39">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Analgetika (<abbr class="ph-abbr" data-full="Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)" title="Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)">NSAR</abbr> &amp; Opioide)</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 16 · 39</span>
-          <span class="meta-badge meta-scope">Modul MSK</span><span class="meta-badge meta-scope">Modul System</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-16" data-chapter="16" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 16</span>
+      <h2 class="doc-page-title">Analgetika</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-analgetika-schema" data-id="analgetika-schema" data-chapters="16 39">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Analgetika (<abbr class="ph-abbr" data-full="Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)" title="Nichtsteroidale Antirheumatika (COX-Hemmer, z. B. Ibuprofen, Diclofenac, Naproxen)">NSAR</abbr> &amp; Opioide)</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 16 · 39</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Analgetika-Kurzübersicht">
@@ -3431,33 +3678,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-17" data-chapter="17" data-part="1" data-scopes="modul_msk allg" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 17</span>
-        <h2 class="chapter-title">Anästhetika</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul MSK</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-anaesthetika-schema" open data-id="anaesthetika-schema" data-category="drugs" data-scopes="allg modul_msk" data-chapters="17 02 45">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Anästhetika &amp; Muskelrelaxanzien</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 17 · 02 · 45</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul MSK</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-17" data-chapter="17" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 17</span>
+      <h2 class="doc-page-title">Anästhetika</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-anaesthetika-schema" data-id="anaesthetika-schema" data-chapters="17 02 45">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Anästhetika &amp; Muskelrelaxanzien</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 17 · 02 · 45</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Anästhetika- und Muskelrelaxanzien-Kurzübersicht">
@@ -3531,33 +3765,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-18" data-chapter="18" data-part="1" data-scopes="zns_tox" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 18</span>
-        <h2 class="chapter-title">Sedativa &amp; Hypnotika</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-sedativa-hypnotika-schema" open data-id="sedativa-hypnotika-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="18 43">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Benzodiazepine &amp; Hypnotika</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 18 · 43</span>
-          <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-18" data-chapter="18" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 18</span>
+      <h2 class="doc-page-title">Sedativa &amp; Hypnotika</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-sedativa-hypnotika-schema" data-id="sedativa-hypnotika-schema" data-chapters="18 43">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Benzodiazepine &amp; Hypnotika</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 18 · 43</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Benzodiazepine- und Hypnotika-Kurzübersicht">
@@ -3607,33 +3828,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-19" data-chapter="19" data-part="1" data-scopes="zns_tox" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 19</span>
-        <h2 class="chapter-title">Neuroleptika (Antipsychotika) &amp; Lithiumsalze</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-neuroleptika-schema" open data-id="neuroleptika-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="19 43">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Neuroleptika (Antipsychotika)</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 19 · 43</span>
-          <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-19" data-chapter="19" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 19</span>
+      <h2 class="doc-page-title">Neuroleptika (Antipsychotika) &amp; Lithiumsalze</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-neuroleptika-schema" data-id="neuroleptika-schema" data-chapters="19 43">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Neuroleptika (Antipsychotika)</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 19 · 43</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antipsychotika- und Neuroleptika-Kurzübersicht">
@@ -3682,38 +3890,25 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-antidepressiva-schema" data-ref-id="antidepressiva-schema">↗ Antidepressiva &amp; Phasenprophylaxe <span class="ref-chip-chap">(Kap. 20 · 19 · 43)</span></a>
+  </article></div>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-antidepressiva-schema" data-ref-id="antidepressiva-schema">↗ Antidepressiva &amp; Phasenprophylaxe <span class="doc-ref-chap">(Kap. 20 · 19 · 43)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-20" data-chapter="20" data-part="1" data-scopes="zns_tox" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 20</span>
-        <h2 class="chapter-title">Antidepressiva &amp; Antidementiva</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-antidepressiva-schema" open data-id="antidepressiva-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="20 19 43">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Antidepressiva &amp; Phasenprophylaxe</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 20 · 19 · 43</span>
-          <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-20" data-chapter="20" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 20</span>
+      <h2 class="doc-page-title">Antidepressiva &amp; Antidementiva</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-antidepressiva-schema" data-id="antidepressiva-schema" data-chapters="20 19 43">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Antidepressiva &amp; Phasenprophylaxe</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 20 · 19 · 43</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antidepressiva- und Phasenprophylaktika-Kurzübersicht">
@@ -3785,33 +3980,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-21" data-chapter="21" data-part="1" data-scopes="zns_tox" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 21</span>
-        <h2 class="chapter-title">Antikonvulsiva (Anfallssuppressiva)</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-antiepileptika-schema" open data-id="antiepileptika-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="21 42">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Antiepileptika</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 21 · 42</span>
-          <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-21" data-chapter="21" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 21</span>
+      <h2 class="doc-page-title">Antikonvulsiva (Anfallssuppressiva)</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-antiepileptika-schema" data-id="antiepileptika-schema" data-chapters="21 42">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Antiepileptika</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 21 · 42</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antikonvulsiva- und Anfallssuppressiva-Kurzübersicht">
@@ -3875,33 +4057,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-22" data-chapter="22" data-part="1" data-scopes="zns_tox" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 22</span>
-        <h2 class="chapter-title">Antiparkinsonmittel</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-parkinson-schema" open data-id="parkinson-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="22 42">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Antiparkinsonmittel</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 22 · 42</span>
-          <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-22" data-chapter="22" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 22</span>
+      <h2 class="doc-page-title">Antiparkinsonmittel</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-parkinson-schema" data-id="parkinson-schema" data-chapters="22 42">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Antiparkinsonmittel</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 22 · 42</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antiparkinsonmittel-Kurzübersicht">
@@ -3964,33 +4133,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-23" data-chapter="23" data-part="1" data-scopes="allg modul_system" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 23</span>
-        <h2 class="chapter-title">Antimikrobielle Substanzen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Allg. Pharma (5. Sem.)</span><span class="chap-scope-pill">Modul System</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-antibiotika-schema" open data-id="antibiotika-schema" data-category="drugs" data-scopes="allg modul_system" data-chapters="23 41">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Antibiotika &amp; Tuberkulostatika</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 23 · 41</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul System</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-23" data-chapter="23" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 23</span>
+      <h2 class="doc-page-title">Antimikrobielle Substanzen</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-antibiotika-schema" data-id="antibiotika-schema" data-chapters="23 41">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Antibiotika &amp; Tuberkulostatika</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 23 · 41</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antibiotika-Kurzübersicht">
@@ -4083,20 +4239,12 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details>
-<details class="diag-card" id="diag-antimykotika-virostatika-schema" open data-id="antimykotika-virostatika-schema" data-category="drugs" data-scopes="allg modul_system" data-chapters="23">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Antimykotika, Virustatika &amp; Antiparasitika</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 23</span>
-          <span class="meta-badge meta-scope">Allg. Pharma (5. Sem.)</span><span class="meta-badge meta-scope">Modul System</span>
-        </div>
-      </div>
-    </summary>
+  </article>
+<article class="doc-block" id="diag-antimykotika-virostatika-schema" data-id="antimykotika-virostatika-schema" data-chapters="23">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Antimykotika, Virustatika &amp; Antiparasitika</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 23</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antimykotika-, Virostatika- und Antiparasitika-Kurzübersicht">
@@ -4170,33 +4318,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-24" data-chapter="24" data-part="1" data-scopes="modul_system" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 24</span>
-        <h2 class="chapter-title">Zytostatika</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul System</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-zytostatika-schema" open data-id="zytostatika-schema" data-category="drugs" data-scopes="modul_system" data-chapters="24">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Zytostatika &amp; Immuntherapie</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 24</span>
-          <span class="meta-badge meta-scope">Modul System</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-24" data-chapter="24" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 24</span>
+      <h2 class="doc-page-title">Zytostatika</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-zytostatika-schema" data-id="zytostatika-schema" data-chapters="24">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Zytostatika &amp; Immuntherapie</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 24</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Zytostatika-Kurzübersicht">
@@ -4291,33 +4426,20 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-<section class="chapter-section" id="kap-25" data-chapter="25" data-part="1" data-scopes="modul_system" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 25</span>
-        <h2 class="chapter-title">Immunsystem &amp; Immunsuppressiva</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul System</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-immunsuppressiva-schema" open data-id="immunsuppressiva-schema" data-category="drugs" data-scopes="modul_system" data-chapters="25 40">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Immunsuppressiva &amp; <abbr class="ph-abbr" data-full="Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)" title="Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)">DMARDs</abbr></span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 25 · 40</span>
-          <span class="meta-badge meta-scope">Modul System</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-25" data-chapter="25" data-part="1">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 25</span>
+      <h2 class="doc-page-title">Immunsystem &amp; Immunsuppressiva</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-immunsuppressiva-schema" data-id="immunsuppressiva-schema" data-chapters="25 40">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Immunsuppressiva &amp; <abbr class="ph-abbr" data-full="Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)" title="Disease-Modifying Antirheumatic Drugs (Basistherapeutika bei rheumatoider Arthritis)">DMARDs</abbr></h3>
+      <span class="doc-block-meta">Tabelle · Kap. 25 · 40</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Immunsuppressiva- und DMARD-Kurzübersicht">
@@ -4389,360 +4511,259 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-      <div class="part-banner" id="part2Banner">
-        <h1>Teil II – Spezielle Pharmakologie (Dellas Kap. 26–46)</h1>
-        <span>Klinische Therapie &amp; Verknüpfungen zu Teil I + Vergiftungen (Kap. 46)</span>
-      </div>
-      <section class="chapter-section" id="kap-26" data-chapter="26" data-part="2" data-scopes="modul_herz allg" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 26</span>
-        <h2 class="chapter-title">Blutdrucktherapie</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Herz</span>
-      </div>
-    </div>
+        <div class="part-divider" id="part2Divider">Teil II · Spezielle Pharmakologie (Kap. 26–46)</div>
+        <section class="doc-page is-ref-page" id="kap-26" data-chapter="26" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 26</span>
+      <h2 class="doc-page-title">Blutdrucktherapie</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-raas-schema" data-ref-id="raas-schema">↗ RAAS-Kaskade <span class="ref-chip-chap">(Kap. 03 · 26 · 27)</span></a><a class="ref-chip" href="#diag-betablocker-schema" data-ref-id="betablocker-schema">↗ Betablocker <span class="ref-chip-chap">(Kap. 02 · 05 · 26 · 27)</span></a><a class="ref-chip" href="#diag-vasodilatatoren-schema" data-ref-id="vasodilatatoren-schema">↗ Calciumkanalblocker &amp; Vasodilatatoren <span class="ref-chip-chap">(Kap. 04 · 26 · 28)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-raas-schema" data-ref-id="raas-schema">↗ RAAS-Kaskade <span class="doc-ref-chap">(Kap. 03 · 26 · 27)</span></a><a class="doc-ref-link" href="#diag-betablocker-schema" data-ref-id="betablocker-schema">↗ Betablocker <span class="doc-ref-chap">(Kap. 02 · 05 · 26 · 27)</span></a><a class="doc-ref-link" href="#diag-vasodilatatoren-schema" data-ref-id="vasodilatatoren-schema">↗ Calciumkanalblocker &amp; Vasodilatatoren <span class="doc-ref-chap">(Kap. 04 · 26 · 28)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-27" data-chapter="27" data-part="2" data-scopes="modul_herz allg" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 27</span>
-        <h2 class="chapter-title">Therapie der Herzinsuffizienz</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Herz</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-27" data-chapter="27" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 27</span>
+      <h2 class="doc-page-title">Therapie der Herzinsuffizienz</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-raas-schema" data-ref-id="raas-schema">↗ RAAS-Kaskade <span class="ref-chip-chap">(Kap. 03 · 26 · 27)</span></a><a class="ref-chip" href="#diag-betablocker-schema" data-ref-id="betablocker-schema">↗ Betablocker <span class="ref-chip-chap">(Kap. 02 · 05 · 26 · 27)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-raas-schema" data-ref-id="raas-schema">↗ RAAS-Kaskade <span class="doc-ref-chap">(Kap. 03 · 26 · 27)</span></a><a class="doc-ref-link" href="#diag-betablocker-schema" data-ref-id="betablocker-schema">↗ Betablocker <span class="doc-ref-chap">(Kap. 02 · 05 · 26 · 27)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-28" data-chapter="28" data-part="2" data-scopes="modul_herz allg" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 28</span>
-        <h2 class="chapter-title">Therapie der koronaren Herzkrankheit</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Herz</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-28" data-chapter="28" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 28</span>
+      <h2 class="doc-page-title">Therapie der koronaren Herzkrankheit</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-vasodilatatoren-schema" data-ref-id="vasodilatatoren-schema">↗ Calciumkanalblocker &amp; Vasodilatatoren <span class="ref-chip-chap">(Kap. 04 · 26 · 28)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-vasodilatatoren-schema" data-ref-id="vasodilatatoren-schema">↗ Calciumkanalblocker &amp; Vasodilatatoren <span class="doc-ref-chap">(Kap. 04 · 26 · 28)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-29" data-chapter="29" data-part="2" data-scopes="modul_herz modul_msk allg" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 29</span>
-        <h2 class="chapter-title">Antithrombotische &amp; thrombolytische Therapie</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Herz</span><span class="chap-scope-pill">Modul MSK</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-29" data-chapter="29" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 29</span>
+      <h2 class="doc-page-title">Antithrombotische &amp; thrombolytische Therapie</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-gerinnung-schema" data-ref-id="gerinnung-schema">↗ Gerinnung &amp; Antikoagulanzien <span class="ref-chip-chap">(Kap. 06 · 29)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-gerinnung-schema" data-ref-id="gerinnung-schema">↗ Gerinnung &amp; Antikoagulanzien <span class="doc-ref-chap">(Kap. 06 · 29)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-30" data-chapter="30" data-part="2" data-scopes="modul_herz allg" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 30</span>
-        <h2 class="chapter-title">Therapie von Herzrhythmusstörungen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Herz</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-30" data-chapter="30" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 30</span>
+      <h2 class="doc-page-title">Therapie von Herzrhythmusstörungen</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-antiarrhythmika-schema" data-ref-id="antiarrhythmika-schema">↗ Antiarrhythmika (Vaughan-Williams) <span class="ref-chip-chap">(Kap. 05 · 30)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-antiarrhythmika-schema" data-ref-id="antiarrhythmika-schema">↗ Antiarrhythmika (Vaughan-Williams) <span class="doc-ref-chap">(Kap. 05 · 30)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-31" data-chapter="31" data-part="2" data-scopes="zns_tox allg" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 31</span>
-        <h2 class="chapter-title">Wasser-, Elektrolyt- &amp; Säure-Basen-Haushalt</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-31" data-chapter="31" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 31</span>
+      <h2 class="doc-page-title">Wasser-, Elektrolyt- &amp; Säure-Basen-Haushalt</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-nephron-diuretika" data-ref-id="nephron-diuretika">↗ Diuretika am Nephron <span class="ref-chip-chap">(Kap. 07 · 31)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-nephron-diuretika" data-ref-id="nephron-diuretika">↗ Diuretika am Nephron <span class="doc-ref-chap">(Kap. 07 · 31)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-33" data-chapter="33" data-part="2" data-scopes="modul_lunge allg" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 33</span>
-        <h2 class="chapter-title">Therapie von Atemwegserkrankungen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Lunge</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-33" data-chapter="33" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 33</span>
+      <h2 class="doc-page-title">Therapie von Atemwegserkrankungen</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-asthma-copd-schema" data-ref-id="asthma-copd-schema">↗ Asthma &amp; COPD <span class="ref-chip-chap">(Kap. 14 · 33)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-asthma-copd-schema" data-ref-id="asthma-copd-schema">↗ Asthma &amp; COPD <span class="doc-ref-chap">(Kap. 14 · 33)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-34" data-chapter="34" data-part="2" data-scopes="modul_gastro" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 34</span>
-        <h2 class="chapter-title">Therapie von Erkrankungen im GI-Trakt</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Gastro</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-34" data-chapter="34" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 34</span>
+      <h2 class="doc-page-title">Therapie von Erkrankungen im GI-Trakt</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-gi-trakt-schema" data-ref-id="gi-trakt-schema">↗ GI-Trakt &amp; Antiemetika <span class="ref-chip-chap">(Kap. 15 · 34)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-gi-trakt-schema" data-ref-id="gi-trakt-schema">↗ GI-Trakt &amp; Antiemetika <span class="doc-ref-chap">(Kap. 15 · 34)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-35" data-chapter="35" data-part="2" data-scopes="modul_niere allg modul_msk" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 35</span>
-        <h2 class="chapter-title">Therapie von Schilddrüsenerkrankungen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Niere</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-35" data-chapter="35" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 35</span>
+      <h2 class="doc-page-title">Therapie von Schilddrüsenerkrankungen</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-schilddruese-schema" data-ref-id="schilddruese-schema">↗ Schilddrüsenhormone &amp; Thyreostatika <span class="ref-chip-chap">(Kap. 12.2 · 12.3 · 35)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-schilddruese-schema" data-ref-id="schilddruese-schema">↗ Schilddrüsenhormone &amp; Thyreostatika <span class="doc-ref-chap">(Kap. 12.2 · 12.3 · 35)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-37" data-chapter="37" data-part="2" data-scopes="modul_niere allg" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 37</span>
-        <h2 class="chapter-title">Therapie des Diabetes mellitus</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul Niere</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-37" data-chapter="37" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 37</span>
+      <h2 class="doc-page-title">Therapie des Diabetes mellitus</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-antidiabetika-schema" data-ref-id="antidiabetika-schema">↗ Insuline &amp; Antidiabetika <span class="ref-chip-chap">(Kap. 11 · 37)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-antidiabetika-schema" data-ref-id="antidiabetika-schema">↗ Insuline &amp; Antidiabetika <span class="doc-ref-chap">(Kap. 11 · 37)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-38" data-chapter="38" data-part="2" data-scopes="modul_msk modul_gastro" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 38</span>
-        <h2 class="chapter-title">Therapie von Hyperlipoproteinämien &amp; Gicht</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul MSK</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-38" data-chapter="38" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 38</span>
+      <h2 class="doc-page-title">Therapie von Hyperlipoproteinämien &amp; Gicht</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-lipide-gicht-schema" data-ref-id="lipide-gicht-schema">↗ Lipid- &amp; Harnsäuresenker <span class="ref-chip-chap">(Kap. 13 · 38)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-lipide-gicht-schema" data-ref-id="lipide-gicht-schema">↗ Lipid- &amp; Harnsäuresenker <span class="doc-ref-chap">(Kap. 13 · 38)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-39" data-chapter="39" data-part="2" data-scopes="modul_system modul_msk" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 39</span>
-        <h2 class="chapter-title">Praktische Schmerztherapie</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul System</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-39" data-chapter="39" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 39</span>
+      <h2 class="doc-page-title">Praktische Schmerztherapie</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-histamin-migraene-schema" data-ref-id="histamin-migraene-schema">↗ Histamin, Anaphylaxie &amp; Migräne <span class="ref-chip-chap">(Kap. 10 · 39)</span></a><a class="ref-chip" href="#diag-analgetika-schema" data-ref-id="analgetika-schema">↗ Analgetika (NSAR &amp; Opioide) <span class="ref-chip-chap">(Kap. 16 · 39)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-histamin-migraene-schema" data-ref-id="histamin-migraene-schema">↗ Histamin, Anaphylaxie &amp; Migräne <span class="doc-ref-chap">(Kap. 10 · 39)</span></a><a class="doc-ref-link" href="#diag-analgetika-schema" data-ref-id="analgetika-schema">↗ Analgetika (NSAR &amp; Opioide) <span class="doc-ref-chap">(Kap. 16 · 39)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-40" data-chapter="40" data-part="2" data-scopes="modul_system" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 40</span>
-        <h2 class="chapter-title">Therapie rheumatischer Erkrankungen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">Modul System</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-40" data-chapter="40" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 40</span>
+      <h2 class="doc-page-title">Therapie rheumatischer Erkrankungen</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-immunsuppressiva-schema" data-ref-id="immunsuppressiva-schema">↗ Immunsuppressiva &amp; DMARDs <span class="ref-chip-chap">(Kap. 25 · 40)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-immunsuppressiva-schema" data-ref-id="immunsuppressiva-schema">↗ Immunsuppressiva &amp; DMARDs <span class="doc-ref-chap">(Kap. 25 · 40)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-41" data-chapter="41" data-part="2" data-scopes="zns_tox allg modul_system" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 41</span>
-        <h2 class="chapter-title">Antimikrobielle Therapie</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-41" data-chapter="41" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 41</span>
+      <h2 class="doc-page-title">Antimikrobielle Therapie</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-antibiotika-schema" data-ref-id="antibiotika-schema">↗ Antibiotika &amp; Tuberkulostatika <span class="ref-chip-chap">(Kap. 23 · 41)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-antibiotika-schema" data-ref-id="antibiotika-schema">↗ Antibiotika &amp; Tuberkulostatika <span class="doc-ref-chap">(Kap. 23 · 41)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-42" data-chapter="42" data-part="2" data-scopes="zns_tox" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 42</span>
-        <h2 class="chapter-title">Therapie neurologischer Erkrankungen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-42" data-chapter="42" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 42</span>
+      <h2 class="doc-page-title">Therapie neurologischer Erkrankungen</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-antiepileptika-schema" data-ref-id="antiepileptika-schema">↗ Antiepileptika <span class="ref-chip-chap">(Kap. 21 · 42)</span></a><a class="ref-chip" href="#diag-parkinson-schema" data-ref-id="parkinson-schema">↗ Antiparkinsonmittel <span class="ref-chip-chap">(Kap. 22 · 42)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-antiepileptika-schema" data-ref-id="antiepileptika-schema">↗ Antiepileptika <span class="doc-ref-chap">(Kap. 21 · 42)</span></a><a class="doc-ref-link" href="#diag-parkinson-schema" data-ref-id="parkinson-schema">↗ Antiparkinsonmittel <span class="doc-ref-chap">(Kap. 22 · 42)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-43" data-chapter="43" data-part="2" data-scopes="zns_tox" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 43</span>
-        <h2 class="chapter-title">Therapie psychiatrischer Erkrankungen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-43" data-chapter="43" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 43</span>
+      <h2 class="doc-page-title">Therapie psychiatrischer Erkrankungen</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-sedativa-hypnotika-schema" data-ref-id="sedativa-hypnotika-schema">↗ Benzodiazepine &amp; Hypnotika <span class="ref-chip-chap">(Kap. 18 · 43)</span></a><a class="ref-chip" href="#diag-neuroleptika-schema" data-ref-id="neuroleptika-schema">↗ Neuroleptika (Antipsychotika) <span class="ref-chip-chap">(Kap. 19 · 43)</span></a><a class="ref-chip" href="#diag-antidepressiva-schema" data-ref-id="antidepressiva-schema">↗ Antidepressiva &amp; Phasenprophylaxe <span class="ref-chip-chap">(Kap. 20 · 19 · 43)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-sedativa-hypnotika-schema" data-ref-id="sedativa-hypnotika-schema">↗ Benzodiazepine &amp; Hypnotika <span class="doc-ref-chap">(Kap. 18 · 43)</span></a><a class="doc-ref-link" href="#diag-neuroleptika-schema" data-ref-id="neuroleptika-schema">↗ Neuroleptika (Antipsychotika) <span class="doc-ref-chap">(Kap. 19 · 43)</span></a><a class="doc-ref-link" href="#diag-antidepressiva-schema" data-ref-id="antidepressiva-schema">↗ Antidepressiva &amp; Phasenprophylaxe <span class="doc-ref-chap">(Kap. 20 · 19 · 43)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-45" data-chapter="45" data-part="2" data-scopes="zns_tox allg modul_msk" data-has-primary="0">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 45</span>
-        <h2 class="chapter-title">Gynäkologie, Urologie &amp; Anästhesie</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
+<section class="doc-page is-ref-page" id="kap-45" data-chapter="45" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 45</span>
+      <h2 class="doc-page-title">Gynäkologie, Urologie &amp; Anästhesie</h2>
+    </header>
     
-    <div class="ref-strip">
-        <span class="ref-strip-label">Verknüpfte Übersichten (Teil I):</span>
-        <div class="ref-chip-list">
-          <a class="ref-chip" href="#diag-parasympathikus-schema" data-ref-id="parasympathikus-schema">↗ Parasympathikus (M &amp; N) <span class="ref-chip-chap">(Kap. 02 · 45)</span></a><a class="ref-chip" href="#diag-anaesthetika-schema" data-ref-id="anaesthetika-schema">↗ Anästhetika &amp; Muskelrelaxanzien <span class="ref-chip-chap">(Kap. 17 · 02 · 45)</span></a>
+    <div class="doc-refs">
+        <span class="doc-refs-label">Siehe auch (Teil I):</span>
+        <div class="doc-refs-list">
+          <a class="doc-ref-link" href="#diag-parasympathikus-schema" data-ref-id="parasympathikus-schema">↗ Parasympathikus (M &amp; N) <span class="doc-ref-chap">(Kap. 02 · 45)</span></a><a class="doc-ref-link" href="#diag-anaesthetika-schema" data-ref-id="anaesthetika-schema">↗ Anästhetika &amp; Muskelrelaxanzien <span class="doc-ref-chap">(Kap. 17 · 02 · 45)</span></a>
         </div>
       </div>
   </section>
 
-<section class="chapter-section" id="kap-46" data-chapter="46" data-part="2" data-scopes="zns_tox" data-has-primary="1">
-    <div class="chapter-header">
-      <div class="chapter-header-main">
-        <span class="chapter-code-pill">Kap. 46</span>
-        <h2 class="chapter-title">Therapie von Vergiftungen</h2>
-      </div>
-      <div class="chapter-header-meta">
-        <span class="chap-scope-pill">ZNS, Psyche &amp; Weitere</span>
-      </div>
-    </div>
-    <div class="chapter-cards"><details class="diag-card" id="diag-antidote-schema" open data-id="antidote-schema" data-category="drugs" data-scopes="zns_tox" data-chapters="46">
-    <summary class="diag-head">
-      <div class="diag-head-left">
-        <div class="diag-head-main">
-          <span class="diag-kind-badge">Tabelle</span>
-          <span class="diag-head-title">Vergiftungen &amp; Antidote</span>
-        </div>
-        <div class="diag-meta-row">
-          <span class="meta-badge meta-chap">Kap. 46</span>
-          <span class="meta-badge meta-scope">ZNS, Psyche &amp; Weitere</span>
-        </div>
-      </div>
-    </summary>
+<section class="doc-page" id="kap-46" data-chapter="46" data-part="2">
+    <header class="doc-page-head">
+      <span class="doc-page-num">Kapitel 46</span>
+      <h2 class="doc-page-title">Therapie von Vergiftungen</h2>
+    </header>
+    <div class="doc-blocks"><article class="doc-block" id="diag-antidote-schema" data-id="antidote-schema" data-chapters="46">
+    <header class="doc-block-head">
+      <h3 class="doc-block-title">Vergiftungen &amp; Antidote</h3>
+      <span class="doc-block-meta">Tabelle · Kap. 46</span>
+    </header>
     <div class="diag-body">
       
 <div class="ov-matrix-wrap" role="region" aria-label="Antidote- und Vergiftungen-Kurzübersicht">
@@ -4845,12 +4866,13 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 </div>
       
     </div>
-  </details></div>
+  </article></div>
     
   </section>
 
-      <div class="empty-notice" id="emptyNotice" hidden>
-        Keine Kacheln oder Diagramme für diesen Filter gefunden.
+        <div class="empty-notice" id="emptyNotice" hidden>
+          Keine Einträge für diese Suche gefunden.
+        </div>
       </div>
     </main>
   </div>
@@ -4859,44 +4881,98 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
   <script>
     (() => {
+      const body = document.body;
+      const viewport = document.getElementById('docViewport');
+      const btnSidebarToggle = document.getElementById('btnSidebarToggle');
+      const btnSidebarClose = document.getElementById('btnSidebarClose');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
       const searchInput = document.getElementById('searchInput');
-      const scopeSelect = document.getElementById('scopeSelect');
-      const catButtons = Array.from(document.querySelectorAll('.cat-pills [data-cat]'));
-      const btnToggleAll = document.getElementById('btnToggleAll');
+      const searchMeta = document.getElementById('searchMeta');
+      const btnSearchClear = document.getElementById('btnSearchClear');
       const btnTheme = document.getElementById('btnTheme');
+      const iconMoon = document.getElementById('iconMoon');
+      const iconSun = document.getElementById('iconSun');
       const btnPrint = document.getElementById('btnPrint');
-      const summaryCount = document.getElementById('summaryCount');
-      const tocVisibleCount = document.getElementById('tocVisibleCount');
       const emptyNotice = document.getElementById('emptyNotice');
-      const part1Banner = document.getElementById('part1Banner');
-      const part2Banner = document.getElementById('part2Banner');
+      const part1Divider = document.getElementById('part1Divider');
+      const part2Divider = document.getElementById('part2Divider');
 
-      const cards = Array.from(document.querySelectorAll('.diag-card'));
-      const sections = Array.from(document.querySelectorAll('.chapter-section'));
+      const pages = Array.from(document.querySelectorAll('.doc-page'));
+      const blocks = Array.from(document.querySelectorAll('.doc-block'));
+      const tocItems = Array.from(document.querySelectorAll('.toc-item'));
       const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+      const tocSublinks = Array.from(document.querySelectorAll('.toc-sublink'));
 
-      let activeCat = 'all';
-      let allExpanded = true;
+      const MOBILE_MQ = window.matchMedia('(max-width: 900px)');
 
-      // Cache lowercase searchable text per card
-      const cardSearchText = new Map(cards.map((c) => [c, (c.textContent || '').toLowerCase()]));
+      function setSidebarOpen(open) {
+        body.classList.toggle('sidebar-collapsed', !open);
+        btnSidebarToggle.setAttribute('aria-expanded', String(open));
+        try {
+          if (!MOBILE_MQ.matches) {
+            localStorage.setItem('dellas_toc_open', open ? '1' : '0');
+          }
+        } catch {}
+      }
 
-      function applyFilters() {
+      // Initial sidebar state: collapsed on narrow screens, remembered (default open) on desktop
+      if (MOBILE_MQ.matches) {
+        setSidebarOpen(false);
+      } else {
+        let saved = '1';
+        try { saved = localStorage.getItem('dellas_toc_open') || '1'; } catch {}
+        setSidebarOpen(saved !== '0');
+      }
+
+      btnSidebarToggle.addEventListener('click', () => {
+        setSidebarOpen(body.classList.contains('sidebar-collapsed'));
+      });
+      btnSidebarClose.addEventListener('click', () => setSidebarOpen(false));
+      sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+
+      // Expand/collapse sub-items inside TOC chapters & smooth-scroll links
+      document.getElementById('tocScroll').addEventListener('click', (e) => {
+        const chev = e.target.closest('.toc-chevron');
+        if (chev) {
+          const item = chev.closest('.toc-item');
+          const sublist = item && item.querySelector('.toc-sublist');
+          if (!sublist) return;
+          const next = chev.getAttribute('aria-expanded') !== 'true';
+          chev.setAttribute('aria-expanded', String(next));
+          sublist.hidden = !next;
+          item.dataset.userOpen = next ? '1' : '0';
+          return;
+        }
+
+        const link = e.target.closest('.toc-link, .toc-sublink');
+        if (link) {
+          const targetId = link.dataset.target;
+          const target = targetId && document.getElementById(targetId);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            try { history.replaceState(null, '', '#' + targetId); } catch {}
+          }
+          if (MOBILE_MQ.matches) {
+            setSidebarOpen(false);
+          }
+        }
+      });
+
+      // Live search across blocks and chapters
+      const blockText = new Map(blocks.map((b) => [b, (b.textContent || '').toLowerCase()]));
+
+      function applySearch() {
         const q = (searchInput.value || '').trim().toLowerCase();
-        const scope = scopeSelect.value;
-        let visibleCards = 0;
+        btnSearchClear.hidden = q.length === 0;
+        let visibleBlocks = 0;
 
-        for (const card of cards) {
-          const catOk = activeCat === 'all' || card.dataset.category === activeCat;
-          const scopeList = (card.dataset.scopes || '').split(/\s+/).filter(Boolean);
-          const scopeOk = scope === 'all' || scopeList.includes(scope);
-          const textOk = !q || (cardSearchText.get(card) || '').includes(q);
-          const show = catOk && scopeOk && textOk;
-          card.hidden = !show;
-          if (show) visibleCards++;
+        for (const block of blocks) {
+          const show = !q || (blockText.get(block) || '').includes(q);
+          block.hidden = !show;
+          if (show) visibleBlocks++;
 
-          // Highlight matching drugs when searching
-          const drugs = card.querySelectorAll('.ov-drug[data-drug]');
+          const drugs = block.querySelectorAll('.ov-drug[data-drug]');
           for (const d of drugs) {
             const aliases = (d.getAttribute('data-drug') || '').toLowerCase().split('|');
             const hit = q.length >= 2 && aliases.some((a) => a.includes(q));
@@ -4906,92 +4982,170 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
           }
         }
 
-        const visibleChapterSet = new Set();
+        const visibleChapters = new Set();
         let part1Visible = 0;
         let part2Visible = 0;
 
-        for (const sec of sections) {
-          const hasVisibleCard = Array.from(sec.querySelectorAll('.diag-card')).some((c) => !c.hidden);
-          const secScopes = (sec.dataset.scopes || '').split(/\s+/).filter(Boolean);
-          const secScopeOk = scope === 'all' || secScopes.includes(scope);
-          const refLinks = Array.from(sec.querySelectorAll('.ref-chip'));
+        for (const page of pages) {
+          const pageBlocks = Array.from(page.querySelectorAll('.doc-block'));
+          const hasVisibleBlock = pageBlocks.some((b) => !b.hidden);
+
+          const refLinks = Array.from(page.querySelectorAll('.doc-ref-link'));
           let hasVisibleRef = false;
           for (const rl of refLinks) {
             const target = document.getElementById('diag-' + rl.dataset.refId);
-            const refOk = target && !target.hidden;
-            rl.hidden = !refOk;
-            if (refOk) hasVisibleRef = true;
+            const ok = target && !target.hidden;
+            rl.hidden = !ok;
+            if (ok) hasVisibleRef = true;
           }
-          const refStrip = sec.querySelector('.ref-strip');
-          if (refStrip) refStrip.hidden = !hasVisibleRef;
+          const refWrap = page.querySelector('.doc-refs');
+          if (refWrap) refWrap.hidden = !hasVisibleRef;
 
-          const showSec = hasVisibleCard || (hasVisibleRef && secScopeOk && !q && activeCat === 'all');
-          sec.hidden = !showSec;
-          if (showSec) {
-            visibleChapterSet.add(sec.dataset.chapter);
-            if (sec.dataset.part === '1') part1Visible++;
+          const showPage = hasVisibleBlock || (!q && hasVisibleRef);
+          page.hidden = !showPage;
+          if (showPage) {
+            visibleChapters.add(page.dataset.chapter);
+            if (page.dataset.part === '1') part1Visible++;
             else part2Visible++;
           }
         }
 
-        for (const link of tocLinks) {
-          link.hidden = !visibleChapterSet.has(link.dataset.tocChapter);
+        for (const item of tocItems) {
+          const show = visibleChapters.has(item.dataset.tocChapter);
+          item.hidden = !show;
+          const sublist = item.querySelector('.toc-sublist');
+          const chev = item.querySelector('.toc-chevron');
+          if (sublist && chev) {
+            const subItems = Array.from(sublist.querySelectorAll('[data-toc-diag]'));
+            for (const si of subItems) {
+              const target = document.getElementById('diag-' + si.dataset.tocDiag);
+              si.hidden = !target || target.hidden;
+            }
+            if (q && show) {
+              sublist.hidden = false;
+              chev.setAttribute('aria-expanded', 'true');
+            } else if (!q) {
+              const keepOpen = item.dataset.userOpen === '1';
+              sublist.hidden = !keepOpen;
+              chev.setAttribute('aria-expanded', String(keepOpen));
+            }
+          }
         }
 
-        part1Banner.hidden = part1Visible === 0;
-        part2Banner.hidden = part2Visible === 0;
-        emptyNotice.hidden = visibleCards > 0;
-        tocVisibleCount.textContent = String(visibleCards);
-        summaryCount.textContent =
-          visibleCards === cards.length
-            ? cards.length + ' Übersichten, Formelkarten & SVG-Diagramme · sortiert nach Claudia Dellas (Kap. 01–46)'
-            : visibleCards + ' von ' + cards.length + ' Übersichten angezeigt';
+        part1Divider.hidden = part1Visible === 0;
+        part2Divider.hidden = part2Visible === 0;
+        emptyNotice.hidden = visibleBlocks > 0;
+        searchMeta.textContent = q ? String(visibleBlocks) : '';
       }
 
-      searchInput.addEventListener('input', applyFilters);
-      scopeSelect.addEventListener('change', applyFilters);
+      searchInput.addEventListener('input', applySearch);
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && searchInput.value) {
+          searchInput.value = '';
+          applySearch();
+        }
+      });
+      btnSearchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        applySearch();
+        searchInput.focus();
+      });
 
-      for (const btn of catButtons) {
-        btn.addEventListener('click', () => {
-          activeCat = btn.dataset.cat;
-          for (const b of catButtons) b.classList.toggle('is-active', b === btn);
-          applyFilters();
-        });
+      // Scrollspy: highlight current chapter in the TOC sidebar
+      let spyTicking = false;
+      let lastActiveChapterId = '';
+      function updateActiveToc() {
+        spyTicking = false;
+        const vpTop = viewport.getBoundingClientRect().top;
+        let currentPage = null;
+
+        for (const page of pages) {
+          if (page.hidden) continue;
+          const rect = page.getBoundingClientRect();
+          if (rect.top - vpTop <= 100) {
+            currentPage = page;
+          } else {
+            break;
+          }
+        }
+        if (!currentPage) {
+          currentPage = pages.find((p) => !p.hidden) || null;
+        }
+
+        const activeId = currentPage ? currentPage.id : '';
+        if (activeId !== lastActiveChapterId) {
+          lastActiveChapterId = activeId;
+          for (const link of tocLinks) {
+            const isActive = link.dataset.target === activeId;
+            link.classList.toggle('is-active', isActive);
+            if (isActive && !body.classList.contains('sidebar-collapsed')) {
+              link.scrollIntoView({ block: 'nearest' });
+            }
+          }
+        }
+
+        let currentBlock = null;
+        for (const block of blocks) {
+          if (block.hidden) continue;
+          const rect = block.getBoundingClientRect();
+          if (rect.top - vpTop <= 140) {
+            currentBlock = block;
+          } else {
+            break;
+          }
+        }
+        const activeBlockId = currentBlock ? currentBlock.id : '';
+        for (const sub of tocSublinks) {
+          sub.classList.toggle('is-active', sub.dataset.target === activeBlockId);
+        }
       }
 
-      btnToggleAll.addEventListener('click', () => {
-        allExpanded = !allExpanded;
-        for (const c of cards) c.open = allExpanded;
-        btnToggleAll.textContent = allExpanded ? 'Alle einklappen' : 'Alle ausklappen';
-      });
+      viewport.addEventListener('scroll', () => {
+        if (!spyTicking) {
+          spyTicking = true;
+          requestAnimationFrame(updateActiveToc);
+        }
+      }, { passive: true });
+      updateActiveToc();
 
-      btnTheme.addEventListener('click', () => {
-        const root = document.documentElement;
-        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        btnTheme.textContent = next === 'dark' ? '☀️ Hell' : '🌙 Dark';
-      });
-
-      btnPrint.addEventListener('click', () => {
-        for (const c of cards) c.open = true;
-        window.print();
-      });
-
-      // Jump-link flash effect & auto-open target card
+      // Smooth-scroll & flash highlight when jumping via cross-reference links
       document.addEventListener('click', (e) => {
-        const ref = e.target.closest('.ref-chip');
+        const ref = e.target.closest('.doc-ref-link');
         if (!ref) return;
         const target = document.getElementById('diag-' + ref.dataset.refId);
         if (target) {
-          target.open = true;
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          try { history.replaceState(null, '', '#' + target.id); } catch {}
           target.classList.remove('is-flash');
           void target.offsetWidth;
           target.classList.add('is-flash');
-          setTimeout(() => target.classList.remove('is-flash'), 1400);
+          setTimeout(() => target.classList.remove('is-flash'), 1300);
         }
       });
 
-      // Lightweight floating tooltip for drugs & abbreviations
+      // Theme toggle
+      function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const isDark = theme === 'dark';
+        iconMoon.hidden = isDark;
+        iconSun.hidden = !isDark;
+        try { localStorage.setItem('dellas_theme', theme); } catch {}
+      }
+
+      try {
+        const savedTheme = localStorage.getItem('dellas_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
+      } catch {}
+
+      btnTheme.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        setTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      btnPrint.addEventListener('click', () => window.print());
+
+      // Floating tooltip for drugs & abbreviations
       const tipBox = document.getElementById('tipBox');
       let activeTipTarget = null;
 
@@ -5031,7 +5185,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
         }
       });
 
-      window.addEventListener('scroll', hideTip, { passive: true });
+      viewport.addEventListener('scroll', hideTip, { passive: true });
     })();
   </script>
 </body>
