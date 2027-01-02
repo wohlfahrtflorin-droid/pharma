@@ -134,7 +134,7 @@ const STATUS_OPTIONS = [
   { value: 'UNCERTAIN', label: 'Unsichere (*)' },
 ];
 const STATUS_LABEL_MAP = new Map(STATUS_OPTIONS.map((o) => [o.value, o.label]));
-const VALID_VIEWS = new Set(['learn', 'quiz', 'stats']);
+const VALID_VIEWS = new Set(['learn', 'study', 'quiz', 'stats']);
 
 let ALL_QUESTIONS = [];
 let CATALOG_DRUGS = [];
@@ -154,6 +154,8 @@ let state = {
   autoNext: false,
   showDrugTags: false,
   showDiagrams: false,
+  showStudyTab: false,
+  studySidebarOpen: true,
   diagramOpen: {},      // diagramId -> boolean (persisted open/collapsed state per solution diagram)
   diagramsDefaultOpen: null, // null | boolean (fallback preference for newly encountered diagrams)
   drugSort: 'freq_desc',
@@ -315,8 +317,9 @@ function recordQuestionPace() {
   saveState();
 }
 
-function normalizeActiveView(view) {
+function normalizeActiveView(view, { showStudyTab = state.showStudyTab } = {}) {
   if (view === 'plan' || view === 'sessions' || view === 'exam') return 'learn';
+  if (view === 'study' && !showStudyTab) return 'learn';
   return VALID_VIEWS.has(view) ? view : null;
 }
 
@@ -480,7 +483,11 @@ function loadState() {
           parsed.lastSessionByScope && typeof parsed.lastSessionByScope === 'object'
             ? parsed.lastSessionByScope
             : {},
-        activeView: normalizeActiveView(parsed.activeView),
+        showDrugTags: Boolean(parsed.showDrugTags),
+        showDiagrams: Boolean(parsed.showDiagrams),
+        showStudyTab: Boolean(parsed.showStudyTab),
+        studySidebarOpen: typeof parsed.studySidebarOpen === 'boolean' ? parsed.studySidebarOpen : true,
+        activeView: normalizeActiveView(parsed.activeView, { showStudyTab: Boolean(parsed.showStudyTab) }),
         optionSeed:
           typeof parsed.optionSeed === 'number' && Number.isFinite(parsed.optionSeed)
             ? parsed.optionSeed
@@ -582,6 +589,7 @@ function getPreferredInitialView() {
 
 function highlightNavTab(view) {
   if (els.tabLearn) els.tabLearn.classList.toggle('active', view === 'learn');
+  if (els.tabStudy) els.tabStudy.classList.toggle('active', view === 'study');
   els.tabQuiz.classList.toggle('active', view === 'quiz');
   els.tabStats.classList.toggle('active', view === 'stats');
 }
@@ -643,11 +651,25 @@ const $ = (id) => document.getElementById(id);
 const els = {
   loadingBanner: $('loadingBanner'),
   viewLearn: $('viewLearn'),
+  viewStudy: $('viewStudy'),
   viewQuiz: $('viewQuiz'),
   viewStats: $('viewStats'),
   tabLearn: $('tabLearn'),
+  tabStudy: $('tabStudy'),
   tabQuiz: $('tabQuiz'),
   tabStats: $('tabStats'),
+  btnStudySidebarToggle: $('btnStudySidebarToggle'),
+  btnStudySidebarClose: $('btnStudySidebarClose'),
+  studySidebar: $('studySidebar'),
+  studySidebarBackdrop: $('studySidebarBackdrop'),
+  studyTocScroll: $('studyTocScroll'),
+  studyViewport: $('studyViewport'),
+  studyCanvas: $('studyCanvas'),
+  studyDocSub: $('studyDocSub'),
+  studySearchInput: $('studySearchInput'),
+  studySearchMeta: $('studySearchMeta'),
+  btnStudySearchClear: $('btnStudySearchClear'),
+  btnStudyPrint: $('btnStudyPrint'),
   btnMobileFilters: $('btnMobileFilters'),
   btnSidebarEdgeTab: $('btnSidebarEdgeTab'),
   btnCloseFilters: $('btnCloseFilters'),
@@ -820,6 +842,7 @@ const els = {
   setAutoNext: $('setAutoNext'),
   setShowDrugTags: $('setShowDrugTags'),
   setShowDiagrams: $('setShowDiagrams'),
+  setShowStudyTab: $('setShowStudyTab'),
   btnExportState: $('btnExportState'),
   importStateFile: $('importStateFile'),
   btnReset: $('btnReset'),
@@ -5276,8 +5299,10 @@ function switchView(view, { persist = true } = {}) {
     saveState();
   }
   if (els.viewLearn) els.viewLearn.hidden = nextView !== 'learn';
+  if (els.viewStudy) els.viewStudy.hidden = nextView !== 'study';
   els.viewQuiz.hidden = nextView !== 'quiz';
   els.viewStats.hidden = nextView !== 'stats';
+  document.body.classList.toggle('is-study-view', nextView === 'study');
 
   highlightNavTab(nextView);
   if (els.btnMobileFilters) els.btnMobileFilters.hidden = nextView !== 'quiz';
@@ -5285,8 +5310,478 @@ function switchView(view, { persist = true } = {}) {
   if (nextView !== 'quiz') setDrawerOpen(false);
 
   if (nextView === 'learn') renderLearnView();
+  if (nextView === 'study') renderStudyView();
   if (nextView === 'stats') renderStatsView();
   if (nextView === 'quiz') renderQuestion();
+}
+
+// ============================================================================
+// LERNEN VIEW (Dellas PDF-Reader-Übersicht)
+// ============================================================================
+const DELLAS_STUDY_CHAPTERS = [
+  { code: '01',   part: 1, title: 'Grundlagen der Pharmakologie' },
+  { code: '02',   part: 1, title: 'Vegetatives Nervensystem' },
+  { code: '03',   part: 1, title: 'Renin-Angiotensin-Aldosteron-System' },
+  { code: '04',   part: 1, title: 'Gefäßwirksame Pharmaka' },
+  { code: '05',   part: 1, title: 'Antiarrhythmika' },
+  { code: '06',   part: 1, title: 'Arzneimittel im Gerinnungssystem' },
+  { code: '07',   part: 1, title: 'Diuretika' },
+  { code: '08',   part: 1, title: 'Hypothalamische & hypophysäre Hormone' },
+  { code: '09.2', part: 1, title: 'Glukokortikoide (inkl. 9.3 Mineralokortikoide)' },
+  { code: '09.4', part: 1, title: 'Sexualhormone (Steroidhormone)' },
+  { code: '10',   part: 1, title: 'Gewebehormone (Histamin, Serotonin & Eikosanoide)' },
+  { code: '11',   part: 1, title: 'Pankreashormone & Antidiabetika' },
+  { code: '12.2', part: 1, title: 'Schilddrüsenhormone & Thyreostatika' },
+  { code: '12.4', part: 1, title: 'Kalzium- & Knochenstoffwechsel' },
+  { code: '13',   part: 1, title: 'Lipid- & Harnsäuresenker' },
+  { code: '14',   part: 1, title: 'Pharmaka bei Lungenerkrankungen' },
+  { code: '15',   part: 1, title: 'Magen- & Darmfunktion' },
+  { code: '16',   part: 1, title: 'Analgetika' },
+  { code: '17',   part: 1, title: 'Anästhetika' },
+  { code: '18',   part: 1, title: 'Sedativa & Hypnotika' },
+  { code: '19',   part: 1, title: 'Neuroleptika (Antipsychotika) & Lithiumsalze' },
+  { code: '20',   part: 1, title: 'Antidepressiva & Antidementiva' },
+  { code: '21',   part: 1, title: 'Antikonvulsiva (Anfallssuppressiva)' },
+  { code: '22',   part: 1, title: 'Antiparkinsonmittel' },
+  { code: '23',   part: 1, title: 'Antimikrobielle Substanzen' },
+  { code: '24',   part: 1, title: 'Zytostatika' },
+  { code: '25',   part: 1, title: 'Immunsystem & Immunsuppressiva' },
+  { code: '26',   part: 2, title: 'Blutdrucktherapie' },
+  { code: '27',   part: 2, title: 'Therapie der Herzinsuffizienz' },
+  { code: '28',   part: 2, title: 'Therapie der koronaren Herzkrankheit' },
+  { code: '29',   part: 2, title: 'Antithrombotische & thrombolytische Therapie' },
+  { code: '30',   part: 2, title: 'Therapie von Herzrhythmusstörungen' },
+  { code: '31',   part: 2, title: 'Wasser-, Elektrolyt- & Säure-Basen-Haushalt' },
+  { code: '32',   part: 2, title: 'Therapie von Anämien' },
+  { code: '33',   part: 2, title: 'Therapie von Atemwegserkrankungen' },
+  { code: '34',   part: 2, title: 'Therapie von Erkrankungen im GI-Trakt' },
+  { code: '35',   part: 2, title: 'Therapie von Schilddrüsenerkrankungen' },
+  { code: '36',   part: 2, title: 'Therapie der Osteoporose' },
+  { code: '37',   part: 2, title: 'Therapie des Diabetes mellitus' },
+  { code: '38',   part: 2, title: 'Therapie von Hyperlipoproteinämien & Gicht' },
+  { code: '39',   part: 2, title: 'Praktische Schmerztherapie' },
+  { code: '40',   part: 2, title: 'Therapie rheumatischer Erkrankungen' },
+  { code: '41',   part: 2, title: 'Antimikrobielle Therapie' },
+  { code: '42',   part: 2, title: 'Therapie neurologischer Erkrankungen' },
+  { code: '43',   part: 2, title: 'Therapie psychiatrischer Erkrankungen' },
+  { code: '44',   part: 2, title: 'Therapie von Haut- & Augenerkrankungen' },
+  { code: '45',   part: 2, title: 'Gynäkologie, Urologie & Anästhesie' },
+  { code: '46',   part: 2, title: 'Therapie von Vergiftungen' },
+];
+
+const STUDY_CHEVRON_SVG = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>';
+const STUDY_MOBILE_MQ = window.matchMedia('(max-width: 900px)');
+
+let studyViewBuilt = false;
+let studyActiveChapterCodes = null;
+let studyBlockSearchText = new Map();
+let studyLastActiveChapterId = '';
+let studySpyTicking = false;
+
+function parseStudyChapterCodes(chaptersStr) {
+  const matches = String(chaptersStr || '').match(/\d+(?:\.\d+)?/g) || [];
+  return matches.map((m) => (m.includes('.') ? m.padStart(4, '0') : m.padStart(2, '0')));
+}
+
+function resolveStudyChapterCode(rawChapter) {
+  const codes = parseStudyChapterCodes(rawChapter);
+  if (codes.length === 0) return null;
+  let code = codes[0];
+  if (code === '09.1') code = '09.4';
+  if (!studyActiveChapterCodes) {
+    studyActiveChapterCodes = new Set();
+    for (const entry of getAllDiagramEntries()) {
+      for (const c of parseStudyChapterCodes(entry.chapters)) {
+        studyActiveChapterCodes.add(c);
+      }
+    }
+  }
+  return studyActiveChapterCodes.has(code) ? code : null;
+}
+
+function findCatalogChapterForStudyCode(code) {
+  const targetCode = code === '09.4' ? '09.1' : code;
+  const re = new RegExp(`^Kap\\.\\s*${targetCode.replace('.', '\\.')}\\b`);
+  const match = ALL_QUESTIONS.find((q) => re.test(q.chapter || ''));
+  return match ? match.chapter : null;
+}
+
+function setStudySidebarOpen(open, { persist = true } = {}) {
+  if (!els.viewStudy || !els.btnStudySidebarToggle) return;
+  els.viewStudy.classList.toggle('is-sidebar-collapsed', !open);
+  els.btnStudySidebarToggle.setAttribute('aria-expanded', String(open));
+  if (persist && !STUDY_MOBILE_MQ.matches && state.studySidebarOpen !== open) {
+    state.studySidebarOpen = open;
+    saveState();
+  }
+}
+
+function applyStudyTabVisibility() {
+  const enabled = Boolean(state.showStudyTab);
+  if (els.tabStudy) els.tabStudy.hidden = !enabled;
+  if (!enabled && activeView === 'study') {
+    switchView('learn');
+  }
+}
+
+function updateStudyActiveToc() {
+  studySpyTicking = false;
+  if (!els.studyViewport || !els.studyCanvas || activeView !== 'study') return;
+  const pages = Array.from(els.studyCanvas.querySelectorAll('.study-page'));
+  const blocks = Array.from(els.studyCanvas.querySelectorAll('.study-block'));
+  const tocLinks = Array.from(els.studyTocScroll.querySelectorAll('.study-toc-link'));
+  const tocSublinks = Array.from(els.studyTocScroll.querySelectorAll('.study-toc-sublink'));
+  const vpTop = els.studyViewport.getBoundingClientRect().top;
+
+  let currentPage = null;
+  for (const page of pages) {
+    if (page.hidden) continue;
+    const rect = page.getBoundingClientRect();
+    if (rect.top - vpTop <= 100) currentPage = page;
+    else break;
+  }
+  if (!currentPage) currentPage = pages.find((p) => !p.hidden) || null;
+
+  const activeId = currentPage ? currentPage.id : '';
+  if (activeId !== studyLastActiveChapterId) {
+    studyLastActiveChapterId = activeId;
+    const sidebarOpen = els.viewStudy && !els.viewStudy.classList.contains('is-sidebar-collapsed');
+    for (const link of tocLinks) {
+      const isActive = link.dataset.target === activeId;
+      link.classList.toggle('is-active', isActive);
+      if (isActive && sidebarOpen) {
+        link.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
+  let currentBlock = null;
+  for (const block of blocks) {
+    if (block.hidden) continue;
+    const rect = block.getBoundingClientRect();
+    if (rect.top - vpTop <= 140) currentBlock = block;
+    else break;
+  }
+  const activeBlockId = currentBlock ? currentBlock.id : '';
+  for (const sub of tocSublinks) {
+    sub.classList.toggle('is-active', sub.dataset.target === activeBlockId);
+  }
+}
+
+function applyStudySearch() {
+  if (!studyViewBuilt || !els.studySearchInput) return;
+  const q = (els.studySearchInput.value || '').trim().toLowerCase();
+  if (els.btnStudySearchClear) els.btnStudySearchClear.hidden = q.length === 0;
+
+  const blocks = Array.from(els.studyCanvas.querySelectorAll('.study-block'));
+  const pages = Array.from(els.studyCanvas.querySelectorAll('.study-page'));
+  const tocItems = Array.from(els.studyTocScroll.querySelectorAll('.study-toc-item'));
+  let visibleBlocks = 0;
+
+  for (const block of blocks) {
+    const show = !q || (studyBlockSearchText.get(block) || '').includes(q);
+    block.hidden = !show;
+    if (show) visibleBlocks++;
+
+    const drugs = block.querySelectorAll('.ov-drug[data-drug]');
+    for (const d of drugs) {
+      const aliases = (d.getAttribute('data-drug') || '').toLowerCase().split('|');
+      const hit = q.length >= 2 && aliases.some((a) => a.includes(q));
+      d.classList.toggle('is-match', hit);
+      const svgRow = d.closest('.svg-row');
+      if (svgRow) svgRow.classList.toggle('is-match', hit);
+    }
+  }
+
+  const visibleChapters = new Set();
+  let part1Visible = 0;
+  let part2Visible = 0;
+
+  for (const page of pages) {
+    const pageBlocks = Array.from(page.querySelectorAll('.study-block'));
+    const hasVisibleBlock = pageBlocks.some((b) => !b.hidden);
+
+    const refLinks = Array.from(page.querySelectorAll('.study-ref-link'));
+    let hasVisibleRef = false;
+    for (const rl of refLinks) {
+      const target = document.getElementById('study-diag-' + rl.dataset.refId);
+      const ok = target && !target.hidden;
+      rl.hidden = !ok;
+      if (ok) hasVisibleRef = true;
+    }
+    const refWrap = page.querySelector('.study-refs');
+    if (refWrap) refWrap.hidden = !hasVisibleRef;
+
+    const showPage = hasVisibleBlock || (!q && hasVisibleRef);
+    page.hidden = !showPage;
+    if (showPage) {
+      visibleChapters.add(page.dataset.chapter);
+      if (page.dataset.part === '1') part1Visible++;
+      else part2Visible++;
+    }
+  }
+
+  for (const item of tocItems) {
+    const show = visibleChapters.has(item.dataset.tocChapter);
+    item.hidden = !show;
+    const sublist = item.querySelector('.study-toc-sublist');
+    const chev = item.querySelector('.study-toc-chevron');
+    if (sublist && chev) {
+      const subItems = Array.from(sublist.querySelectorAll('[data-toc-diag]'));
+      for (const si of subItems) {
+        const target = document.getElementById('study-diag-' + si.dataset.tocDiag);
+        si.hidden = !target || target.hidden;
+      }
+      if (q && show) {
+        sublist.hidden = false;
+        chev.setAttribute('aria-expanded', 'true');
+      } else if (!q) {
+        const keepOpen = item.dataset.userOpen === '1';
+        sublist.hidden = !keepOpen;
+        chev.setAttribute('aria-expanded', String(keepOpen));
+      }
+    }
+  }
+
+  const p1 = $('studyPart1Divider');
+  const p2 = $('studyPart2Divider');
+  const empty = $('studyEmptyNotice');
+  if (p1) p1.hidden = part1Visible === 0;
+  if (p2) p2.hidden = part2Visible === 0;
+  if (empty) empty.hidden = visibleBlocks > 0;
+  if (els.studySearchMeta) els.studySearchMeta.textContent = q ? String(visibleBlocks) : '';
+  studyLastActiveChapterId = '';
+  updateStudyActiveToc();
+}
+
+async function startStudyChapterQuiz(catalogChapter) {
+  if (!catalogChapter) return;
+  if (examSession && !(await exitExam())) return;
+  const scopedHits = getScopedQuestions().filter((q) => q.chapter === catalogChapter);
+  const hits = scopedHits.length > 0 ? scopedHits : ALL_QUESTIONS.filter((q) => q.chapter === catalogChapter);
+  if (hits.length === 0) return;
+
+  if (scopedHits.length > 0) {
+    await jumpToFilter(catalogChapter, 'ALL');
+    return;
+  }
+
+  state.activeSessionId = null;
+  startNewSession({
+    title: catalogChapter,
+    questionIds: hits.map((q) => q.id),
+    filters: { chapters: [catalogChapter], subtopics: [], statuses: [], drug: null, search: '' },
+  });
+  switchView('quiz');
+}
+
+function openStudyChapter(code) {
+  if (!state.showStudyTab || !code) return;
+  switchView('study');
+  if (els.studySearchInput && els.studySearchInput.value) {
+    els.studySearchInput.value = '';
+    applyStudySearch();
+  }
+  const targetId = 'study-kap-' + code.replace('.', '-');
+  requestAnimationFrame(() => {
+    const target = document.getElementById(targetId);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      studyLastActiveChapterId = '';
+      setTimeout(updateStudyActiveToc, 250);
+    }
+  });
+}
+
+function renderStudyView() {
+  if (!els.viewStudy || !els.studyTocScroll || !els.studyCanvas) return;
+  if (studyViewBuilt) {
+    requestAnimationFrame(updateStudyActiveToc);
+    return;
+  }
+  studyViewBuilt = true;
+
+  const entries = getAllDiagramEntries().map((entry) => {
+    const codes = parseStudyChapterCodes(entry.chapters);
+    const isSvg = /<svg\b/i.test(entry.svg || '');
+    const kindLabel =
+      entry.kind ||
+      (entry.category === 'formula'
+        ? isSvg ? 'Diagramm' : 'Formeln'
+        : entry.category === 'mechanism'
+          ? isSvg ? 'Schema' : 'Tabelle'
+          : 'Tabelle');
+    return {
+      ...entry,
+      codes,
+      primaryCode: codes[0] || '01',
+      secondaryCodes: codes.slice(1),
+      kindLabel,
+    };
+  });
+
+  if (els.studyDocSub) {
+    els.studyDocSub.textContent = `Kap. 01–46 · ${entries.length} Übersichten`;
+  }
+
+  const primaryByChapter = new Map();
+  const refsByChapter = new Map();
+  for (const ch of DELLAS_STUDY_CHAPTERS) {
+    primaryByChapter.set(ch.code, []);
+    refsByChapter.set(ch.code, []);
+  }
+  for (const entry of entries) {
+    if (!primaryByChapter.has(entry.primaryCode)) primaryByChapter.set(entry.primaryCode, []);
+    primaryByChapter.get(entry.primaryCode).push(entry);
+    for (const sec of entry.secondaryCodes) {
+      if (refsByChapter.has(sec)) refsByChapter.get(sec).push(entry);
+    }
+  }
+
+  const activeChapters = DELLAS_STUDY_CHAPTERS.filter(
+    (ch) => (primaryByChapter.get(ch.code)?.length || 0) > 0 || (refsByChapter.get(ch.code)?.length || 0) > 0
+  );
+  const part1 = activeChapters.filter((c) => c.part === 1);
+  const part2 = activeChapters.filter((c) => c.part === 2);
+
+  const renderTocGroupHtml = (partId, partTitle, chapters) => {
+    const items = chapters
+      .map((ch) => {
+        const prims = primaryByChapter.get(ch.code) || [];
+        const refs = refsByChapter.get(ch.code) || [];
+        const slug = ch.code.replace('.', '-');
+        const hasChildren = prims.length > 1;
+        const isRefOnly = prims.length === 0 && refs.length > 0;
+        const fullTitle = `Kap. ${ch.code} – ${ch.title}`;
+
+        const toggleBtn = hasChildren
+          ? `<button type="button" class="study-toc-chevron" aria-expanded="false" aria-label="Unterpunkte für Kapitel ${escapeHtml(ch.code)} umschalten">${STUDY_CHEVRON_SVG}</button>`
+          : '<span class="study-toc-chevron-spacer" aria-hidden="true"></span>';
+
+        const refMark = isRefOnly
+          ? '<span class="study-toc-ref-mark" title="Verweise auf Teil I">↗</span>'
+          : '';
+
+        const childrenHtml = hasChildren
+          ? `<ul class="study-toc-sublist" hidden>${prims
+              .map(
+                (entry) => `<li data-toc-diag="${escapeHtml(entry.id)}"><a class="study-toc-sublink" href="#study-diag-${escapeHtml(entry.id)}" data-target="study-diag-${escapeHtml(entry.id)}" title="${escapeHtml(entry.shortTitle)}">${escapeHtml(entry.shortTitle)}</a></li>`
+              )
+              .join('')}</ul>`
+          : '';
+
+        return `<li class="study-toc-item${isRefOnly ? ' is-ref-only' : ''}" data-toc-chapter="${escapeHtml(ch.code)}">
+          <div class="study-toc-row">
+            ${toggleBtn}
+            <a class="study-toc-link" href="#study-kap-${slug}" data-target="study-kap-${slug}" title="${escapeHtml(fullTitle)}">
+              <span class="study-toc-code">${escapeHtml(ch.code)}</span>
+              <span class="study-toc-label">${escapeHtml(ch.title)}</span>
+              ${refMark}
+            </a>
+          </div>
+          ${childrenHtml}
+        </li>`;
+      })
+      .join('');
+
+    return `<details class="study-toc-part" data-part="${partId}" open>
+      <summary class="study-toc-part-head">
+        <span class="study-toc-part-chevron">${STUDY_CHEVRON_SVG}</span>
+        <span>${escapeHtml(partTitle)}</span>
+      </summary>
+      <ul class="study-toc-list">${items}</ul>
+    </details>`;
+  };
+
+  els.studyTocScroll.innerHTML =
+    renderTocGroupHtml('1', 'Teil I · Allgemeine Pharma', part1) +
+    renderTocGroupHtml('2', 'Teil II · Spezielle Pharma', part2);
+
+  const renderPageHtml = (ch) => {
+    const prims = primaryByChapter.get(ch.code) || [];
+    const refs = refsByChapter.get(ch.code) || [];
+    const slug = ch.code.replace('.', '-');
+    const catalogChapter = findCatalogChapterForStudyCode(ch.code);
+    const quizBtnHtml = catalogChapter
+      ? `<button type="button" class="study-quiz-btn" data-study-quiz="${escapeHtml(catalogChapter)}" title="Fragen zu diesem Kapitel kreuzen">Kreuzen →</button>`
+      : '';
+
+    const blocksHtml = prims
+      .map((entry) => {
+        const captionHtml =
+          entry.caption && entry.caption.trim()
+            ? `<div class="diag-caption">${formatPharmaHtml(entry.caption)}</div>`
+            : '';
+        return `<article class="study-block" id="study-diag-${escapeHtml(entry.id)}" data-id="${escapeHtml(entry.id)}">
+          <header class="study-block-head">
+            <h3 class="study-block-title">${formatPharmaHtml(entry.title)}</h3>
+            <span class="study-block-meta">${escapeHtml(entry.kindLabel)} · ${escapeHtml(entry.chapters)}</span>
+          </header>
+          <div class="diag-body">
+            ${entry.svg || ''}
+            ${captionHtml}
+          </div>
+        </article>`;
+      })
+      .join('');
+
+    const refsHtml =
+      refs.length > 0
+        ? `<div class="study-refs">
+            <span class="study-refs-label">Siehe auch (Teil I):</span>
+            <div class="study-refs-list">${refs
+              .map(
+                (r) =>
+                  `<a class="study-ref-link" href="#study-diag-${escapeHtml(r.id)}" data-ref-id="${escapeHtml(r.id)}">↗ ${formatPharmaHtml(r.shortTitle, { glossary: false })} <span class="study-ref-chap">(${escapeHtml(r.chapters)})</span></a>`
+              )
+              .join('')}</div>
+          </div>`
+        : '';
+
+    return `<section class="study-page${prims.length === 0 ? ' is-ref-page' : ''}" id="study-kap-${slug}" data-chapter="${escapeHtml(ch.code)}" data-part="${ch.part}">
+      <header class="study-page-head">
+        <div class="study-page-head-main">
+          <span class="study-page-num">Kapitel ${escapeHtml(ch.code)}</span>
+          <h2 class="study-page-title">${escapeHtml(ch.title)}</h2>
+        </div>
+        ${quizBtnHtml}
+      </header>
+      ${blocksHtml ? `<div class="study-blocks">${blocksHtml}</div>` : ''}
+      ${refsHtml}
+    </section>`;
+  };
+
+  els.studyCanvas.innerHTML =
+    `<div class="study-part-divider" id="studyPart1Divider">Teil I · Allgemeine Pharmakologie (Kap. 01–25)</div>` +
+    part1.map(renderPageHtml).join('') +
+    `<div class="study-part-divider" id="studyPart2Divider">Teil II · Spezielle Pharmakologie (Kap. 26–46)</div>` +
+    part2.map(renderPageHtml).join('') +
+    `<div class="study-empty-notice" id="studyEmptyNotice" hidden>Keine Einträge für diese Suche gefunden.</div>`;
+
+  // Enrich drug tooltips & glossary annotations on all rendered blocks
+  studyBlockSearchText = new Map();
+  for (const block of els.studyCanvas.querySelectorAll('.study-block')) {
+    const bodyEl = block.querySelector('.diag-body');
+    if (bodyEl) {
+      for (const drugEl of bodyEl.querySelectorAll('.ov-drug[data-drug]')) {
+        if (drugEl.hasAttribute('data-full')) continue;
+        const primaryDrug = (drugEl.getAttribute('data-drug') || '').split('|')[0].trim();
+        const info = primaryDrug ? getDrugInfo(primaryDrug) : null;
+        if (info) {
+          drugEl.setAttribute('data-glossary-tip', '1');
+          drugEl.setAttribute('data-kind', 'drug');
+          drugEl.setAttribute('data-full', info);
+          drugEl.title = info;
+        }
+      }
+      annotateGlossaryInElement(bodyEl);
+    }
+    studyBlockSearchText.set(block, (block.textContent || '').toLowerCase());
+  }
+
+  // Set initial sidebar state (collapsed on mobile, remembered on desktop)
+  setStudySidebarOpen(STUDY_MOBILE_MQ.matches ? false : state.studySidebarOpen !== false, { persist: false });
+  requestAnimationFrame(updateStudyActiveToc);
 }
 
 // Filters init & multi-select helpers
@@ -5943,6 +6438,18 @@ function renderQuestion() {
   }
   els.qOrigId.textContent = q.origLabel || `Orig. #${q.id}`;
   els.qDellas.innerHTML = formatPharmaHtml(q.dellas || q.chapter, { glossary: false });
+  const studyCode = state.showStudyTab && !examSession ? resolveStudyChapterCode(q.dellas || q.chapter) : null;
+  els.qDellas.dataset.studyCode = studyCode || '';
+  els.qDellas.classList.toggle('is-study-link', Boolean(studyCode));
+  if (studyCode) {
+    els.qDellas.setAttribute('role', 'button');
+    els.qDellas.setAttribute('tabindex', '0');
+    els.qDellas.title = 'Kapitel im Tab „Lernen“ öffnen';
+  } else {
+    els.qDellas.removeAttribute('role');
+    els.qDellas.removeAttribute('tabindex');
+    els.qDellas.removeAttribute('title');
+  }
   els.qSubtopic.innerHTML = formatPharmaHtml(q.subtopic, { glossary: false });
   els.qUncertain.hidden = !q.uncertain;
 
@@ -9052,6 +9559,8 @@ function syncControlsFromState() {
   els.setAutoNext.checked = !!state.autoNext;
   els.setShowDrugTags.checked = !!state.showDrugTags;
   els.setShowDiagrams.checked = !!state.showDiagrams;
+  if (els.setShowStudyTab) els.setShowStudyTab.checked = !!state.showStudyTab;
+  applyStudyTabVisibility();
   els.drugSort.value = state.drugSort || 'freq_desc';
   setDetailsOpen(els.secFilters, state.filtersOpen !== false);
   setDetailsOpen(els.secDrugs, Boolean(state.drugsOpen));
@@ -9320,8 +9829,111 @@ function initSidebarResize() {
 // Wire events
 function bindEvents() {
   if (els.tabLearn) els.tabLearn.addEventListener('click', () => switchView('learn'));
+  if (els.tabStudy) els.tabStudy.addEventListener('click', () => switchView('study'));
   els.tabQuiz.addEventListener('click', () => switchView('quiz'));
   els.tabStats.addEventListener('click', () => switchView('stats'));
+
+  // Lernen PDF-Reader controls
+  if (els.btnStudySidebarToggle) {
+    els.btnStudySidebarToggle.addEventListener('click', () => {
+      const isCollapsed = els.viewStudy.classList.contains('is-sidebar-collapsed');
+      setStudySidebarOpen(isCollapsed);
+    });
+  }
+  if (els.btnStudySidebarClose) {
+    els.btnStudySidebarClose.addEventListener('click', () => setStudySidebarOpen(false));
+  }
+  if (els.studySidebarBackdrop) {
+    els.studySidebarBackdrop.addEventListener('click', () => setStudySidebarOpen(false));
+  }
+  if (els.studyTocScroll) {
+    els.studyTocScroll.addEventListener('click', (e) => {
+      const chev = e.target.closest('.study-toc-chevron');
+      if (chev) {
+        const item = chev.closest('.study-toc-item');
+        const sublist = item && item.querySelector('.study-toc-sublist');
+        if (!sublist) return;
+        const next = chev.getAttribute('aria-expanded') !== 'true';
+        chev.setAttribute('aria-expanded', String(next));
+        sublist.hidden = !next;
+        item.dataset.userOpen = next ? '1' : '0';
+        return;
+      }
+      const link = e.target.closest('.study-toc-link, .study-toc-sublink');
+      if (link) {
+        const targetId = link.dataset.target;
+        const target = targetId && document.getElementById(targetId);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (STUDY_MOBILE_MQ.matches) {
+          setStudySidebarOpen(false, { persist: false });
+        }
+      }
+    });
+  }
+  if (els.studyCanvas) {
+    els.studyCanvas.addEventListener('click', (e) => {
+      const quizBtn = e.target.closest('.study-quiz-btn');
+      if (quizBtn && quizBtn.dataset.studyQuiz) {
+        startStudyChapterQuiz(quizBtn.dataset.studyQuiz);
+        return;
+      }
+      const ref = e.target.closest('.study-ref-link');
+      if (ref) {
+        const target = document.getElementById('study-diag-' + ref.dataset.refId);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          target.classList.remove('is-flash');
+          void target.offsetWidth;
+          target.classList.add('is-flash');
+          setTimeout(() => target.classList.remove('is-flash'), 1300);
+        }
+      }
+    });
+  }
+  if (els.studyViewport) {
+    els.studyViewport.addEventListener('scroll', () => {
+      hideAbbrTooltip();
+      if (!studySpyTicking) {
+        studySpyTicking = true;
+        requestAnimationFrame(updateStudyActiveToc);
+      }
+    }, { passive: true });
+  }
+  if (els.studySearchInput) {
+    els.studySearchInput.addEventListener('input', applyStudySearch);
+    els.studySearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && els.studySearchInput.value) {
+        els.studySearchInput.value = '';
+        applyStudySearch();
+      }
+    });
+  }
+  if (els.btnStudySearchClear) {
+    els.btnStudySearchClear.addEventListener('click', () => {
+      if (!els.studySearchInput) return;
+      els.studySearchInput.value = '';
+      applyStudySearch();
+      els.studySearchInput.focus();
+    });
+  }
+  if (els.btnStudyPrint) {
+    els.btnStudyPrint.addEventListener('click', () => window.print());
+  }
+  if (els.qDellas) {
+    els.qDellas.addEventListener('click', () => {
+      if (els.qDellas.dataset.studyCode) openStudyChapter(els.qDellas.dataset.studyCode);
+    });
+    els.qDellas.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && els.qDellas.dataset.studyCode) {
+        e.preventDefault();
+        openStudyChapter(els.qDellas.dataset.studyCode);
+      }
+    });
+  }
 
   if (els.btnOpenExamModal) els.btnOpenExamModal.addEventListener('click', () => openExamSetupModal());
   if (els.btnCloseExamModal && els.examSetupModal) {
@@ -9818,6 +10430,14 @@ function bindEvents() {
     saveState();
     renderQuestion();
   });
+  if (els.setShowStudyTab) {
+    els.setShowStudyTab.addEventListener('change', () => {
+      state.showStudyTab = els.setShowStudyTab.checked;
+      saveState();
+      applyStudyTabVisibility();
+      if (activeView === 'quiz') renderQuestion();
+    });
+  }
   if (els.btnAnkiExport) {
     els.btnAnkiExport.addEventListener('click', () => handleAnkiExport(els.btnAnkiExport, { forcePersonalized: false }));
   }
