@@ -263,6 +263,22 @@ function normalizeSyncCode(raw) {
   return code.length >= 12 && code.length <= 64 ? code : '';
 }
 
+function normalizeDeviceId(raw) {
+  const id = String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  return id.length >= 8 && id.length <= 64 ? id : '';
+}
+
+function normalizeDeviceName(raw) {
+  let decoded = '';
+  try {
+    decoded = decodeURIComponent(String(raw || ''));
+  } catch {
+    decoded = String(raw || '');
+  }
+  const clean = decoded.replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return clean || 'Unbekanntes Gerät';
+}
+
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -280,12 +296,54 @@ async function gunzipText(bytes) {
 
 async function ensureSyncTable(db) {
   if (syncTableReady) return;
+  await db.batch([
+    db.prepare(
+      'CREATE TABLE IF NOT EXISTS sync_state (id TEXT PRIMARY KEY, data BLOB NOT NULL, rev INTEGER NOT NULL, updated_at INTEGER NOT NULL)'
+    ),
+    db.prepare(
+      'CREATE TABLE IF NOT EXISTS sync_devices (sync_id TEXT NOT NULL, device_id TEXT NOT NULL, label TEXT NOT NULL, last_seen INTEGER NOT NULL, revoked_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (sync_id, device_id))'
+    ),
+  ]);
+  syncTableReady = true;
+}
+
+async function isSyncDeviceRevoked(db, syncId, deviceId) {
+  if (!deviceId) return false;
+  const row = await db
+    .prepare('SELECT revoked_at FROM sync_devices WHERE sync_id = ? AND device_id = ?')
+    .bind(syncId, deviceId)
+    .first();
+  return Boolean(row && Number(row.revoked_at) > 0);
+}
+
+async function touchSyncDevice(db, syncId, deviceId, label, { allowJoin = false } = {}) {
+  if (!deviceId) return { revoked: false };
+  if (!allowJoin && (await isSyncDeviceRevoked(db, syncId, deviceId))) {
+    return { revoked: true };
+  }
+  const now = Date.now();
   await db
     .prepare(
-      'CREATE TABLE IF NOT EXISTS sync_state (id TEXT PRIMARY KEY, data BLOB NOT NULL, rev INTEGER NOT NULL, updated_at INTEGER NOT NULL)'
+      'INSERT INTO sync_devices (sync_id, device_id, label, last_seen, revoked_at) VALUES (?, ?, ?, ?, 0) ON CONFLICT(sync_id, device_id) DO UPDATE SET label = excluded.label, last_seen = excluded.last_seen, revoked_at = 0'
     )
+    .bind(syncId, deviceId, label, now)
     .run();
-  syncTableReady = true;
+  return { revoked: false };
+}
+
+async function listSyncDevices(db, syncId) {
+  const res = await db
+    .prepare(
+      'SELECT device_id, label, last_seen FROM sync_devices WHERE sync_id = ? AND revoked_at = 0 ORDER BY last_seen DESC LIMIT 30'
+    )
+    .bind(syncId)
+    .all();
+  const rows = Array.isArray(res?.results) ? res.results : [];
+  return rows.map((r) => ({
+    id: String(r.device_id || ''),
+    label: String(r.label || 'Unbekanntes Gerät'),
+    lastSeen: Number(r.last_seen) || 0,
+  }));
 }
 
 async function readSyncMeta(db, id) {
@@ -321,22 +379,36 @@ async function handleSync(request, env) {
   }
 
   const id = await sha256Hex(`pharma-sync:${code}`);
+  const deviceId = normalizeDeviceId(request.headers.get('X-Sync-Device-Id'));
+  const deviceName = normalizeDeviceName(request.headers.get('X-Sync-Device-Name'));
+  const isPreview = request.headers.get('X-Sync-Preview') === '1';
+  const isJoin = request.headers.get('X-Sync-Join') === '1';
+
   try {
     await ensureSyncTable(env.DB);
 
     if (request.method === 'GET') {
-      const sinceRev = Math.max(0, Math.floor(Number(request.headers.get('X-Sync-Rev')) || 0));
-      if (sinceRev > 0) {
-        const meta = await readSyncMeta(env.DB, id);
-        if (!meta.exists) {
-          return jsonResponse({ ok: true, exists: false, rev: 0, updatedAt: 0, state: null });
-        }
-        if (meta.rev === sinceRev) {
-          return jsonResponse({ ok: true, exists: true, rev: meta.rev, updatedAt: meta.updatedAt, unchanged: true });
+      if (isPreview) {
+        const current = await readSyncRow(env.DB, id);
+        return jsonResponse({ ok: true, ...current });
+      }
+      const meta = await readSyncMeta(env.DB, id);
+      if (!meta.exists) {
+        return jsonResponse({ ok: true, exists: false, rev: 0, updatedAt: 0, state: null, devices: [] });
+      }
+      if (deviceId) {
+        const touched = await touchSyncDevice(env.DB, id, deviceId, deviceName, { allowJoin: isJoin });
+        if (touched.revoked) {
+          return jsonResponse({ ok: false, revoked: true, error: 'Dieses Gerät wurde vom Sync getrennt.' }, 403);
         }
       }
+      const devices = await listSyncDevices(env.DB, id);
+      const sinceRev = Math.max(0, Math.floor(Number(request.headers.get('X-Sync-Rev')) || 0));
+      if (sinceRev > 0 && meta.rev === sinceRev) {
+        return jsonResponse({ ok: true, exists: true, rev: meta.rev, updatedAt: meta.updatedAt, unchanged: true, devices });
+      }
       const current = await readSyncRow(env.DB, id);
-      return jsonResponse({ ok: true, ...current });
+      return jsonResponse({ ok: true, ...current, devices });
     }
 
     const contentLen = Number(request.headers.get('Content-Length') || 0);
@@ -356,6 +428,12 @@ async function handleSync(request, env) {
     if (!body || typeof body !== 'object' || !body.state || typeof body.state !== 'object' || Array.isArray(body.state)) {
       return jsonResponse({ ok: false, error: 'Ungültiger Lernstand.' }, 400);
     }
+    if (deviceId) {
+      const touched = await touchSyncDevice(env.DB, id, deviceId, deviceName, { allowJoin: isJoin });
+      if (touched.revoked) {
+        return jsonResponse({ ok: false, revoked: true, error: 'Dieses Gerät wurde vom Sync getrennt.' }, 403);
+      }
+    }
     const baseRev = Math.max(0, Math.floor(Number(body.baseRev) || 0));
     const data = await gzipText(JSON.stringify(body.state));
     if (data.byteLength > SYNC_MAX_STORED_BYTES) {
@@ -374,14 +452,95 @@ async function handleSync(request, env) {
         .bind(data, now, id, baseRev)
         .run();
     }
+    const devices = await listSyncDevices(env.DB, id);
     if (!result.meta || result.meta.changes !== 1) {
       const current = await readSyncRow(env.DB, id);
-      return jsonResponse({ ok: false, conflict: true, ...current }, 409);
+      return jsonResponse({ ok: false, conflict: true, ...current, devices }, 409);
     }
-    return jsonResponse({ ok: true, rev: baseRev + 1, updatedAt: now });
+    return jsonResponse({ ok: true, rev: baseRev + 1, updatedAt: now, devices });
   } catch (err) {
     console.error(JSON.stringify({ event: 'sync_exception', message: String(err?.message || err) }));
     return jsonResponse({ ok: false, error: 'Serverfehler beim Synchronisieren.' }, 500);
+  }
+}
+
+async function handleSyncDevices(request, env) {
+  if (request.method !== 'POST' && request.method !== 'DELETE') {
+    return jsonResponse({ ok: false, error: 'Methode nicht erlaubt.' }, 405);
+  }
+  if (!isAllowedOrigin(request.headers.get('Origin') || '')) {
+    return jsonResponse({ ok: false, error: 'Ungültige Anfragequelle.' }, 403);
+  }
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: 'Sync ist serverseitig noch nicht aktiviert (D1-Datenbank fehlt).' }, 503);
+  }
+  const code = normalizeSyncCode(request.headers.get('X-Sync-Code'));
+  if (!code) {
+    return jsonResponse({ ok: false, error: 'Ungültiger Sync-Code.' }, 400);
+  }
+  if (!checkSyncRateLimit(request.headers.get('CF-Connecting-IP') || '')) {
+    return jsonResponse({ ok: false, error: 'Zu viele Sync-Anfragen. Bitte kurz warten.' }, 429);
+  }
+
+  const id = await sha256Hex(`pharma-sync:${code}`);
+  const requesterId = normalizeDeviceId(request.headers.get('X-Sync-Device-Id'));
+  const deviceName = normalizeDeviceName(request.headers.get('X-Sync-Device-Name'));
+  const isJoin = request.headers.get('X-Sync-Join') === '1';
+
+  try {
+    await ensureSyncTable(env.DB);
+
+    if (request.method === 'POST') {
+      if (!requesterId) {
+        return jsonResponse({ ok: false, error: 'Ungültige Geräte-ID.' }, 400);
+      }
+      const touched = await touchSyncDevice(env.DB, id, requesterId, deviceName, { allowJoin: isJoin });
+      if (touched.revoked) {
+        return jsonResponse({ ok: false, revoked: true, error: 'Dieses Gerät wurde vom Sync getrennt.' }, 403);
+      }
+      const devices = await listSyncDevices(env.DB, id);
+      return jsonResponse({ ok: true, devices });
+    }
+
+    if (!requesterId) {
+      return jsonResponse({ ok: false, error: 'Ungültige Geräte-ID.' }, 400);
+    }
+    if (await isSyncDeviceRevoked(env.DB, id, requesterId)) {
+      return jsonResponse({ ok: false, revoked: true, error: 'Dieses Gerät wurde vom Sync getrennt.' }, 403);
+    }
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ ok: false, error: 'Ungültiges JSON-Format.' }, 400);
+    }
+    const targetId = normalizeDeviceId(body?.deviceId);
+    if (!targetId) {
+      return jsonResponse({ ok: false, error: 'Ungültige Ziel-Geräte-ID.' }, 400);
+    }
+    const selfDisconnect = Boolean(body?.self) && targetId === requesterId;
+    if (selfDisconnect) {
+      await env.DB
+        .prepare('DELETE FROM sync_devices WHERE sync_id = ? AND device_id = ?')
+        .bind(id, targetId)
+        .run();
+    } else {
+      const now = Date.now();
+      const pruneBefore = now - 180 * 24 * 60 * 60 * 1000;
+      await env.DB.batch([
+        env.DB
+          .prepare('UPDATE sync_devices SET revoked_at = ? WHERE sync_id = ? AND device_id = ?')
+          .bind(now, id, targetId),
+        env.DB
+          .prepare('DELETE FROM sync_devices WHERE sync_id = ? AND revoked_at > 0 AND revoked_at < ?')
+          .bind(id, pruneBefore),
+      ]);
+    }
+    const devices = await listSyncDevices(env.DB, id);
+    return jsonResponse({ ok: true, devices });
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'sync_devices_exception', message: String(err?.message || err) }));
+    return jsonResponse({ ok: false, error: 'Serverfehler beim Verwalten der Geräte.' }, 500);
   }
 }
 
@@ -393,6 +552,9 @@ export default {
     }
     if (url.pathname === '/api/sync') {
       return handleSync(request, env);
+    }
+    if (url.pathname === '/api/sync/devices') {
+      return handleSyncDevices(request, env);
     }
     return env.ASSETS.fetch(request);
   },

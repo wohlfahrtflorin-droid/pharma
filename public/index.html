@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=170">
+  <link rel="stylesheet" href="/styles.css?v=171">
 </head>
 <body>
 
@@ -765,6 +765,10 @@
                 <svg class="btn-ico sync-check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
             </div>
+            <div class="sync-devices" id="syncDevicesWrap" hidden>
+              <span class="sync-code-label">Verbundene Geräte</span>
+              <ul class="sync-device-list" id="syncDeviceList"></ul>
+            </div>
           </div>
         </div>
       </div>
@@ -973,7 +977,7 @@
       <p>Diese Website wird über <strong>Cloudflare Workers</strong> (Cloudflare, Inc., USA / EU-Rechenzentren) ausgeliefert. Beim Aufruf verarbeitet Cloudflare technisch bedingt Verbindungsdaten (u. a. IP-Adresse, Zeitpunkt, aufgerufene URL, Browser-Kennung), um die Website auszuliefern, Missbrauch abzuwehren und Fehler zu diagnostizieren (Art. 6 Abs. 1 lit. f DSGVO). Für das Rate-Limiting der API-Endpunkte wird die IP-Adresse kurzzeitig (maximal 10 Minuten) ausschließlich im flüchtigen Arbeitsspeicher gehalten.</p>
 
       <h3>4. Optionaler Geräte-Sync</h3>
-      <p>Wenn du in den Einstellungen aktiv den Geräte-Sync aktivierst, wird dein Lernstand komprimiert in einer Cloudflare-D1-Datenbank gespeichert – ohne Nutzerkonto und ausschließlich unter dem SHA-256-Hash deines selbst erzeugten Sync-Codes (pseudonym, Art. 6 Abs. 1 lit. b bzw. a DSGVO). Du kannst den Sync jederzeit trennen.</p>
+      <p>Wenn du in den Einstellungen aktiv den Geräte-Sync aktivierst, wird dein Lernstand komprimiert in einer Cloudflare-D1-Datenbank gespeichert – ohne Nutzerkonto und ausschließlich unter dem SHA-256-Hash deines selbst erzeugten Sync-Codes (pseudonym, Art. 6 Abs. 1 lit. b bzw. a DSGVO). Zur Anzeige und Verwaltung verbundener Geräte werden zusätzlich eine zufällige Geräte-ID, eine kurze Geräte-/Browser-Bezeichnung (z. B. „Windows · Chrome“) sowie der letzte Sync-Zeitpunkt gespeichert. Du kannst einzelne Geräte oder den Sync jederzeit trennen.</p>
 
       <h3>5. Optionales Feedback-Formular (GitHub)</h3>
       <p>Wenn du eine Meldung über das Feedback-Formular absendest, werden dein Nachrichtentext, ggf. der ausgewählte Fragen- oder Textbezug sowie technische Basisdaten (App-Version, Ansicht, Viewport, Browser-Kennung) an die GitHub-API (GitHub, Inc., USA) übermittelt und dort als <strong>öffentliches GitHub-Issue</strong> im Projekt-Repository angelegt. Bitte gib im Feedback-Formular keine personenbezogenen Daten ein.</p>
@@ -1001,6 +1005,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=177"></script>
+<script type="module" src="/app.js?v=178"></script>
 </body>
 </html>

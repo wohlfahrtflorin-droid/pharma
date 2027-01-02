@@ -7726,6 +7726,8 @@ async function handleAnkiExport(triggerBtn, { forcePersonalized = false } = {}) 
 const SYNC_CODE_KEY = 'pharma_sync_code_v1';
 const SYNC_META_KEY = 'pharma_sync_meta_v1';
 const SYNC_BACKUP_KEY = 'pharma_sync_backup_v1';
+const SYNC_DEVICE_ID_KEY = 'pharma_sync_device_id_v1';
+const SYNC_DEVICES_KEY = 'pharma_sync_devices_v1';
 const SYNC_PUSH_DELAY_MS = 3000;
 const SYNC_POLL_MS = 60 * 1000;
 const SYNC_STARTUP_WAIT_MS = 2500;
@@ -7760,7 +7762,9 @@ let syncPushTimer = null;
 let syncInFlight = null;
 let syncQueued = false;
 let syncAppReady = false;
+let syncPendingJoin = false;
 let syncStatus = { kind: 'off', at: 0, message: '' };
+let syncDevices = loadSyncDevicesCache();
 
 function getSyncCode() {
   try {
@@ -7768,6 +7772,78 @@ function getSyncCode() {
   } catch (_) {
     return '';
   }
+}
+
+function getSyncDeviceId() {
+  try {
+    let id = localStorage.getItem(SYNC_DEVICE_ID_KEY) || '';
+    if (/^[a-zA-Z0-9_-]{8,64}$/.test(id)) return id;
+    if (typeof crypto?.randomUUID === 'function') {
+      id = crypto.randomUUID();
+    } else {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      id = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    localStorage.setItem(SYNC_DEVICE_ID_KEY, id);
+    return id;
+  } catch (_) {
+    return '';
+  }
+}
+
+function getSyncDeviceName() {
+  const ua = navigator.userAgent || '';
+  const platform = navigator.userAgentData?.platform || navigator.platform || '';
+  let os = 'Gerät';
+  if (/iPhone/i.test(ua)) os = 'iPhone';
+  else if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+  else if (/Android/i.test(ua)) os = /Mobile/i.test(ua) ? 'Android-Handy' : 'Android-Tablet';
+  else if (/CrOS/i.test(ua)) os = 'Chromebook';
+  else if (/Win/i.test(platform) || /Windows/i.test(ua)) os = 'Windows';
+  else if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Linux/i.test(platform) || /Linux/i.test(ua)) os = 'Linux';
+
+  let browser = '';
+  if (/Edg\//i.test(ua) || /EdgiOS|EdgA/i.test(ua)) browser = 'Edge';
+  else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+  else if (/Firefox|FxiOS/i.test(ua)) browser = 'Firefox';
+  else if (/CriOS|Chrome/i.test(ua)) browser = 'Chrome';
+  else if (/Safari/i.test(ua)) browser = 'Safari';
+
+  return browser ? `${os} · ${browser}` : os;
+}
+
+function loadSyncDevicesCache() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SYNC_DEVICES_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((d) => d && typeof d.id === 'string' && d.id);
+  } catch (_) {
+    return [];
+  }
+}
+
+function setSyncDevices(list) {
+  if (!Array.isArray(list)) return;
+  syncDevices = list.filter((d) => d && typeof d.id === 'string' && d.id);
+  try {
+    localStorage.setItem(SYNC_DEVICES_KEY, JSON.stringify(syncDevices));
+  } catch (_) {}
+}
+
+function handleSyncRevoked() {
+  try {
+    localStorage.removeItem(SYNC_CODE_KEY);
+    localStorage.removeItem(SYNC_META_KEY);
+    localStorage.removeItem(SYNC_DEVICES_KEY);
+  } catch (_) {}
+  syncDevices = [];
+  syncPendingJoin = false;
+  clearTimeout(syncPushTimer);
+  syncPushTimer = null;
+  setSyncStatus('off');
+  showToast('Dieses Gerät wurde vom Sync getrennt.');
 }
 
 function formatSyncCode(raw) {
@@ -8045,10 +8121,20 @@ function scheduleSyncPush(delay = SYNC_PUSH_DELAY_MS) {
   }, delay);
 }
 
-async function syncRequest(method, code, body, { sinceRev = 0, keepalive = false } = {}) {
+async function syncRequest(method, code, body, { sinceRev = 0, keepalive = false, preview = false, join = false, path = '/api/sync' } = {}) {
   const headers = {
     'X-Sync-Code': code,
   };
+  if (preview) {
+    headers['X-Sync-Preview'] = '1';
+  } else {
+    const deviceId = getSyncDeviceId();
+    if (deviceId) headers['X-Sync-Device-Id'] = deviceId;
+    headers['X-Sync-Device-Name'] = encodeURIComponent(getSyncDeviceName());
+  }
+  if (join) {
+    headers['X-Sync-Join'] = '1';
+  }
   let bodyStr;
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -8057,7 +8143,7 @@ async function syncRequest(method, code, body, { sinceRev = 0, keepalive = false
   if (method === 'GET' && sinceRev > 0) {
     headers['X-Sync-Rev'] = String(sinceRev);
   }
-  const res = await fetch('/api/sync', {
+  const res = await fetch(path, {
     method,
     cache: 'no-store',
     keepalive: Boolean(keepalive && (!bodyStr || bodyStr.length <= 60000)),
@@ -8108,9 +8194,16 @@ async function performSync() {
       const hash = hashSyncString(payloadStr);
       const dirty = hash !== meta.lastHash;
 
+      const joinFlag = syncPendingJoin;
       if (!dirty) {
-        const { res, data } = await syncRequest('GET', code, undefined, { sinceRev: meta.lastRev });
+        const { res, data } = await syncRequest('GET', code, undefined, { sinceRev: meta.lastRev, join: joinFlag });
+        if (res.status === 403 && data.revoked) {
+          handleSyncRevoked();
+          return;
+        }
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        syncPendingJoin = false;
+        if (Array.isArray(data.devices)) setSyncDevices(data.devices);
         if (data.unchanged) {
           synced = true;
           break;
@@ -8132,14 +8225,21 @@ async function performSync() {
       }
 
       const sentAt = meta.changedAt > 0 ? meta.changedAt : 0;
-      const { res, data } = await syncRequest('PUT', code, { baseRev: meta.lastRev, state: payload, changedAt: sentAt });
+      const { res, data } = await syncRequest('PUT', code, { baseRev: meta.lastRev, state: payload, changedAt: sentAt }, { join: joinFlag });
+      if (res.status === 403 && data.revoked) {
+        handleSyncRevoked();
+        return;
+      }
+      if (Array.isArray(data.devices)) setSyncDevices(data.devices);
       if (res.ok && data.ok) {
+        syncPendingJoin = false;
         meta.lastRev = data.rev;
         meta.lastHash = hash;
         synced = true;
         break;
       }
       if (res.status === 409 && data.conflict) {
+        syncPendingJoin = false;
         if (data.exists && data.state) {
           const localIsNewer = sentAt > 0 && sentAt >= (Number(data.updatedAt) || 0);
           const remoteHash = hashSyncString(JSON.stringify(buildSyncPayload(data.state)));
@@ -8188,19 +8288,26 @@ function flushSyncOnExit() {
   const body = { baseRev: meta.lastRev, state: payload, changedAt: sentAt };
   const bodyStr = JSON.stringify(body);
   if (bodyStr.length <= 60000) {
+    const exitHeaders = {
+      'Content-Type': 'application/json',
+      'X-Sync-Code': code,
+      'X-Sync-Device-Name': encodeURIComponent(getSyncDeviceName()),
+    };
+    const deviceId = getSyncDeviceId();
+    if (deviceId) exitHeaders['X-Sync-Device-Id'] = deviceId;
     fetch('/api/sync', {
       method: 'PUT',
       cache: 'no-store',
       keepalive: true,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Sync-Code': code,
-      },
+      headers: exitHeaders,
       body: bodyStr,
     })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && data.ok) {
+      .then(async (res) => ({ status: res.status, ok: res.ok, data: await res.json().catch(() => null) }))
+      .then(({ status, ok, data }) => {
+        if (status === 403 && data?.revoked) {
+          handleSyncRevoked();
+        } else if (ok && data && data.ok) {
+          if (Array.isArray(data.devices)) setSyncDevices(data.devices);
           saveSyncMeta({ ...meta, lastRev: data.rev, lastHash: hash, lastSyncAt: Date.now() });
         }
       })
@@ -8382,7 +8489,7 @@ async function connectSync(rawCode, { isNew = false } = {}) {
         showToast('Offline – zum Verbinden wird eine Internetverbindung benötigt.');
         return false;
       }
-      const { res, data } = await syncRequest('GET', code);
+      const { res, data } = await syncRequest('GET', code, undefined, { preview: true });
       if (!res.ok || !data.ok) {
         showToast(data.error || `Verbindung fehlgeschlagen (HTTP ${res.status}).`);
         return false;
@@ -8410,8 +8517,18 @@ async function connectSync(rawCode, { isNew = false } = {}) {
         return false;
       }
 
+      const registerCurrentDevice = async () => {
+        try {
+          const reg = await syncRequest('POST', code, {}, { path: '/api/sync/devices', join: true });
+          if (reg.res.ok && Array.isArray(reg.data.devices)) {
+            setSyncDevices(reg.data.devices);
+          }
+        } catch (_) {}
+      };
+
       if (localHash === remoteHash) {
         saveSyncMeta({ lastRev: data.rev, lastHash: remoteHash, changedAt: 0, lastSyncAt: Date.now() });
+        await registerCurrentDevice();
         setSyncStatus('ok');
         showToast('Geräte verbunden – Lernstand ist bereits aktuell.');
         return true;
@@ -8421,12 +8538,14 @@ async function connectSync(rawCode, { isNew = false } = {}) {
         applySyncPayload(data.state);
         const appliedHash = hashSyncString(JSON.stringify(buildSyncPayload()));
         saveSyncMeta({ lastRev: data.rev, lastHash: appliedHash, changedAt: 0, lastSyncAt: Date.now() });
+        await registerCurrentDevice();
         setSyncStatus('ok');
         showToast(localHasData ? 'Geräte verbunden – Cloud-Stand übernommen.' : 'Geräte verbunden – Lernstand geladen.');
         return true;
       }
 
       if (choice === 'local') {
+        syncPendingJoin = true;
         saveSyncMeta({ lastRev: data.rev, lastHash: '', changedAt: Date.now(), lastSyncAt: 0 });
         renderSyncSettings();
         await runSync();
@@ -8446,10 +8565,12 @@ async function connectSync(rawCode, { isNew = false } = {}) {
       const mergedHash = hashSyncString(JSON.stringify(buildSyncPayload()));
       if (mergedHash === remoteHash) {
         saveSyncMeta({ lastRev: data.rev, lastHash: mergedHash, changedAt: 0, lastSyncAt: Date.now() });
+        await registerCurrentDevice();
         setSyncStatus('ok');
         showToast('Geräte verbunden – Lernstand synchronisiert.');
         return true;
       }
+      syncPendingJoin = true;
       saveSyncMeta({ lastRev: data.rev, lastHash: '', changedAt: Date.now(), lastSyncAt: 0 });
       renderSyncSettings();
       await runSync();
@@ -8465,6 +8586,7 @@ async function connectSync(rawCode, { isNew = false } = {}) {
       showToast('Sync-Code konnte nicht gespeichert werden.');
       return false;
     }
+    syncPendingJoin = true;
     saveSyncMeta({ lastRev: 0, lastHash: '', changedAt: Date.now(), lastSyncAt: 0 });
     renderSyncSettings();
     await runSync();
@@ -8491,14 +8613,118 @@ async function disconnectSync() {
     danger: true,
   });
   if (!ok) return;
+  const code = getSyncCode();
+  const ownId = getSyncDeviceId();
+  if (code && ownId && navigator.onLine !== false) {
+    syncRequest('DELETE', code, { deviceId: ownId, self: true }, { path: '/api/sync/devices', keepalive: true }).catch(() => {});
+  }
   try {
     localStorage.removeItem(SYNC_CODE_KEY);
     localStorage.removeItem(SYNC_META_KEY);
+    localStorage.removeItem(SYNC_DEVICES_KEY);
   } catch (_) {}
+  syncDevices = [];
+  syncPendingJoin = false;
   clearTimeout(syncPushTimer);
   syncPushTimer = null;
   setSyncStatus('off');
   showToast('Sync getrennt.');
+}
+
+async function removeSyncDevice(deviceId) {
+  const code = getSyncCode();
+  if (!code || !deviceId) return;
+  if (deviceId === getSyncDeviceId()) {
+    await disconnectSync();
+    return;
+  }
+  const target = syncDevices.find((d) => d.id === deviceId);
+  const label = target?.label || 'Dieses Gerät';
+  const ok = await appConfirm({
+    title: 'Gerät entfernen?',
+    message: `„${label}“ vom Geräte-Sync entfernen?`,
+    hint: 'Das Gerät wird beim nächsten Sync automatisch abgemeldet. Dein Lernstand bleibt erhalten.',
+    confirmText: 'Entfernen',
+    danger: true,
+  });
+  if (!ok) return;
+  if (navigator.onLine === false) {
+    showToast('Offline – Gerät kann erst wieder online entfernt werden.');
+    return;
+  }
+  try {
+    const { res, data } = await syncRequest('DELETE', code, { deviceId }, { path: '/api/sync/devices' });
+    if (res.status === 403 && data.revoked) {
+      handleSyncRevoked();
+      return;
+    }
+    if (!res.ok || !data.ok) {
+      showToast(data.error || 'Gerät konnte nicht entfernt werden.');
+      return;
+    }
+    setSyncDevices(Array.isArray(data.devices) ? data.devices : syncDevices.filter((d) => d.id !== deviceId));
+    renderSyncSettings();
+    showToast('Gerät entfernt.');
+  } catch (err) {
+    console.warn('Remove sync device failed:', err);
+    showToast('Gerät konnte nicht entfernt werden.');
+  }
+}
+
+function getSyncDeviceIconSvg(label) {
+  if (/iPhone|Handy/i.test(label)) {
+    return '<svg class="sync-device-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+  }
+  if (/iPad|Tablet/i.test(label)) {
+    return '<svg class="sync-device-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+  }
+  return '<svg class="sync-device-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+}
+
+function renderSyncDevices() {
+  const wrap = document.getElementById('syncDevicesWrap');
+  const listEl = document.getElementById('syncDeviceList');
+  if (!wrap || !listEl) return;
+  const code = getSyncCode();
+  if (!code || syncDevices.length === 0) {
+    wrap.hidden = true;
+    listEl.innerHTML = '';
+    return;
+  }
+  const ownId = getSyncDeviceId();
+  const ordered = [...syncDevices].sort((a, b) => {
+    const aMe = a.id === ownId ? 1 : 0;
+    const bMe = b.id === ownId ? 1 : 0;
+    if (aMe !== bMe) return bMe - aMe;
+    return (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0);
+  });
+  wrap.hidden = false;
+  listEl.innerHTML = ordered
+    .map((d) => {
+      const isMe = d.id === ownId;
+      const safeLabel = escapeHtml(d.label || 'Gerät');
+      const safeId = escapeHtml(d.id);
+      const timeTxt = `Zuletzt aktiv: ${formatSyncTime(d.lastSeen)}`;
+      const removeTitle = isMe ? 'Dieses Gerät trennen' : `${d.label || 'Gerät'} entfernen`;
+      return `
+        <li class="sync-device-item">
+          <div class="sync-device-info">
+            ${getSyncDeviceIconSvg(d.label || '')}
+            <div class="sync-device-text">
+              <div class="sync-device-name-row">
+                <span class="sync-device-name" title="${safeLabel}">${safeLabel}</span>
+                ${isMe ? '<span class="sync-device-me">Dieses Gerät</span>' : ''}
+              </div>
+              <span class="sync-device-time">${escapeHtml(timeTxt)}</span>
+            </div>
+          </div>
+          <button type="button" class="btn sync-mini-btn sync-device-remove" data-device-id="${safeId}" aria-label="${escapeHtml(removeTitle)}" title="${escapeHtml(removeTitle)}">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </li>
+      `;
+    })
+    .join('');
 }
 
 function formatSyncTime(ts) {
@@ -8581,6 +8807,7 @@ function renderSyncSettings() {
     statusEl.title = txt;
     statusEl.classList.toggle('sync-status-error', syncStatus.kind === 'error');
   }
+  renderSyncDevices();
 }
 
 function formatSyncCodeInput(el) {
@@ -8655,7 +8882,16 @@ function bindSyncEvents() {
       });
     }
   });
-  els.btnSettings?.addEventListener('click', renderSyncSettings);
+  document.getElementById('syncDeviceList')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.sync-device-remove');
+    if (!btn) return;
+    const deviceId = btn.dataset.deviceId;
+    if (deviceId) removeSyncDevice(deviceId);
+  });
+  els.btnSettings?.addEventListener('click', () => {
+    renderSyncSettings();
+    if (getSyncCode() && navigator.onLine !== false) runSync();
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (!getSyncCode()) return;
