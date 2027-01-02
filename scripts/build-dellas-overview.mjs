@@ -23,21 +23,21 @@ const DELLAS_CHAPTERS = [
   { code: '06',   part: 1, title: 'Kap. 06 – Arzneimittel im Gerinnungssystem' },
   { code: '07',   part: 1, title: 'Kap. 07 – Diuretika' },
   { code: '08',   part: 1, title: 'Kap. 08 – Hypothalamische & hypophysäre Hormone' },
-  { code: '09.1', part: 1, title: 'Kap. 09.1 – Sexualhormone (Steroidhormone)' },
-  { code: '09.2', part: 1, title: 'Kap. 09.2 – Glucocorticoide' },
-  { code: '10',   part: 1, title: 'Kap. 10 – Gewebshormone (Histamin & Serotonin)' },
-  { code: '11',   part: 1, title: 'Kap. 11 – Pankreashormone & orale Antidiabetika' },
-  { code: '12.2', part: 1, title: 'Kap. 12.2 – Schilddrüsenpharmaka' },
-  { code: '12.3', part: 1, title: 'Kap. 12.3 – Calcium- & Knochenstoffwechsel' },
+  { code: '09.2', part: 1, title: 'Kap. 09.2 – Glukokortikoide (inkl. 9.3 Mineralokortikoide)' },
+  { code: '09.4', part: 1, title: 'Kap. 09.4 – Sexualhormone (Steroidhormone)' },
+  { code: '10',   part: 1, title: 'Kap. 10 – Gewebehormone (Histamin, Serotonin & Eikosanoide)' },
+  { code: '11',   part: 1, title: 'Kap. 11 – Pankreashormone & Antidiabetika' },
+  { code: '12.2', part: 1, title: 'Kap. 12.2–12.3 – Schilddrüsenhormone & Thyreostatika' },
+  { code: '12.4', part: 1, title: 'Kap. 12.4–12.5 – Kalzium- & Knochenstoffwechsel' },
   { code: '13',   part: 1, title: 'Kap. 13 – Lipid- & Harnsäuresenker' },
   { code: '14',   part: 1, title: 'Kap. 14 – Pharmaka bei Lungenerkrankungen' },
   { code: '15',   part: 1, title: 'Kap. 15 – Magen- & Darmfunktion' },
-  { code: '16',   part: 1, title: 'Kap. 16 – Analgetika & NSAR' },
-  { code: '17',   part: 1, title: 'Kap. 17 – Anästhetika & Muskelrelaxanzien' },
-  { code: '18',   part: 1, title: 'Kap. 18 – Benzodiazepine & Hypnotika' },
-  { code: '19',   part: 1, title: 'Kap. 19 – Neuroleptika (Antipsychotika)' },
+  { code: '16',   part: 1, title: 'Kap. 16 – Analgetika' },
+  { code: '17',   part: 1, title: 'Kap. 17 – Anästhetika' },
+  { code: '18',   part: 1, title: 'Kap. 18 – Sedativa & Hypnotika' },
+  { code: '19',   part: 1, title: 'Kap. 19 – Neuroleptika (Antipsychotika) & Lithiumsalze' },
   { code: '20',   part: 1, title: 'Kap. 20 – Antidepressiva & Antidementiva' },
-  { code: '21',   part: 1, title: 'Kap. 21 – Antiepileptika' },
+  { code: '21',   part: 1, title: 'Kap. 21 – Antikonvulsiva (Anfallssuppressiva)' },
   { code: '22',   part: 1, title: 'Kap. 22 – Antiparkinsonmittel' },
   { code: '23',   part: 1, title: 'Kap. 23 – Antimikrobielle Substanzen' },
   { code: '24',   part: 1, title: 'Kap. 24 – Zytostatika' },
@@ -73,8 +73,8 @@ const EXAM_SCOPES = [
   { id: 'modul_lunge',  label: 'Modul Lunge',            chapters: new Set(['33']) },
   { id: 'modul_niere',  label: 'Modul Niere',            chapters: new Set(['35', '37']) },
   { id: 'modul_gastro', label: 'Modul Gastro',           chapters: new Set(['13', '15', '34']) },
-  { id: 'modul_msk',    label: 'Modul MSK',              chapters: new Set(['06', '12.2', '12.3', '16', '17', '29', '36', '38']) },
-  { id: 'modul_system', label: 'Modul System',           chapters: new Set(['09.1', '09.2', '16', '23', '24', '25', '39', '40']) },
+  { id: 'modul_msk',    label: 'Modul MSK',              chapters: new Set(['06', '12.2', '12.4', '16', '17', '29', '36', '38']) },
+  { id: 'modul_system', label: 'Modul System',           chapters: new Set(['09.2', '09.4', '16', '23', '24', '25', '39', '40']) },
 ];
 
 const CATEGORY_LABELS = new Map(DIAGRAM_CATEGORIES.map((c) => [c.id, c.label]));
@@ -862,42 +862,52 @@ sub { bottom: -0.22em; }
   }
 }
 
-.svg-axis { stroke: var(--text-muted); stroke-width: 1.6; fill: none; }
-.svg-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
-.svg-grid-strong { stroke: var(--border); stroke-width: 1.3; stroke-dasharray: 5 3; }
-.svg-drop-muted { stroke: var(--text-muted); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.7; }
-.svg-drop-primary { stroke: var(--primary); stroke-width: 1.3; stroke-dasharray: 3 3; }
-.svg-arrow-muted { stroke: var(--text-muted); stroke-width: 1.5; }
+.ph-svg line,
+.ph-svg rect,
+.ph-svg circle,
+.ph-svg path:not(.svg-tubule-outer):not(.svg-tubule-inner) {
+  vector-effect: non-scaling-stroke;
+}
+
+.svg-axis { stroke: var(--text-muted); stroke-width: 0.95; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.svg-grid { stroke: var(--border); stroke-width: 0.75; stroke-dasharray: 4 4; }
+.svg-grid-strong { stroke: var(--border); stroke-width: 0.85; stroke-dasharray: 5 3; }
+.svg-drop-muted { stroke: var(--text-muted); stroke-width: 0.75; stroke-dasharray: 3 3; opacity: 0.65; }
+.svg-drop-primary { stroke: var(--primary); stroke-width: 0.85; stroke-dasharray: 3 3; }
+.svg-arrow-muted { stroke: var(--text-muted); stroke-width: 0.95; }
 .svg-fill-muted { fill: var(--text-muted); }
 .svg-fill-text { fill: var(--text); }
 .svg-fill-success { fill: var(--success); }
-.svg-curve-text { fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; }
-.svg-curve-muted { fill: none; stroke: var(--text-muted); stroke-width: 2.3; stroke-linecap: round; }
-.svg-curve-primary { fill: none; stroke: var(--primary); stroke-width: 2.8; stroke-linecap: round; }
-.svg-curve-success { fill: none; stroke: var(--success); stroke-width: 2.6; stroke-linecap: round; }
-.svg-curve-warn { fill: none; stroke: var(--warning); stroke-width: 2.6; stroke-linecap: round; }
-.svg-curve-danger { fill: none; stroke: var(--danger); stroke-width: 2.4; stroke-linecap: round; }
-.svg-dashed { stroke-dasharray: 7 4; }
-.svg-dashed-thin { stroke-dasharray: 5 4; stroke-width: 1.6; }
-.svg-area-muted { fill: var(--text-muted); opacity: 0.10; }
-.svg-area-primary { fill: var(--primary); opacity: 0.12; }
-.svg-area-success { fill: var(--success); opacity: 0.16; }
-.svg-dot-text { fill: var(--text); stroke: var(--surface); stroke-width: 1.5; }
-.svg-dot-primary { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
-.svg-dot-success { fill: var(--success); stroke: var(--surface); stroke-width: 1.5; }
-.svg-dot-warn { fill: var(--warning); stroke: var(--surface); stroke-width: 1.5; }
-.svg-dot-danger { fill: var(--danger); stroke: var(--surface); stroke-width: 1.5; }
-.svg-dot-muted { fill: var(--text-muted); stroke: var(--surface); stroke-width: 1.5; }
+.svg-curve-text { fill: none; stroke: var(--text); stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.svg-curve-muted { fill: none; stroke: var(--text-muted); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.svg-curve-primary { fill: none; stroke: var(--primary); stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.svg-curve-success { fill: none; stroke: var(--success); stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.svg-curve-warn { fill: none; stroke: var(--warning); stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.svg-curve-danger { fill: none; stroke: var(--danger); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.svg-dashed { stroke-dasharray: 5.5 3.5; }
+.svg-dashed-thin { stroke-dasharray: 5 4; stroke-width: 1.05; }
+.svg-area-muted { fill: var(--text-muted); opacity: 0.09; }
+.svg-area-primary { fill: var(--primary); opacity: 0.11; }
+.svg-area-success { fill: var(--success); opacity: 0.15; }
+.svg-dot-text { fill: var(--text); stroke: var(--surface); stroke-width: 1.1; }
+.svg-dot-primary { fill: var(--primary); stroke: var(--surface); stroke-width: 1.1; }
+.svg-dot-success { fill: var(--success); stroke: var(--surface); stroke-width: 1.1; }
+.svg-dot-warn { fill: var(--warning); stroke: var(--surface); stroke-width: 1.1; }
+.svg-dot-danger { fill: var(--danger); stroke: var(--surface); stroke-width: 1.1; }
+.svg-dot-muted { fill: var(--text-muted); stroke: var(--surface); stroke-width: 1.1; }
 .svg-badge-num { fill: var(--surface); font-size: 9.5px; font-weight: 700; }
-.svg-box { fill: var(--surface-alt); stroke: var(--border); stroke-width: 1.2; }
-.svg-box-primary { fill: var(--primary-light); stroke: var(--primary); stroke-width: 1.3; }
-.svg-box-success { fill: var(--success-bg); stroke: var(--success); stroke-width: 1.2; }
-.svg-box-warn { fill: var(--warning-bg); stroke: var(--warning); stroke-width: 1.2; }
-.svg-box-danger { fill: var(--danger-bg); stroke: var(--danger); stroke-width: 1.2; }
-.svg-card { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
-.svg-box-key { fill: var(--surface); stroke: color-mix(in srgb, var(--text-muted) 42%, var(--border)); stroke-width: 1.25; }
-.svg-divider { stroke: var(--border); stroke-width: 1; }
-.svg-pill { fill: var(--surface); stroke: var(--border); stroke-width: 1.1; }
+.svg-box { fill: var(--surface-alt); stroke: var(--border); stroke-width: 0.85; }
+.svg-box-primary { fill: var(--primary-light); stroke: var(--primary); stroke-width: 0.9; }
+.svg-box-success { fill: var(--success-bg); stroke: var(--success); stroke-width: 0.85; }
+.svg-box-warn { fill: var(--warning-bg); stroke: var(--warning); stroke-width: 0.85; }
+.svg-box-danger { fill: var(--danger-bg); stroke: var(--danger); stroke-width: 0.85; }
+.svg-card { fill: var(--surface); stroke: var(--border); stroke-width: 0.8; }
+.svg-card-outline { fill: none; stroke: var(--border); stroke-width: 0.8; }
+.svg-box-key { fill: var(--surface); stroke: color-mix(in srgb, var(--text-muted) 42%, var(--border)); stroke-width: 0.9; }
+.svg-divider { stroke: var(--border); stroke-width: 0.75; }
+.svg-pill { fill: var(--surface); stroke: var(--border); stroke-width: 0.8; }
+.svg-tubule-outer { fill: none; stroke: var(--border); stroke-width: 11.2; stroke-linecap: round; stroke-linejoin: round; }
+.svg-tubule-inner { fill: none; stroke: var(--surface); stroke-width: 9.2; stroke-linecap: round; stroke-linejoin: round; }
 .svg-accent-danger { fill: var(--danger); }
 .svg-accent-warn { fill: var(--warning); }
 .svg-accent-success { fill: var(--success); }
@@ -905,9 +915,9 @@ sub { bottom: -0.22em; }
 .svg-sym-warn { fill: var(--warning); font-weight: 700; }
 .svg-sym-success { fill: var(--success); font-weight: 700; }
 .svg-drug-lbl { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 600; }
-.svg-conn { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
-.svg-tbar-danger { stroke: var(--danger); stroke-width: 1.8; stroke-linecap: round; }
-.svg-num-ring { fill: var(--surface); stroke: var(--border); stroke-width: 1.25; }
+.svg-conn { fill: none; stroke: var(--text-muted); stroke-width: 0.85; stroke-dasharray: 4 3; }
+.svg-tbar-danger { stroke: var(--danger); stroke-width: 1.2; stroke-linecap: round; }
+.svg-num-ring { fill: var(--surface); stroke: var(--border); stroke-width: 0.85; }
 .svg-num-txt { fill: var(--text-muted); font-size: var(--svg-fs-badge); font-weight: 700; }
 .svg-row-bg { fill: transparent; }
 .svg-row-matchbar { fill: var(--primary); opacity: 0; }
@@ -923,7 +933,7 @@ sub { bottom: -0.22em; }
 .svg-row.is-match .svg-divider { stroke: color-mix(in srgb, var(--primary) 28%, var(--border)); }
 .svg-row.is-match .svg-num-ring { fill: var(--primary-light); stroke: var(--primary); }
 .svg-row.is-match .svg-num-txt { fill: var(--primary); }
-.svg-site.is-match .svg-num-ring { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
+.svg-site.is-match .svg-num-ring { fill: var(--primary); stroke: var(--surface); stroke-width: 1.2; }
 .svg-site.is-match .svg-num-txt { fill: var(--surface); }
 tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .svg-lbl { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 400; }
@@ -1072,6 +1082,27 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
   box-shadow: inset 3px 0 0 var(--primary);
 }
 .ov-muted { color: var(--text-muted); font-style: italic; }
+.ov-flag {
+  display: inline-block;
+  padding: 0.02rem 0.34rem;
+  margin-left: 0.14rem;
+  border-radius: 4px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.32;
+  vertical-align: 0.04em;
+  white-space: nowrap;
+}
+.ov-flag-old {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
+}
+.ov-flag-new {
+  background: var(--study-bg);
+  color: var(--study);
+  border: 1px solid color-mix(in srgb, var(--study) 28%, transparent);
+}
 
 .pk-eq {
   display: flex;

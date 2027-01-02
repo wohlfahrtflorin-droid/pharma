@@ -1147,7 +1147,7 @@ export const DIAGRAMS = {
     caption: '',
     defaultOpen: false,
     svg: `
-<svg viewBox="0 0 680 300" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen und Aldosteron-Antagonisten">
+<svg viewBox="0 0 680 358" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen, ARNI und Aldosteron-Antagonisten">
   <!-- Column headers -->
   <text x="119" y="14" text-anchor="middle" class="svg-col-head">RAAS-Kaskade</text>
   <text x="256" y="14" text-anchor="start" class="svg-col-head">Pharmakologische Hemmung</text>
@@ -1184,12 +1184,12 @@ export const DIAGRAMS = {
   <text x="119" y="232" text-anchor="middle" class="svg-mini">Vasokonstriktion · ${sAbbr('RR', 'Blutdruck nach Riva-Rocci')} ↑</text>
 
   <!-- Arrow 4 to Aldosterone -->
-  <line x1="119" y1="240" x2="119" y2="250" class="svg-axis"/>
-  <polygon points="119,255 115,248 123,248" class="svg-fill-muted"/>
+  <line x1="119" y1="240" x2="119" y2="298" class="svg-axis"/>
+  <polygon points="119,303 115,296 123,296" class="svg-fill-muted"/>
 
-  <rect x="12" y="256" width="214" height="38" rx="7" class="svg-box"/>
-  <text x="119" y="272" text-anchor="middle" class="svg-lbl-bold">Aldosteron (${sAbbr('NNR', 'Nebennierenrinde')})</text>
-  <text x="119" y="286" text-anchor="middle" class="svg-mini">Na${sSup('+')}/H${sSub('2')}O-Retention ↑ · K${sSup('+')}-Verlust ↑</text>
+  <rect x="12" y="304" width="214" height="40" rx="7" class="svg-box"/>
+  <text x="119" y="321" text-anchor="middle" class="svg-lbl-bold">Aldosteron (${sAbbr('NNR', 'Nebennierenrinde')})</text>
+  <text x="119" y="335" text-anchor="middle" class="svg-mini">Na${sSup('+')}/H${sSub('2')}O-Retention ↑ · K${sSup('+')}-Verlust ↑</text>
 
   <!-- Right blocker cards (x=256..668, divider at x=468) -->
   <!-- 1. Beta1-Blocker & Reninhemmer -->
@@ -1220,124 +1220,151 @@ export const DIAGRAMS = {
 
   <!-- 3. Sartane -->
   <g class="svg-row">
-    <line x1="256" y1="221" x2="232" y2="221" class="svg-conn"/>
-    <line x1="232" y1="216" x2="232" y2="226" class="svg-tbar-danger"/>
-    <rect x="256" y="201" width="412" height="40" rx="7" class="svg-card"/>
-    <rect x="256" y="201" width="3.5" height="40" rx="1.5" class="svg-row-accent svg-accent-danger"/>
-    <line x1="468" y1="201" x2="468" y2="241" class="svg-divider"/>
-    <text x="268" y="217" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Sartane (-sartan)</text>
-    <text x="268" y="232" text-anchor="start" class="svg-mini">kompetitive AT${sSub('1')}-Blockade</text>
-    <text x="480" y="217" text-anchor="start" class="svg-drug-lbl">${sDrug('Candesartan')}, ${sDrug('Losartan')}</text>
-    <text x="480" y="232" text-anchor="start" class="svg-drug-lbl">${sDrug('Valsartan')}</text>
+    <line x1="256" y1="212" x2="232" y2="212" class="svg-conn"/>
+    <line x1="232" y1="207" x2="232" y2="217" class="svg-tbar-danger"/>
+    <rect x="256" y="192" width="412" height="40" rx="7" class="svg-card"/>
+    <rect x="256" y="192" width="3.5" height="40" rx="1.5" class="svg-row-accent svg-accent-danger"/>
+    <line x1="468" y1="192" x2="468" y2="232" class="svg-divider"/>
+    <text x="268" y="208" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Sartane (-sartan)</text>
+    <text x="268" y="223" text-anchor="start" class="svg-mini">kompetitive AT${sSub('1')}-Blockade</text>
+    <text x="480" y="208" text-anchor="start" class="svg-drug-lbl">${sDrug('Candesartan')}, ${sDrug('Losartan')}</text>
+    <text x="480" y="223" text-anchor="start" class="svg-drug-lbl">${sDrug('Valsartan')}</text>
   </g>
 
-  <!-- 4. MRA -->
+  <!-- 4. ARNI (Dellas Kap. 3.6 & 27) -->
   <g class="svg-row">
-    <line x1="256" y1="275" x2="232" y2="275" class="svg-conn"/>
-    <line x1="232" y1="270" x2="232" y2="280" class="svg-tbar-danger"/>
-    <rect x="256" y="255" width="412" height="40" rx="7" class="svg-card"/>
-    <rect x="256" y="255" width="3.5" height="40" rx="1.5" class="svg-row-accent svg-accent-danger"/>
-    <line x1="468" y1="255" x2="468" y2="295" class="svg-divider"/>
-    <text x="268" y="271" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> ${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} (Sammelrohr)</text>
-    <text x="268" y="286" text-anchor="start" class="svg-mini">Aldosteron-Antagonismus</text>
-    <text x="480" y="279" text-anchor="start" class="svg-drug-lbl">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
+    <path d="M 256 264 L 243 264 L 243 231 L 232 231" class="svg-conn"/>
+    <line x1="232" y1="226" x2="232" y2="236" class="svg-tbar-danger"/>
+    <rect x="256" y="242" width="412" height="44" rx="7" class="svg-card"/>
+    <rect x="256" y="242" width="3.5" height="44" rx="1.5" class="svg-row-accent svg-accent-success"/>
+    <line x1="468" y1="242" x2="468" y2="286" class="svg-divider"/>
+    <text x="268" y="259" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-success">⊕</tspan> ${sAbbr('ARNI', 'Angiotensin-Rezeptor-Neprilysin-Inhibitor')} (AT${sSub('1')}↓ + NEP↓)</text>
+    <text x="268" y="275" text-anchor="start" class="svg-mini">Neprilysin↓ → ANP/BNP ↑ · HFrEF</text>
+    <text x="480" y="260" text-anchor="start" class="svg-drug-lbl">${sDrug('Sacubitril')} / ${sDrug('Valsartan')}</text>
+    <text x="480" y="275" text-anchor="start" class="svg-mini">KI: ACE-Hemmer (36 h Abstand)</text>
+  </g>
+
+  <!-- 5. MRA -->
+  <g class="svg-row">
+    <line x1="256" y1="324" x2="232" y2="324" class="svg-conn"/>
+    <line x1="232" y1="319" x2="232" y2="329" class="svg-tbar-danger"/>
+    <rect x="256" y="300" width="412" height="48" rx="7" class="svg-card"/>
+    <rect x="256" y="300" width="3.5" height="48" rx="1.5" class="svg-row-accent svg-accent-danger"/>
+    <line x1="468" y1="300" x2="468" y2="348" class="svg-divider"/>
+    <text x="268" y="319" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> ${sAbbr('MRA', 'Mineralokortikoidrezeptor-Antagonist')} (Sammelrohr)</text>
+    <text x="268" y="335" text-anchor="start" class="svg-mini">steroidale &amp; nicht-steroidale MRA</text>
+    <text x="480" y="319" text-anchor="start" class="svg-drug-lbl">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
+    <text x="480" y="335" text-anchor="start" class="svg-drug-lbl">${sDrug('Finerenon')} <tspan class="svg-mini">(nsMRA, CKD/HF)</tspan></text>
   </g>
 </svg>`,
   },
 
   'gerinnung-schema': {
-    title: 'Gerinnungskaskade & Antikoagulanzien (Dellas Kap. 6)',
+    title: 'Gerinnungskaskade, Thrombozytenhemmer & Antikoagulanzien (Dellas Kap. 6)',
     caption: '',
     defaultOpen: false,
     svg: `
-<svg viewBox="0 0 680 334" class="ph-svg" role="img" aria-label="Gerinnungskaskade mit Angriffspunkten von Vitamin-K-Antagonisten, Heparin, NMH, Fondaparinux, DOAKs und Fibrinolytika">
+<svg viewBox="0 0 680 398" class="ph-svg" role="img" aria-label="Gerinnungskaskade mit Angriffspunkten von Thrombozytenfunktionshemmern, Vitamin-K-Antagonisten, Heparin, NMH, Fondaparinux, DOAKs und Fibrinolytika">
   <!-- Column headers -->
   <text x="119" y="14" text-anchor="middle" class="svg-col-head">Gerinnungskaskade</text>
   <text x="256" y="14" text-anchor="start" class="svg-col-head">Pharmakologische Hemmung</text>
   <text x="480" y="14" text-anchor="start" class="svg-col-head">Wirkstoffe</text>
 
+  <!-- Primary hemostasis banner: Antiplatelets (Dellas Kap. 6 IMPP-Hit #1) -->
+  <g class="svg-row">
+    <rect x="12" y="23" width="656" height="54" rx="7" class="svg-card"/>
+    <rect x="12" y="23" width="3.5" height="54" rx="1.5" class="svg-row-accent svg-accent-danger"/>
+    <line x1="468" y1="23" x2="468" y2="77" class="svg-divider"/>
+    <text x="26" y="39" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Thrombozytenfunktionshemmer (primäre Hämostase)</text>
+    <text x="26" y="54" text-anchor="start" class="svg-mini">COX-1↓ (TXA${sSub('2')}↓) · P2Y${sSub('12')}-Rezeptor-Blockade (ADP↓)</text>
+    <text x="26" y="69" text-anchor="start" class="svg-mini">GP-IIb/IIIa-Antagonisten (Fibrinogen-Quervernetzung↓)</text>
+    <text x="480" y="39" text-anchor="start" class="svg-drug-lbl">${sDrug('Acetylsalicylsäure', 'ASS')} · ${sDrug('Clopidogrel')}, ${sDrug('Prasugrel')}</text>
+    <text x="480" y="54" text-anchor="start" class="svg-drug-lbl">${sDrug('Ticagrelor')}, ${sDrug('Cangrelor')}</text>
+    <text x="480" y="69" text-anchor="start" class="svg-drug-lbl">${sDrug('Tirofiban')}, ${sDrug('Eptifibatid')}, ${sDrug('Abciximab')} <tspan class="svg-mini">(a. H.)</tspan></text>
+  </g>
+
   <!-- Pre-cascade hepatic synthesis banner (VKA) -->
   <g class="svg-row">
-    <rect x="12" y="23" width="656" height="40" rx="7" class="svg-card"/>
-    <rect x="12" y="23" width="3.5" height="40" rx="1.5" class="svg-row-accent svg-accent-warn"/>
-    <line x1="468" y1="23" x2="468" y2="63" class="svg-divider"/>
-    <text x="26" y="39" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-warn">⊖</tspan> Vit.-K-Antagonisten (Leber-Synthesehemmung)</text>
-    <text x="26" y="54" text-anchor="start" class="svg-mini">Faktoren II, VII, IX, X ↓ · Kontrolle: Quick / ${sAbbr('INR', 'International Normalized Ratio')}</text>
-    <text x="480" y="47" text-anchor="start" class="svg-drug-lbl">${sDrug('Phenprocoumon')}, ${sDrug('Warfarin')}</text>
+    <rect x="12" y="85" width="656" height="40" rx="7" class="svg-card"/>
+    <rect x="12" y="85" width="3.5" height="40" rx="1.5" class="svg-row-accent svg-accent-warn"/>
+    <line x1="468" y1="85" x2="468" y2="125" class="svg-divider"/>
+    <text x="26" y="101" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-warn">⊖</tspan> Vit.-K-Antagonisten (Leber-Synthesehemmung)</text>
+    <text x="26" y="116" text-anchor="start" class="svg-mini">Faktoren II, VII, IX, X ↓ · Kontrolle: Quick / ${sAbbr('INR', 'International Normalized Ratio')}</text>
+    <text x="480" y="109" text-anchor="start" class="svg-drug-lbl">${sDrug('Phenprocoumon')}, ${sDrug('Warfarin')}</text>
   </g>
 
   <!-- Left column: Coagulation cascade (x=12..226, center=119) -->
-  <rect x="12" y="76" width="102" height="40" rx="7" class="svg-box"/>
-  <text x="63" y="93" text-anchor="middle" class="svg-lbl-bold">Intrinsisch</text>
-  <text x="63" y="107" text-anchor="middle" class="svg-mini">XII→XI→IX · ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')}</text>
+  <rect x="12" y="138" width="102" height="40" rx="7" class="svg-box"/>
+  <text x="63" y="155" text-anchor="middle" class="svg-lbl-bold">Intrinsisch</text>
+  <text x="63" y="169" text-anchor="middle" class="svg-mini">XII→XI→IX · ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')}</text>
 
-  <rect x="124" y="76" width="102" height="40" rx="7" class="svg-box"/>
-  <text x="175" y="93" text-anchor="middle" class="svg-lbl-bold">Extrinsisch</text>
-  <text x="175" y="107" text-anchor="middle" class="svg-mini">${sAbbr('TF', 'Tissue Factor (Gewebefaktor)')} + VIIa · ${sAbbr('INR', 'International Normalized Ratio')}</text>
+  <rect x="124" y="138" width="102" height="40" rx="7" class="svg-box"/>
+  <text x="175" y="155" text-anchor="middle" class="svg-lbl-bold">Extrinsisch</text>
+  <text x="175" y="169" text-anchor="middle" class="svg-mini">${sAbbr('TF', 'Tissue Factor (Gewebefaktor)')} + VIIa · ${sAbbr('INR', 'International Normalized Ratio')}</text>
 
   <!-- Orthogonal convergence to Xa -->
-  <path d="M 63 116 L 63 128 L 175 128 L 175 116" class="svg-axis"/>
-  <line x1="119" y1="128" x2="119" y2="142" class="svg-axis"/>
-  <polygon points="119,147 115,140 123,140" class="svg-fill-muted"/>
+  <path d="M 63 178 L 63 190 L 175 190 L 175 178" class="svg-axis"/>
+  <line x1="119" y1="190" x2="119" y2="204" class="svg-axis"/>
+  <polygon points="119,209 115,202 123,202" class="svg-fill-muted"/>
 
-  <rect x="34" y="148" width="170" height="36" rx="7" class="svg-box-key"/>
-  <text x="119" y="170" text-anchor="middle" class="svg-lbl-bold">Faktor Xa</text>
+  <rect x="34" y="210" width="170" height="36" rx="7" class="svg-box-key"/>
+  <text x="119" y="232" text-anchor="middle" class="svg-lbl-bold">Faktor Xa</text>
 
-  <line x1="119" y1="184" x2="119" y2="206" class="svg-axis"/>
-  <polygon points="119,211 115,204 123,204" class="svg-fill-muted"/>
+  <line x1="119" y1="246" x2="119" y2="268" class="svg-axis"/>
+  <polygon points="119,273 115,266 123,266" class="svg-fill-muted"/>
 
-  <rect x="34" y="212" width="170" height="36" rx="7" class="svg-box-key"/>
-  <text x="119" y="234" text-anchor="middle" class="svg-lbl-bold">Thrombin (IIa)</text>
+  <rect x="34" y="274" width="170" height="36" rx="7" class="svg-box-key"/>
+  <text x="119" y="296" text-anchor="middle" class="svg-lbl-bold">Thrombin (IIa)</text>
 
-  <line x1="119" y1="248" x2="119" y2="270" class="svg-axis"/>
-  <polygon points="119,275 115,268 123,268" class="svg-fill-muted"/>
+  <line x1="119" y1="310" x2="119" y2="332" class="svg-axis"/>
+  <polygon points="119,337 115,330 123,330" class="svg-fill-muted"/>
 
-  <rect x="16" y="276" width="206" height="44" rx="7" class="svg-box"/>
-  <text x="119" y="294" text-anchor="middle" class="svg-lbl-bold">Fibrinogen → Fibrin</text>
-  <text x="119" y="310" text-anchor="middle" class="svg-mini">stabiles Fibrin-Gerinnsel</text>
+  <rect x="16" y="338" width="206" height="44" rx="7" class="svg-box"/>
+  <text x="119" y="356" text-anchor="middle" class="svg-lbl-bold">Fibrinogen → Fibrin</text>
+  <text x="119" y="372" text-anchor="middle" class="svg-mini">stabiles Fibrin-Gerinnsel</text>
 
   <!-- Right column: Drug targets (x=256..668, divider at x=468) -->
   <!-- 1. Xa-Hemmer -->
   <g class="svg-row">
-    <line x1="256" y1="166" x2="210" y2="166" class="svg-conn"/>
-    <line x1="210" y1="161" x2="210" y2="171" class="svg-tbar-danger"/>
-    <rect x="256" y="138" width="412" height="56" rx="7" class="svg-card"/>
-    <rect x="256" y="138" width="3.5" height="56" rx="1.5" class="svg-row-accent svg-accent-danger"/>
-    <line x1="468" y1="138" x2="468" y2="194" class="svg-divider"/>
-    <text x="268" y="155" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Faktor-Xa-Hemmer</text>
-    <text x="268" y="171" text-anchor="start" class="svg-mini">Direkt (-xaban)</text>
-    <text x="268" y="185" text-anchor="start" class="svg-mini">Indirekt (über ${sAbbr('AT III', 'Antithrombin III')})</text>
-    <text x="480" y="157" text-anchor="start" class="svg-drug-lbl">${sDrug('Rivaroxaban')}, ${sDrug('Apixaban')},</text>
-    <text x="480" y="171" text-anchor="start" class="svg-drug-lbl">${sDrug('Edoxaban')}</text>
-    <text x="480" y="186" text-anchor="start" class="svg-drug-lbl">${sDrugAbbr('NMH', 'Niedermolekulares Heparin', 'Enoxaparin|Dalteparin|Tinzaparin')}, ${sDrug('Fondaparinux')}, ${sDrugAbbr('UFH', 'Unfraktioniertes Heparin', 'Heparin')}</text>
+    <line x1="256" y1="228" x2="210" y2="228" class="svg-conn"/>
+    <line x1="210" y1="223" x2="210" y2="233" class="svg-tbar-danger"/>
+    <rect x="256" y="200" width="412" height="56" rx="7" class="svg-card"/>
+    <rect x="256" y="200" width="3.5" height="56" rx="1.5" class="svg-row-accent svg-accent-danger"/>
+    <line x1="468" y1="200" x2="468" y2="256" class="svg-divider"/>
+    <text x="268" y="217" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Faktor-Xa-Hemmer</text>
+    <text x="268" y="233" text-anchor="start" class="svg-mini">Direkt (-xaban)</text>
+    <text x="268" y="247" text-anchor="start" class="svg-mini">Indirekt (über ${sAbbr('AT', 'Antithrombin (früher Antithrombin III)')})</text>
+    <text x="480" y="219" text-anchor="start" class="svg-drug-lbl">${sDrug('Rivaroxaban')}, ${sDrug('Apixaban')},</text>
+    <text x="480" y="233" text-anchor="start" class="svg-drug-lbl">${sDrug('Edoxaban')}</text>
+    <text x="480" y="248" text-anchor="start" class="svg-drug-lbl">${sDrugAbbr('NMH', 'Niedermolekulares Heparin', 'Enoxaparin|Dalteparin|Tinzaparin')}, ${sDrug('Fondaparinux')}, ${sDrugAbbr('UFH', 'Unfraktioniertes Heparin', 'Heparin')}</text>
   </g>
 
   <!-- 2. Thrombin-Hemmer -->
   <g class="svg-row">
-    <line x1="256" y1="230" x2="210" y2="230" class="svg-conn"/>
-    <line x1="210" y1="225" x2="210" y2="235" class="svg-tbar-danger"/>
-    <rect x="256" y="202" width="412" height="56" rx="7" class="svg-card"/>
-    <rect x="256" y="202" width="3.5" height="56" rx="1.5" class="svg-row-accent svg-accent-danger"/>
-    <line x1="468" y1="202" x2="468" y2="258" class="svg-divider"/>
-    <text x="268" y="219" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Thrombin-Hemmer (IIa)</text>
-    <text x="268" y="235" text-anchor="start" class="svg-mini">Direkt</text>
-    <text x="268" y="249" text-anchor="start" class="svg-mini">Indirekt (${sAbbr('AT III', 'Antithrombin III')} · ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')})</text>
-    <text x="480" y="221" text-anchor="start" class="svg-drug-lbl">${sDrug('Dabigatran')}, ${sDrug('Argatroban')},</text>
-    <text x="480" y="235" text-anchor="start" class="svg-drug-lbl">${sDrug('Hirudin')}</text>
-    <text x="480" y="250" text-anchor="start" class="svg-drug-lbl">${sDrugAbbr('UFH', 'Unfraktioniertes Heparin', 'Heparin')}</text>
+    <line x1="256" y1="292" x2="210" y2="292" class="svg-conn"/>
+    <line x1="210" y1="287" x2="210" y2="297" class="svg-tbar-danger"/>
+    <rect x="256" y="264" width="412" height="56" rx="7" class="svg-card"/>
+    <rect x="256" y="264" width="3.5" height="56" rx="1.5" class="svg-row-accent svg-accent-danger"/>
+    <line x1="468" y1="264" x2="468" y2="320" class="svg-divider"/>
+    <text x="268" y="281" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Thrombin-Hemmer (IIa)</text>
+    <text x="268" y="297" text-anchor="start" class="svg-mini">Direkt</text>
+    <text x="268" y="311" text-anchor="start" class="svg-mini">Indirekt (${sAbbr('AT', 'Antithrombin (früher Antithrombin III)')} · ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')})</text>
+    <text x="480" y="283" text-anchor="start" class="svg-drug-lbl">${sDrug('Dabigatran')}, ${sDrug('Argatroban')},</text>
+    <text x="480" y="297" text-anchor="start" class="svg-drug-lbl">${sDrug('Bivalirudin')}, ${sDrug('Hirudin')} <tspan class="svg-mini">(a. H.)</tspan></text>
+    <text x="480" y="312" text-anchor="start" class="svg-drug-lbl">${sDrugAbbr('UFH', 'Unfraktioniertes Heparin', 'Heparin')}</text>
   </g>
 
   <!-- 3. Fibrinolyse -->
   <g class="svg-row">
-    <line x1="256" y1="296" x2="233" y2="296" class="svg-conn"/>
-    <polygon points="227,296 234,292 234,300" class="svg-fill-success"/>
-    <rect x="256" y="272" width="412" height="48" rx="7" class="svg-card"/>
-    <rect x="256" y="272" width="3.5" height="48" rx="1.5" class="svg-row-accent svg-accent-success"/>
-    <line x1="468" y1="272" x2="468" y2="320" class="svg-divider"/>
-    <text x="268" y="292" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-success">+</tspan> Fibrinolyse (→ Plasmin)</text>
-    <text x="268" y="308" text-anchor="start" class="svg-mini">⊖ Antifibrinolytikum</text>
-    <text x="480" y="292" text-anchor="start" class="svg-drug-lbl">${sDrug('Alteplase', 'rt-PA')} (${sAbbr('rt-PA', 'Rekombinanter Gewebe-Plasminogenaktivator')})</text>
-    <text x="480" y="308" text-anchor="start" class="svg-drug-lbl">${sDrug('Tranexamsäure')}</text>
+    <line x1="256" y1="358" x2="233" y2="358" class="svg-conn"/>
+    <polygon points="227,358 234,354 234,362" class="svg-fill-success"/>
+    <rect x="256" y="334" width="412" height="50" rx="7" class="svg-card"/>
+    <rect x="256" y="334" width="3.5" height="50" rx="1.5" class="svg-row-accent svg-accent-success"/>
+    <line x1="468" y1="334" x2="468" y2="384" class="svg-divider"/>
+    <text x="268" y="354" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-success">+</tspan> Fibrinolyse (→ Plasmin)</text>
+    <text x="268" y="371" text-anchor="start" class="svg-mini">⊖ Antifibrinolytikum</text>
+    <text x="480" y="354" text-anchor="start" class="svg-drug-lbl">${sDrug('Alteplase', 'rt-PA')}, ${sDrug('Tenecteplase')}</text>
+    <text x="480" y="371" text-anchor="start" class="svg-drug-lbl">${sDrug('Tranexamsäure')}</text>
   </g>
 </svg>`,
   },
@@ -1347,7 +1374,7 @@ export const DIAGRAMS = {
     caption: '',
     defaultOpen: false,
     svg: `
-<svg viewBox="0 0 680 310" class="ph-svg" role="img" aria-label="Nephron-Schema mit Angriffspunkten von Carboanhydrasehemmern, Schleifendiuretika, Thiaziden, kaliumsparenden Diuretika und Vaptanen">
+<svg viewBox="0 0 680 362" class="ph-svg" role="img" aria-label="Nephron-Schema mit Angriffspunkten von osmotischen Diuretika, Carboanhydrasehemmern, Schleifendiuretika, Thiaziden, kaliumsparenden Diuretika und Vaptanen">
   <!-- Column headers -->
   <text x="119" y="14" text-anchor="middle" class="svg-col-head">Nephron-Abschnitte</text>
   <text x="256" y="14" text-anchor="start" class="svg-col-head">Diuretika &amp; Mechanismus</text>
@@ -1358,105 +1385,121 @@ export const DIAGRAMS = {
   <text x="38" y="74" text-anchor="middle" class="svg-mini">Glom.</text>
 
   <!-- Tubule path -->
-  <path d="M 57 70 L 112 70 L 112 236 C 112 256, 154 256, 154 236 L 154 70 L 206 70 L 206 268" fill="none" stroke="var(--border)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 57 70 L 112 70 L 112 236 C 112 256, 154 256, 154 236 L 154 70 L 206 70 L 206 268" fill="none" stroke="var(--surface)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 57 70 L 112 70 L 112 276 C 112 296, 154 296, 154 276 L 154 70 L 206 70 L 206 314" fill="none" stroke="var(--border)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 57 70 L 112 70 L 112 276 C 112 296, 154 296, 154 276 L 154 70 L 206 70 L 206 314" fill="none" stroke="var(--surface)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- Segment labels -->
   <text x="86" y="47" text-anchor="middle" class="svg-mini">Prox. Tubulus</text>
-  <text x="133" y="270" text-anchor="middle" class="svg-mini">Henle-Schleife</text>
+  <text x="133" y="310" text-anchor="middle" class="svg-mini">Henle-Schleife</text>
   <text x="180" y="47" text-anchor="middle" class="svg-mini">Dist. Tubulus</text>
-  <text x="206" y="288" text-anchor="middle" class="svg-mini">Sammelrohr</text>
+  <text x="206" y="334" text-anchor="middle" class="svg-mini">Sammelrohr</text>
 
-  <!-- Neutral numbered markers on nephron (highlighted blue only when matching row is active) -->
+  <!-- Neutral numbered markers on nephron -->
   <g class="svg-site" data-site="1">
-    <circle cx="86" cy="70" r="9" class="svg-num-ring"/>
-    <text x="86" y="73.5" text-anchor="middle" class="svg-num-txt">1</text>
+    <circle cx="112" cy="144" r="9" class="svg-num-ring"/>
+    <text x="112" y="147.5" text-anchor="middle" class="svg-num-txt">1</text>
   </g>
   <g class="svg-site" data-site="2">
-    <circle cx="154" cy="156" r="9" class="svg-num-ring"/>
-    <text x="154" y="159.5" text-anchor="middle" class="svg-num-txt">2</text>
+    <circle cx="86" cy="70" r="9" class="svg-num-ring"/>
+    <text x="86" y="73.5" text-anchor="middle" class="svg-num-txt">2</text>
   </g>
   <g class="svg-site" data-site="3">
-    <circle cx="180" cy="70" r="9" class="svg-num-ring"/>
-    <text x="180" y="73.5" text-anchor="middle" class="svg-num-txt">3</text>
+    <circle cx="154" cy="176" r="9" class="svg-num-ring"/>
+    <text x="154" y="179.5" text-anchor="middle" class="svg-num-txt">3</text>
   </g>
   <g class="svg-site" data-site="4">
-    <circle cx="206" cy="168" r="9" class="svg-num-ring"/>
-    <text x="206" y="171.5" text-anchor="middle" class="svg-num-txt">4</text>
+    <circle cx="180" cy="70" r="9" class="svg-num-ring"/>
+    <text x="180" y="73.5" text-anchor="middle" class="svg-num-txt">4</text>
   </g>
   <g class="svg-site" data-site="5">
-    <circle cx="206" cy="226" r="9" class="svg-num-ring"/>
-    <text x="206" y="229.5" text-anchor="middle" class="svg-num-txt">5</text>
+    <circle cx="206" cy="188" r="9" class="svg-num-ring"/>
+    <text x="206" y="191.5" text-anchor="middle" class="svg-num-txt">5</text>
+  </g>
+  <g class="svg-site" data-site="6">
+    <circle cx="206" cy="256" r="9" class="svg-num-ring"/>
+    <text x="206" y="259.5" text-anchor="middle" class="svg-num-txt">6</text>
   </g>
 
   <!-- Right unified table card (x=256..668, vertical divider at x=468) -->
-  <rect x="256" y="24" width="412" height="276" rx="8" class="svg-card"/>
+  <rect x="256" y="24" width="412" height="326" rx="8" class="svg-card"/>
 
-  <!-- Row 1: Carboanhydrasehemmer -->
+  <!-- Row 1: Osmotische Diuretika (Dellas Kap. 7.2) -->
   <g class="svg-row" data-site="1">
     <rect x="257" y="25" width="410" height="51" rx="7" class="svg-row-bg"/>
     <rect x="256" y="25" width="3.5" height="51" rx="1.5" class="svg-row-matchbar"/>
     <circle cx="275" cy="50" r="9" class="svg-num-ring"/>
     <text x="275" y="53.5" text-anchor="middle" class="svg-num-txt">1</text>
-    <text x="293" y="45" text-anchor="start" class="svg-lbl-bold">Carboanhydrasehemmer</text>
-    <text x="293" y="61" text-anchor="start" class="svg-mini">⊖ CA (HCO${sSub('3')}${sSup('−')} ↓) · prox. Tubulus</text>
-    <text x="480" y="54" text-anchor="start" class="svg-drug-lbl">${sDrug('Acetazolamid')}</text>
+    <text x="293" y="45" text-anchor="start" class="svg-lbl-bold">Osmotische Diuretika</text>
+    <text x="293" y="61" text-anchor="start" class="svg-mini">H${sSub('2')}O-Bindung · prox. Tub./Henle</text>
+    <text x="480" y="54" text-anchor="start" class="svg-drug-lbl">${sDrug('Mannitol')}</text>
   </g>
 
-  <!-- Row 2: Schleifendiuretika -->
+  <!-- Row 2: Carboanhydrasehemmer -->
   <g class="svg-row" data-site="2">
-    <rect x="257" y="76" width="410" height="52" class="svg-row-bg"/>
-    <rect x="256" y="76" width="3.5" height="52" class="svg-row-matchbar"/>
-    <circle cx="275" cy="102" r="9" class="svg-num-ring"/>
-    <text x="275" y="105.5" text-anchor="middle" class="svg-num-txt">2</text>
-    <text x="293" y="97" text-anchor="start" class="svg-lbl-bold">Schleifendiuretika</text>
-    <text x="293" y="113" text-anchor="start" class="svg-mini">⊖ ${sAbbr('NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2')} · Henle-Schleife</text>
-    <text x="480" y="106" text-anchor="start" class="svg-drug-lbl">${sDrug('Furosemid')}, ${sDrug('Torasemid')}</text>
+    <rect x="257" y="76" width="410" height="51" class="svg-row-bg"/>
+    <rect x="256" y="76" width="3.5" height="51" rx="1.5" class="svg-row-matchbar"/>
+    <circle cx="275" cy="101" r="9" class="svg-num-ring"/>
+    <text x="275" y="104.5" text-anchor="middle" class="svg-num-txt">2</text>
+    <text x="293" y="96" text-anchor="start" class="svg-lbl-bold">Carboanhydrasehemmer</text>
+    <text x="293" y="112" text-anchor="start" class="svg-mini">⊖ CA (HCO${sSub('3')}${sSup('−')} ↓) · prox. Tubulus</text>
+    <text x="480" y="105" text-anchor="start" class="svg-drug-lbl">${sDrug('Acetazolamid')}</text>
   </g>
 
-  <!-- Row 3: Thiazide -->
+  <!-- Row 3: Schleifendiuretika -->
   <g class="svg-row" data-site="3">
-    <rect x="257" y="128" width="410" height="52" class="svg-row-bg"/>
-    <rect x="256" y="128" width="3.5" height="52" class="svg-row-matchbar"/>
-    <circle cx="275" cy="154" r="9" class="svg-num-ring"/>
-    <text x="275" y="157.5" text-anchor="middle" class="svg-num-txt">3</text>
-    <text x="293" y="149" text-anchor="start" class="svg-lbl-bold">Thiazide</text>
-    <text x="293" y="165" text-anchor="start" class="svg-mini">⊖ ${sAbbr('NCC', 'Na⁺-Cl⁻-Cotransporter')} · frühdist. Tubulus</text>
-    <text x="480" y="149" text-anchor="start" class="svg-drug-lbl">${sDrugAbbr('HCT', 'Hydrochlorothiazid', 'Hydrochlorothiazid')}, ${sDrug('Chlortalidon')}</text>
-    <text x="480" y="165" text-anchor="start" class="svg-drug-lbl">${sDrug('Indapamid')}</text>
+    <rect x="257" y="127" width="410" height="51" class="svg-row-bg"/>
+    <rect x="256" y="127" width="3.5" height="51" class="svg-row-matchbar"/>
+    <circle cx="275" cy="152" r="9" class="svg-num-ring"/>
+    <text x="275" y="155.5" text-anchor="middle" class="svg-num-txt">3</text>
+    <text x="293" y="147" text-anchor="start" class="svg-lbl-bold">Schleifendiuretika</text>
+    <text x="293" y="163" text-anchor="start" class="svg-mini">⊖ ${sAbbr('NKCC2', 'Na⁺-K⁺-2Cl⁻-Cotransporter Typ 2')} · Henle-Schleife</text>
+    <text x="480" y="156" text-anchor="start" class="svg-drug-lbl">${sDrug('Furosemid')}, ${sDrug('Torasemid')}</text>
   </g>
 
-  <!-- Row 4: K+-Sparer -->
+  <!-- Row 4: Thiazide -->
   <g class="svg-row" data-site="4">
-    <rect x="257" y="180" width="410" height="66" class="svg-row-bg"/>
-    <rect x="256" y="180" width="3.5" height="66" class="svg-row-matchbar"/>
-    <circle cx="275" cy="213" r="9" class="svg-num-ring"/>
-    <text x="275" y="216.5" text-anchor="middle" class="svg-num-txt">4</text>
-    <text x="293" y="199" text-anchor="start" class="svg-lbl-bold">K${sSup('+')}-Sparer (Sammelrohr)</text>
-    <text x="293" y="215" text-anchor="start" class="svg-mini">⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')}</text>
-    <text x="293" y="231" text-anchor="start" class="svg-mini">Aldosteron-Antagonisten</text>
-    <text x="480" y="215" text-anchor="start" class="svg-drug-lbl">${sDrug('Amilorid')}, ${sDrug('Triamteren')}</text>
-    <text x="480" y="231" text-anchor="start" class="svg-drug-lbl">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
+    <rect x="257" y="178" width="410" height="54" class="svg-row-bg"/>
+    <rect x="256" y="178" width="3.5" height="54" class="svg-row-matchbar"/>
+    <circle cx="275" cy="205" r="9" class="svg-num-ring"/>
+    <text x="275" y="208.5" text-anchor="middle" class="svg-num-txt">4</text>
+    <text x="293" y="200" text-anchor="start" class="svg-lbl-bold">Thiazide</text>
+    <text x="293" y="216" text-anchor="start" class="svg-mini">⊖ ${sAbbr('NCC', 'Na⁺-Cl⁻-Cotransporter')} · frühdist. Tubulus</text>
+    <text x="480" y="200" text-anchor="start" class="svg-drug-lbl">${sDrugAbbr('HCT', 'Hydrochlorothiazid', 'Hydrochlorothiazid')}, ${sDrug('Chlortalidon')}</text>
+    <text x="480" y="216" text-anchor="start" class="svg-drug-lbl">${sDrug('Xipamid')}, ${sDrug('Indapamid')}</text>
   </g>
 
-  <!-- Row 5: Vaptane -->
+  <!-- Row 5: K+-Sparer -->
   <g class="svg-row" data-site="5">
-    <rect x="257" y="246" width="410" height="53" rx="7" class="svg-row-bg"/>
-    <rect x="256" y="246" width="3.5" height="53" rx="1.5" class="svg-row-matchbar"/>
-    <circle cx="275" cy="273" r="9" class="svg-num-ring"/>
-    <text x="275" y="276.5" text-anchor="middle" class="svg-num-txt">5</text>
-    <text x="293" y="268" text-anchor="start" class="svg-lbl-bold">Vaptane</text>
-    <text x="293" y="284" text-anchor="start" class="svg-mini">⊖ ${sAbbr(`V${sSub('2')}`, 'Vasopressin-V₂-Rezeptor')}-Rezeptor (${sAbbr('AQP2', 'Aquaporin 2')})</text>
-    <text x="480" y="277" text-anchor="start" class="svg-drug-lbl">${sDrug('Tolvaptan')}</text>
+    <rect x="257" y="232" width="410" height="64" class="svg-row-bg"/>
+    <rect x="256" y="232" width="3.5" height="64" class="svg-row-matchbar"/>
+    <circle cx="275" cy="264" r="9" class="svg-num-ring"/>
+    <text x="275" y="267.5" text-anchor="middle" class="svg-num-txt">5</text>
+    <text x="293" y="250" text-anchor="start" class="svg-lbl-bold">K${sSup('+')}-Sparer (Sammelrohr)</text>
+    <text x="293" y="266" text-anchor="start" class="svg-mini">⊖ ${sAbbr('ENaC', 'Epithelialer Natriumkanal')}</text>
+    <text x="293" y="282" text-anchor="start" class="svg-mini">Aldosteron-Antagonisten</text>
+    <text x="480" y="266" text-anchor="start" class="svg-drug-lbl">${sDrug('Amilorid')}, ${sDrug('Triamteren')}</text>
+    <text x="480" y="282" text-anchor="start" class="svg-drug-lbl">${sDrug('Spironolacton')}, ${sDrug('Eplerenon')}</text>
+  </g>
+
+  <!-- Row 6: Vaptane -->
+  <g class="svg-row" data-site="6">
+    <rect x="257" y="296" width="410" height="53" rx="7" class="svg-row-bg"/>
+    <rect x="256" y="296" width="3.5" height="53" rx="1.5" class="svg-row-matchbar"/>
+    <circle cx="275" cy="323" r="9" class="svg-num-ring"/>
+    <text x="275" y="326.5" text-anchor="middle" class="svg-num-txt">6</text>
+    <text x="293" y="318" text-anchor="start" class="svg-lbl-bold">Vaptane</text>
+    <text x="293" y="334" text-anchor="start" class="svg-mini">⊖ ${sAbbr(`V${sSub('2')}`, 'Vasopressin-V₂-Rezeptor')}-Rezeptor (${sAbbr('AQP2', 'Aquaporin 2')})</text>
+    <text x="480" y="327" text-anchor="start" class="svg-drug-lbl">${sDrug('Tolvaptan')}</text>
   </g>
 
   <!-- Table hairlines on top of row fills -->
-  <line x1="468" y1="24" x2="468" y2="300" class="svg-divider"/>
+  <line x1="468" y1="24" x2="468" y2="350" class="svg-divider"/>
   <line x1="256" y1="76" x2="668" y2="76" class="svg-divider"/>
-  <line x1="256" y1="128" x2="668" y2="128" class="svg-divider"/>
-  <line x1="256" y1="180" x2="668" y2="180" class="svg-divider"/>
-  <line x1="256" y1="246" x2="668" y2="246" class="svg-divider"/>
-  <rect x="256" y="24" width="412" height="276" rx="8" fill="none" stroke="var(--border)" stroke-width="1"/>
+  <line x1="256" y1="127" x2="668" y2="127" class="svg-divider"/>
+  <line x1="256" y1="178" x2="668" y2="178" class="svg-divider"/>
+  <line x1="256" y1="232" x2="668" y2="232" class="svg-divider"/>
+  <line x1="256" y1="296" x2="668" y2="296" class="svg-divider"/>
+  <rect x="256" y="24" width="412" height="326" rx="8" fill="none" stroke="var(--border)" stroke-width="1"/>
 </svg>`,
   },
 
@@ -1510,7 +1553,7 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>+ α<sub>1</sub>-Block: <span class="ov-drug" data-drug="Carvedilol">Carvedilol</span></li>
+            <li>+ α<sub>1</sub>-Block: <span class="ov-drug" data-drug="Carvedilol">Carvedilol</span>, <span class="ov-drug" data-drug="Labetalol">Labetalol</span></li>
             <li>+ Kl. III (K<sup>+</sup>↓): <span class="ov-drug" data-drug="Sotalol">Sotalol</span></li>
           </ul>
         </td>
@@ -1519,10 +1562,10 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Mit ISA</span><span class="ov-badge">Partialagonist</span></div>
-            <div class="ov-sub">intrinsische sympathomimet. Aktivität</div>
+            <div class="ov-sub">intrins. sympathomimet. Aktivität · kein Prognosevorteil bei KHK/HI</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Pindolol">Pindolol</span>, <span class="ov-drug" data-drug="Oxprenolol">Oxprenolol</span>, <span class="ov-drug" data-drug="Celiprolol">Celiprolol</span></td>
+        <td><span class="ov-drug" data-drug="Pindolol">Pindolol</span>, <span class="ov-drug" data-drug="Oxprenolol">Oxprenolol</span>, <span class="ov-drug" data-drug="Celiprolol">Celiprolol</span> <span class="ov-flag ov-flag-old">klinisch obsolet</span></td>
       </tr>
     </tbody>
   </table>
@@ -1562,14 +1605,15 @@ export const DIAGRAMS = {
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>α<sub>2</sub></span><span class="ov-badge">selektiv</span></div>
+            <div class="ov-stack-head"><span>α<sub>2</sub> / I<sub>1</sub></span><span class="ov-badge">zentral / Auge</span></div>
             <div class="ov-sub">G<sub>i</sub> · präsynapt. Autorezeptor → NA↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Zentral (NA↓): <span class="ov-drug" data-drug="Clonidin">Clonidin</span>, <span class="ov-drug" data-drug="Moxonidin">Moxonidin</span>, <span class="ov-drug" data-drug="Methyldopa">Methyldopa</span></li>
-            <li>Auge: <span class="ov-drug" data-drug="Brimonidin">Brimonidin</span></li>
+            <li>Zentral α<sub>2</sub> (NA↓): <span class="ov-drug" data-drug="Clonidin">Clonidin</span>, <span class="ov-drug" data-drug="Methyldopa">Methyldopa</span></li>
+            <li>Imidazolin-I<sub>1</sub> (geringe α<sub>2</sub>-Affinität): <span class="ov-drug" data-drug="Moxonidin">Moxonidin</span></li>
+            <li>Auge (α<sub>2</sub>): <span class="ov-drug" data-drug="Brimonidin">Brimonidin</span></li>
           </ul>
         </td>
         <td><span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span>, <span class="ov-drug" data-drug="Yohimbin">Yohimbin</span></td>
@@ -1603,7 +1647,7 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Kurz: <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span></li>
+            <li>Kurz: <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span> <span class="ov-flag ov-flag-old">Asthma nicht empf.</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span></li>
             <li>Lang: <span class="ov-drug" data-drug="Formoterol">Formoterol</span>, <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span></li>
           </ul>
         </td>
@@ -1622,17 +1666,17 @@ export const DIAGRAMS = {
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>α + β</span><span class="ov-badge">unselektiv</span></div>
-            <div class="ov-sub">Katecholamine · Indirekte · gemischt</div>
+            <div class="ov-stack-head"><span>α + β</span><span class="ov-badge">gemischt</span></div>
+            <div class="ov-sub">Katecholamine · Indirekte · α<sub>1</sub> + β<sub>1</sub>/β<sub>2</sub>-Blocker</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Direkt: <span class="ov-drug" data-drug="Noradrenalin">Noradrenalin</span>, <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span>, <span class="ov-drug" data-drug="Dopamin">Dopamin</span></li>
+            <li>Direkt (α + β): <span class="ov-drug" data-drug="Noradrenalin">Noradrenalin</span>, <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span>, <span class="ov-drug" data-drug="Dopamin">Dopamin</span></li>
             <li>Indirekt (NA↑): <span class="ov-drug" data-drug="Ephedrin">Ephedrin</span>, <span class="ov-drug" data-drug="Amphetamin">Amphetamin</span>, <span class="ov-drug" data-drug="Tyramin">Tyramin</span>, <span class="ov-drug" data-drug="Kokain">Kokain</span></li>
           </ul>
         </td>
-        <td><span class="ov-drug" data-drug="Carvedilol">Carvedilol</span>, <span class="ov-drug" data-drug="Labetalol">Labetalol</span></td>
+        <td>α<sub>1</sub> + β<sub>1</sub>/β<sub>2</sub> (kein α<sub>2</sub>-Block): <span class="ov-drug" data-drug="Carvedilol">Carvedilol</span>, <span class="ov-drug" data-drug="Labetalol">Labetalol</span></td>
       </tr>
     </tbody>
   </table>
@@ -1689,7 +1733,7 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Quartär (peripher): <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span>, <span class="ov-drug" data-drug="Pyridostigmin">Pyridostigmin</span>, <span class="ov-drug" data-drug="Edrophonium">Edrophonium</span></li>
+            <li>Quartär (peripher): <span class="ov-drug" data-drug="Neostigmin">Neostigmin</span>, <span class="ov-drug" data-drug="Pyridostigmin">Pyridostigmin</span>, <span class="ov-drug" data-drug="Edrophonium">Edrophonium</span> <span class="ov-flag ov-flag-old">historisch</span></li>
             <li>Tertiär (ZNS): <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span>, <span class="ov-drug" data-drug="Donepezil">Donepezil</span>, <span class="ov-drug" data-drug="Rivastigmin">Rivastigmin</span>, <span class="ov-drug" data-drug="Galantamin">Galantamin</span></li>
             <li>Irreversibel: Organophosphate</li>
           </ul>
@@ -1700,11 +1744,16 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>N<sub>M</sub></span><span class="ov-badge">selektiv</span></div>
-            <div class="ov-sub">Motorische Endplatte · Skelettmuskel</div>
+            <div class="ov-sub">Motorische Endplatte · Skelettmuskel (Dellas Kap. 02 / 45)</div>
           </div>
         </th>
         <td>Depolarisierend: <span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span> / <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span></td>
-        <td>Nicht-depolarisierend: <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Pancuronium">Pancuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span></td>
+        <td>
+          <ul class="ov-cell-list">
+            <li>Nicht-depol.: <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Pancuronium">Pancuronium</span> <span class="ov-flag ov-flag-old">a. H.</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span></li>
+            <li>Reversierung (Rocuronium/Vecuronium): <span class="ov-drug" data-drug="Sugammadex">Sugammadex</span></li>
+          </ul>
+        </td>
       </tr>
       <tr>
         <th scope="row">
@@ -1768,7 +1817,7 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Aminoglykoside (zidal): <span class="ov-drug" data-drug="Gentamicin">Gentamicin</span>, <span class="ov-drug" data-drug="Amikacin">Amikacin</span>, <span class="ov-drug" data-drug="Streptomycin">Streptomycin</span></li>
+            <li>Aminoglykoside (zidal): <span class="ov-drug" data-drug="Gentamicin">Gentamicin</span>, <span class="ov-drug" data-drug="Amikacin">Amikacin</span>, <span class="ov-drug" data-drug="Streptomycin">Streptomycin</span> <span class="ov-flag ov-flag-old">Reserve / TB</span></li>
             <li>Tetracycline (statisch): <span class="ov-drug" data-drug="Doxycyclin">Doxycyclin</span>, <span class="ov-drug" data-drug="Tetracyclin">Tetracyclin</span></li>
           </ul>
         </td>
@@ -1790,15 +1839,15 @@ export const DIAGRAMS = {
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>DNA, RNA &amp; Folsäure</span><span class="ov-badge">bakterizid</span></div>
+            <div class="ov-stack-head"><span>DNA, RNA &amp; Folsäure</span><span class="ov-badge">zidal / statisch</span></div>
             <div class="ov-sub">Gyrase · RNA-Pol. · DHFR</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Fluorchinolone: <span class="ov-drug" data-drug="Ciprofloxacin">Ciprofloxacin</span>, <span class="ov-drug" data-drug="Levofloxacin">Levofloxacin</span>, <span class="ov-drug" data-drug="Moxifloxacin">Moxifloxacin</span></li>
-            <li>DNA / RNA: <span class="ov-drug" data-drug="Metronidazol">Metronidazol</span>, <span class="ov-drug" data-drug="Nitrofurantoin">Nitrofurantoin</span>, <span class="ov-drug" data-drug="Rifampicin">Rifampicin</span></li>
-            <li>Folsäure: <span class="ov-drug" data-drug="Trimethoprim">Trimethoprim</span> + <span class="ov-drug" data-drug="Sulfamethoxazol">Sulfamethoxazol</span> (<span class="ov-drug" data-drug="Cotrimoxazol">Cotrimoxazol</span>)</li>
+            <li>Fluorchinolone (zidal; <span class="ov-flag ov-flag-old">RHB: keine Erstlinie</span>): <span class="ov-drug" data-drug="Ciprofloxacin">Ciprofloxacin</span>, <span class="ov-drug" data-drug="Levofloxacin">Levofloxacin</span>, <span class="ov-drug" data-drug="Moxifloxacin">Moxifloxacin</span></li>
+            <li>DNA / RNA: <span class="ov-drug" data-drug="Metronidazol">Metronidazol</span> (zidal), <span class="ov-drug" data-drug="Rifampicin">Rifampicin</span> (zidal), <span class="ov-drug" data-drug="Nitrofurantoin">Nitrofurantoin</span> (statisch, Dellas S. 255)</li>
+            <li>Folsäure (Einzelstoffe statisch, Kombi teils zidal): <span class="ov-drug" data-drug="Trimethoprim">Trimethoprim</span> + <span class="ov-drug" data-drug="Sulfamethoxazol">Sulfamethoxazol</span> (<span class="ov-drug" data-drug="Cotrimoxazol">Cotrimoxazol</span>)</li>
           </ul>
         </td>
       </tr>
@@ -1837,7 +1886,7 @@ export const DIAGRAMS = {
             <div class="ov-sub">Na<sup>+</sup>-Block · Repolarisation↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Chinidin">Chinidin</span>, <span class="ov-drug" data-drug="Ajmalin">Ajmalin</span>, <span class="ov-drug" data-drug="Procainamid">Procainamid</span></td>
+        <td><span class="ov-drug" data-drug="Chinidin">Chinidin</span> <span class="ov-flag ov-flag-old">Reserve</span>, <span class="ov-drug" data-drug="Ajmalin">Ajmalin</span>, <span class="ov-drug" data-drug="Procainamid">Procainamid</span> <span class="ov-flag ov-flag-old">a. H.</span></td>
       </tr>
       <tr>
         <th scope="row">
@@ -1846,7 +1895,7 @@ export const DIAGRAMS = {
             <div class="ov-sub">Na<sup>+</sup>-Block · ischäm. Ventrikel</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Lidocain">Lidocain</span>, <span class="ov-drug" data-drug="Mexiletin">Mexiletin</span></td>
+        <td><span class="ov-drug" data-drug="Lidocain">Lidocain</span>, <span class="ov-drug" data-drug="Phenytoin">Phenytoin</span> (Dellas), <span class="ov-drug" data-drug="Mexiletin">Mexiletin</span></td>
       </tr>
       <tr>
         <th scope="row">
@@ -1873,7 +1922,7 @@ export const DIAGRAMS = {
             <div class="ov-sub">K<sup>+</sup>-Block · Refraktärzeit↑</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Amiodaron">Amiodaron</span>, <span class="ov-drug" data-drug="Dronedaron">Dronedaron</span>, <span class="ov-drug" data-drug="Sotalol">Sotalol</span></td>
+        <td><span class="ov-drug" data-drug="Amiodaron">Amiodaron</span>, <span class="ov-drug" data-drug="Dronedaron">Dronedaron</span> <span class="ov-flag ov-flag-old">KI: HI / perm. VHF</span>, <span class="ov-drug" data-drug="Sotalol">Sotalol</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
@@ -1926,8 +1975,8 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>SABA (kurz): <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span></li>
-            <li>LABA (lang): <span class="ov-drug" data-drug="Formoterol">Formoterol</span>, <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span>, <span class="ov-drug" data-drug="Indacaterol">Indacaterol</span></li>
+            <li>SABA (kurz): <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span>, <span class="ov-drug" data-drug="Fenoterol">Fenoterol</span> <span class="ov-flag ov-flag-old">Asthma nicht empf.</span>, <span class="ov-drug" data-drug="Terbutalin">Terbutalin</span></li>
+            <li>LABA (12 h): <span class="ov-drug" data-drug="Formoterol">Formoterol</span>, <span class="ov-drug" data-drug="Salmeterol">Salmeterol</span> · ULABA (24 h): <span class="ov-drug" data-drug="Indacaterol">Indacaterol</span></li>
           </ul>
         </td>
       </tr>
@@ -1949,13 +1998,13 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Antientzündlich</span><span class="ov-badge">Entzündung↓</span></div>
-            <div class="ov-sub">ICS · ${abbrHtml('CysLT<sub>1</sub>', 'Cysteinyl-Leukotrien-Rezeptor Typ 1 (Ziel von Montelukast)')}↓ · Anti-IgE / IL-5</div>
+            <div class="ov-sub">ICS · ${abbrHtml('CysLT<sub>1</sub>', 'Cysteinyl-Leukotrien-Rezeptor Typ 1 (Ziel von Montelukast)')}↓ · Anti-IgE / IL-5 / IL-4Rα / TSLP</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>ICS: <span class="ov-drug" data-drug="Budesonid">Budesonid</span>, <span class="ov-drug" data-drug="Fluticason">Fluticason</span>, <span class="ov-drug" data-drug="Beclometason">Beclometason</span></li>
-            <li>LTRA: <span class="ov-drug" data-drug="Montelukast">Montelukast</span> · Biologika: <span class="ov-drug" data-drug="Omalizumab">Omalizumab</span>, <span class="ov-drug" data-drug="Mepolizumab">Mepolizumab</span></li>
+            <li>ICS: <span class="ov-drug" data-drug="Budesonid">Budesonid</span>, <span class="ov-drug" data-drug="Fluticason">Fluticason</span>, <span class="ov-drug" data-drug="Beclometason">Beclometason</span> · LTRA: <span class="ov-drug" data-drug="Montelukast">Montelukast</span></li>
+            <li>Biologika: <span class="ov-drug" data-drug="Omalizumab">Omalizumab</span> (IgE), <span class="ov-drug" data-drug="Mepolizumab">Mepolizumab</span> (IL-5), <span class="ov-drug" data-drug="Dupilumab">Dupilumab</span> (IL-4Rα, auch COPD), <span class="ov-drug" data-drug="Tezepelumab">Tezepelumab</span> (TSLP)</li>
           </ul>
         </td>
       </tr>
@@ -1968,13 +2017,14 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>PDE↓: <span class="ov-drug" data-drug="Theophyllin">Theophyllin</span>, <span class="ov-drug" data-drug="Roflumilast">Roflumilast</span> (PDE-4)</li>
+            <li>PDE↓: <span class="ov-drug" data-drug="Theophyllin">Theophyllin</span> <span class="ov-flag ov-flag-old">obsolet / Reserve</span>, <span class="ov-drug" data-drug="Roflumilast">Roflumilast</span> (PDE-4)</li>
             <li>System. Steroid: <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>, <span class="ov-drug" data-drug="Prednison">Prednison</span></li>
           </ul>
         </td>
       </tr>
     </tbody>
   </table>
+  <div class="ov-note"><strong>GINA-Leitlinie (aktuell):</strong> Reine SABA-Monotherapie bei Asthma ist obsolet. Bevorzugter Reliever ab Stufe 1 ist niedrig dosiertes <strong>ICS + Formoterol</strong> (AIR/MART-Konzept).</div>
 </div>`,
   },
 
@@ -1999,13 +2049,13 @@ export const DIAGRAMS = {
             <div class="ov-sub">Gluconeogenese↓ · PPARγ (Sensitizer)</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Metformin">Metformin</span> · <span class="ov-drug" data-drug="Pioglitazon">Pioglitazon</span></td>
+        <td><span class="ov-drug" data-drug="Metformin">Metformin</span> · <span class="ov-drug" data-drug="Pioglitazon">Pioglitazon</span> <span class="ov-flag ov-flag-old">GKV-Ausschluss / HI-KI</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>SGLT-2-Hemmer</span><span class="ov-badge">Prox. Tubulus</span></div>
-            <div class="ov-sub">Glucosurie (SGLT-2↓)</div>
+            <div class="ov-sub">Glucosurie (SGLT-2↓) · Kardio-/Nephroprotektion</div>
           </div>
         </th>
         <td><span class="ov-drug" data-drug="Empagliflozin">Empagliflozin</span>, <span class="ov-drug" data-drug="Dapagliflozin">Dapagliflozin</span></td>
@@ -2014,12 +2064,12 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Inkretin-Achse</span><span class="ov-badge">Pankreas / Darm</span></div>
-            <div class="ov-sub">glukoseabh. Insulin↑ (GLP-1 / DPP-4↓)</div>
+            <div class="ov-sub">glukoseabh. Insulin↑ (GLP-1 / GIP / DPP-4↓)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>GLP-1-RA: <span class="ov-drug" data-drug="Semaglutid">Semaglutid</span>, <span class="ov-drug" data-drug="Liraglutid">Liraglutid</span>, <span class="ov-drug" data-drug="Exenatid">Exenatid</span></li>
+            <li>GLP-1-RA / dual GIP-GLP-1: <span class="ov-drug" data-drug="Semaglutid">Semaglutid</span>, <span class="ov-drug" data-drug="Liraglutid">Liraglutid</span>, <span class="ov-drug" data-drug="Exenatid">Exenatid</span> <span class="ov-flag ov-flag-old">kaum genutzt</span> · <span class="ov-drug" data-drug="Tirzepatid">Tirzepatid</span> (GIP/GLP-1)</li>
             <li>DPP-4↓: <span class="ov-drug" data-drug="Sitagliptin">Sitagliptin</span>, <span class="ov-drug" data-drug="Vildagliptin">Vildagliptin</span>, <span class="ov-drug" data-drug="Saxagliptin">Saxagliptin</span></li>
           </ul>
         </td>
@@ -2033,7 +2083,7 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>SH / Glinide: <span class="ov-drug" data-drug="Glibenclamid">Glibenclamid</span>, <span class="ov-drug" data-drug="Glimepirid">Glimepirid</span>, <span class="ov-drug" data-drug="Repaglinid">Repaglinid</span></li>
+            <li>SH / Glinide <span class="ov-flag ov-flag-old">Reserve / Hypoglykämie</span>: <span class="ov-drug" data-drug="Glibenclamid">Glibenclamid</span>, <span class="ov-drug" data-drug="Glimepirid">Glimepirid</span>, <span class="ov-drug" data-drug="Repaglinid">Repaglinid</span></li>
             <li>α-Glucosidase↓: <span class="ov-drug" data-drug="Acarbose">Acarbose</span></li>
           </ul>
         </td>
@@ -2048,12 +2098,13 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>Kurz: <span class="ov-drug" data-drug="Lispro">Lispro</span>, <span class="ov-drug" data-drug="Aspart">Aspart</span>, <span class="ov-drug" data-drug="Glulisin">Glulisin</span> · Normalinsulin · NPH</li>
-            <li>Basal: <span class="ov-drug" data-drug="Glargin">Glargin</span>, <span class="ov-drug" data-drug="Detemir">Detemir</span>, <span class="ov-drug" data-drug="Degludec">Degludec</span></li>
+            <li>Basal: <span class="ov-drug" data-drug="Glargin">Glargin</span>, <span class="ov-drug" data-drug="Degludec">Degludec</span>, <span class="ov-drug" data-drug="Detemir">Detemir</span> <span class="ov-flag ov-flag-old">a. H. seit 2025</span></li>
           </ul>
         </td>
       </tr>
     </tbody>
   </table>
+  <div class="ov-note"><strong>NVL Typ-2-Diabetes / ADA-EASD:</strong> Bei kardiovaskulärem Risiko, Herzinsuffizienz oder CKD stehen <strong>SGLT-2-Hemmer</strong> und <strong>GLP-1-RA</strong> direkt neben Metformin in der Erstlinie (Sulfonylharnstoffe nur noch Reserve).</div>
 </div>`,
   },
 
@@ -2096,7 +2147,7 @@ export const DIAGRAMS = {
             <div class="ov-sub">zentral analgetisch · antipyretisch</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Paracetamol">Paracetamol</span>, <span class="ov-drug" data-drug="Metamizol">Metamizol</span></td>
+        <td><span class="ov-drug" data-drug="Paracetamol">Paracetamol</span>, <span class="ov-drug" data-drug="Metamizol">Metamizol</span> <span class="ov-flag ov-flag-old">RHB: Agranulozytose</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
@@ -2107,8 +2158,8 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Schwach (II): <span class="ov-drug" data-drug="Tramadol">Tramadol</span>, <span class="ov-drug" data-drug="Tilidin">Tilidin</span>, <span class="ov-drug" data-drug="Codein">Codein</span></li>
-            <li>Stark (III): <span class="ov-drug" data-drug="Morphin">Morphin</span>, <span class="ov-drug" data-drug="Hydromorphon">Hydromorphon</span>, <span class="ov-drug" data-drug="Oxycodon">Oxycodon</span>, <span class="ov-drug" data-drug="Fentanyl">Fentanyl</span>, <span class="ov-drug" data-drug="Buprenorphin">Buprenorphin</span>, <span class="ov-drug" data-drug="Methadon">Methadon</span>, <span class="ov-drug" data-drug="Levomethadon">Levomethadon</span>, <span class="ov-drug" data-drug="Pethidin">Pethidin</span></li>
+            <li>Schwach (II): <span class="ov-drug" data-drug="Tramadol">Tramadol</span>, <span class="ov-drug" data-drug="Tilidin">Tilidin</span>, <span class="ov-drug" data-drug="Codein">Codein</span> <span class="ov-flag ov-flag-old">KI &lt; 12 J.</span></li>
+            <li>Stark (III): <span class="ov-drug" data-drug="Morphin">Morphin</span>, <span class="ov-drug" data-drug="Hydromorphon">Hydromorphon</span>, <span class="ov-drug" data-drug="Oxycodon">Oxycodon</span>, <span class="ov-drug" data-drug="Fentanyl">Fentanyl</span>, <span class="ov-drug" data-drug="Buprenorphin">Buprenorphin</span> (Partialag.), <span class="ov-drug" data-drug="Methadon">Methadon</span>, <span class="ov-drug" data-drug="Levomethadon">Levomethadon</span>, <span class="ov-drug" data-drug="Pethidin">Pethidin</span> <span class="ov-flag ov-flag-old">obsolet (Norpethidin)</span></li>
             <li>Antagonist: <span class="ov-drug" data-drug="Naloxon">Naloxon</span></li>
           </ul>
         </td>
@@ -2159,8 +2210,8 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Nitrate: <span class="ov-drug" data-drug="Nitroglycerin">Nitroglycerin</span>, <span class="ov-drug" data-drug="Isosorbiddinitrat">ISDN</span>, <span class="ov-drug" data-drug="Isosorbidmononitrat">ISMN</span></li>
-            <li>Direkt (Prodrug): <span class="ov-drug" data-drug="Molsidomin">Molsidomin</span></li>
+            <li>Nitrate: <span class="ov-drug" data-drug="Nitroglycerin">Nitroglycerin</span> (GTN), <span class="ov-drug" data-drug="Isosorbiddinitrat">ISDN</span>, <span class="ov-drug" data-drug="Isosorbidmononitrat">ISMN</span></li>
+            <li>Sydnonimin (Prodrug → SIN-1, direkte NO-Freisetzung, keine Toleranz): <span class="ov-drug" data-drug="Molsidomin">Molsidomin</span></li>
           </ul>
         </td>
       </tr>
@@ -2182,7 +2233,7 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>${abbrHtml('K<sub>ATP</sub>', 'ATP-abhängiger Kaliumkanal (z. B. in pankreatischen β-Zellen und Gefäßmuskulatur)')}-Öffner: <span class="ov-drug" data-drug="Minoxidil">Minoxidil</span>, <span class="ov-drug" data-drug="Diazoxid">Diazoxid</span></li>
+            <li>${abbrHtml('K<sub>ATP</sub>', 'ATP-abhängiger Kaliumkanal (z. B. in pankreatischen β-Zellen und Gefäßmuskulatur)')}-Öffner: <span class="ov-drug" data-drug="Minoxidil">Minoxidil</span>, <span class="ov-drug" data-drug="Diazoxid">Diazoxid</span> <span class="ov-flag ov-flag-old">Hypertonie obsolet (Insulinom)</span></li>
             <li>Direkt: <span class="ov-drug" data-drug="Hydralazin">Hydralazin</span> / <span class="ov-drug" data-drug="Dihydralazin">Dihydralazin</span></li>
           </ul>
         </td>
@@ -2191,10 +2242,10 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>PAH-Vasodilatatoren</span><span class="ov-badge">Pulmonal</span></div>
-            <div class="ov-sub">PDE-5↓ bzw. Endothelin-Block · PAP↓</div>
+            <div class="ov-sub">PDE-5↓ · Endothelin-Block · sGC↑ · PGI<sub>2</sub></div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Sildenafil">Sildenafil</span>, <span class="ov-drug" data-drug="Bosentan">Bosentan</span></td>
+        <td><span class="ov-drug" data-drug="Sildenafil">Sildenafil</span>, <span class="ov-drug" data-drug="Bosentan">Bosentan</span>, <span class="ov-drug" data-drug="Riociguat">Riociguat</span> (sGC↑), <span class="ov-drug" data-drug="Iloprost">Iloprost</span> (PGI<sub>2</sub>)</td>
       </tr>
     </tbody>
   </table>
@@ -2202,7 +2253,7 @@ export const DIAGRAMS = {
   },
 
   'zytostatika-schema': {
-    title: 'Kurzübersicht: Zytostatika',
+    title: 'Kurzübersicht: Zytostatika & Immuntherapie',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2284,6 +2335,15 @@ export const DIAGRAMS = {
         </th>
         <td><span class="ov-drug" data-drug="Imatinib">Imatinib</span>, <span class="ov-drug" data-drug="Trastuzumab">Trastuzumab</span>, <span class="ov-drug" data-drug="Bortezomib">Bortezomib</span></td>
       </tr>
+      <tr class="ov-row-group">
+        <th scope="row">
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>Checkpoint-Inhibitoren</span><span class="ov-badge">Immuntherapie</span></div>
+            <div class="ov-sub">PD-1 / CTLA-4↓ → T-Zell-Aktivierung↑</div>
+          </div>
+        </th>
+        <td><span class="ov-drug" data-drug="Pembrolizumab">Pembrolizumab</span> (PD-1), <span class="ov-drug" data-drug="Nivolumab">Nivolumab</span> (PD-1), <span class="ov-drug" data-drug="Ipilimumab">Ipilimumab</span> (CTLA-4)</td>
+      </tr>
     </tbody>
   </table>
 </div>`,
@@ -2313,7 +2373,7 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>PPI: <span class="ov-drug" data-drug="Omeprazol">Omeprazol</span>, <span class="ov-drug" data-drug="Pantoprazol">Pantoprazol</span>, <span class="ov-drug" data-drug="Esomeprazol">Esomeprazol</span></li>
-            <li>H<sub>2</sub>-Blocker: <span class="ov-drug" data-drug="Famotidin">Famotidin</span>, <span class="ov-drug" data-drug="Ranitidin">Ranitidin</span>, <span class="ov-drug" data-drug="Cimetidin">Cimetidin</span></li>
+            <li>H<sub>2</sub>-Blocker: <span class="ov-drug" data-drug="Famotidin">Famotidin</span>, <span class="ov-drug" data-drug="Ranitidin">Ranitidin</span> <span class="ov-flag ov-flag-old">a. H. (NDMA)</span>, <span class="ov-drug" data-drug="Cimetidin">Cimetidin</span> <span class="ov-flag ov-flag-old">obsolet (CYP↓)</span></li>
             <li>Mukosaschutz: <span class="ov-drug" data-drug="Sucralfat">Sucralfat</span>, <span class="ov-drug" data-drug="Misoprostol">Misoprostol</span> (PGE<sub>1</sub>)</li>
           </ul>
         </td>
@@ -2328,7 +2388,7 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>5-HT<sub>3</sub> / NK<sub>1</sub> / Steroid: <span class="ov-drug" data-drug="Ondansetron">Ondansetron</span>, <span class="ov-drug" data-drug="Aprepitant">Aprepitant</span>, <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></li>
-            <li>D<sub>2</sub>-Antag.: <span class="ov-drug" data-drug="Metoclopramid">Metoclopramid</span> (ZNS), <span class="ov-drug" data-drug="Domperidon">Domperidon</span> (peripher)</li>
+            <li>D<sub>2</sub>-Antag.: <span class="ov-drug" data-drug="Metoclopramid">Metoclopramid</span> (ZNS, max. 5 d), <span class="ov-drug" data-drug="Domperidon">Domperidon</span> (peripher, QT↑)</li>
             <li>H<sub>1</sub> / M: <span class="ov-drug" data-drug="Dimenhydrinat">Dimenhydrinat</span>, <span class="ov-drug" data-drug="Diphenhydramin">Diphenhydramin</span>, <span class="ov-drug" data-drug="Scopolamin">Scopolamin</span></li>
           </ul>
         </td>
@@ -2391,8 +2451,8 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>Polyene (Poren): <span class="ov-drug" data-drug="Amphotericin B">Amphotericin B</span>, <span class="ov-drug" data-drug="Nystatin">Nystatin</span></li>
-            <li>Azole (CYP51↓): <span class="ov-drug" data-drug="Fluconazol">Fluconazol</span>, <span class="ov-drug" data-drug="Itraconazol">Itraconazol</span>, <span class="ov-drug" data-drug="Voriconazol">Voriconazol</span>, <span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span></li>
-            <li>Zellwand / DNA / Spezial: <span class="ov-drug" data-drug="Caspofungin">Caspofungin</span>, <span class="ov-drug" data-drug="Flucytosin">Flucytosin</span>, <span class="ov-drug" data-drug="Terbinafin">Terbinafin</span>, <span class="ov-drug" data-drug="Griseofulvin">Griseofulvin</span></li>
+            <li>Azole (CYP51↓): <span class="ov-drug" data-drug="Fluconazol">Fluconazol</span>, <span class="ov-drug" data-drug="Itraconazol">Itraconazol</span>, <span class="ov-drug" data-drug="Voriconazol">Voriconazol</span>, <span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span> <span class="ov-flag ov-flag-old">nur topisch / Cushing</span></li>
+            <li>Zellwand / DNA / Spezial: <span class="ov-drug" data-drug="Caspofungin">Caspofungin</span>, <span class="ov-drug" data-drug="Flucytosin">Flucytosin</span>, <span class="ov-drug" data-drug="Terbinafin">Terbinafin</span>, <span class="ov-drug" data-drug="Griseofulvin">Griseofulvin</span> <span class="ov-flag ov-flag-old">a. H.</span></li>
           </ul>
         </td>
       </tr>
@@ -2406,7 +2466,7 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>Herpes / CMV: <span class="ov-drug" data-drug="Aciclovir">Aciclovir</span>, <span class="ov-drug" data-drug="Ganciclovir">Ganciclovir</span>, <span class="ov-drug" data-drug="Foscarnet">Foscarnet</span></li>
-            <li>Influenza: <span class="ov-drug" data-drug="Oseltamivir">Oseltamivir</span>, <span class="ov-drug" data-drug="Amantadin">Amantadin</span></li>
+            <li>Influenza: <span class="ov-drug" data-drug="Oseltamivir">Oseltamivir</span>, <span class="ov-drug" data-drug="Amantadin">Amantadin</span> <span class="ov-flag ov-flag-old">Influenza obsolet</span></li>
           </ul>
         </td>
       </tr>
@@ -2414,13 +2474,13 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>HIV-Therapie (ART)</span><span class="ov-badge">Retroviren</span></div>
-            <div class="ov-sub">NRTI · NNRTI · PI · INSTI</div>
+            <div class="ov-sub">NRTI · NNRTI · PI · INSTI (Standard: INSTI + 2 NRTI)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>NRTI / NNRTI: <span class="ov-drug" data-drug="Zidovudin">Zidovudin</span>, <span class="ov-drug" data-drug="Lamivudin">Lamivudin</span>, <span class="ov-drug" data-drug="Tenofovir">Tenofovir</span>, <span class="ov-drug" data-drug="Didanosin">Didanosin</span> · <span class="ov-drug" data-drug="Efavirenz">Efavirenz</span></li>
-            <li>PI / INSTI: <span class="ov-drug" data-drug="Ritonavir">Ritonavir</span> · <span class="ov-drug" data-drug="Dolutegravir">Dolutegravir</span>, <span class="ov-drug" data-drug="Raltegravir">Raltegravir</span></li>
+            <li>NRTI / NNRTI: <span class="ov-drug" data-drug="Tenofovir">Tenofovir</span>, <span class="ov-drug" data-drug="Emtricitabin">Emtricitabin</span>, <span class="ov-drug" data-drug="Lamivudin">Lamivudin</span>, <span class="ov-drug" data-drug="Zidovudin">Zidovudin</span> <span class="ov-flag ov-flag-old">Reserve</span>, <span class="ov-drug" data-drug="Didanosin">Didanosin</span> <span class="ov-flag ov-flag-old">a. H.</span> · <span class="ov-drug" data-drug="Efavirenz">Efavirenz</span></li>
+            <li>PI / INSTI: <span class="ov-drug" data-drug="Ritonavir">Ritonavir</span> · <span class="ov-drug" data-drug="Dolutegravir">Dolutegravir</span>, <span class="ov-drug" data-drug="Bictegravir">Bictegravir</span>, <span class="ov-drug" data-drug="Raltegravir">Raltegravir</span></li>
           </ul>
         </td>
       </tr>
@@ -2433,8 +2493,8 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Würmer / Skabies: <span class="ov-drug" data-drug="Praziquantel">Praziquantel</span>, <span class="ov-drug" data-drug="Niclosamid">Niclosamid</span>, <span class="ov-drug" data-drug="Albendazol">Albendazol</span>, <span class="ov-drug" data-drug="Mebendazol">Mebendazol</span>, <span class="ov-drug" data-drug="Pyrantel">Pyrantel</span>, <span class="ov-drug" data-drug="Ivermectin">Ivermectin</span></li>
-            <li>Malaria: <span class="ov-drug" data-drug="Chloroquin">Chloroquin</span></li>
+            <li>Würmer / Skabies: <span class="ov-drug" data-drug="Praziquantel">Praziquantel</span>, <span class="ov-drug" data-drug="Niclosamid">Niclosamid</span> <span class="ov-flag ov-flag-old">Reserve</span>, <span class="ov-drug" data-drug="Albendazol">Albendazol</span>, <span class="ov-drug" data-drug="Mebendazol">Mebendazol</span>, <span class="ov-drug" data-drug="Pyrantel">Pyrantel</span>, <span class="ov-drug" data-drug="Ivermectin">Ivermectin</span></li>
+            <li>Malaria: <span class="ov-drug" data-drug="Artemether">Artemether</span>/<span class="ov-drug" data-drug="Lumefantrin">Lumefantrin</span> (ACT, 1. Wahl), <span class="ov-drug" data-drug="Atovaquon">Atovaquon</span>/<span class="ov-drug" data-drug="Proguanil">Proguanil</span> · <span class="ov-drug" data-drug="Chloroquin">Chloroquin</span> <span class="ov-flag ov-flag-old">P. falc. resistent</span></li>
           </ul>
         </td>
       </tr>
@@ -2475,13 +2535,13 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>BZD &amp; Trizyklika</span><span class="ov-badge">ZNS</span></div>
-            <div class="ov-sub">GABA<sub>A</sub> · Na<sup>+</sup>-Kanal-Block</div>
+            <div class="ov-sub">GABA<sub>A</sub> · Na<sup>+</sup>-Kanal-Block / M-Block</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>Benzodiazepine → <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span></li>
-            <li>Trizyklika (<span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>) → Na-Hydrogencarbonat</li>
+            <li>Trizyklika (<span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>) → Na-Hydrogencarbonat (QRS↑) · <span class="ov-drug" data-drug="Physostigmin">Physostigmin</span> (anticholinerg, Dellas)</li>
           </ul>
         </td>
       </tr>
@@ -2503,28 +2563,29 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Kardio &amp; Gerinnung</span><span class="ov-badge">Herz / Blut</span></div>
-            <div class="ov-sub">Digitalis · β-Blocker · Heparin · VKA</div>
+            <div class="ov-sub">Digitalis · β-Blocker · Heparin · VKA · DOAK</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li><span class="ov-drug" data-drug="Digoxin">Digoxin</span> → Digoxin-Fab · β-Blocker → <span class="ov-drug" data-drug="Glucagon">Glucagon</span></li>
-            <li>Heparin → <span class="ov-drug" data-drug="Protamin">Protamin</span> · VKA → <span class="ov-drug" data-drug="Vitamin K">Vitamin K</span></li>
+            <li>Heparin → <span class="ov-drug" data-drug="Protamin">Protamin</span> · VKA → <span class="ov-drug" data-drug="Vitamin K">Vitamin K</span> (akute Blutung: <span class="ov-drug" data-drug="PPSB">PPSB</span>)</li>
+            <li>DOAK: <span class="ov-drug" data-drug="Dabigatran">Dabigatran</span> → <span class="ov-drug" data-drug="Idarucizumab">Idarucizumab</span> · Xa-Hemmer → <span class="ov-drug" data-drug="Andexanet alfa">Andexanet alfa</span></li>
           </ul>
         </td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Alkohole, Cyanid &amp; MH</span><span class="ov-badge">Notfall</span></div>
-            <div class="ov-sub">${abbrHtml('ADH', 'Alkoholdehydrogenase (wandelt Methanol/Ethylenglykol in toxische Metaboliten um; Ziel von Fomepizol)')} · Atmungskette · Met-Hb · RYR1</div>
+            <div class="ov-stack-head"><span>Alkohole, Gase, Pilze &amp; MH</span><span class="ov-badge">Notfall</span></div>
+            <div class="ov-sub">${abbrHtml('ADH', 'Alkoholdehydrogenase (wandelt Methanol/Ethylenglykol in toxische Metaboliten um; Ziel von Fomepizol)')} · Atmungskette · CO · Met-Hb · Amatoxin · RYR1</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Methanol / Glykol → <span class="ov-drug" data-drug="Fomepizol">Fomepizol</span> / <span class="ov-drug" data-drug="Ethanol">Ethanol</span></li>
-            <li>Cyanid → <span class="ov-drug" data-drug="Hydroxocobalamin">Hydroxocobalamin</span> · <span class="ov-drug" data-drug="4-DMAP">4-DMAP</span> + <span class="ov-drug" data-drug="Natriumthiosulfat">Natriumthiosulfat</span></li>
-            <li>Met-Hb → <span class="ov-drug" data-drug="Methylenblau">Methylenblau</span> · MH → <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span></li>
+            <li>Methanol / Glykol → <span class="ov-drug" data-drug="Fomepizol">Fomepizol</span> / <span class="ov-drug" data-drug="Ethanol">Ethanol</span> · CO → 100 % O<sub>2</sub> (ggf. hyperbar)</li>
+            <li>Cyanid → <span class="ov-drug" data-drug="Hydroxocobalamin">Hydroxocobalamin</span> (1. Wahl) · <span class="ov-drug" data-drug="4-DMAP">4-DMAP</span> <span class="ov-flag ov-flag-old">2. Wahl</span> + <span class="ov-drug" data-drug="Natriumthiosulfat">Natriumthiosulfat</span></li>
+            <li>Met-Hb → <span class="ov-drug" data-drug="Toluidinblau">Toluidinblau</span> / <span class="ov-drug" data-drug="Methylenblau">Methylenblau</span> · MH → <span class="ov-drug" data-drug="Dantrolen">Dantrolen</span> · Knollenblätterpilz → <span class="ov-drug" data-drug="Silymarin">Silibinin</span></li>
           </ul>
         </td>
       </tr>
@@ -2537,8 +2598,8 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Fe → <span class="ov-drug" data-drug="Deferoxamin">Deferoxamin</span> · Pb → <span class="ov-drug" data-drug="EDTA">Ca-Na<sub>2</sub>-EDTA</span> / <span class="ov-drug" data-drug="DMSA">DMSA</span></li>
-            <li>Hg / As → <span class="ov-drug" data-drug="DMPS">DMPS</span>, <span class="ov-drug" data-drug="Dimercaprol">Dimercaprol</span> · Cu → <span class="ov-drug" data-drug="Penicillamin">Penicillamin</span></li>
+            <li>Fe → <span class="ov-drug" data-drug="Deferoxamin">Deferoxamin</span> · Pb → <span class="ov-drug" data-drug="EDTA">Ca-Na<sub>2</sub>-EDTA</span> / <span class="ov-drug" data-drug="DMSA">DMSA</span> / <span class="ov-drug" data-drug="DMPS">DMPS</span></li>
+            <li>Hg / As → <span class="ov-drug" data-drug="DMPS">DMPS</span>, <span class="ov-drug" data-drug="Dimercaprol">Dimercaprol</span> <span class="ov-flag ov-flag-old">obsolet / Reserve</span> · Cu → <span class="ov-drug" data-drug="Penicillamin">Penicillamin</span></li>
           </ul>
         </td>
       </tr>
@@ -2548,11 +2609,11 @@ export const DIAGRAMS = {
   },
 
   'antiepileptika-schema': {
-    title: 'Kurzübersicht: Antiepileptika zum Einsortieren',
+    title: 'Kurzübersicht: Antikonvulsiva / Anfallssuppressiva (Dellas Kap. 21 · 42)',
     caption: '',
     defaultOpen: true,
     svg: `
-<div class="ov-matrix-wrap" role="region" aria-label="Antiepileptika-Kurzübersicht">
+<div class="ov-matrix-wrap" role="region" aria-label="Antikonvulsiva- und Anfallssuppressiva-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
@@ -2568,7 +2629,7 @@ export const DIAGRAMS = {
             <div class="ov-sub">spannungsabh. Na<sup>+</sup>-Kanäle↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Phenytoin">Phenytoin</span>, <span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span>, <span class="ov-drug" data-drug="Oxcarbazepin">Oxcarbazepin</span>, <span class="ov-drug" data-drug="Lacosamid">Lacosamid</span>, <span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span></td>
+        <td><span class="ov-drug" data-drug="Phenytoin">Phenytoin</span> <span class="ov-flag ov-flag-old">Reserve / 0. Ord.</span>, <span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span>, <span class="ov-drug" data-drug="Oxcarbazepin">Oxcarbazepin</span>, <span class="ov-drug" data-drug="Lacosamid">Lacosamid</span>, <span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span></td>
       </tr>
       <tr>
         <th scope="row">
@@ -2603,12 +2664,13 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>BZD: <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span>, <span class="ov-drug" data-drug="Diazepam">Diazepam</span>, <span class="ov-drug" data-drug="Midazolam">Midazolam</span>, <span class="ov-drug" data-drug="Clonazepam">Clonazepam</span></li>
-            <li>Weitere: <span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span>, <span class="ov-drug" data-drug="Vigabatrin">Vigabatrin</span>, <span class="ov-drug" data-drug="Tiagabin">Tiagabin</span></li>
+            <li>Weitere: <span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span>, <span class="ov-drug" data-drug="Vigabatrin">Vigabatrin</span> <span class="ov-flag ov-flag-old">Reserve: West-Syndr.</span>, <span class="ov-drug" data-drug="Tiagabin">Tiagabin</span> <span class="ov-flag ov-flag-old">a. H. seit 2013</span></li>
           </ul>
         </td>
       </tr>
     </tbody>
   </table>
+  <div class="ov-note"><strong>DGN-Leitlinie &amp; Sicherheit:</strong> Moderne Bezeichnung „Anfallssuppressiva“ (ASM). <strong>Valproat</strong> ist streng teratogen (Verhütungsprogramm bei Frauen) und unterliegt seit 2024 einem <strong>Rote-Hand-Brief auch für Männer</strong> (potenzielles Risiko für Entwicklungsstörungen bei Zeugung unter Therapie + 3 Monate danach).</div>
 </div>`,
   },
 
@@ -2652,16 +2714,25 @@ export const DIAGRAMS = {
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Biologika (bDMARDs)</span><span class="ov-badge">Antikörper</span></div>
+            <div class="ov-stack-head"><span>Biologika (bDMARDs)</span><span class="ov-badge">AK &amp; Fusionsprotein</span></div>
             <div class="ov-sub">TNF-α · CD20 · IL-6R · CD25</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>TNF-α↓: <span class="ov-drug" data-drug="Infliximab">Infliximab</span>, <span class="ov-drug" data-drug="Adalimumab">Adalimumab</span>, <span class="ov-drug" data-drug="Etanercept">Etanercept</span></li>
-            <li>Weitere: <span class="ov-drug" data-drug="Rituximab">Rituximab</span> (CD20), <span class="ov-drug" data-drug="Tocilizumab">Tocilizumab</span> (IL-6R), <span class="ov-drug" data-drug="Basiliximab">Basiliximab</span> (CD25)</li>
+            <li>TNF-α↓: <span class="ov-drug" data-drug="Infliximab">Infliximab</span> (AK), <span class="ov-drug" data-drug="Adalimumab">Adalimumab</span> (AK), <span class="ov-drug" data-drug="Etanercept">Etanercept</span> (TNF-R-Fc-Fusionsprotein)</li>
+            <li>Weitere AK: <span class="ov-drug" data-drug="Rituximab">Rituximab</span> (CD20), <span class="ov-drug" data-drug="Tocilizumab">Tocilizumab</span> (IL-6R), <span class="ov-drug" data-drug="Basiliximab">Basiliximab</span> (CD25)</li>
           </ul>
         </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <div class="ov-stack">
+            <div class="ov-stack-head"><span>JAK-Inhibitoren (tsDMARDs)</span><span class="ov-badge">oral</span></div>
+            <div class="ov-sub">JAK-STAT-Signalweg↓ (Zytokin-Signal↓)</div>
+          </div>
+        </th>
+        <td><span class="ov-drug" data-drug="Baricitinib">Baricitinib</span>, <span class="ov-drug" data-drug="Upadacitinib">Upadacitinib</span>, <span class="ov-drug" data-drug="Tofacitinib">Tofacitinib</span></td>
       </tr>
       <tr>
         <th scope="row">
@@ -2695,13 +2766,14 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>LDL-Senker</span><span class="ov-badge">Leber / Darm</span></div>
-            <div class="ov-sub">HMG-CoA↓ · NPC1L1↓ · PCSK9↓</div>
+            <div class="ov-sub">HMG-CoA↓ · ACL↓ · NPC1L1↓ · PCSK9↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>Statine: <span class="ov-drug" data-drug="Atorvastatin">Atorvastatin</span>, <span class="ov-drug" data-drug="Simvastatin">Simvastatin</span>, <span class="ov-drug" data-drug="Rosuvastatin">Rosuvastatin</span>, <span class="ov-drug" data-drug="Pravastatin">Pravastatin</span>, <span class="ov-drug" data-drug="Lovastatin">Lovastatin</span></li>
-            <li>NPC1L1↓ / PCSK9↓: <span class="ov-drug" data-drug="Ezetimib">Ezetimib</span> · <span class="ov-drug" data-drug="Alirocumab">Alirocumab</span>, <span class="ov-drug" data-drug="Evolocumab">Evolocumab</span></li>
+            <li>NPC1L1↓ / ACL↓: <span class="ov-drug" data-drug="Ezetimib">Ezetimib</span> · <span class="ov-drug" data-drug="Bempedoinsäure">Bempedoinsäure</span> (Prodrug, keine Myopathie)</li>
+            <li>PCSK9↓: <span class="ov-drug" data-drug="Alirocumab">Alirocumab</span>, <span class="ov-drug" data-drug="Evolocumab">Evolocumab</span> (AK) · <span class="ov-drug" data-drug="Inclisiran">Inclisiran</span> (siRNA)</li>
           </ul>
         </td>
       </tr>
@@ -2714,8 +2786,8 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Fibrate: <span class="ov-drug" data-drug="Fenofibrat">Fenofibrat</span>, <span class="ov-drug" data-drug="Gemfibrozil">Gemfibrozil</span></li>
-            <li>Weitere: <span class="ov-drug" data-drug="Colestyramin">Colestyramin</span>, <span class="ov-drug" data-drug="Niacin">Niacin</span></li>
+            <li>Fibrate: <span class="ov-drug" data-drug="Fenofibrat">Fenofibrat</span>, <span class="ov-drug" data-drug="Gemfibrozil">Gemfibrozil</span> <span class="ov-flag ov-flag-old">KI mit Statin</span></li>
+            <li>Weitere: <span class="ov-drug" data-drug="Colestyramin">Colestyramin</span>, <span class="ov-drug" data-drug="Niacin">Niacin</span> <span class="ov-flag ov-flag-old">a. H. seit 2013</span></li>
           </ul>
         </td>
       </tr>
@@ -2738,7 +2810,7 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>Urikostatika: <span class="ov-drug" data-drug="Allopurinol">Allopurinol</span>, <span class="ov-drug" data-drug="Febuxostat">Febuxostat</span></li>
-            <li>Urikosurika / Enzym: <span class="ov-drug" data-drug="Probenecid">Probenecid</span>, <span class="ov-drug" data-drug="Benzbromaron">Benzbromaron</span> · <span class="ov-drug" data-drug="Rasburicase">Rasburicase</span></li>
+            <li>Urikosurika / Enzym: <span class="ov-drug" data-drug="Probenecid">Probenecid</span>, <span class="ov-drug" data-drug="Benzbromaron">Benzbromaron</span> <span class="ov-flag ov-flag-old">Reserve / Lebertox.</span> · <span class="ov-drug" data-drug="Rasburicase">Rasburicase</span></li>
           </ul>
         </td>
       </tr>
@@ -2748,7 +2820,7 @@ export const DIAGRAMS = {
   },
 
   'schilddruese-schema': {
-    title: 'Kurzübersicht: Schilddrüsenpharmaka',
+    title: 'Kurzübersicht: Schilddrüsenpharmaka (Dellas Kap. 12.2–12.3 & 35)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2774,13 +2846,13 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Thyreostatika</span><span class="ov-badge">Synthese↓</span></div>
-            <div class="ov-sub">TPO-Hemmung · NIS-Block</div>
+            <div class="ov-sub">TPO-Hemmung · NIS-Block · Freisetzung↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>Thionamide (TPO↓): <span class="ov-drug" data-drug="Thiamazol">Thiamazol</span> (<span class="ov-drug" data-drug="Methimazol">Methimazol</span>), <span class="ov-drug" data-drug="Carbimazol">Carbimazol</span>, <span class="ov-drug" data-drug="Propylthiouracil">Propylthiouracil</span> (PTU: + T<sub>4</sub>→T<sub>3</sub>↓)</li>
-            <li>NIS-Block: <span class="ov-drug" data-drug="Perchlorat">Perchlorat</span></li>
+            <li>NIS-Block / Freisetzung↓: <span class="ov-drug" data-drug="Perchlorat">Perchlorat</span> <span class="ov-flag ov-flag-old">KM-Prophylaxe / Reserve</span> · <span class="ov-drug" data-drug="Lithium">Lithium</span> (Dellas 12.3.5)</li>
           </ul>
         </td>
       </tr>
@@ -2797,10 +2869,10 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Symptomatik &amp; Konversion↓</span><span class="ov-badge">Peripherie</span></div>
-            <div class="ov-sub">β-Block · Deiodinase↓</div>
+            <div class="ov-sub">β-Block · Deiodinase↓ (thyreotox. Krise)</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span> · <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></td>
+        <td><span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Esmolol">Esmolol</span> · <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> / <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></td>
       </tr>
     </tbody>
   </table>
@@ -2808,11 +2880,11 @@ export const DIAGRAMS = {
   },
 
   'neuroleptika-schema': {
-    title: 'Kurzübersicht: Neuroleptika (Antipsychotika)',
+    title: 'Kurzübersicht: Antipsychotika / Neuroleptika (1. & 2. Generation)',
     caption: '',
     defaultOpen: true,
     svg: `
-<div class="ov-matrix-wrap" role="region" aria-label="Neuroleptika-Kurzübersicht">
+<div class="ov-matrix-wrap" role="region" aria-label="Antipsychotika- und Neuroleptika-Kurzübersicht">
   <table class="ov-matrix is-group">
     <thead>
       <tr>
@@ -2824,32 +2896,32 @@ export const DIAGRAMS = {
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Typisch hochpotent</span><span class="ov-badge">starker D<sub>2</sub>-Block</span></div>
-            <div class="ov-sub">antipsychotisch · kaum sedierend</div>
+            <div class="ov-stack-head"><span>1. Gen. hochpotent</span><span class="ov-badge">typisch · D<sub>2</sub>↓↓</span></div>
+            <div class="ov-sub">antipsychotisch · kaum sedierend · EPMS↑</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Haloperidol">Haloperidol</span>, <span class="ov-drug" data-drug="Benperidol">Benperidol</span>, <span class="ov-drug" data-drug="Fluphenazin">Fluphenazin</span></td>
+        <td><span class="ov-drug" data-drug="Haloperidol">Haloperidol</span>, <span class="ov-drug" data-drug="Benperidol">Benperidol</span>, <span class="ov-drug" data-drug="Fluphenazin">Fluphenazin</span> <span class="ov-flag ov-flag-old">a. H.</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Typisch niederpotent</span><span class="ov-badge">H<sub>1</sub> / α<sub>1</sub> / M<sub>1</sub></span></div>
+            <div class="ov-stack-head"><span>1. Gen. niederpotent</span><span class="ov-badge">H<sub>1</sub> / α<sub>1</sub> / M<sub>1</sub></span></div>
             <div class="ov-sub">sedierend · schwacher D<sub>2</sub>-Block</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Melperon">Melperon</span>, <span class="ov-drug" data-drug="Pipamperon">Pipamperon</span>, <span class="ov-drug" data-drug="Promethazin">Promethazin</span>, <span class="ov-drug" data-drug="Chlorpromazin">Chlorpromazin</span></td>
+        <td><span class="ov-drug" data-drug="Melperon">Melperon</span>, <span class="ov-drug" data-drug="Pipamperon">Pipamperon</span>, <span class="ov-drug" data-drug="Promethazin">Promethazin</span>, <span class="ov-drug" data-drug="Chlorpromazin">Chlorpromazin</span> <span class="ov-flag ov-flag-old">a. H. / historisch</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Atypika</span><span class="ov-badge">5-HT<sub>2A</sub> + D<sub>2</sub></span></div>
-            <div class="ov-sub">D<sub>2</sub>-Block / Partialagonismus</div>
+            <div class="ov-stack-head"><span>2. Gen. (Atypika)</span><span class="ov-badge">5-HT<sub>2A</sub> + D<sub>2</sub></span></div>
+            <div class="ov-sub">D<sub>2</sub>-Block / Partialagonismus · weniger EPMS</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>5-HT<sub>2A</sub> + D<sub>2</sub>: <span class="ov-drug" data-drug="Clozapin">Clozapin</span>, <span class="ov-drug" data-drug="Olanzapin">Olanzapin</span>, <span class="ov-drug" data-drug="Quetiapin">Quetiapin</span>, <span class="ov-drug" data-drug="Risperidon">Risperidon</span></li>
-            <li>D<sub>2</sub>-Partialagonist: <span class="ov-drug" data-drug="Aripiprazol">Aripiprazol</span></li>
+            <li>D<sub>2</sub>-Partialagonisten: <span class="ov-drug" data-drug="Aripiprazol">Aripiprazol</span>, <span class="ov-drug" data-drug="Cariprazin">Cariprazin</span></li>
           </ul>
         </td>
       </tr>
@@ -2893,16 +2965,21 @@ export const DIAGRAMS = {
             <div class="ov-sub">5-HT / NA↑ + M<sub>1</sub> / α<sub>1</sub> / H<sub>1</sub>↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>, <span class="ov-drug" data-drug="Imipramin">Imipramin</span>, <span class="ov-drug" data-drug="Clomipramin">Clomipramin</span>, <span class="ov-drug" data-drug="Doxepin">Doxepin</span></td>
+        <td><span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>, <span class="ov-drug" data-drug="Imipramin">Imipramin</span> <span class="ov-flag ov-flag-old">in DE a. H.</span>, <span class="ov-drug" data-drug="Clomipramin">Clomipramin</span>, <span class="ov-drug" data-drug="Doxepin">Doxepin</span></td>
       </tr>
       <tr>
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Atypische AD</span><span class="ov-badge">α<sub>2</sub> / NDRI</span></div>
-            <div class="ov-sub">α<sub>2</sub>-Block · NA/DA-Reuptake↓</div>
+            <div class="ov-stack-head"><span>Atypische AD</span><span class="ov-badge">α<sub>2</sub> / NDRI / SARI / NMDA</span></div>
+            <div class="ov-sub">α<sub>2</sub>-Block · NA/DA↑ · 5-HT<sub>2A</sub>↓ · NMDA↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span>, <span class="ov-drug" data-drug="Bupropion">Bupropion</span>, <span class="ov-drug" data-drug="Trazodon">Trazodon</span></td>
+        <td>
+          <ul class="ov-cell-list">
+            <li><span class="ov-drug" data-drug="Mirtazapin">Mirtazapin</span> (α<sub>2</sub>↓), <span class="ov-drug" data-drug="Bupropion">Bupropion</span> (NDRI), <span class="ov-drug" data-drug="Trazodon">Trazodon</span> (SARI; Dellas: bei SSRI)</li>
+            <li>Therapieresistent: <span class="ov-drug" data-drug="Esketamin">Esketamin</span> (NMDA↓, intranasal)</li>
+          </ul>
+        </td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
@@ -2911,13 +2988,13 @@ export const DIAGRAMS = {
             <div class="ov-sub">MAO-A/B↓ · Reuptake↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Tranylcypromin">Tranylcypromin</span> (irrevers.), <span class="ov-drug" data-drug="Moclobemid">Moclobemid</span> (MAO-A revers.) · <span class="ov-drug" data-drug="Johanniskraut">Johanniskraut</span></td>
+        <td><span class="ov-drug" data-drug="Tranylcypromin">Tranylcypromin</span> (irrevers. <span class="ov-flag ov-flag-old">Reserve / Tyramin</span>), <span class="ov-drug" data-drug="Moclobemid">Moclobemid</span> (MAO-A revers.) · <span class="ov-drug" data-drug="Johanniskraut">Johanniskraut</span></td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Phasenprophylaxe</span><span class="ov-badge">Bipolar</span></div>
-            <div class="ov-sub">Second-Messenger · Ionenkanäle</div>
+            <div class="ov-sub">Second-Messenger · Ionenkanäle (Dellas Kap. 19.5 &amp; 43)</div>
           </div>
         </th>
         <td><span class="ov-drug" data-drug="Lithium">Lithium</span> · <span class="ov-drug" data-drug="Valproat">Valproat</span>, <span class="ov-drug" data-drug="Lamotrigin">Lamotrigin</span>, <span class="ov-drug" data-drug="Carbamazepin">Carbamazepin</span></td>
@@ -2928,7 +3005,7 @@ export const DIAGRAMS = {
   },
 
   'glucocorticoide-schema': {
-    title: 'Kurzübersicht: Glucocorticoide (Dellas Kap. 9.2)',
+    title: 'Kurzübersicht: Glucocorticoide (Dellas Kap. 9.2–9.3)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -2951,7 +3028,7 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>Kurz / mittel: <span class="ov-drug" data-drug="Hydrocortison">Hydrocortison</span> (<span class="ov-drug" data-drug="Cortisol">Cortisol</span>, 1×), <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span> / <span class="ov-drug" data-drug="Prednison">Prednison</span> (4×), <span class="ov-drug" data-drug="Methylprednisolon">Methylprednisolon</span> (5×)</li>
-            <li>Lang / Mineralo: <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span> (30×), <span class="ov-drug" data-drug="Fludrocortison">Fludrocortison</span> (Mineralo 125×)</li>
+            <li>Lang / Mineralo: <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span> (30×), <span class="ov-drug" data-drug="Fludrocortison">Fludrocortison</span> (Mineralo 100×, Dellas Tab. 9.2)</li>
           </ul>
         </td>
       </tr>
@@ -2968,10 +3045,10 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Synthesehemmer</span><span class="ov-badge">NNR↓</span></div>
-            <div class="ov-sub">Steroidsynthese-Enzyme↓</div>
+            <div class="ov-sub">Steroidsynthese-Enzyme↓ (Cushing)</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span>, <span class="ov-drug" data-drug="Metyrapon">Metyrapon</span></td>
+        <td><span class="ov-drug" data-drug="Metyrapon">Metyrapon</span>, <span class="ov-drug" data-drug="Osilodrostat">Osilodrostat</span> (11β-Hydroxylase↓), <span class="ov-drug" data-drug="Ketoconazol">Ketoconazol</span> (Cushing)</td>
       </tr>
     </tbody>
   </table>
@@ -2979,7 +3056,7 @@ export const DIAGRAMS = {
   },
 
   'sexualhormone-schema': {
-    title: 'Kurzübersicht: Sexualhormone & Hormontherapie (Dellas Kap. 9.1)',
+    title: 'Kurzübersicht: Sexualhormone & Hormontherapie (Dellas Kap. 9.4)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3003,7 +3080,7 @@ export const DIAGRAMS = {
           <ul class="ov-cell-list">
             <li>Östrogene: <span class="ov-drug" data-drug="Estradiol">Estradiol</span>, <span class="ov-drug" data-drug="Ethinylestradiol">Ethinylestradiol</span></li>
             <li>Gestagene: <span class="ov-drug" data-drug="Levonorgestrel">Levonorgestrel</span>, <span class="ov-drug" data-drug="Desogestrel">Desogestrel</span>, <span class="ov-drug" data-drug="Drospirenon">Drospirenon</span></li>
-            <li>Modulatoren: <span class="ov-drug" data-drug="Mifepriston">Mifepriston</span> (${abbrHtml('PR', 'Progesteronrezeptor (Gestagenrezeptor)')}↓), <span class="ov-drug" data-drug="Clomifen">Clomifen</span></li>
+            <li>Modulatoren: <span class="ov-drug" data-drug="Mifepriston">Mifepriston</span> (${abbrHtml('PR', 'Progesteronrezeptor (Gestagenrezeptor)')}↓), <span class="ov-drug" data-drug="Ulipristalacetat">Ulipristalacetat</span> (SPRM), <span class="ov-drug" data-drug="Clomifen">Clomifen</span></li>
           </ul>
         </td>
       </tr>
@@ -3025,13 +3102,14 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Antiandrogene</span><span class="ov-badge">Prostata / BPH</span></div>
-            <div class="ov-sub">AR-Block · GnRH · 5α-Reduktase↓</div>
+            <div class="ov-sub">AR-Block · CYP17↓ · GnRH · 5α-Reduktase↓</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>AR-Blocker: <span class="ov-drug" data-drug="Flutamid">Flutamid</span>, <span class="ov-drug" data-drug="Bicalutamid">Bicalutamid</span>, <span class="ov-drug" data-drug="Cyproteronacetat">Cyproteronacetat</span></li>
-            <li>GnRH-Analoga: <span class="ov-drug" data-drug="Leuprorelin">Leuprorelin</span>, <span class="ov-drug" data-drug="Goserelin">Goserelin</span></li>
+            <li>AR-Blocker (1. Gen.): <span class="ov-drug" data-drug="Bicalutamid">Bicalutamid</span>, <span class="ov-drug" data-drug="Flutamid">Flutamid</span> <span class="ov-flag ov-flag-old">obsolet (Lebertox.)</span>, <span class="ov-drug" data-drug="Cyproteronacetat">Cyproteronacetat</span> <span class="ov-flag ov-flag-old">Meningeom-Risiko</span></li>
+            <li>ARPI (2. Gen.) &amp; CYP17↓: <span class="ov-drug" data-drug="Enzalutamid">Enzalutamid</span>, <span class="ov-drug" data-drug="Apalutamid">Apalutamid</span>, <span class="ov-drug" data-drug="Darolutamid">Darolutamid</span> · <span class="ov-drug" data-drug="Abirateron">Abirateron</span> (CYP17↓)</li>
+            <li>GnRH: Agonisten (<span class="ov-drug" data-drug="Leuprorelin">Leuprorelin</span>, <span class="ov-drug" data-drug="Goserelin">Goserelin</span>) · Antagonisten (<span class="ov-drug" data-drug="Degarelix">Degarelix</span>, <span class="ov-drug" data-drug="Relugolix">Relugolix</span>)</li>
             <li>5α-Reduktase↓: <span class="ov-drug" data-drug="Finasterid">Finasterid</span>, <span class="ov-drug" data-drug="Dutasterid">Dutasterid</span></li>
           </ul>
         </td>
@@ -3042,7 +3120,7 @@ export const DIAGRAMS = {
   },
 
   'histamin-migraene-schema': {
-    title: 'Kurzübersicht: Histamin, Anaphylaxie & Migräne (Dellas Kap. 10 & 42)',
+    title: 'Kurzübersicht: Histamin, Anaphylaxie & Migräne (Dellas Kap. 10 & 39)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3073,27 +3151,27 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Anaphylaxie</span><span class="ov-badge">Notfall</span></div>
-            <div class="ov-sub">α<sub>1</sub> / β<sub>2</sub> · H<sub>1</sub>↓ · NF-κB↓</div>
+            <div class="ov-sub">α<sub>1</sub> / β<sub>2</sub> (1. Wahl) · H<sub>1</sub>↓ · NF-κB↓ (sekundär)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Akut: <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span> (i.m.), <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span></li>
-            <li>Add-on: <span class="ov-drug" data-drug="Clemastin">Clemastin</span>, <span class="ov-drug" data-drug="Dimetinden">Dimetinden</span>, <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>, <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></li>
+            <li>1. Wahl sofort: <span class="ov-drug" data-drug="Adrenalin">Adrenalin</span> (i.m.) · Bronchospasmus: <span class="ov-drug" data-drug="Salbutamol">Salbutamol</span></li>
+            <li>Sekundär (nach Stabilisierung): <span class="ov-drug" data-drug="Clemastin">Clemastin</span>, <span class="ov-drug" data-drug="Dimetinden">Dimetinden</span>, <span class="ov-drug" data-drug="Prednisolon">Prednisolon</span>, <span class="ov-drug" data-drug="Dexamethason">Dexamethason</span></li>
           </ul>
         </td>
       </tr>
       <tr class="ov-row-group">
         <th scope="row">
           <div class="ov-stack">
-            <div class="ov-stack-head"><span>Migräne – Akut</span><span class="ov-badge">5-HT<sub>1B/1D</sub></span></div>
-            <div class="ov-sub">COX↓ · Vasokonstriktion &amp; CGRP↓</div>
+            <div class="ov-stack-head"><span>Migräne – Akut</span><span class="ov-badge">5-HT<sub>1B/1D</sub> / CGRP</span></div>
+            <div class="ov-sub">COX↓ · Vasokonstriktion &amp; CGRP↓ (Dellas Kap. 39.3)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>NSAR / Analgetika: <span class="ov-drug" data-drug="Ibuprofen">Ibuprofen</span>, <span class="ov-drug" data-drug="Acetylsalicylsäure">ASS</span>, <span class="ov-drug" data-drug="Naproxen">Naproxen</span>, <span class="ov-drug" data-drug="Paracetamol">Paracetamol</span> (+ <span class="ov-drug" data-drug="Metoclopramid">MCP</span>)</li>
-            <li>Triptane: <span class="ov-drug" data-drug="Sumatriptan">Sumatriptan</span>, <span class="ov-drug" data-drug="Rizatriptan">Rizatriptan</span>, <span class="ov-drug" data-drug="Zolmitriptan">Zolmitriptan</span>, <span class="ov-drug" data-drug="Naratriptan">Naratriptan</span></li>
+            <li>Triptane / Gepante: <span class="ov-drug" data-drug="Sumatriptan">Sumatriptan</span>, <span class="ov-drug" data-drug="Rizatriptan">Rizatriptan</span>, <span class="ov-drug" data-drug="Zolmitriptan">Zolmitriptan</span>, <span class="ov-drug" data-drug="Naratriptan">Naratriptan</span> · <span class="ov-drug" data-drug="Rimegepant">Rimegepant</span></li>
           </ul>
         </td>
       </tr>
@@ -3101,10 +3179,15 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Migräne – Prophylaxe</span><span class="ov-badge">Dauer</span></div>
-            <div class="ov-sub">β-Block · Antiepileptika · CGRP-R↓</div>
+            <div class="ov-sub">β-Block · Antikonvulsiva · CGRP-AK / Gepante</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Topiramat">Topiramat</span>, <span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>, <span class="ov-drug" data-drug="Flunarizin">Flunarizin</span> · <span class="ov-drug" data-drug="Erenumab">Erenumab</span></td>
+        <td>
+          <ul class="ov-cell-list">
+            <li>Klassisch: <span class="ov-drug" data-drug="Metoprolol">Metoprolol</span>, <span class="ov-drug" data-drug="Propranolol">Propranolol</span>, <span class="ov-drug" data-drug="Topiramat">Topiramat</span>, <span class="ov-drug" data-drug="Amitriptylin">Amitriptylin</span>, <span class="ov-drug" data-drug="Flunarizin">Flunarizin</span> <span class="ov-flag ov-flag-old">Reserve</span></li>
+            <li>CGRP-AK / Gepante: <span class="ov-drug" data-drug="Erenumab">Erenumab</span> (R), <span class="ov-drug" data-drug="Fremanezumab">Fremanezumab</span>, <span class="ov-drug" data-drug="Galcanezumab">Galcanezumab</span> · <span class="ov-drug" data-drug="Atogepant">Atogepant</span>, <span class="ov-drug" data-drug="Rimegepant">Rimegepant</span></li>
+          </ul>
+        </td>
       </tr>
     </tbody>
   </table>
@@ -3112,7 +3195,7 @@ export const DIAGRAMS = {
   },
 
   'anaesthetika-schema': {
-    title: 'Kurzübersicht: Lokalanästhetika, Narkotika & Muskelrelaxanzien (Dellas Kap. 17)',
+    title: 'Kurzübersicht: Lokalanästhetika, Narkotika & Muskelrelaxanzien (Dellas Kap. 17 · 02 · 45)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3148,7 +3231,7 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>GABA<sub>A</sub>: <span class="ov-drug" data-drug="Propofol">Propofol</span>, <span class="ov-drug" data-drug="Thiopental">Thiopental</span>, <span class="ov-drug" data-drug="Etomidat">Etomidat</span></li>
+            <li>GABA<sub>A</sub>: <span class="ov-drug" data-drug="Propofol">Propofol</span>, <span class="ov-drug" data-drug="Thiopental">Thiopental</span> <span class="ov-flag ov-flag-old">kaum genutzt</span>, <span class="ov-drug" data-drug="Etomidat">Etomidat</span></li>
             <li>NMDA↓: <span class="ov-drug" data-drug="Ketamin">Ketamin</span>, <span class="ov-drug" data-drug="Esketamin">Esketamin</span></li>
           </ul>
         </td>
@@ -3162,8 +3245,8 @@ export const DIAGRAMS = {
         </th>
         <td>
           <ul class="ov-cell-list">
-            <li>Volatil: <span class="ov-drug" data-drug="Sevofluran">Sevofluran</span>, <span class="ov-drug" data-drug="Desfluran">Desfluran</span>, <span class="ov-drug" data-drug="Isofluran">Isofluran</span></li>
-            <li>Gas: <span class="ov-drug" data-drug="Lachgas">Lachgas</span> (N<sub>2</sub>O)</li>
+            <li>Volatil: <span class="ov-drug" data-drug="Sevofluran">Sevofluran</span>, <span class="ov-drug" data-drug="Isofluran">Isofluran</span>, <span class="ov-drug" data-drug="Desfluran">Desfluran</span> <span class="ov-flag ov-flag-old">EU-Verbot 2026</span></li>
+            <li>Gas: <span class="ov-drug" data-drug="Lachgas">Lachgas</span> (N<sub>2</sub>O) <span class="ov-flag ov-flag-old">rückläufig</span></li>
           </ul>
         </td>
       </tr>
@@ -3171,13 +3254,14 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Muskelrelaxanzien</span><span class="ov-badge">N<sub>M</sub>-Rezeptor</span></div>
-            <div class="ov-sub">Endplatte · depolarisierend vs. kompetitiv</div>
+            <div class="ov-sub">Endplatte · depolarisierend vs. kompetitiv (Dellas Kap. 02 / 45)</div>
           </div>
         </th>
         <td>
           <ul class="ov-cell-list">
             <li>Depolarisierend: <span class="ov-drug" data-drug="Succinylcholin">Succinylcholin</span> (<span class="ov-drug" data-drug="Suxamethonium">Suxamethonium</span>)</li>
             <li>Nicht-depolarisierend: <span class="ov-drug" data-drug="Rocuronium">Rocuronium</span>, <span class="ov-drug" data-drug="Vecuronium">Vecuronium</span>, <span class="ov-drug" data-drug="Atracurium">Atracurium</span>, <span class="ov-drug" data-drug="Cisatracurium">Cisatracurium</span></li>
+            <li>Reversierung (Rocuronium/Vecuronium): <span class="ov-drug" data-drug="Sugammadex">Sugammadex</span></li>
           </ul>
         </td>
       </tr>
@@ -3210,8 +3294,8 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>Kurz: <span class="ov-drug" data-drug="Midazolam">Midazolam</span></li>
-            <li>Mittel: <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span>, <span class="ov-drug" data-drug="Oxazepam">Oxazepam</span>, <span class="ov-drug" data-drug="Temazepam">Temazepam</span>, <span class="ov-drug" data-drug="Alprazolam">Alprazolam</span></li>
-            <li>Lang: <span class="ov-drug" data-drug="Diazepam">Diazepam</span>, <span class="ov-drug" data-drug="Clonazepam">Clonazepam</span>, <span class="ov-drug" data-drug="Flunitrazepam">Flunitrazepam</span> · Antagonist: <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span></li>
+            <li>Mittel (6–24 h): <span class="ov-drug" data-drug="Lorazepam">Lorazepam</span>, <span class="ov-drug" data-drug="Oxazepam">Oxazepam</span>, <span class="ov-drug" data-drug="Temazepam">Temazepam</span>, <span class="ov-drug" data-drug="Flunitrazepam">Flunitrazepam</span> <span class="ov-flag ov-flag-old">BtM / selten</span>, <span class="ov-drug" data-drug="Alprazolam">Alprazolam</span></li>
+            <li>Lang (&gt; 24 h): <span class="ov-drug" data-drug="Diazepam">Diazepam</span>, <span class="ov-drug" data-drug="Clonazepam">Clonazepam</span> · Antagonist: <span class="ov-drug" data-drug="Flumazenil">Flumazenil</span></li>
           </ul>
         </td>
       </tr>
@@ -3228,10 +3312,10 @@ export const DIAGRAMS = {
         <th scope="row">
           <div class="ov-stack">
             <div class="ov-stack-head"><span>Barbiturate</span><span class="ov-badge">GABA<sub>A</sub> · Dauer↑</span></div>
-            <div class="ov-sub">auch ohne GABA direkt öffnend</div>
+            <div class="ov-sub">auch ohne GABA direkt öffnend · als Hypnotika obsolet</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span>, <span class="ov-drug" data-drug="Thiopental">Thiopental</span></td>
+        <td><span class="ov-drug" data-drug="Phenobarbital">Phenobarbital</span>, <span class="ov-drug" data-drug="Thiopental">Thiopental</span> <span class="ov-flag ov-flag-old">Hypnotika obsolet</span></td>
       </tr>
     </tbody>
   </table>
@@ -3239,7 +3323,7 @@ export const DIAGRAMS = {
   },
 
   'parkinson-schema': {
-    title: 'Kurzübersicht: Antiparkinsonmittel (Dellas Kap. 22)',
+    title: 'Kurzübersicht: Antiparkinsonmittel (Dellas Kap. 22 · 42)',
     caption: '',
     defaultOpen: true,
     svg: `
@@ -3271,7 +3355,7 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>Nicht-ergolin: <span class="ov-drug" data-drug="Ropinirol">Ropinirol</span>, <span class="ov-drug" data-drug="Pramipexol">Pramipexol</span>, <span class="ov-drug" data-drug="Rotigotin">Rotigotin</span>, <span class="ov-drug" data-drug="Apomorphin">Apomorphin</span></li>
-            <li>Ergolin: <span class="ov-drug" data-drug="Bromocriptin">Bromocriptin</span>, <span class="ov-drug" data-drug="Cabergolin">Cabergolin</span></li>
+            <li>Ergolin: <span class="ov-drug" data-drug="Bromocriptin">Bromocriptin</span>, <span class="ov-drug" data-drug="Cabergolin">Cabergolin</span> <span class="ov-flag ov-flag-old">obsolet (Klappenfibrose)</span></li>
           </ul>
         </td>
       </tr>
@@ -3285,7 +3369,7 @@ export const DIAGRAMS = {
         <td>
           <ul class="ov-cell-list">
             <li>MAO-B↓ (ZNS): <span class="ov-drug" data-drug="Selegilin">Selegilin</span>, <span class="ov-drug" data-drug="Rasagilin">Rasagilin</span>, <span class="ov-drug" data-drug="Safinamid">Safinamid</span></li>
-            <li>COMT↓: <span class="ov-drug" data-drug="Entacapon">Entacapon</span>, <span class="ov-drug" data-drug="Opicapon">Opicapon</span>, <span class="ov-drug" data-drug="Tolcapon">Tolcapon</span></li>
+            <li>COMT↓: <span class="ov-drug" data-drug="Entacapon">Entacapon</span>, <span class="ov-drug" data-drug="Opicapon">Opicapon</span>, <span class="ov-drug" data-drug="Tolcapon">Tolcapon</span> <span class="ov-flag ov-flag-old">Reserve / Lebertox.</span></li>
           </ul>
         </td>
       </tr>
@@ -3296,7 +3380,7 @@ export const DIAGRAMS = {
             <div class="ov-sub">Glutamat↓ · zentrales ACh↓</div>
           </div>
         </th>
-        <td><span class="ov-drug" data-drug="Amantadin">Amantadin</span> (NMDA↓) · <span class="ov-drug" data-drug="Biperiden">Biperiden</span> (M↓)</td>
+        <td><span class="ov-drug" data-drug="Amantadin">Amantadin</span> (NMDA↓) · <span class="ov-drug" data-drug="Biperiden">Biperiden</span> (M↓ <span class="ov-flag ov-flag-old">im Alter obsolet</span>)</td>
       </tr>
     </tbody>
   </table>
@@ -3319,31 +3403,31 @@ export const DIAGRAM_META = {
   'kinetik-ordnung': { category: 'formula', shortTitle: 'Eliminationskinetik (1. vs. 0. Ordnung)', chapters: 'Kap. 01' },
   'auc-bioverfuegbarkeit': { category: 'formula', shortTitle: 'Bioverfügbarkeit (AUC / Cmax / tmax)', chapters: 'Kap. 01' },
   'raas-schema': { category: 'mechanism', shortTitle: 'RAAS-Kaskade', chapters: 'Kap. 03 · 26 · 27' },
-  'gerinnung-schema': { category: 'mechanism', shortTitle: 'Gerinnungskaskade & Antikoagulanzien', chapters: 'Kap. 06 · 29' },
+  'gerinnung-schema': { category: 'mechanism', shortTitle: 'Gerinnungskaskade, Thrombozytenhemmer & Antikoagulanzien', chapters: 'Kap. 06 · 29' },
   'nephron-diuretika': { category: 'mechanism', shortTitle: 'Nephron & Diuretika-Angriffspunkte', chapters: 'Kap. 07 · 31' },
   'adrenozeptor-schema': { category: 'mechanism', shortTitle: 'Adrenozeptoren (α₁/α₂/β₁/β₂)', chapters: 'Kap. 02' },
   'betablocker-schema': { category: 'drugs', shortTitle: 'Betablocker', chapters: 'Kap. 02 · 05 · 26 · 27' },
-  'parasympathikus-schema': { category: 'drugs', shortTitle: 'Parasympathikus & Muskelrelaxanzien', chapters: 'Kap. 02 · 17' },
+  'parasympathikus-schema': { category: 'drugs', shortTitle: 'Parasympathikus & Muskelrelaxanzien', chapters: 'Kap. 02 · 45' },
   'vasodilatatoren-schema': { category: 'drugs', shortTitle: 'Calciumkanalblocker & Vasodilatatoren', chapters: 'Kap. 04 · 26 · 28' },
-  'antiarrhythmika-schema': { category: 'drugs', shortTitle: 'Antiarrhythmika (Vaughan-Williams)', chapters: 'Kap. 05' },
+  'antiarrhythmika-schema': { category: 'drugs', shortTitle: 'Antiarrhythmika (Vaughan-Williams)', chapters: 'Kap. 05 · 30' },
   'asthma-copd-schema': { category: 'drugs', shortTitle: 'Asthma & COPD', chapters: 'Kap. 14 · 33' },
   'gi-trakt-schema': { category: 'drugs', shortTitle: 'GI-Trakt & Antiemetika', chapters: 'Kap. 15 · 34' },
   'antidiabetika-schema': { category: 'drugs', shortTitle: 'Antidiabetika & Insuline', chapters: 'Kap. 11 · 37' },
-  'schilddruese-schema': { category: 'drugs', shortTitle: 'Schilddrüse & Thyreostatika', chapters: 'Kap. 12.2 · 35' },
-  'glucocorticoide-schema': { category: 'drugs', shortTitle: 'Glucocorticoide', chapters: 'Kap. 09.2' },
-  'sexualhormone-schema': { category: 'drugs', shortTitle: 'Sexualhormone & Hormontherapie', chapters: 'Kap. 09.1' },
+  'schilddruese-schema': { category: 'drugs', shortTitle: 'Schilddrüse & Thyreostatika', chapters: 'Kap. 12.2 · 12.3 · 35' },
+  'glucocorticoide-schema': { category: 'drugs', shortTitle: 'Glukokortikoide & Mineralokortikoide', chapters: 'Kap. 09.2' },
+  'sexualhormone-schema': { category: 'drugs', shortTitle: 'Sexualhormone & Hormontherapie', chapters: 'Kap. 09.4' },
   'lipide-gicht-schema': { category: 'drugs', shortTitle: 'Lipidsenker & Gichttherapie', chapters: 'Kap. 13 · 38' },
-  'histamin-migraene-schema': { category: 'drugs', shortTitle: 'Histamin, Anaphylaxie & Migräne', chapters: 'Kap. 10 · 42' },
+  'histamin-migraene-schema': { category: 'drugs', shortTitle: 'Histamin, Anaphylaxie & Migräne', chapters: 'Kap. 10 · 39' },
   'analgetika-schema': { category: 'drugs', shortTitle: 'Analgetika (NSAR & Opioide)', chapters: 'Kap. 16 · 39' },
-  'anaesthetika-schema': { category: 'drugs', shortTitle: 'Lokalanästhetika, Narkotika & Relaxanzien', chapters: 'Kap. 17' },
-  'sedativa-hypnotika-schema': { category: 'drugs', shortTitle: 'Benzodiazepine, Z-Drugs & Barbiturate', chapters: 'Kap. 18' },
-  'neuroleptika-schema': { category: 'drugs', shortTitle: 'Neuroleptika (Antipsychotika)', chapters: 'Kap. 19' },
-  'antidepressiva-schema': { category: 'drugs', shortTitle: 'Antidepressiva & Phasenprophylaxe', chapters: 'Kap. 20 · 43' },
-  'antiepileptika-schema': { category: 'drugs', shortTitle: 'Antiepileptika', chapters: 'Kap. 21 · 42' },
-  'parkinson-schema': { category: 'drugs', shortTitle: 'Antiparkinsonmittel', chapters: 'Kap. 22' },
+  'anaesthetika-schema': { category: 'drugs', shortTitle: 'Lokalanästhetika, Narkotika & Relaxanzien', chapters: 'Kap. 17 · 02 · 45' },
+  'sedativa-hypnotika-schema': { category: 'drugs', shortTitle: 'Sedativa, Hypnotika & Benzodiazepine', chapters: 'Kap. 18 · 43' },
+  'neuroleptika-schema': { category: 'drugs', shortTitle: 'Antipsychotika / Neuroleptika', chapters: 'Kap. 19 · 43' },
+  'antidepressiva-schema': { category: 'drugs', shortTitle: 'Antidepressiva & Phasenprophylaxe', chapters: 'Kap. 20 · 19 · 43' },
+  'antiepileptika-schema': { category: 'drugs', shortTitle: 'Antikonvulsiva (Anfallssuppressiva)', chapters: 'Kap. 21 · 42' },
+  'parkinson-schema': { category: 'drugs', shortTitle: 'Antiparkinsonmittel', chapters: 'Kap. 22 · 42' },
   'antibiotika-schema': { category: 'drugs', shortTitle: 'Antibiotika & Tuberkulostatika', chapters: 'Kap. 23 · 41' },
   'antimykotika-virostatika-schema': { category: 'drugs', shortTitle: 'Antimykotika, Virustatika & Parasiten', chapters: 'Kap. 23' },
-  'zytostatika-schema': { category: 'drugs', shortTitle: 'Zytostatika & Tumortherapie', chapters: 'Kap. 24' },
+  'zytostatika-schema': { category: 'drugs', shortTitle: 'Zytostatika & Immuntherapie', chapters: 'Kap. 24' },
   'immunsuppressiva-schema': { category: 'drugs', shortTitle: 'Immunsuppressiva & DMARDs', chapters: 'Kap. 25 · 40' },
   'antidote-schema': { category: 'drugs', shortTitle: 'Toxikologie & Antidote', chapters: 'Kap. 46' },
 };
