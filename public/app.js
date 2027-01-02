@@ -7769,8 +7769,8 @@ function renderStatsView() {
   const curGradeShort = getGradeShortFromPct(srsSummary.expectedExamPct);
   const forecastSub =
     hasExam && newCount > 0
-      ? `Plan → ${srsSummary.projectedExamPct}% · Ziel ${targetPct}%`
-      : `${curGradeShort} · Ziel ≥ ${targetPct}%`;
+      ? `Prognose ${srsSummary.projectedExamPct}% · Ziel ${targetPct}%`
+      : `${curGradeShort} · Ziel ${targetPct}%`;
   const forecastTitle =
     `Stand heute: ${srsSummary.expectedExamPct}% (${curGradeShort})` +
     (srsSummary.studiedCount > 0 ? ` · Auf gelernte Fragen: ${srsSummary.studiedExamPct}%` : '') +
