@@ -1309,13 +1309,362 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   .search-box { width: 160px; }
 }
 
+.print-doc-header {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 11mm 13mm 11mm;
+  @top-left {
+    content: "Dellas Pharmakologie – Übersicht";
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @top-right {
+    content: "Kap. 01–46";
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @bottom-left {
+    content: "";
+  }
+  @bottom-right {
+    content: "Seite " counter(page) " / " counter(pages);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+
+@page :first {
+  @top-left { content: ""; }
+  @top-right { content: ""; }
+}
+
 @media print {
-  html, body { height: auto; overflow: visible; background: #ffffff; color: #111111; }
-  .toolbar, .sidebar, .sidebar-backdrop, .doc-refs, .abbr-tooltip { display: none !important; }
-  .reader-body, .doc-viewport { display: block; overflow: visible; padding: 0; }
-  .doc-canvas { max-width: none; gap: 1rem; }
-  .doc-page { border: none; box-shadow: none; padding: 0.5rem 0 1rem; border-radius: 0; }
-  .doc-block { break-inside: avoid; }
+  :root,
+  [data-theme="dark"] {
+    --reader-bg: #ffffff;
+    --toolbar-bg: #ffffff;
+    --sidebar-bg: #ffffff;
+    --surface: #ffffff;
+    --surface-alt: #f5f7fa;
+    --surface-hover: #f5f7fa;
+    --text: #111827;
+    --text-muted: #4b5563;
+    --border: #cbd5e1;
+    --border-subtle: #e2e8f0;
+    --primary: #1a4f9c;
+    --primary-hover: #1a4f9c;
+    --primary-light: #eef4fc;
+    --success: #146c43;
+    --success-bg: #edf8f2;
+    --success-border: #86cfa9;
+    --danger: #a61e16;
+    --danger-bg: #fdf1f0;
+    --warning: #9a3d06;
+    --warning-bg: #fff7e6;
+    --study: #0f6b64;
+    --study-bg: #eaf7f5;
+    --page-shadow: none;
+    --shadow-lg: none;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: var(--text) !important;
+    font-size: 13.5px;
+    line-height: 1.42;
+  }
+
+  .toolbar,
+  .sidebar,
+  .sidebar-backdrop,
+  .doc-refs,
+  .doc-page.is-ref-page,
+  .abbr-tooltip {
+    display: none !important;
+  }
+
+  .reader-body,
+  .doc-viewport,
+  .doc-canvas,
+  .doc-blocks {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .print-doc-header {
+    display: flex !important;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.55rem;
+    border-bottom: 1.5px solid var(--primary);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-doc-title {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.015em;
+  }
+
+  .print-doc-sub {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .part-divider {
+    font-size: 0.68rem;
+    padding: 0 0 0.22rem;
+    margin: 0.65rem 0 0.4rem;
+    color: var(--text-muted);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .part-divider:first-of-type {
+    margin-top: 0.1rem;
+  }
+
+  .doc-page {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 0 0.72rem 0 !important;
+  }
+
+  .doc-page:not(:has(.doc-block + .doc-block)) {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .doc-page-head {
+    padding-bottom: 0.24rem;
+    margin-bottom: 0.36rem;
+    border-bottom: 1.2px solid var(--primary);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .doc-page-num {
+    font-size: 0.7rem;
+  }
+
+  .doc-page-title {
+    font-size: 0.96rem;
+  }
+
+  .doc-block {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0.56rem;
+    border-top: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .doc-block:last-child {
+    margin-bottom: 0;
+  }
+
+  .doc-block + .doc-block {
+    padding-top: 0.44rem !important;
+    border-top: 1px solid var(--border-subtle) !important;
+  }
+
+  .doc-block-head {
+    margin-bottom: 0.3rem;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .doc-block-title {
+    font-size: 0.83rem;
+  }
+
+  .doc-block-meta {
+    font-size: 0.67rem;
+  }
+
+  .diag-body {
+    container-type: normal !important;
+    padding: 0 !important;
+  }
+
+  .diag-body .ph-svg {
+    --svg-fs-body: 9.2px;
+    --svg-fs-head: 8.6px;
+    --svg-fs-sub: 8.2px;
+    --svg-fs-badge: 7.6px;
+    max-height: 112mm;
+    width: 100%;
+    height: auto;
+  }
+
+  .diag-caption {
+    font-size: 0.72rem;
+    margin-top: 0.32rem;
+    line-height: 1.38;
+  }
+
+  .pk-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.4rem !important;
+  }
+
+  .pk-card {
+    padding: 0.44rem 0.55rem;
+    gap: 0.24rem;
+    border-radius: 6px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pk-title {
+    font-size: 0.74rem;
+  }
+
+  .pk-eq {
+    font-size: 0.9rem;
+    min-height: 1.95rem;
+  }
+
+  .pk-note {
+    font-size: 0.67rem;
+    line-height: 1.32;
+  }
+
+  .ov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.4rem !important;
+  }
+
+  .ov-card {
+    padding: 0.45rem 0.58rem;
+    gap: 0.24rem;
+    border-radius: 6px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ov-title {
+    font-size: 0.75rem;
+  }
+
+  .ov-list {
+    font-size: 0.74rem;
+    gap: 0.16rem;
+    line-height: 1.34;
+  }
+
+  .ov-matrix-wrap {
+    overflow: visible !important;
+    border-radius: 5px;
+  }
+
+  .ov-matrix {
+    font-size: 0.74rem;
+    line-height: 1.34;
+  }
+
+  .ov-matrix thead {
+    display: table-header-group;
+  }
+
+  .ov-matrix tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ov-matrix th,
+  .ov-matrix td {
+    padding: 0.25rem 0.48rem;
+    min-width: 0 !important;
+  }
+
+  .ov-matrix th:first-child {
+    padding-left: 0.6rem;
+  }
+
+  .ov-matrix thead th {
+    font-size: 0.71rem;
+    padding-top: 0.27rem;
+    padding-bottom: 0.27rem;
+  }
+
+  .ov-matrix tbody th {
+    width: 31%;
+  }
+
+  .ov-matrix tbody td {
+    width: auto;
+  }
+
+  .ov-matrix.is-group tbody th {
+    width: 33%;
+  }
+
+  .ov-matrix.is-group tbody td:nth-of-type(1) {
+    width: 67%;
+  }
+
+  .ov-rec,
+  .ov-stack-head {
+    font-size: 0.74rem;
+  }
+
+  .ov-sub {
+    font-size: 0.66rem;
+    line-height: 1.26;
+  }
+
+  .ov-badge {
+    font-size: 0.62rem;
+    padding: 0.02rem 0.34rem;
+    margin-left: calc(-0.34rem - 1px);
+  }
+
+  .ov-flag {
+    font-size: 0.62rem;
+    padding: 0.01rem 0.28rem;
+  }
+
+  .ov-note {
+    padding: 0.32rem 0.6rem;
+    font-size: 0.7rem;
+    line-height: 1.34;
+  }
+
+  abbr.ph-abbr {
+    border-bottom: none !important;
+    background: transparent !important;
+  }
 }
   </style>
 </head>
@@ -1388,6 +1737,10 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
 
     <main class="doc-viewport" id="docViewport">
       <div class="doc-canvas">
+        <header class="print-doc-header">
+          <span class="print-doc-title">Dellas Pharmakologie – Übersicht</span>
+          <span class="print-doc-sub">Kap. 01–46 · ${allEntries.length} Übersichten</span>
+        </header>
         <div class="part-divider" id="part1Divider">Teil I · Allgemeine Pharmakologie (Kap. 01–25)</div>
         ${part1Chapters.map(renderChapterPage).join('\n\n')}
 
@@ -1667,7 +2020,11 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
         setTheme(cur === 'dark' ? 'light' : 'dark');
       });
 
-      btnPrint.addEventListener('click', () => window.print());
+      btnPrint.addEventListener('click', () => {
+        hideTip();
+        window.print();
+      });
+      window.addEventListener('beforeprint', hideTip);
 
       // Floating tooltip for drugs & abbreviations
       const tipBox = document.getElementById('tipBox');

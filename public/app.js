@@ -5752,6 +5752,7 @@ function renderStudyView() {
   };
 
   els.studyCanvas.innerHTML =
+    `<header class="study-print-header"><span class="study-print-title">Dellas Pharmakologie – Übersicht</span><span class="study-print-sub">Kap. 01–46 · ${entries.length} Übersichten</span></header>` +
     `<div class="study-part-divider" id="studyPart1Divider">Teil I · Allgemeine Pharmakologie (Kap. 01–25)</div>` +
     part1.map(renderPageHtml).join('') +
     `<div class="study-part-divider" id="studyPart2Divider">Teil II · Spezielle Pharmakologie (Kap. 26–46)</div>` +
@@ -9920,8 +9921,25 @@ function bindEvents() {
       els.studySearchInput.focus();
     });
   }
+  let savedPrintTitle = null;
+  window.addEventListener('beforeprint', () => {
+    hideAbbrTooltip();
+    if (activeView === 'study') {
+      savedPrintTitle = document.title;
+      document.title = 'Dellas Pharmakologie – Übersicht';
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    if (savedPrintTitle !== null) {
+      document.title = savedPrintTitle;
+      savedPrintTitle = null;
+    }
+  });
   if (els.btnStudyPrint) {
-    els.btnStudyPrint.addEventListener('click', () => window.print());
+    els.btnStudyPrint.addEventListener('click', () => {
+      hideAbbrTooltip();
+      window.print();
+    });
   }
   if (els.qDellas) {
     els.qDellas.addEventListener('click', () => {

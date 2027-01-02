@@ -6141,42 +6141,453 @@ a.study-ref-link:hover {
   .study-search-box { width: 155px; }
 }
 
+.study-print-header {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 11mm 13mm 11mm;
+  @top-left {
+    content: "";
+  }
+  @top-right {
+    content: "";
+  }
+  @bottom-left {
+    content: "";
+  }
+  @bottom-right {
+    content: "Seite " counter(page) " / " counter(pages);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+
+@page study-doc {
+  size: A4 portrait;
+  margin: 12mm 11mm 13mm 11mm;
+  @top-left {
+    content: "Dellas Pharmakologie – Übersicht";
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @top-right {
+    content: "Kap. 01–46";
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @bottom-left {
+    content: "";
+  }
+  @bottom-right {
+    content: "Seite " counter(page) " / " counter(pages);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+
+@page study-doc:first {
+  @top-left { content: ""; }
+  @top-right { content: ""; }
+}
+
 @media print {
-  body.is-study-view,
-  body.is-study-view .view-study,
-  body.is-study-view .study-body,
-  body.is-study-view .study-viewport {
-    height: auto !important;
-    overflow: visible !important;
+  :root,
+  [data-theme="dark"] {
+    --bg: #ffffff;
+    --study-reader-bg: #ffffff;
+    --study-toolbar-bg: #ffffff;
+    --study-sidebar-bg: #ffffff;
+    --surface: #ffffff;
+    --surface-alt: #f5f7fa;
+    --surface-hover: #f5f7fa;
+    --text: #111827;
+    --text-muted: #4b5563;
+    --border: #cbd5e1;
+    --study-border-subtle: #e2e8f0;
+    --primary: #1a4f9c;
+    --primary-hover: #1a4f9c;
+    --primary-light: #eef4fc;
+    --success: #146c43;
+    --success-bg: #edf8f2;
+    --success-border: #86cfa9;
+    --danger: #a61e16;
+    --danger-solid: #a61e16;
+    --danger-bg: #fdf1f0;
+    --danger-border: #f0a8a3;
+    --warning: #9a3d06;
+    --warning-bg: #fff7e6;
+    --warning-border: #f0c36d;
+    --study: #0f6b64;
+    --study-bg: #eaf7f5;
+    --study-border: #7fd4cb;
+    --shadow: none;
+    --shadow-lg: none;
+    --study-page-shadow: none;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
     display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
     background: #ffffff !important;
+    color: var(--text) !important;
+  }
+
+  .topbar,
+  .site-footer,
+  .loading-banner,
+  .toast,
+  .abbr-tooltip,
+  dialog.modal,
+  .sidebar,
+  .sidebar-backdrop,
+  .sidebar-edge-tab,
+  .shortcuts,
+  .nav-bar,
+  .exp-footer,
+  .meta-actions,
+  .calc-notes-toolbar,
+  .stats-scope-bar,
+  .anki-chart-controls,
+  .chapter-card-head .seg-control,
+  .session-head-cta,
+  .session-toolbar,
+  .plan-settings-details,
+  .active-chips {
+    display: none !important;
+  }
+
+  .layout,
+  .main-area,
+  .container-narrow {
+    display: block !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
     padding: 0 !important;
   }
 
-  body.is-study-view .topbar,
+  .card {
+    box-shadow: none !important;
+    border-color: var(--border) !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .question-card {
+    border: none !important;
+    padding: 0 !important;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .diag-card,
+  .explanation,
+  .option-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  abbr.ph-abbr {
+    border-bottom: none !important;
+    background: transparent !important;
+  }
+
+  /* Shared Diagram / Formula / Table Print Optimizations */
+  .diag-body {
+    container-type: normal !important;
+    padding: 0 !important;
+  }
+
+  .diag-body .ph-svg {
+    --svg-fs-body: 9.2px;
+    --svg-fs-head: 8.6px;
+    --svg-fs-sub: 8.2px;
+    --svg-fs-badge: 7.6px;
+    max-height: 112mm;
+    width: 100%;
+    height: auto;
+  }
+
+  .diag-caption {
+    font-size: 0.72rem;
+    margin-top: 0.32rem;
+    line-height: 1.38;
+  }
+
+  .pk-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.4rem !important;
+  }
+
+  .pk-card {
+    padding: 0.44rem 0.55rem;
+    gap: 0.24rem;
+    border-radius: 6px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pk-title {
+    font-size: 0.74rem;
+  }
+
+  .pk-eq {
+    font-size: 0.9rem;
+    min-height: 1.95rem;
+  }
+
+  .pk-note {
+    font-size: 0.67rem;
+    line-height: 1.32;
+  }
+
+  .ov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.4rem !important;
+  }
+
+  .ov-card {
+    padding: 0.45rem 0.58rem;
+    gap: 0.24rem;
+    border-radius: 6px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ov-title {
+    font-size: 0.75rem;
+  }
+
+  .ov-list {
+    font-size: 0.74rem;
+    gap: 0.16rem;
+    line-height: 1.34;
+  }
+
+  .ov-matrix-wrap {
+    overflow: visible !important;
+    border-radius: 5px;
+  }
+
+  .ov-matrix {
+    font-size: 0.74rem;
+    line-height: 1.34;
+  }
+
+  .ov-matrix thead {
+    display: table-header-group;
+  }
+
+  .ov-matrix tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ov-matrix th,
+  .ov-matrix td {
+    padding: 0.25rem 0.48rem;
+    min-width: 0 !important;
+  }
+
+  .ov-matrix th:first-child {
+    padding-left: 0.6rem;
+  }
+
+  .ov-matrix thead th {
+    font-size: 0.71rem;
+    padding-top: 0.27rem;
+    padding-bottom: 0.27rem;
+  }
+
+  .ov-matrix tbody th {
+    width: 31%;
+  }
+
+  .ov-matrix tbody td {
+    width: auto;
+  }
+
+  .ov-matrix.is-group tbody th {
+    width: 33%;
+  }
+
+  .ov-matrix.is-group tbody td:nth-of-type(1) {
+    width: 67%;
+  }
+
+  .ov-rec,
+  .ov-stack-head {
+    font-size: 0.74rem;
+  }
+
+  .ov-sub {
+    font-size: 0.66rem;
+    line-height: 1.26;
+  }
+
+  .ov-badge {
+    font-size: 0.62rem;
+    padding: 0.02rem 0.34rem;
+    margin-left: calc(-0.34rem - 1px);
+  }
+
+  .ov-flag {
+    font-size: 0.62rem;
+    padding: 0.01rem 0.28rem;
+  }
+
+  .ov-note {
+    padding: 0.32rem 0.6rem;
+    font-size: 0.7rem;
+    line-height: 1.34;
+  }
+
+  /* Lernen (Dellas PDF-Reader) Print Layout */
+  body.is-study-view {
+    font-size: 13.5px;
+    line-height: 1.42;
+  }
+
+  body.is-study-view .view-study {
+    page: study-doc;
+  }
+
+  body.is-study-view .view-study,
+  body.is-study-view .study-body,
+  body.is-study-view .study-viewport,
+  body.is-study-view .study-canvas,
+  body.is-study-view .study-blocks {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
   body.is-study-view .study-toolbar,
   body.is-study-view .study-sidebar,
   body.is-study-view .study-sidebar-backdrop,
   body.is-study-view .study-refs,
-  body.is-study-view .study-quiz-btn,
-  body.is-study-view .abbr-tooltip,
-  body.is-study-view .toast {
+  body.is-study-view .study-page.is-ref-page,
+  body.is-study-view .study-quiz-btn {
     display: none !important;
   }
 
-  body.is-study-view .study-canvas {
-    max-width: none;
-    gap: 1rem;
+  body.is-study-view .study-print-header {
+    display: flex !important;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.55rem;
+    border-bottom: 1.5px solid var(--primary);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .study-print-title {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.015em;
+  }
+
+  .study-print-sub {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  body.is-study-view .study-part-divider {
+    font-size: 0.68rem;
+    padding: 0 0 0.22rem;
+    margin: 0.65rem 0 0.4rem;
+    color: var(--text-muted);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body.is-study-view .study-part-divider:first-of-type {
+    margin-top: 0.1rem;
   }
 
   body.is-study-view .study-page {
-    border: none;
-    box-shadow: none;
-    padding: 0.5rem 0 1rem;
-    border-radius: 0;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 0 0.72rem 0 !important;
+  }
+
+  body.is-study-view .study-page:not(:has(.study-block + .study-block)) {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.is-study-view .study-page-head {
+    padding-bottom: 0.24rem;
+    margin-bottom: 0.36rem;
+    border-bottom: 1.2px solid var(--primary);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body.is-study-view .study-page-num {
+    font-size: 0.7rem;
+  }
+
+  body.is-study-view .study-page-title {
+    font-size: 0.96rem;
   }
 
   body.is-study-view .study-block {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0.56rem;
+    border-top: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
     break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.is-study-view .study-block:last-child {
+    margin-bottom: 0;
+  }
+
+  body.is-study-view .study-block + .study-block {
+    padding-top: 0.44rem !important;
+    border-top: 1px solid var(--study-border-subtle) !important;
+  }
+
+  body.is-study-view .study-block-head {
+    margin-bottom: 0.3rem;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body.is-study-view .study-block-title {
+    font-size: 0.83rem;
+  }
+
+  body.is-study-view .study-block-meta {
+    font-size: 0.67rem;
   }
 }
