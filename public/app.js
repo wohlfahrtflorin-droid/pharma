@@ -615,7 +615,6 @@ let sessionListFilter = 'all'; // 'all' | 'active' | 'done' | 'study' | 'exam'
 let newSessionMode = 'study'; // 'study' | 'exam'
 let forecastRange = 'exam'; // '30' | '90' | 'exam'
 let forecastTimeMode = false;
-let overallBarMode = 'status'; // 'status' | 'maturity'
 
 // Dedicated Exam Session state
 let examSession = null;
@@ -779,11 +778,9 @@ const els = {
   statsScopeChips: $('statsScopeChips'),
   statsPlanBadge: $('statsPlanBadge'),
   statsOverallCount: $('statsOverallCount'),
-  overallBarModeControl: $('overallBarModeControl'),
   statsOverallBar: $('statsOverallBar'),
   statsOverallSeg1: $('statsOverallSeg1'),
   statsOverallSeg2: $('statsOverallSeg2'),
-  statsOverallSeg3: $('statsOverallSeg3'),
   statsOverallTarget: $('statsOverallTarget'),
   statsKpiRow: $('statsKpiRow'),
   statsOverallActivity: $('statsOverallActivity'),
@@ -7703,41 +7700,18 @@ function renderStatsView() {
     }
   }
 
-  // Sync bar mode toggle
-  if (els.overallBarModeControl) {
-    els.overallBarModeControl.querySelectorAll('input[name="overallBarMode"]').forEach((inp) => {
-      inp.checked = inp.value === overallBarMode;
-    });
-  }
-
-  const isMaturityMode = overallBarMode === 'maturity';
   if (els.statsOverallCount) {
-    els.statsOverallCount.textContent = isMaturityMode
-      ? `${matureCount}/${totalPool} reif`
-      : `${answered}/${totalPool}`;
+    els.statsOverallCount.textContent = `${answered}/${totalPool}`;
   }
 
-  // Bar segments + target marker + legend
+  // Bar segments + target marker
   const pctOf = (n) => (totalPool ? `${(n / totalPool) * 100}%` : '0%');
   if (els.statsOverallBar) {
-    els.statsOverallBar.setAttribute('aria-valuenow', String(isMaturityMode ? readyPct : progressPct));
+    els.statsOverallBar.setAttribute('aria-valuenow', String(progressPct));
   }
-  if (els.statsOverallSeg1 && els.statsOverallSeg2 && els.statsOverallSeg3) {
-    if (isMaturityMode) {
-      els.statsOverallSeg1.className = 'overall-bar-seg seg-mature';
-      els.statsOverallSeg1.style.width = pctOf(matureCount);
-      els.statsOverallSeg2.className = 'overall-bar-seg seg-young';
-      els.statsOverallSeg2.style.width = pctOf(youngCount);
-      els.statsOverallSeg3.className = 'overall-bar-seg seg-relearn';
-      els.statsOverallSeg3.style.width = pctOf(learningCount);
-    } else {
-      els.statsOverallSeg1.className = 'overall-bar-seg seg-ok';
-      els.statsOverallSeg1.style.width = pctOf(correct);
-      els.statsOverallSeg2.className = 'overall-bar-seg seg-err';
-      els.statsOverallSeg2.style.width = pctOf(wrong);
-      els.statsOverallSeg3.className = 'overall-bar-seg';
-      els.statsOverallSeg3.style.width = '0%';
-    }
+  if (els.statsOverallSeg1 && els.statsOverallSeg2) {
+    els.statsOverallSeg1.style.width = pctOf(correct);
+    els.statsOverallSeg2.style.width = pctOf(wrong);
   }
   if (els.statsOverallTarget) {
     if (totalPool > 0 && targetPct > 0 && targetPct < 100) {
@@ -7749,10 +7723,15 @@ function renderStatsView() {
     }
   }
   if (els.statsOverallBar) {
-    els.statsOverallBar.title = isMaturityMode
-      ? `Klausur-reif: ${matureCount} · Jung: ${youngCount} · Lernen: ${learningCount} · Neu: ${newCount}`
-      : `Richtig: ${correct} · Falsch: ${wrong} · Offen: ${openCount}`;
+    els.statsOverallBar.title = `Richtig: ${correct} · Falsch: ${wrong} · Offen: ${openCount}`;
   }
+
+  const todayLog = srsSummary.todayLog || getTodaySrsLog();
+  const todayRev = Math.max(0, Number(todayLog.reviewed) || 0);
+  const todayCorrect = Math.max(0, Math.min(todayRev, Number(todayLog.correct) || 0));
+  const todayWrong = Math.max(0, todayRev - todayCorrect);
+  const todayAcc = todayRev > 0 ? Math.round((todayCorrect / todayRev) * 100) : null;
+  const todayAccStr = todayAcc !== null ? `${todayAcc}%` : '–';
 
   const progSub =
     openCount > 0 ? `${answered}/${totalPool} · ${openCount} offen` : `Alle ${totalPool} gekreuzt`;
@@ -7761,10 +7740,10 @@ function renderStatsView() {
       ? `${answered} von ${totalPool} Fragen beantwortet (${openCount} offen, ca. ${formatEstTimeShort(openCount)} neuer Stoff)`
       : `Alle ${totalPool} Fragen mindestens einmal beantwortet`;
 
-  const accSub =
-    answered > 0 ? `${correct} richtig · ${wrong} falsch` : 'Noch keine Antworten';
-  const accCls =
-    accNum === null ? '' : accNum >= targetPct ? 'ok' : accNum < 60 ? 'err' : '';
+  const todayAccSub =
+    todayRev > 0 ? `${todayCorrect} richtig · ${todayWrong} falsch` : 'Heute noch keine Fragen';
+  const todayAccCls =
+    todayAcc === null ? '' : todayAcc >= targetPct ? 'ok' : todayAcc < 60 ? 'err' : '';
 
   const curGradeShort = getGradeShortFromPct(srsSummary.expectedExamPct);
   const forecastSub =
@@ -7801,11 +7780,14 @@ function renderStatsView() {
       cls: progressPct === 100 ? 'ok' : '',
     },
     {
-      val: acc,
-      lbl: 'Trefferquote',
-      sub: accSub,
-      title: answered > 0 ? `Aktuelle Quote über ${answered} beantwortete Fragen` : '',
-      cls: accCls,
+      val: todayAccStr,
+      lbl: 'Heutige Trefferquote',
+      sub: todayAccSub,
+      title:
+        todayRev > 0
+          ? `Heute ${todayRev} Antworten (${todayCorrect} richtig, ${todayWrong} falsch, ${todayLog.newLearned || 0} neu)`
+          : 'Heute noch keine Fragen beantwortet',
+      cls: todayAccCls,
     },
     {
       val: `${srsSummary.expectedExamPct}%`,
@@ -7841,12 +7823,9 @@ function renderStatsView() {
     els.statsKpiRow.appendChild(tile);
   }
 
-  // Compact footer: left = streak & today's activity (+ last exam sim), right = quick-launch action chips
+  // Compact footer: streak & today's activity (+ last exam sim)
   if (els.statsOverallActivity) {
     const { streakDays, todayActive } = computeStudyStreakDays();
-    const todayLog = srsSummary.todayLog || getTodaySrsLog();
-    const todayRev = Number(todayLog.reviewed) || 0;
-    const todayAcc = todayRev > 0 ? Math.round(((Number(todayLog.correct) || 0) / todayRev) * 100) : null;
     const curScopeLabel = getScopeSummary().label;
     const lastExam = (state.examHistory || []).find((h) => h && h.scopeLabel === curScopeLabel) || null;
 
@@ -7870,11 +7849,11 @@ function renderStatsView() {
     todayEl.className = 'overall-act-item';
     todayEl.textContent =
       todayRev > 0
-        ? `Heute: ${todayRev} (${todayAcc}%)`
+        ? `Heute: ${todayRev} ${todayRev === 1 ? 'Frage' : 'Fragen'}`
         : 'Heute: 0 Fragen';
     todayEl.title =
       todayRev > 0
-        ? `Heute ${todayRev} Fragen beantwortet (${todayLog.correct || 0} richtig, ${todayLog.newLearned || 0} neu)`
+        ? `Heute ${todayRev} Fragen beantwortet (${todayCorrect} richtig, ${todayLog.newLearned || 0} neu)`
         : 'Heute noch keine Fragen beantwortet';
     els.statsOverallActivity.appendChild(todayEl);
 
@@ -10521,14 +10500,6 @@ function bindEvents() {
       if (e.target && e.target.name === 'fcRange') {
         forecastRange = e.target.value || 'exam';
         renderPlanAnalytics();
-      }
-    });
-  }
-  if (els.overallBarModeControl) {
-    els.overallBarModeControl.addEventListener('change', (e) => {
-      if (e.target && e.target.name === 'overallBarMode') {
-        overallBarMode = e.target.value === 'maturity' ? 'maturity' : 'status';
-        renderStatsView();
       }
     });
   }

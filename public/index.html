@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=183">
+  <link rel="stylesheet" href="/styles.css?v=184">
 </head>
 <body>
 
@@ -561,24 +561,13 @@
         </div>
         <div class="overall-head-right">
           <span class="muted-sm overall-count" id="statsOverallCount"></span>
-          <div class="seg-control seg-control-sm" id="overallBarModeControl" role="radiogroup" aria-label="Fortschrittsbalken umschalten">
-            <label class="seg-opt">
-              <input type="radio" name="overallBarMode" value="status" checked>
-              <span>Status</span>
-            </label>
-            <label class="seg-opt">
-              <input type="radio" name="overallBarMode" value="maturity">
-              <span>Reife</span>
-            </label>
-          </div>
         </div>
       </div>
 
       <div class="overall-bar-wrap">
         <div class="dual-bar overall-bar" id="statsOverallBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="overall-bar-seg" id="statsOverallSeg1" style="width:0%"></div>
-          <div class="overall-bar-seg" id="statsOverallSeg2" style="width:0%"></div>
-          <div class="overall-bar-seg" id="statsOverallSeg3" style="width:0%"></div>
+          <div class="overall-bar-seg seg-ok" id="statsOverallSeg1" style="width:0%"></div>
+          <div class="overall-bar-seg seg-err" id="statsOverallSeg2" style="width:0%"></div>
         </div>
         <div class="overall-bar-target" id="statsOverallTarget" hidden></div>
       </div>
@@ -1100,6 +1089,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="/app.js?v=194"></script>
+<script type="module" src="/app.js?v=196"></script>
 </body>
 </html>
