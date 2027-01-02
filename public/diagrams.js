@@ -781,13 +781,13 @@ export const DIAGRAMS = {
   <!-- Full agonist (Panel 1) -->
   <path d="M 66 202 C 96 202, 114 184, 134 136 C 154 88, 174 70, 212 68 L 314 68" class="svg-curve-text"/>
   <line x1="134" y1="136" x2="134" y2="204" class="svg-drop-muted"/>
-  <circle cx="134" cy="136" r="4" class="svg-dot-text"/>
+  <circle cx="134" cy="136" r="3.2" class="svg-dot-text"/>
   <text x="134" y="221" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
 
   <!-- Competitive antagonist (Panel 1) -->
   <path d="M 148 202 C 178 202, 196 184, 216 136 C 236 88, 256 70, 294 68 L 314 68" class="svg-curve-muted svg-dashed"/>
   <line x1="216" y1="136" x2="216" y2="204" class="svg-drop-muted"/>
-  <circle cx="216" cy="136" r="3.8" class="svg-dot-muted"/>
+  <circle cx="216" cy="136" r="3" class="svg-dot-muted"/>
   <text x="216" y="221" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
 
   <!-- Right shift arrow (Panel 1) -->
@@ -823,13 +823,13 @@ export const DIAGRAMS = {
   <!-- Full agonist (Panel 2, hyperbola) -->
   <path d="M 398 204 L 401 187.7 L 404 174.9 L 408 161.5 L 414 148.9 L 422 136 L 430 125.5 L 441 116.3 L 454 108.4 L 469 102 L 489 96.2 L 513 91.4 L 541 87.4 L 573 84.3 L 611 81.6 L 654 79.5" class="svg-curve-text"/>
   <line x1="422" y1="136" x2="422" y2="204" class="svg-drop-muted"/>
-  <circle cx="422" cy="136" r="4" class="svg-dot-text"/>
+  <circle cx="422" cy="136" r="3.2" class="svg-dot-text"/>
   <text x="422" y="221" text-anchor="middle" class="svg-lbl-bold">${sAbbr(`EC${sSub('50')}`, 'Halbmaximale effektive Konzentration (Potenzmaß)')}</text>
 
   <!-- Competitive antagonist (Panel 2, hyperbola) -->
   <path d="M 398 204 L 401 197.7 L 404 192 L 408 185.1 L 414 177.5 L 422 168.4 L 430 159.7 L 441 150.7 L 454 142 L 469 133.9 L 489 125.8 L 513 118.2 L 541 111.5 L 573 105.6 L 611 100.4 L 654 96.1" class="svg-curve-muted svg-dashed"/>
   <line x1="464" y1="136" x2="464" y2="204" class="svg-drop-muted"/>
-  <circle cx="464" cy="136" r="3.8" class="svg-dot-muted"/>
+  <circle cx="464" cy="136" r="3" class="svg-dot-muted"/>
   <text x="464" y="221" text-anchor="middle" class="svg-lbl">EC${sSub('50')} ↑</text>
 
   <!-- Right shift arrow (Panel 2) -->
@@ -909,19 +909,19 @@ export const DIAGRAMS = {
   <path d="M 78 216 C 110 183, 146 153, 186 131 C 221 112, 256 98, 294 88.5 C 330 79.5, 366 72.5, 402 67.25 C 438 62, 474 58.5, 510 56.6 C 546 54.5, 582 52.5, 618 51.3" class="svg-curve-text"/>
 
   <!-- Data points & callouts -->
-  <circle cx="186" cy="131" r="4.5" class="svg-dot-text"/>
+  <circle cx="186" cy="131" r="3.6" class="svg-dot-text"/>
   <text x="186" y="119" text-anchor="middle" class="svg-lbl-bold">50 %</text>
 
-  <circle cx="294" cy="88.5" r="4.5" class="svg-dot-text"/>
+  <circle cx="294" cy="88.5" r="3.6" class="svg-dot-text"/>
   <text x="294" y="76" text-anchor="middle" class="svg-lbl-bold">75 %</text>
 
-  <circle cx="402" cy="67.25" r="4.5" class="svg-dot-text"/>
+  <circle cx="402" cy="67.25" r="3.6" class="svg-dot-text"/>
   <text x="402" y="57" text-anchor="middle" class="svg-lbl-bold">87,5 %</text>
 
-  <circle cx="510" cy="56.6" r="4.5" class="svg-dot-success"/>
+  <circle cx="510" cy="56.6" r="3.6" class="svg-dot-success"/>
   <text x="510" y="74" text-anchor="middle" class="svg-lbl-success">93,8 %</text>
 
-  <circle cx="618" cy="51.3" r="4.5" class="svg-dot-success"/>
+  <circle cx="618" cy="51.3" r="3.6" class="svg-dot-success"/>
   <text x="618" y="69" text-anchor="middle" class="svg-lbl-success">96,9 %</text>
 
   <!-- Rechen-Tipp box -->
@@ -956,10 +956,10 @@ export const DIAGRAMS = {
   <line x1="216" y1="173.5" x2="216" y2="208" class="svg-drop-muted"/>
   <line x1="296" y1="190.8" x2="296" y2="208" class="svg-drop-muted"/>
 
-  <circle cx="56" cy="70" r="4" class="svg-dot-text"/>
-  <circle cx="136" cy="139" r="4" class="svg-dot-text"/>
-  <circle cx="216" cy="173.5" r="4" class="svg-dot-text"/>
-  <circle cx="296" cy="190.8" r="4" class="svg-dot-text"/>
+  <circle cx="56" cy="70" r="3.2" class="svg-dot-text"/>
+  <circle cx="136" cy="139" r="3.2" class="svg-dot-text"/>
+  <circle cx="216" cy="173.5" r="3.2" class="svg-dot-text"/>
+  <circle cx="296" cy="190.8" r="3.2" class="svg-dot-text"/>
 
   <text x="136" y="129" text-anchor="middle" class="svg-lbl-bold">½</text>
   <text x="216" y="164" text-anchor="middle" class="svg-lbl-bold">¼</text>
@@ -982,9 +982,9 @@ export const DIAGRAMS = {
 
   <!-- Linear decay -->
   <line x1="394" y1="70" x2="628" y2="208" class="svg-curve-warn"/>
-  <circle cx="394" cy="70" r="4" class="svg-dot-warn"/>
-  <circle cx="472" cy="116" r="4" class="svg-dot-warn"/>
-  <circle cx="550" cy="162" r="4" class="svg-dot-warn"/>
+  <circle cx="394" cy="70" r="3.2" class="svg-dot-warn"/>
+  <circle cx="472" cy="116" r="3.2" class="svg-dot-warn"/>
+  <circle cx="550" cy="162" r="3.2" class="svg-dot-warn"/>
 
   <!-- Step annotation -->
   <line x1="472" y1="116" x2="550" y2="116" class="svg-drop-muted"/>
@@ -1039,14 +1039,14 @@ export const DIAGRAMS = {
 
   <!-- Fast oral absorption -->
   <path d="M 390 206 C 408 128, 430 82, 452 84 C 484 88, 530 168, 646 201" class="svg-curve-text"/>
-  <circle cx="450" cy="84" r="4" class="svg-dot-text"/>
+  <circle cx="450" cy="84" r="3.2" class="svg-dot-text"/>
   <line x1="450" y1="84" x2="450" y2="206" class="svg-drop-muted"/>
   <text x="452" y="74" text-anchor="middle" class="svg-lbl-bold">C${sSub('max')} (nüchtern)</text>
   <text x="450" y="220" text-anchor="middle" class="svg-mini">t${sSub('max,1')}</text>
 
   <!-- Slow oral absorption -->
   <path d="M 390 206 C 424 176, 472 128, 520 128 C 570 128, 604 162, 650 190" class="svg-curve-warn"/>
-  <circle cx="520" cy="128" r="4" class="svg-dot-warn"/>
+  <circle cx="520" cy="128" r="3.2" class="svg-dot-warn"/>
   <line x1="520" y1="128" x2="520" y2="206" class="svg-drop-muted"/>
   <text x="568" y="118" text-anchor="middle" class="svg-lbl-warn">C${sSub('max')} ↓ (mit Nahrung)</text>
   <text x="520" y="220" text-anchor="middle" class="svg-mini">t${sSub('max,2')} ↑</text>
@@ -1385,8 +1385,8 @@ export const DIAGRAMS = {
   <text x="38" y="74" text-anchor="middle" class="svg-mini">Glom.</text>
 
   <!-- Tubule path -->
-  <path d="M 57 70 L 112 70 L 112 276 C 112 296, 154 296, 154 276 L 154 70 L 206 70 L 206 314" fill="none" stroke="var(--border)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 57 70 L 112 70 L 112 276 C 112 296, 154 296, 154 276 L 154 70 L 206 70 L 206 314" fill="none" stroke="var(--surface)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 57 70 L 112 70 L 112 276 C 112 296, 154 296, 154 276 L 154 70 L 206 70 L 206 314" class="svg-tubule-outer"/>
+  <path d="M 57 70 L 112 70 L 112 276 C 112 296, 154 296, 154 276 L 154 70 L 206 70 L 206 314" class="svg-tubule-inner"/>
 
   <!-- Segment labels -->
   <text x="86" y="47" text-anchor="middle" class="svg-mini">Prox. Tubulus</text>
@@ -1499,7 +1499,7 @@ export const DIAGRAMS = {
   <line x1="256" y1="178" x2="668" y2="178" class="svg-divider"/>
   <line x1="256" y1="232" x2="668" y2="232" class="svg-divider"/>
   <line x1="256" y1="296" x2="668" y2="296" class="svg-divider"/>
-  <rect x="256" y="24" width="412" height="326" rx="8" fill="none" stroke="var(--border)" stroke-width="1"/>
+  <rect x="256" y="24" width="412" height="326" rx="8" class="svg-card-outline"/>
 </svg>`,
   },
 
