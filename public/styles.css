@@ -2635,13 +2635,6 @@ kbd {
 
 .overall-bar-seg.seg-ok { background: var(--success); }
 .overall-bar-seg.seg-err { background: var(--danger); }
-.overall-bar-seg.seg-mature { background: #2f9e44; }
-.overall-bar-seg.seg-young { background: #8ce99a; }
-.overall-bar-seg.seg-relearn { background: #f08c7d; }
-
-[data-theme="dark"] .overall-bar-seg.seg-mature { background: #34d399; }
-[data-theme="dark"] .overall-bar-seg.seg-young { background: #1e7d5a; }
-[data-theme="dark"] .overall-bar-seg.seg-relearn { background: #e67e6e; }
 
 .overall-bar-target {
   position: absolute;
@@ -6456,7 +6449,6 @@ a.study-ref-link:hover {
   .meta-actions,
   .calc-notes-toolbar,
   .stats-scope-bar,
-  .overall-head-right .seg-control,
   .anki-chart-controls,
   .chapter-card-head .seg-control,
   .session-head-cta,
