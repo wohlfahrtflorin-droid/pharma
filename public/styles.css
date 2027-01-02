@@ -3316,14 +3316,6 @@ kbd {
   background: var(--surface);
 }
 
-.sync-code-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
 .sync-code-label {
   font-size: 0.76rem;
   font-weight: 700;
