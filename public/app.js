@@ -2708,7 +2708,7 @@ function renderLearnView() {
         );
       } else if (hasHeavyPace) {
         msgs.push(
-          `Straffes Pensum: ~${s.autoDailyNew} neue Fragen/Tag (+ Wiederholungen) für ${gradeCfg.label} mit ${plan.bufferDays} Tagen Puffer.`
+          `Straffes Pensum: ${s.autoDailyNew} neue Fragen/Tag (+ Wiederholungen) für ${gradeCfg.label} mit ${plan.bufferDays} Tagen Puffer.`
         );
       }
       if (s.needsGradeAdjustment) {
@@ -7769,12 +7769,12 @@ function renderStatsView() {
   const curGradeShort = getGradeShortFromPct(srsSummary.expectedExamPct);
   const forecastSub =
     hasExam && newCount > 0
-      ? `Plan → ~${srsSummary.projectedExamPct}% · Ziel ${targetPct}%`
+      ? `Plan → ${srsSummary.projectedExamPct}% · Ziel ${targetPct}%`
       : `${curGradeShort} · Ziel ≥ ${targetPct}%`;
   const forecastTitle =
-    `Stand heute: ~${srsSummary.expectedExamPct}% (${curGradeShort})` +
-    (srsSummary.studiedCount > 0 ? ` · Auf gelernte Fragen: ~${srsSummary.studiedExamPct}%` : '') +
-    (hasExam ? ` · Mit Lernplan am Klausurtag: ~${srsSummary.projectedExamPct}%` : '') +
+    `Stand heute: ${srsSummary.expectedExamPct}% (${curGradeShort})` +
+    (srsSummary.studiedCount > 0 ? ` · Auf gelernte Fragen: ${srsSummary.studiedExamPct}%` : '') +
+    (hasExam ? ` · Mit Lernplan am Klausurtag: ${srsSummary.projectedExamPct}%` : '') +
     ` · Ziel: ${gradeCfg.label} (≥ ${targetPct}%)`;
   const forecastCls =
     srsSummary.expectedExamPct >= targetPct
@@ -7788,7 +7788,7 @@ function renderStatsView() {
     (srsSummary.dueIds.length > 0
       ? ` · ${srsSummary.dueIds.length} fällig`
       : newCount > 0
-        ? ` · ~${formatEstTimeShort(newCount)} neu`
+        ? ` · ${formatEstTimeShort(newCount)} neu`
         : ' · aktuell');
   const readyTitle = `${matureCount} klausur-reif, ${youngCount} jung, ${learningCount} im Lernen/Erneut, ${newCount} neu`;
 
@@ -7808,7 +7808,7 @@ function renderStatsView() {
       cls: accCls,
     },
     {
-      val: `~${srsSummary.expectedExamPct}%`,
+      val: `${srsSummary.expectedExamPct}%`,
       lbl: 'Klausur-Prognose',
       sub: forecastSub,
       title: forecastTitle,
