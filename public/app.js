@@ -7809,7 +7809,7 @@ function renderStatsView() {
     },
     {
       val: `${srsSummary.expectedExamPct}%`,
-      lbl: 'Klausur-Prognose',
+      lbl: 'Klausur-Score',
       sub: forecastSub,
       title: forecastTitle,
       cls: forecastCls,
