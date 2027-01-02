@@ -1,4 +1,4 @@
-import { getDiagram, DIAGRAM_CATEGORIES, getAllDiagramEntries, formatPharmaHtml, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=166';
+import { getDiagram, DIAGRAM_CATEGORIES, getAllDiagramEntries, formatPharmaHtml, applyGermanTypography, formatExplanationHtml, getDrugInfo, annotateGlossaryInElement, escapeHtml } from '/diagrams.js?v=167';
 
 const APP_VERSION = 'v133';
 
@@ -3363,7 +3363,7 @@ function renderPlanAnalytics(summaryArg = null) {
       } else if (t === xTickCount && hasExam && sim.horizonDays === sim.examDays) {
         lbl = ddMm;
       } else if (sim.horizonDays <= 45) {
-        lbl = `+${dayOff} T.`;
+        lbl = `+${dayOff}d`;
       } else if (sim.horizonDays <= 150) {
         lbl = ddMm;
       } else {
@@ -5480,6 +5480,7 @@ function updateStudyActiveToc() {
 function applyStudySearch() {
   if (!studyViewBuilt || !els.studySearchInput) return;
   const q = (els.studySearchInput.value || '').trim().toLowerCase();
+  if (els.viewStudy) els.viewStudy.classList.toggle('is-searching', q.length > 0);
   if (els.btnStudySearchClear) els.btnStudySearchClear.hidden = q.length === 0;
 
   const blocks = Array.from(els.studyCanvas.querySelectorAll('.study-block'));
@@ -5720,7 +5721,7 @@ function renderStudyView() {
     const renderBlockHtml = (entry) => {
       const captionHtml =
         entry.caption && entry.caption.trim()
-          ? `<div class="diag-caption">${formatPharmaHtml(entry.caption)}</div>`
+          ? `<div class="diag-caption">${applyGermanTypography(formatPharmaHtml(entry.caption))}</div>`
           : '';
       return `<article class="study-block" id="study-diag-${escapeHtml(entry.id)}" data-id="${escapeHtml(entry.id)}">
           <header class="study-block-head">
@@ -5728,7 +5729,7 @@ function renderStudyView() {
             <span class="study-block-meta">${escapeHtml(entry.kindLabel)} · ${escapeHtml(entry.chapters)}</span>
           </header>
           <div class="diag-body">
-            ${entry.svg || ''}
+            ${applyGermanTypography(entry.svg || '')}
             ${captionHtml}
           </div>
         </article>`;
@@ -7702,7 +7703,7 @@ function renderStatsView() {
   if (els.statsPlanBadge) {
     if (hasExam) {
       const countdown =
-        daysLeft === 0 ? 'Heute Klausur' : daysLeft === 1 ? 'Morgen Klausur' : `Noch ${daysLeft} T.`;
+        daysLeft === 0 ? 'Heute Klausur' : daysLeft === 1 ? 'Morgen Klausur' : `Noch ${daysLeft}d`;
       let statusTxt = '';
       let tone = 'is-ok';
       if (newCount === 0 && srsSummary.dueIds.length === 0) {
@@ -7712,10 +7713,10 @@ function renderStatsView() {
         statusTxt = srsSummary.autoDailyNew > 0 ? `Knapp (${srsSummary.autoDailyNew} neu/Tag)` : 'Knapp';
         tone = 'is-err';
       } else if (srsSummary.realBufferDays != null && srsSummary.realBufferDays >= 3) {
-        statusTxt = `Im Plan · ${srsSummary.realBufferDays} T. Puffer`;
+        statusTxt = `Im Plan · ${srsSummary.realBufferDays}d Puffer`;
         tone = 'is-ok';
       } else if (srsSummary.realBufferDays != null && srsSummary.realBufferDays > 0) {
-        statusTxt = `${srsSummary.realBufferDays} T. Puffer`;
+        statusTxt = `${srsSummary.realBufferDays}d Puffer`;
         tone = 'is-warn';
       } else {
         statusTxt = 'Im Plan';
