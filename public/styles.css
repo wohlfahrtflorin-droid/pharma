@@ -2751,41 +2751,9 @@ kbd {
   font-weight: 600;
 }
 
-.overall-quick-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.overall-action-btn:not(:disabled).is-err {
-  color: var(--danger);
-  border-color: var(--danger-border);
-  background: var(--danger-bg);
-}
-
-.overall-action-btn:not(:disabled).is-err:hover {
-  border-color: var(--danger);
-}
-
-.overall-action-btn:not(:disabled).is-warn {
-  color: var(--warning);
-  border-color: var(--warning-border);
-  background: var(--warning-bg);
-}
-
-.overall-action-btn:not(:disabled).is-warn:hover {
-  border-color: var(--warning);
-}
-
 @media (max-width: 720px) {
   .stats-summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .overall-footer {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
 
@@ -6479,6 +6447,44 @@ a.study-ref-link:hover {
     overflow: visible !important;
     background: #ffffff !important;
     color: var(--text) !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  h1,
+  h2,
+  h3,
+  .study-page-title,
+  .study-block-title,
+  .pk-title,
+  .ov-title {
+    text-wrap: balance;
+  }
+
+  .ov-matrix td,
+  .ov-cell-list li,
+  .ov-note,
+  .pk-note,
+  .diag-caption,
+  .exp-body,
+  .question-text {
+    text-wrap: pretty;
+  }
+
+  .ov-sub,
+  .ov-note,
+  .pk-note,
+  .diag-caption {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 9 4 4;
+  }
+
+  .ov-drug,
+  .ov-badge,
+  .ov-flag {
+    hyphens: none;
+    -webkit-hyphens: none;
   }
 
   .topbar,
@@ -6497,7 +6503,6 @@ a.study-ref-link:hover {
   .calc-notes-toolbar,
   .stats-scope-bar,
   .overall-head-right .seg-control,
-  .overall-quick-actions,
   .anki-chart-controls,
   .chapter-card-head .seg-control,
   .session-head-cta,
@@ -6632,8 +6637,12 @@ a.study-ref-link:hover {
   }
 
   .ov-matrix {
-    font-size: 0.74rem;
-    line-height: 1.34;
+    font-size: 0.735rem;
+    line-height: 1.37;
+  }
+
+  .ov-cell-list {
+    gap: 0.2rem;
   }
 
   .ov-matrix thead {
@@ -6787,6 +6796,16 @@ a.study-ref-link:hover {
     page-break-before: always !important;
   }
 
+  /* Clean textbook section page breaks when printing the full overview */
+  body.is-study-view .view-study:not(.is-searching) #study-kap-02,
+  body.is-study-view .view-study:not(.is-searching) #study-kap-09-2,
+  body.is-study-view .view-study:not(.is-searching) #study-kap-14,
+  body.is-study-view .view-study:not(.is-searching) #study-kap-17,
+  body.is-study-view .view-study:not(.is-searching) #study-kap-23 {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
   body.is-study-view .study-page {
     display: block !important;
     border: none !important;
@@ -6794,7 +6813,7 @@ a.study-ref-link:hover {
     border-radius: 0 !important;
     background: transparent !important;
     padding: 0 !important;
-    margin: 0 0 0.72rem 0 !important;
+    margin: 0 0 0.88rem 0 !important;
   }
 
   body.is-study-view .study-page-lead,

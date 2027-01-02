@@ -788,7 +788,6 @@ const els = {
   statsOverallLegend: $('statsOverallLegend'),
   statsKpiRow: $('statsKpiRow'),
   statsOverallActivity: $('statsOverallActivity'),
-  statsOverallActions: $('statsOverallActions'),
   statsForecastTitle: $('statsForecastTitle'),
   statsForecastMeta: $('statsForecastMeta'),
   forecastControls: $('forecastControls'),
@@ -7617,23 +7616,6 @@ function computeStudyStreakDays() {
   return { streakDays, todayActive };
 }
 
-async function startLeechSession(leechIds) {
-  if (!Array.isArray(leechIds) || leechIds.length === 0) return;
-  if (examSession && !(await exitExam())) return;
-  startNewSession({
-    title: 'Oft falsch (Problemfragen)',
-    questionIds: leechIds,
-    filters: {
-      chapters: [],
-      subtopics: [],
-      statuses: [],
-      drug: null,
-      search: '',
-    },
-  });
-  switchView('quiz');
-}
-
 // Statistics View
 function renderStatsView() {
   renderExamScopeLists();
@@ -7646,7 +7628,6 @@ function renderStatsView() {
   let wrong = 0;
   let marked = 0;
   let uncertain = 0;
-  const leechEntries = [];
 
   const chStats = new Map();
   for (const q of pool) {
@@ -7672,17 +7653,7 @@ function renderStatsView() {
       cs.marked++;
     }
     if (q.uncertain) uncertain++;
-    const card = state.srs && state.srs[q.id];
-    if (card && (Number(card.lapses) || 0) >= 2) {
-      leechEntries.push({
-        id: q.id,
-        lapses: Number(card.lapses) || 0,
-        difficulty: Number(card.difficulty) || 5,
-      });
-    }
   }
-  leechEntries.sort((a, b) => b.lapses - a.lapses || b.difficulty - a.difficulty);
-  const leechIds = leechEntries.map((x) => x.id);
 
   const { gradeCfg, plan, daysLeft } = srsSummary;
   const totalPool = pool.length;
@@ -7935,50 +7906,6 @@ function renderStatsView() {
       simEl.textContent = `Letzte Simulation: ${lastExam.pct}%`;
       simEl.title = `${lastExam.correct}/${lastExam.total} richtig (${lastExam.passed ? 'Bestanden' : 'Nicht bestanden'})`;
       els.statsOverallActivity.appendChild(simEl);
-    }
-  }
-
-  if (els.statsOverallActions) {
-    els.statsOverallActions.innerHTML = '';
-    const actions = [
-      {
-        label: `Fehler (${wrong})`,
-        title: `${wrong} falsch beantwortete Fragen im aktuellen Bereich kreuzen`,
-        disabled: wrong === 0,
-        tone: wrong > 0 ? 'is-err' : '',
-        onClick: () => jumpToFilter('ALL', 'WRONG'),
-      },
-      {
-        label: `Oft falsch (${leechIds.length})`,
-        title: `${leechIds.length} Problemfragen mit ≥ 2 Fehlversuchen (Lapses) gezielt üben`,
-        disabled: leechIds.length === 0,
-        tone: leechIds.length > 0 ? 'is-warn' : '',
-        onClick: () => startLeechSession(leechIds),
-      },
-      {
-        label: `Markiert ★ (${marked})`,
-        title: `${marked} markierte Fragen kreuzen`,
-        disabled: marked === 0,
-        tone: '',
-        onClick: () => jumpToFilter('ALL', 'MARKED'),
-      },
-      {
-        label: `Offen (${openCount})`,
-        title: `${openCount} noch offene Fragen kreuzen`,
-        disabled: openCount === 0,
-        tone: '',
-        onClick: () => jumpToFilter('ALL', 'UNANSWERED'),
-      },
-    ];
-    for (const act of actions) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-xs overall-action-btn' + (act.tone ? ' ' + act.tone : '');
-      btn.textContent = act.label;
-      btn.title = act.title;
-      btn.disabled = act.disabled;
-      btn.addEventListener('click', act.onClick);
-      els.statsOverallActions.appendChild(btn);
     }
   }
 
