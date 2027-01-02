@@ -8634,17 +8634,15 @@ function bindSyncEvents() {
     if (syncStatus.kind === 'ok') showToast('Lernstand synchronisiert.');
   });
   let copyResetTimer = null;
-  document.getElementById('btnSyncCopy')?.addEventListener('click', async () => {
+  document.getElementById('btnSyncCopy')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
     const code = getSyncCode();
     try {
       await navigator.clipboard.writeText(code);
       showToast('Sync-Code kopiert.');
-      const lbl = document.getElementById('syncCopyLbl');
-      if (lbl) {
-        lbl.textContent = 'Kopiert ✓';
-        clearTimeout(copyResetTimer);
-        copyResetTimer = setTimeout(() => { lbl.textContent = 'Kopieren'; }, 1800);
-      }
+      btn.classList.add('is-copied');
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => { btn.classList.remove('is-copied'); }, 1800);
     } catch (_) {
       await appPrompt({
         title: 'Sync-Code kopieren',

@@ -3333,17 +3333,40 @@ kbd {
 .sync-code-box {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  justify-content: flex-start;
+  gap: 0.4rem;
 }
 
 .sync-code-box code {
+  min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.94rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--text);
   word-break: break-all;
+}
+
+.sync-copy-btn {
+  flex-shrink: 0;
+}
+
+.sync-copy-btn .sync-check-ico {
+  display: none;
+}
+
+.sync-copy-btn.is-copied {
+  color: var(--success);
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+
+.sync-copy-btn.is-copied .sync-copy-ico {
+  display: none;
+}
+
+.sync-copy-btn.is-copied .sync-check-ico {
+  display: inline-block;
 }
 
 .sync-status-txt {
@@ -5017,11 +5040,6 @@ body {
 
   .sync-join-row {
     flex-wrap: wrap;
-  }
-
-  .sync-code-box {
-    flex-wrap: wrap;
-    gap: 0.5rem;
   }
 
   .site-footer {
