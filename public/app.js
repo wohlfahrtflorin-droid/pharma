@@ -7674,25 +7674,25 @@ function renderStatsView() {
     if (hasExam) {
       const countdown =
         daysLeft === 0 ? 'Heute Klausur' : daysLeft === 1 ? 'Morgen Klausur' : `Noch ${daysLeft}d`;
-      let statusTxt = '';
+      const parts = [];
       let tone = 'is-ok';
       if (newCount === 0 && srsSummary.dueIds.length === 0) {
-        statusTxt = 'Alles im Plan';
+        parts.push('Alles im Plan', countdown);
         tone = 'is-ok';
       } else if (srsSummary.needsGradeAdjustment || (srsSummary.realBufferDays != null && srsSummary.realBufferDays < 0)) {
-        statusTxt = srsSummary.autoDailyNew > 0 ? `Knapp (${srsSummary.autoDailyNew} neu/Tag)` : 'Knapp';
+        parts.push(srsSummary.autoDailyNew > 0 ? `Knapp (${srsSummary.autoDailyNew} neu/Tag)` : 'Knapp', countdown);
         tone = 'is-err';
       } else if (srsSummary.realBufferDays != null && srsSummary.realBufferDays >= 3) {
-        statusTxt = `Im Plan · ${srsSummary.realBufferDays}d Puffer`;
+        parts.push('Im Plan', countdown, `${srsSummary.realBufferDays}d Puffer`);
         tone = 'is-ok';
       } else if (srsSummary.realBufferDays != null && srsSummary.realBufferDays > 0) {
-        statusTxt = `${srsSummary.realBufferDays}d Puffer`;
+        parts.push('Im Plan', countdown, `${srsSummary.realBufferDays}d Puffer`);
         tone = 'is-warn';
       } else {
-        statusTxt = 'Im Plan';
+        parts.push('Im Plan', countdown);
         tone = 'is-warn';
       }
-      els.statsPlanBadge.textContent = `${countdown} · ${statusTxt}`;
+      els.statsPlanBadge.textContent = parts.join(' · ');
       els.statsPlanBadge.className = `overall-status-pill ${tone}`;
       els.statsPlanBadge.title =
         `Klausur: ${formatIsoDateDE(plan.examDate)} · Ziel: ${gradeCfg.label} (≥ ${targetPct}%)` +
