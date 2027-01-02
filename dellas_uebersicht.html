@@ -77,7 +77,7 @@ sup { top: -0.44em; }
 sub { bottom: -0.22em; }
 .chem-sc { font-size: 0.78em; letter-spacing: 0.02em; }
 .chem-it { font-style: italic; }
-.math-inline { font-family: var(--font-math); font-size: 1.06em; font-style: normal; }
+.math-inline { font-family: var(--font-math); font-size: 1.04em; font-style: normal; }
 .pk-var { font-style: italic; padding-right: 0.04em; }
 .pk-op { display: inline-block; margin: 0 0.5em; }
 
@@ -535,6 +535,8 @@ sub { bottom: -0.22em; }
 
 .diag-body {
   padding: 0.9rem 1rem 1rem;
+  container-type: inline-size;
+  container-name: diagbody;
 }
 
 .diag-caption {
@@ -549,6 +551,46 @@ sub { bottom: -0.22em; }
   height: auto;
   display: block;
   font-family: inherit;
+  --svg-fs-body: 11.5px;
+  --svg-fs-head: 10.8px;
+  --svg-fs-sub: 10.3px;
+  --svg-fs-badge: 9.6px;
+}
+
+@container diagbody (min-width: 660px) {
+  .ph-svg {
+    --svg-fs-body: 11.8px;
+    --svg-fs-head: 11.1px;
+    --svg-fs-sub: 10.6px;
+    --svg-fs-badge: 9.9px;
+  }
+}
+
+@container diagbody (min-width: 760px) {
+  .ph-svg {
+    --svg-fs-body: 10.7px;
+    --svg-fs-head: 10.0px;
+    --svg-fs-sub: 9.6px;
+    --svg-fs-badge: 8.9px;
+  }
+}
+
+@container diagbody (min-width: 860px) {
+  .ph-svg {
+    --svg-fs-body: 9.5px;
+    --svg-fs-head: 8.9px;
+    --svg-fs-sub: 8.5px;
+    --svg-fs-badge: 7.9px;
+  }
+}
+
+@container diagbody (min-width: 980px) {
+  .ph-svg {
+    --svg-fs-body: 8.5px;
+    --svg-fs-head: 8.0px;
+    --svg-fs-sub: 7.7px;
+    --svg-fs-badge: 7.1px;
+  }
 }
 
 .svg-axis { stroke: var(--text-muted); stroke-width: 1.6; fill: none; }
@@ -593,11 +635,11 @@ sub { bottom: -0.22em; }
 .svg-sym-danger { fill: var(--danger); font-weight: 700; }
 .svg-sym-warn { fill: var(--warning); font-weight: 700; }
 .svg-sym-success { fill: var(--success); font-weight: 700; }
-.svg-drug-lbl { fill: var(--text); font-size: 11px; font-weight: 600; }
+.svg-drug-lbl { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 600; }
 .svg-conn { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .svg-tbar-danger { stroke: var(--danger); stroke-width: 1.8; stroke-linecap: round; }
 .svg-num-ring { fill: var(--surface); stroke: var(--border); stroke-width: 1.25; }
-.svg-num-txt { fill: var(--text-muted); font-size: 10px; font-weight: 700; }
+.svg-num-txt { fill: var(--text-muted); font-size: var(--svg-fs-badge); font-weight: 700; }
 .svg-row-bg { fill: transparent; }
 .svg-row-matchbar { fill: var(--primary); opacity: 0; }
 .svg-row.is-match .svg-card {
@@ -615,16 +657,17 @@ sub { bottom: -0.22em; }
 .svg-site.is-match .svg-num-ring { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
 .svg-site.is-match .svg-num-txt { fill: var(--surface); }
 tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
-.svg-lbl { fill: var(--text); font-size: 11.5px; }
-.svg-lbl-bold { fill: var(--text); font-size: 12px; font-weight: 700; }
-.svg-lbl-primary { fill: var(--primary); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-success { fill: var(--success); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-warn { fill: var(--warning); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-danger { fill: var(--danger); font-size: 11.5px; font-weight: 700; }
-.svg-mini { fill: var(--text-muted); font-size: 10.5px; }
-.svg-axis-title { fill: var(--text-muted); font-size: 11.5px; font-weight: 600; }
-.svg-formula { fill: var(--text); font-size: 14.5px; font-weight: 500; font-family: var(--font-math); }
-.svg-math { font-family: var(--font-math); font-size: 11.5px; }
+.svg-lbl { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 400; }
+.svg-lbl-bold { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 700; }
+.svg-lbl-primary { fill: var(--primary); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-success { fill: var(--success); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-warn { fill: var(--warning); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-danger { fill: var(--danger); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-mini { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 400; }
+.svg-col-head { fill: var(--text); font-size: var(--svg-fs-head); font-weight: 700; }
+.svg-axis-title { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 600; }
+.svg-formula { fill: var(--text); font-size: 1.15em; font-weight: 500; font-family: var(--font-math); }
+.svg-math { font-family: var(--font-math); font-size: 1.05em; }
 .svg-var { font-style: italic; }
 .svg-sub, .svg-sup { font-size: 72%; }
 
@@ -646,7 +689,7 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 }
 
 .pk-grid .pk-card { background: var(--surface); }
-.pk-title { font-size: 0.78rem; font-weight: 700; line-height: 1.25; color: var(--text); }
+.pk-title { font-size: 0.8rem; font-weight: 700; line-height: 1.25; color: var(--text); }
 .pk-primary { color: var(--primary); }
 .pk-success { color: var(--success); }
 .pk-warn { color: var(--warning); }
@@ -767,12 +810,12 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
   flex-wrap: wrap;
   gap: 0.22rem;
   font-family: var(--font-math);
-  font-size: 1.12rem;
+  font-size: 1.04rem;
   font-weight: 400;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.01em;
   color: var(--text);
-  min-height: 2.6rem;
+  min-height: 2.4rem;
   line-height: 1.28;
 }
 .pk-eq > .pk-op { margin: 0 0.34rem; }
@@ -786,7 +829,7 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .pk-frac .pk-unit-frac { font-size: 0.82em; }
 .pk-num:has(.pk-unit-frac) { padding-bottom: 0.24rem; }
 .pk-den:has(.pk-unit-frac) { padding-top: 0.24rem; }
-.pk-note { font-size: 0.75rem; color: var(--text-muted); line-height: 1.42; }
+.pk-note { font-size: 0.72rem; color: var(--text-muted); line-height: 1.38; }
 
 /* Glossary tooltips */
 abbr.ph-abbr {
@@ -1219,7 +1262,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <!-- Right shift arrow (Panel 1) -->
   <line x1="150" y1="114" x2="212" y2="114" class="svg-arrow-muted"/>
   <polygon points="216,114 209,110.5 209,117.5" class="svg-fill-muted"/>
-  <text x="184" y="106" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
+  <text x="184" y="106" text-anchor="middle" class="svg-mini">Rechtsversch.</text>
 
   <!-- Partial agonist (Panel 1, Emax = 62%) -->
   <path d="M 70 202 C 102 202, 122 190, 144 161 C 168 134, 190 122, 232 120 L 314 120" class="svg-curve-warn"/>
@@ -1261,7 +1304,7 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
   <!-- Right shift arrow (Panel 2) -->
   <line x1="444" y1="120" x2="494" y2="120" class="svg-arrow-muted"/>
   <polygon points="498,120 491,116.5 491,123.5" class="svg-fill-muted"/>
-  <text x="498" y="112" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
+  <text x="498" y="112" text-anchor="middle" class="svg-mini">Rechtsversch.</text>
 
   <!-- Partial agonist (Panel 2, hyperbola, Emax = 62%) -->
   <path d="M 398 204 L 401 198.1 L 404 193 L 408 187.1 L 414 181 L 422 174.1 L 430 167.9 L 441 161.8 L 454 156.3 L 469 151.5 L 489 146.9 L 513 142.8 L 541 139.3 L 573 136.4 L 611 133.9 L 654 131.8" class="svg-curve-warn"/>
@@ -1837,9 +1880,9 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
       
 <svg viewBox="0 0 680 300" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen und Aldosteron-Antagonisten">
   <!-- Column headers -->
-  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">RAAS-Kaskade</text>
-  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Pharmakologische Hemmung</text>
-  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-col-head">RAAS-Kaskade</text>
+  <text x="256" y="14" text-anchor="start" class="svg-col-head">Pharmakologische Hemmung</text>
+  <text x="480" y="14" text-anchor="start" class="svg-col-head">Wirkstoffe</text>
 
   <!-- Main vertical cascade (left column: x=12..226, center=119) -->
   <rect x="12" y="24" width="214" height="28" rx="7" class="svg-box"/>
@@ -2181,9 +2224,9 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
       
 <svg viewBox="0 0 680 334" class="ph-svg" role="img" aria-label="Gerinnungskaskade mit Angriffspunkten von Vitamin-K-Antagonisten, Heparin, NMH, Fondaparinux, DOAKs und Fibrinolytika">
   <!-- Column headers -->
-  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">Gerinnungskaskade</text>
-  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Pharmakologische Hemmung</text>
-  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-col-head">Gerinnungskaskade</text>
+  <text x="256" y="14" text-anchor="start" class="svg-col-head">Pharmakologische Hemmung</text>
+  <text x="480" y="14" text-anchor="start" class="svg-col-head">Wirkstoffe</text>
 
   <!-- Pre-cascade hepatic synthesis banner (VKA) -->
   <g class="svg-row">
@@ -2236,9 +2279,9 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <text x="268" y="155" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Faktor-Xa-Hemmer</text>
     <text x="268" y="171" text-anchor="start" class="svg-mini">Direkt (-xaban)</text>
     <text x="268" y="185" text-anchor="start" class="svg-mini">Indirekt (über <tspan class="ph-abbr" data-full="Antithrombin III">AT III</tspan>)</text>
-    <text x="480" y="160" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="Rivaroxaban" data-kind="drug" data-full="Direktes orales Antikoagulans (DOAK) · direkter Faktor-Xa-Hemmer (ROCKET-AF-Studie); Antidot: Andexanet alfa">Rivaroxaban</tspan>, <tspan class="ph-abbr ph-drug ov-drug" data-drug="Apixaban" data-kind="drug" data-full="Direktes orales Antikoagulans (DOAK) · direkter Faktor-Xa-Hemmer mit geringerem renalem Eliminationsanteil (~27 %); Antidot: Andexanet alfa">Apixaban</tspan>,</text>
-    <text x="480" y="173" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="Edoxaban" data-kind="drug" data-full="Direktes orales Antikoagulans (DOAK) · direkter Faktor-Xa-Hemmer; einmal tägliche Einnahme; Antidot: Andexanet alfa">Edoxaban</tspan></text>
-    <text x="480" y="187" text-anchor="start" class="svg-mini"><tspan class="ph-abbr ph-drug ov-drug" data-drug="NMH|Enoxaparin|Dalteparin|Tinzaparin" data-kind="drug" data-full="Niedermolekulares Heparin">NMH</tspan>, <tspan class="ph-abbr ph-drug ov-drug" data-drug="Fondaparinux" data-kind="drug" data-full="Synthetisches Pentasaccharid (s.c.) · selektiver indirekter Faktor-Xa-Hemmer über AT III; löst praktisch keine HIT Typ II aus; kein Protamin-Antidot">Fondaparinux</tspan>, <tspan class="ph-abbr ph-drug ov-drug" data-drug="UFH|Heparin" data-kind="drug" data-full="Unfraktioniertes Heparin">UFH</tspan></text>
+    <text x="480" y="157" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="Rivaroxaban" data-kind="drug" data-full="Direktes orales Antikoagulans (DOAK) · direkter Faktor-Xa-Hemmer (ROCKET-AF-Studie); Antidot: Andexanet alfa">Rivaroxaban</tspan>, <tspan class="ph-abbr ph-drug ov-drug" data-drug="Apixaban" data-kind="drug" data-full="Direktes orales Antikoagulans (DOAK) · direkter Faktor-Xa-Hemmer mit geringerem renalem Eliminationsanteil (~27 %); Antidot: Andexanet alfa">Apixaban</tspan>,</text>
+    <text x="480" y="171" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="Edoxaban" data-kind="drug" data-full="Direktes orales Antikoagulans (DOAK) · direkter Faktor-Xa-Hemmer; einmal tägliche Einnahme; Antidot: Andexanet alfa">Edoxaban</tspan></text>
+    <text x="480" y="186" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="NMH|Enoxaparin|Dalteparin|Tinzaparin" data-kind="drug" data-full="Niedermolekulares Heparin">NMH</tspan>, <tspan class="ph-abbr ph-drug ov-drug" data-drug="Fondaparinux" data-kind="drug" data-full="Synthetisches Pentasaccharid (s.c.) · selektiver indirekter Faktor-Xa-Hemmer über AT III; löst praktisch keine HIT Typ II aus; kein Protamin-Antidot">Fondaparinux</tspan>, <tspan class="ph-abbr ph-drug ov-drug" data-drug="UFH|Heparin" data-kind="drug" data-full="Unfraktioniertes Heparin">UFH</tspan></text>
   </g>
 
   <!-- 2. Thrombin-Hemmer -->
@@ -2251,9 +2294,9 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
     <text x="268" y="219" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Thrombin-Hemmer (IIa)</text>
     <text x="268" y="235" text-anchor="start" class="svg-mini">Direkt</text>
     <text x="268" y="249" text-anchor="start" class="svg-mini">Indirekt (<tspan class="ph-abbr" data-full="Antithrombin III">AT III</tspan> · <tspan class="ph-abbr" data-full="Aktivierte partielle Thromboplastinzeit">aPTT</tspan>)</text>
-    <text x="480" y="229" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="Dabigatran" data-kind="drug" data-full="Direktes orales Antikoagulans (DOAK) · direkter Thrombin-Hemmer (Faktor IIa), Prodrug (Dabigatranetexilat), v. a. renal eliminiert; spezifisches Antidot: Idarucizumab">Dabigatran</tspan>, <tspan class="ph-abbr ph-drug ov-drug" data-drug="Argatroban" data-kind="drug" data-full="Direkter parenteraler Thrombin-Inhibitor (IIa, i.v.) · hepatische Elimination; Mittel der Wahl bei HIT Typ II (besonders bei Niereninsuffizienz)">Argatroban</tspan>,</text>
-    <text x="480" y="242" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="Hirudin" data-kind="drug" data-full="Direkter Thrombin-Inhibitor (Polypeptid aus Blutegel) · hemmt freies und fibringebundenes Thrombin unabhängig von Antithrombin III">Hirudin</tspan></text>
-    <text x="480" y="253" text-anchor="start" class="svg-mini"><tspan class="ph-abbr ph-drug ov-drug" data-drug="UFH|Heparin" data-kind="drug" data-full="Unfraktioniertes Heparin">UFH</tspan></text>
+    <text x="480" y="221" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="Dabigatran" data-kind="drug" data-full="Direktes orales Antikoagulans (DOAK) · direkter Thrombin-Hemmer (Faktor IIa), Prodrug (Dabigatranetexilat), v. a. renal eliminiert; spezifisches Antidot: Idarucizumab">Dabigatran</tspan>, <tspan class="ph-abbr ph-drug ov-drug" data-drug="Argatroban" data-kind="drug" data-full="Direkter parenteraler Thrombin-Inhibitor (IIa, i.v.) · hepatische Elimination; Mittel der Wahl bei HIT Typ II (besonders bei Niereninsuffizienz)">Argatroban</tspan>,</text>
+    <text x="480" y="235" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="Hirudin" data-kind="drug" data-full="Direkter Thrombin-Inhibitor (Polypeptid aus Blutegel) · hemmt freies und fibringebundenes Thrombin unabhängig von Antithrombin III">Hirudin</tspan></text>
+    <text x="480" y="250" text-anchor="start" class="svg-drug-lbl"><tspan class="ph-abbr ph-drug ov-drug" data-drug="UFH|Heparin" data-kind="drug" data-full="Unfraktioniertes Heparin">UFH</tspan></text>
   </g>
 
   <!-- 3. Fibrinolyse -->
@@ -2300,9 +2343,9 @@ abbr.ph-drug { border-bottom-color: color-mix(in srgb, var(--primary) 58%, trans
       
 <svg viewBox="0 0 680 310" class="ph-svg" role="img" aria-label="Nephron-Schema mit Angriffspunkten von Carboanhydrasehemmern, Schleifendiuretika, Thiaziden, kaliumsparenden Diuretika und Vaptanen">
   <!-- Column headers -->
-  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">Nephron-Abschnitte</text>
-  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Diuretika &amp; Mechanismus</text>
-  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-col-head">Nephron-Abschnitte</text>
+  <text x="256" y="14" text-anchor="start" class="svg-col-head">Diuretika &amp; Mechanismus</text>
+  <text x="480" y="14" text-anchor="start" class="svg-col-head">Wirkstoffe</text>
 
   <!-- Stylized nephron (left column: x=12..226) -->
   <circle cx="38" cy="70" r="19" class="svg-box"/>

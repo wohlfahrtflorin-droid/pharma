@@ -346,7 +346,7 @@ sup { top: -0.44em; }
 sub { bottom: -0.22em; }
 .chem-sc { font-size: 0.78em; letter-spacing: 0.02em; }
 .chem-it { font-style: italic; }
-.math-inline { font-family: var(--font-math); font-size: 1.06em; font-style: normal; }
+.math-inline { font-family: var(--font-math); font-size: 1.04em; font-style: normal; }
 .pk-var { font-style: italic; padding-right: 0.04em; }
 .pk-op { display: inline-block; margin: 0 0.5em; }
 
@@ -804,6 +804,8 @@ sub { bottom: -0.22em; }
 
 .diag-body {
   padding: 0.9rem 1rem 1rem;
+  container-type: inline-size;
+  container-name: diagbody;
 }
 
 .diag-caption {
@@ -818,6 +820,46 @@ sub { bottom: -0.22em; }
   height: auto;
   display: block;
   font-family: inherit;
+  --svg-fs-body: 11.5px;
+  --svg-fs-head: 10.8px;
+  --svg-fs-sub: 10.3px;
+  --svg-fs-badge: 9.6px;
+}
+
+@container diagbody (min-width: 660px) {
+  .ph-svg {
+    --svg-fs-body: 11.8px;
+    --svg-fs-head: 11.1px;
+    --svg-fs-sub: 10.6px;
+    --svg-fs-badge: 9.9px;
+  }
+}
+
+@container diagbody (min-width: 760px) {
+  .ph-svg {
+    --svg-fs-body: 10.7px;
+    --svg-fs-head: 10.0px;
+    --svg-fs-sub: 9.6px;
+    --svg-fs-badge: 8.9px;
+  }
+}
+
+@container diagbody (min-width: 860px) {
+  .ph-svg {
+    --svg-fs-body: 9.5px;
+    --svg-fs-head: 8.9px;
+    --svg-fs-sub: 8.5px;
+    --svg-fs-badge: 7.9px;
+  }
+}
+
+@container diagbody (min-width: 980px) {
+  .ph-svg {
+    --svg-fs-body: 8.5px;
+    --svg-fs-head: 8.0px;
+    --svg-fs-sub: 7.7px;
+    --svg-fs-badge: 7.1px;
+  }
 }
 
 .svg-axis { stroke: var(--text-muted); stroke-width: 1.6; fill: none; }
@@ -862,11 +904,11 @@ sub { bottom: -0.22em; }
 .svg-sym-danger { fill: var(--danger); font-weight: 700; }
 .svg-sym-warn { fill: var(--warning); font-weight: 700; }
 .svg-sym-success { fill: var(--success); font-weight: 700; }
-.svg-drug-lbl { fill: var(--text); font-size: 11px; font-weight: 600; }
+.svg-drug-lbl { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 600; }
 .svg-conn { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .svg-tbar-danger { stroke: var(--danger); stroke-width: 1.8; stroke-linecap: round; }
 .svg-num-ring { fill: var(--surface); stroke: var(--border); stroke-width: 1.25; }
-.svg-num-txt { fill: var(--text-muted); font-size: 10px; font-weight: 700; }
+.svg-num-txt { fill: var(--text-muted); font-size: var(--svg-fs-badge); font-weight: 700; }
 .svg-row-bg { fill: transparent; }
 .svg-row-matchbar { fill: var(--primary); opacity: 0; }
 .svg-row.is-match .svg-card {
@@ -884,16 +926,17 @@ sub { bottom: -0.22em; }
 .svg-site.is-match .svg-num-ring { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
 .svg-site.is-match .svg-num-txt { fill: var(--surface); }
 tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
-.svg-lbl { fill: var(--text); font-size: 11.5px; }
-.svg-lbl-bold { fill: var(--text); font-size: 12px; font-weight: 700; }
-.svg-lbl-primary { fill: var(--primary); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-success { fill: var(--success); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-warn { fill: var(--warning); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-danger { fill: var(--danger); font-size: 11.5px; font-weight: 700; }
-.svg-mini { fill: var(--text-muted); font-size: 10.5px; }
-.svg-axis-title { fill: var(--text-muted); font-size: 11.5px; font-weight: 600; }
-.svg-formula { fill: var(--text); font-size: 14.5px; font-weight: 500; font-family: var(--font-math); }
-.svg-math { font-family: var(--font-math); font-size: 11.5px; }
+.svg-lbl { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 400; }
+.svg-lbl-bold { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 700; }
+.svg-lbl-primary { fill: var(--primary); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-success { fill: var(--success); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-warn { fill: var(--warning); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-danger { fill: var(--danger); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-mini { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 400; }
+.svg-col-head { fill: var(--text); font-size: var(--svg-fs-head); font-weight: 700; }
+.svg-axis-title { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 600; }
+.svg-formula { fill: var(--text); font-size: 1.15em; font-weight: 500; font-family: var(--font-math); }
+.svg-math { font-family: var(--font-math); font-size: 1.05em; }
 .svg-var { font-style: italic; }
 .svg-sub, .svg-sup { font-size: 72%; }
 
@@ -915,7 +958,7 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 }
 
 .pk-grid .pk-card { background: var(--surface); }
-.pk-title { font-size: 0.78rem; font-weight: 700; line-height: 1.25; color: var(--text); }
+.pk-title { font-size: 0.8rem; font-weight: 700; line-height: 1.25; color: var(--text); }
 .pk-primary { color: var(--primary); }
 .pk-success { color: var(--success); }
 .pk-warn { color: var(--warning); }
@@ -1036,12 +1079,12 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
   flex-wrap: wrap;
   gap: 0.22rem;
   font-family: var(--font-math);
-  font-size: 1.12rem;
+  font-size: 1.04rem;
   font-weight: 400;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.01em;
   color: var(--text);
-  min-height: 2.6rem;
+  min-height: 2.4rem;
   line-height: 1.28;
 }
 .pk-eq > .pk-op { margin: 0 0.34rem; }
@@ -1055,7 +1098,7 @@ tspan.ov-drug.is-match { fill: var(--primary); font-weight: 700; }
 .pk-frac .pk-unit-frac { font-size: 0.82em; }
 .pk-num:has(.pk-unit-frac) { padding-bottom: 0.24rem; }
 .pk-den:has(.pk-unit-frac) { padding-top: 0.24rem; }
-.pk-note { font-size: 0.75rem; color: var(--text-muted); line-height: 1.42; }
+.pk-note { font-size: 0.72rem; color: var(--text-muted); line-height: 1.38; }
 
 /* Glossary tooltips */
 abbr.ph-abbr {

@@ -445,9 +445,13 @@ button.ph-opt.wrong, .ph-opt.wrong {
 .ph-diagrams { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 .ph-diag-card { border: 1px solid var(--border); border-radius: 9px; background: var(--surface); overflow: hidden; }
 .ph-diag-card summary { padding: 7px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; background: var(--surface-alt); color: var(--text); }
-.ph-diag-body { padding: 9px 11px; }
+.ph-diag-body { padding: 9px 11px; container-type: inline-size; container-name: diagbody; }
 .ph-diag-cap { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
-.ph-svg { width: 100%; height: auto; display: block; font-family: inherit; }
+.ph-svg { width: 100%; height: auto; display: block; font-family: inherit; --svg-fs-body: 11.5px; --svg-fs-head: 10.8px; --svg-fs-sub: 10.3px; --svg-fs-badge: 9.6px; }
+@container diagbody (min-width: 660px) { .ph-svg { --svg-fs-body: 11.8px; --svg-fs-head: 11.1px; --svg-fs-sub: 10.6px; --svg-fs-badge: 9.9px; } }
+@container diagbody (min-width: 760px) { .ph-svg { --svg-fs-body: 10.7px; --svg-fs-head: 10.0px; --svg-fs-sub: 9.6px; --svg-fs-badge: 8.9px; } }
+@container diagbody (min-width: 860px) { .ph-svg { --svg-fs-body: 9.5px; --svg-fs-head: 8.9px; --svg-fs-sub: 8.5px; --svg-fs-badge: 7.9px; } }
+@container diagbody (min-width: 980px) { .ph-svg { --svg-fs-body: 8.5px; --svg-fs-head: 8.0px; --svg-fs-sub: 7.7px; --svg-fs-badge: 7.1px; } }
 .svg-axis { stroke: var(--text-muted); stroke-width: 1.6; fill: none; }
 .svg-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
 .svg-grid-strong { stroke: var(--border); stroke-width: 1.3; stroke-dasharray: 5 3; }
@@ -488,24 +492,25 @@ button.ph-opt.wrong, .ph-opt.wrong {
 .svg-sym-danger { fill: var(--danger); font-weight: 700; }
 .svg-sym-warn { fill: var(--warning); font-weight: 700; }
 .svg-sym-success { fill: var(--success); font-weight: 700; }
-.svg-drug-lbl { fill: var(--text); font-size: 11px; font-weight: 600; }
+.svg-drug-lbl { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 600; }
 .svg-conn { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .svg-tbar-danger { stroke: var(--danger); stroke-width: 1.8; stroke-linecap: round; }
 .svg-num-ring { fill: var(--surface); stroke: var(--border); stroke-width: 1.25; }
-.svg-num-txt { fill: var(--text-muted); font-size: 10px; font-weight: 700; }
+.svg-num-txt { fill: var(--text-muted); font-size: var(--svg-fs-badge); font-weight: 700; }
 .svg-row-bg { fill: transparent; }
 .svg-row-matchbar { fill: var(--primary); opacity: 0; }
 .svg-fill-success { fill: var(--success); }
-.svg-lbl { fill: var(--text); font-size: 11.5px; }
-.svg-lbl-bold { fill: var(--text); font-size: 12px; font-weight: 700; }
-.svg-lbl-primary { fill: var(--primary); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-success { fill: var(--success); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-warn { fill: var(--warning); font-size: 11.5px; font-weight: 700; }
-.svg-lbl-danger { fill: var(--danger); font-size: 11.5px; font-weight: 700; }
-.svg-mini { fill: var(--text-muted); font-size: 10.5px; }
-.svg-axis-title { fill: var(--text-muted); font-size: 11.5px; font-weight: 600; }
-.svg-formula { fill: var(--text); font-size: 14.5px; font-weight: 500; font-family: var(--font-math); }
-.svg-math { font-family: var(--font-math); font-size: 11.5px; }
+.svg-lbl { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 400; }
+.svg-lbl-bold { fill: var(--text); font-size: var(--svg-fs-body); font-weight: 700; }
+.svg-lbl-primary { fill: var(--primary); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-success { fill: var(--success); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-warn { fill: var(--warning); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-lbl-danger { fill: var(--danger); font-size: var(--svg-fs-sub); font-weight: 700; }
+.svg-mini { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 400; }
+.svg-col-head { fill: var(--text); font-size: var(--svg-fs-head); font-weight: 700; }
+.svg-axis-title { fill: var(--text-muted); font-size: var(--svg-fs-sub); font-weight: 600; }
+.svg-formula { fill: var(--text); font-size: 1.15em; font-weight: 500; font-family: var(--font-math); }
+.svg-math { font-family: var(--font-math); font-size: 1.05em; }
 .svg-var { font-style: italic; }
 .svg-sub, .svg-sup { font-size: 72%; }
 sub, sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
@@ -513,7 +518,7 @@ sup { top: -0.44em; }
 sub { bottom: -0.22em; }
 .chem-sc { font-size: 0.78em; letter-spacing: 0.02em; }
 .chem-it { font-style: italic; }
-.math-inline { font-family: var(--font-math); font-size: 1.06em; font-style: normal; }
+.math-inline { font-family: var(--font-math); font-size: 1.04em; font-style: normal; }
 .pk-var { font-style: italic; padding-right: 0.04em; }
 .pk-op { display: inline-block; margin: 0 0.5em; }
 .pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -523,7 +528,7 @@ sub { bottom: -0.22em; }
 .pk-primary { color: var(--primary); }
 .pk-success { color: var(--success); }
 .pk-warn { color: var(--warning); }
-.pk-eq { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-family: var(--font-math); font-size: 16.5px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.01em; color: var(--text); min-height: 38px; line-height: 1.28; }
+.pk-eq { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-family: var(--font-math); font-size: 15.5px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.01em; color: var(--text); min-height: 36px; line-height: 1.28; }
 .pk-eq > .pk-op { margin: 0 5px; }
 .pk-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: 0.92em; line-height: 1.16; }
 .pk-num { padding: 0 5px 2px; border-bottom: 1.15px solid currentColor; text-align: center; }
@@ -535,7 +540,7 @@ sub { bottom: -0.22em; }
 .pk-frac .pk-unit-frac { font-size: 0.82em; }
 .pk-num:has(.pk-unit-frac) { padding-bottom: 4px; }
 .pk-den:has(.pk-unit-frac) { padding-top: 4px; }
-.pk-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+.pk-note { font-size: 11px; color: var(--text-muted); line-height: 1.38; }
 .sol-calc { display: flex; flex-direction: column; gap: 7px; margin-top: 3px; }
 .sol-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .sol-steps-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }

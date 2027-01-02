@@ -793,7 +793,7 @@ export const DIAGRAMS = {
   <!-- Right shift arrow (Panel 1) -->
   <line x1="150" y1="114" x2="212" y2="114" class="svg-arrow-muted"/>
   <polygon points="216,114 209,110.5 209,117.5" class="svg-fill-muted"/>
-  <text x="184" y="106" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
+  <text x="184" y="106" text-anchor="middle" class="svg-mini">Rechtsversch.</text>
 
   <!-- Partial agonist (Panel 1, Emax = 62%) -->
   <path d="M 70 202 C 102 202, 122 190, 144 161 C 168 134, 190 122, 232 120 L 314 120" class="svg-curve-warn"/>
@@ -835,7 +835,7 @@ export const DIAGRAMS = {
   <!-- Right shift arrow (Panel 2) -->
   <line x1="444" y1="120" x2="494" y2="120" class="svg-arrow-muted"/>
   <polygon points="498,120 491,116.5 491,123.5" class="svg-fill-muted"/>
-  <text x="498" y="112" text-anchor="middle" class="svg-mini" style="font-size:9.5px">Rechtsversch.</text>
+  <text x="498" y="112" text-anchor="middle" class="svg-mini">Rechtsversch.</text>
 
   <!-- Partial agonist (Panel 2, hyperbola, Emax = 62%) -->
   <path d="M 398 204 L 401 198.1 L 404 193 L 408 187.1 L 414 181 L 422 174.1 L 430 167.9 L 441 161.8 L 454 156.3 L 469 151.5 L 489 146.9 L 513 142.8 L 541 139.3 L 573 136.4 L 611 133.9 L 654 131.8" class="svg-curve-warn"/>
@@ -1149,9 +1149,9 @@ export const DIAGRAMS = {
     svg: `
 <svg viewBox="0 0 680 300" class="ph-svg" role="img" aria-label="RAAS-Kaskade mit Angriffspunkten von Betablockern, Aliskiren, ACE-Hemmern, Sartanen und Aldosteron-Antagonisten">
   <!-- Column headers -->
-  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">RAAS-Kaskade</text>
-  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Pharmakologische Hemmung</text>
-  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-col-head">RAAS-Kaskade</text>
+  <text x="256" y="14" text-anchor="start" class="svg-col-head">Pharmakologische Hemmung</text>
+  <text x="480" y="14" text-anchor="start" class="svg-col-head">Wirkstoffe</text>
 
   <!-- Main vertical cascade (left column: x=12..226, center=119) -->
   <rect x="12" y="24" width="214" height="28" rx="7" class="svg-box"/>
@@ -1252,9 +1252,9 @@ export const DIAGRAMS = {
     svg: `
 <svg viewBox="0 0 680 334" class="ph-svg" role="img" aria-label="Gerinnungskaskade mit Angriffspunkten von Vitamin-K-Antagonisten, Heparin, NMH, Fondaparinux, DOAKs und Fibrinolytika">
   <!-- Column headers -->
-  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">Gerinnungskaskade</text>
-  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Pharmakologische Hemmung</text>
-  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-col-head">Gerinnungskaskade</text>
+  <text x="256" y="14" text-anchor="start" class="svg-col-head">Pharmakologische Hemmung</text>
+  <text x="480" y="14" text-anchor="start" class="svg-col-head">Wirkstoffe</text>
 
   <!-- Pre-cascade hepatic synthesis banner (VKA) -->
   <g class="svg-row">
@@ -1307,9 +1307,9 @@ export const DIAGRAMS = {
     <text x="268" y="155" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Faktor-Xa-Hemmer</text>
     <text x="268" y="171" text-anchor="start" class="svg-mini">Direkt (-xaban)</text>
     <text x="268" y="185" text-anchor="start" class="svg-mini">Indirekt (über ${sAbbr('AT III', 'Antithrombin III')})</text>
-    <text x="480" y="160" text-anchor="start" class="svg-drug-lbl">${sDrug('Rivaroxaban')}, ${sDrug('Apixaban')},</text>
-    <text x="480" y="173" text-anchor="start" class="svg-drug-lbl">${sDrug('Edoxaban')}</text>
-    <text x="480" y="187" text-anchor="start" class="svg-mini">${sDrugAbbr('NMH', 'Niedermolekulares Heparin', 'Enoxaparin|Dalteparin|Tinzaparin')}, ${sDrug('Fondaparinux')}, ${sDrugAbbr('UFH', 'Unfraktioniertes Heparin', 'Heparin')}</text>
+    <text x="480" y="157" text-anchor="start" class="svg-drug-lbl">${sDrug('Rivaroxaban')}, ${sDrug('Apixaban')},</text>
+    <text x="480" y="171" text-anchor="start" class="svg-drug-lbl">${sDrug('Edoxaban')}</text>
+    <text x="480" y="186" text-anchor="start" class="svg-drug-lbl">${sDrugAbbr('NMH', 'Niedermolekulares Heparin', 'Enoxaparin|Dalteparin|Tinzaparin')}, ${sDrug('Fondaparinux')}, ${sDrugAbbr('UFH', 'Unfraktioniertes Heparin', 'Heparin')}</text>
   </g>
 
   <!-- 2. Thrombin-Hemmer -->
@@ -1322,9 +1322,9 @@ export const DIAGRAMS = {
     <text x="268" y="219" text-anchor="start" class="svg-lbl-bold"><tspan class="svg-sym-danger">⊖</tspan> Thrombin-Hemmer (IIa)</text>
     <text x="268" y="235" text-anchor="start" class="svg-mini">Direkt</text>
     <text x="268" y="249" text-anchor="start" class="svg-mini">Indirekt (${sAbbr('AT III', 'Antithrombin III')} · ${sAbbr('aPTT', 'Aktivierte partielle Thromboplastinzeit')})</text>
-    <text x="480" y="229" text-anchor="start" class="svg-drug-lbl">${sDrug('Dabigatran')}, ${sDrug('Argatroban')},</text>
-    <text x="480" y="242" text-anchor="start" class="svg-drug-lbl">${sDrug('Hirudin')}</text>
-    <text x="480" y="253" text-anchor="start" class="svg-mini">${sDrugAbbr('UFH', 'Unfraktioniertes Heparin', 'Heparin')}</text>
+    <text x="480" y="221" text-anchor="start" class="svg-drug-lbl">${sDrug('Dabigatran')}, ${sDrug('Argatroban')},</text>
+    <text x="480" y="235" text-anchor="start" class="svg-drug-lbl">${sDrug('Hirudin')}</text>
+    <text x="480" y="250" text-anchor="start" class="svg-drug-lbl">${sDrugAbbr('UFH', 'Unfraktioniertes Heparin', 'Heparin')}</text>
   </g>
 
   <!-- 3. Fibrinolyse -->
@@ -1349,9 +1349,9 @@ export const DIAGRAMS = {
     svg: `
 <svg viewBox="0 0 680 310" class="ph-svg" role="img" aria-label="Nephron-Schema mit Angriffspunkten von Carboanhydrasehemmern, Schleifendiuretika, Thiaziden, kaliumsparenden Diuretika und Vaptanen">
   <!-- Column headers -->
-  <text x="119" y="14" text-anchor="middle" class="svg-axis-title">Nephron-Abschnitte</text>
-  <text x="256" y="14" text-anchor="start" class="svg-axis-title">Diuretika &amp; Mechanismus</text>
-  <text x="480" y="14" text-anchor="start" class="svg-axis-title">Wirkstoffe</text>
+  <text x="119" y="14" text-anchor="middle" class="svg-col-head">Nephron-Abschnitte</text>
+  <text x="256" y="14" text-anchor="start" class="svg-col-head">Diuretika &amp; Mechanismus</text>
+  <text x="480" y="14" text-anchor="start" class="svg-col-head">Wirkstoffe</text>
 
   <!-- Stylized nephron (left column: x=12..226) -->
   <circle cx="38" cy="70" r="19" class="svg-box"/>
