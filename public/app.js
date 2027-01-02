@@ -3184,8 +3184,8 @@ function simulateSrsForecast(s, rangeOpt = 'exam') {
     const newCards = binSize === 1 ? newCardsSum : newCardsSum / spanDays;
     const total = binSize === 1 ? sumTotal : sumTotal / spanDays;
     const totalBinSec = binSize === 1 ? sumSec : sumSec / spanDays;
-    const dtStart = new Date(startToday + startD * MS_PER_DAY);
-    const dtEnd = new Date(startToday + endD * MS_PER_DAY);
+    const dtStart = new Date(getStartOfDayMs(startD));
+    const dtEnd = new Date(getStartOfDayMs(endD));
     const fmt = (dt) =>
       `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getFullYear()).slice(-2)}`;
     bins.push({
@@ -3339,32 +3339,28 @@ function renderPlanAnalytics(summaryArg = null) {
     const rightAxisLabel = forecastTimeMode ? 'Aufsummiert (h)' : 'Aufsummiert (Wdh)';
     axesSvg += `<text class="anki-axis-label" x="${W - 14}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(90 ${W - 14} ${midY.toFixed(1)})">${rightAxisLabel}</text>`;
 
-    // X-axis ticks (day offsets / dates from Heute to Klausur)
-    const xTickCount = Math.min(7, Math.max(3, Math.floor(plotW / 95)));
-    const startToday = getStartOfDayMs(0);
-    const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    // X-axis ticks (real dates from Heute to horizon)
+    const maxXTicks = Math.min(7, Math.max(3, Math.floor(plotW / 95)));
+    const xTickCount = Math.max(1, Math.min(sim.horizonDays, maxXTicks));
+    const startDate = new Date(getStartOfDayMs(0));
+    const endDate = new Date(getStartOfDayMs(sim.horizonDays));
+    const spansYears = startDate.getFullYear() !== endDate.getFullYear();
     let xTicksSvg = '';
-    let prevLbl = '';
     for (let t = 0; t <= xTickCount; t++) {
       const frac = t / xTickCount;
       const dayOff = Math.round(frac * sim.horizonDays);
-      const x = padL + frac * plotW;
-      const dt = new Date(startToday + dayOff * MS_PER_DAY);
+      const x = padL + (dayOff / Math.max(1, sim.horizonDays)) * plotW;
+      const dt = new Date(getStartOfDayMs(dayOff));
       const ddMm = `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.`;
+      const ddMmYy = `${ddMm}${String(dt.getFullYear()).slice(-2)}`;
       let lbl;
       if (t === 0) {
         lbl = 'Heute';
-      } else if (t === xTickCount && hasExam && sim.horizonDays === sim.examDays) {
-        lbl = ddMm;
-      } else if (sim.horizonDays <= 45) {
-        lbl = `+${dayOff}d`;
-      } else if (sim.horizonDays <= 150) {
-        lbl = ddMm;
+      } else if (sim.horizonDays > 150 && spansYears) {
+        lbl = ddMmYy;
       } else {
-        const monLbl = `${monthNames[dt.getMonth()]} ${String(dt.getFullYear()).slice(-2)}`;
-        lbl = monLbl === prevLbl ? ddMm : monLbl;
+        lbl = ddMm;
       }
-      prevLbl = lbl;
       xTicksSvg += `<line class="anki-axis-line" x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" />`;
       xTicksSvg += `<text class="anki-axis-tick" x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="${t === 0 ? 'start' : t === xTickCount ? 'end' : 'middle'}">${lbl}</text>`;
     }
